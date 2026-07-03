@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class MatchResult extends Model
+{
+    public $timestamps = false;
+
+    protected $fillable = [
+        'match_id', 'team_id', 'rank', 'placement_points', 'kill_points',
+        'bonus_points', 'penalty_points', 'total_points', 'kills', 'finishes', 'survival_time',
+    ];
+
+    public function match(): BelongsTo
+    {
+        return $this->belongsTo(Match::class);
+    }
+
+    public function team(): BelongsTo
+    {
+        return $this->belongsTo(Team::class);
+    }
+}

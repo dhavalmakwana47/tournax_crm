@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable, HasRoles, HasApiTokens;
+
+    public const STATUS_ACTIVE   = 1;
+    public const STATUS_INACTIVE = 0;
+    public const STATUS_BLOCKED  = 2;
+
+    public const MAX_FAILED_ATTEMPTS = 5;
+    public const LOCKOUT_MINUTES     = 15;
+
+    protected $fillable = [
+        'name',
+        'username',
+        'email',
+        'password',
+        'status',
+        'failed_login_attempts',
+        'locked_until',
+        'last_login_at',
+        'email_verified_at',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at'     => 'datetime',
+            'password'              => 'hashed',
+            'locked_until'          => 'datetime',
+            'last_login_at'         => 'datetime',
+            'failed_login_attempts' => 'integer',
+            'status'                => 'integer',
+        ];
+    }
+
+    public function devices(): HasMany
+    {
+        return $this->hasMany(UserDevice::class);
+    }
+
+    public function loginLogs(): HasMany
+    {
+        return $this->hasMany(UserLoginLog::class);
+    }
+
+    public function emailVerification(): HasOne
+    {
+        return $this->hasOne(EmailVerification::class);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    public function isBlocked(): bool
+    {
+        return $this->status === self::STATUS_BLOCKED;
+    }
+
+    public function isLocked(): bool
+    {
+        return $this->locked_until !== null && $this->locked_until->isFuture();
+    }
+
+    public function isEmailVerified(): bool
+    {
+        return $this->email_verified_at !== null;
+    }
+
+    public function incrementFailedAttempts(): void
+    {
+        $this->increment('failed_login_attempts');
+
+        if ($this->failed_login_attempts >= self::MAX_FAILED_ATTEMPTS) {
+            $this->locked_until = now()->addMinutes(self::LOCKOUT_MINUTES);
+            $this->save();
+        }
+    }
+
+    public function resetFailedAttempts(): void
+    {
+        $this->update([
+            'failed_login_attempts' => 0,
+            'locked_until'          => null,
+        ]);
+    }
+}

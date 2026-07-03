@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers;
+
+use App\Repositories\Contracts\GameRepositoryInterface;
+use App\Repositories\Contracts\PermissionRepositoryInterface;
+use App\Repositories\Contracts\RoleRepositoryInterface;
+use App\Repositories\Contracts\SubscriptionFeatureRepositoryInterface;
+use App\Repositories\Contracts\SubscriptionPlanRepositoryInterface;
+use App\Repositories\Contracts\UserRoleRepositoryInterface;
+use App\Repositories\Eloquent\GameRepository;
+use App\Repositories\Eloquent\PermissionRepository;
+use App\Repositories\Eloquent\RoleRepository;
+use App\Repositories\Eloquent\SubscriptionFeatureRepository;
+use App\Repositories\Eloquent\SubscriptionPlanRepository;
+use App\Repositories\Eloquent\UserRoleRepository;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(GameRepositoryInterface::class, GameRepository::class);
+        $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
+        $this->app->bind(PermissionRepositoryInterface::class, PermissionRepository::class);
+        $this->app->bind(UserRoleRepositoryInterface::class, UserRoleRepository::class);
+        $this->app->bind(SubscriptionPlanRepositoryInterface::class, SubscriptionPlanRepository::class);
+        $this->app->bind(SubscriptionFeatureRepositoryInterface::class, SubscriptionFeatureRepository::class);
+    }
+
+    public function boot(): void {}
+}

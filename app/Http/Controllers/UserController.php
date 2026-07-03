@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\User\StoreUserRequest;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
+
+class UserController extends Controller
+{
+    public function index(): View
+    {
+        return view('users.index', [
+            'roles' => Role::orderBy('name')->get(),
+        ]);
+    }
+
+    public function datatable(Request $request): JsonResponse
+    {
+        $query = User::with('roles')->select('users.*');
+
+        if ($request->filled('role')) {
+            $query->whereHas('roles', fn($q) => $q->where('name', $request->role));
+        }
+
+        if ($request->filled('verified')) {
+            $query->when(
+                $request->verified === '1',
+                fn($q) => $q->whereNotNull('email_verified_at'),
+                fn($q) => $q->whereNull('email_verified_at')
+            );
+        }
+
+        return datatables()->eloquent($query)
+            ->addColumn('roles', fn(User $u) => $u->roles->pluck('name')->implode(', '))
+            ->addColumn('actions', fn(User $u) => $u->id)
+            ->toJson();
+    }
+
+    public function create(): View
+    {
+        return view('users.create', [
+            'roles' => Role::all(),
+        ]);
+    }
+
+    public function store(StoreUserRequest $request): RedirectResponse
+    {
+        DB::transaction(function () use ($request): void {
+            $user = User::create([
+                'name'     => $request->name,
+                'email'    => $request->email,
+                'password' => Hash::make($request->password),
+            ]);
+
+            if ($request->filled('role')) {
+                $user->assignRole($request->role);
+            }
+
+            Log::info('User created', ['user' => $user->id, 'email' => $user->email]);
+        });
+
+        return redirect('/users')->with('success', 'User created successfully.');
+    }
+
+    public function destroy(User $user): RedirectResponse
+    {
+        DB::transaction(function () use ($user): void {
+            Log::info('User deleted', ['user' => $user->id]);
+            $user->delete();
+        });
+
+        return redirect('/users')->with('success', 'User deleted.');
+    }
+}

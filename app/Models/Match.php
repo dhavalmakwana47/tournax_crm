@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Enums\MatchStatus;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Match extends Model
+{
+    protected $table = 'matches';
+
+    protected $fillable = [
+        'group_id', 'match_number', 'name', 'map',
+        'scheduled_at', 'started_at', 'ended_at', 'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status'       => MatchStatus::class,
+            'scheduled_at' => 'datetime',
+            'started_at'   => 'datetime',
+            'ended_at'     => 'datetime',
+        ];
+    }
+
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(Group::class);
+    }
+
+    public function matchTeams(): HasMany
+    {
+        return $this->hasMany(MatchTeam::class);
+    }
+
+    public function results(): HasMany
+    {
+        return $this->hasMany(MatchResult::class);
+    }
+
+    public function playerResults(): HasMany
+    {
+        return $this->hasMany(PlayerResult::class);
+    }
+
+    public function logs(): HasMany
+    {
+        return $this->hasMany(MatchLog::class);
+    }
+}
