@@ -9,8 +9,10 @@ use App\Repositories\Contracts\PermissionRepositoryInterface;
 use App\Repositories\Contracts\RoleRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionFeatureRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionPlanRepositoryInterface;
+use App\Repositories\Contracts\ProfileRepositoryInterface;
 use App\Repositories\Contracts\UserRoleRepositoryInterface;
 use App\Repositories\Eloquent\GameRepository;
+use App\Repositories\Eloquent\ProfileRepository;
 use App\Repositories\Eloquent\PermissionRepository;
 use App\Repositories\Eloquent\RoleRepository;
 use App\Repositories\Eloquent\SubscriptionFeatureRepository;
@@ -23,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(GameRepositoryInterface::class, GameRepository::class);
+        $this->app->bind(ProfileRepositoryInterface::class, ProfileRepository::class);
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(PermissionRepositoryInterface::class, PermissionRepository::class);
         $this->app->bind(UserRoleRepositoryInterface::class, UserRoleRepository::class);

@@ -2,11 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\ForgotPasswordController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\RegisterController;
+use App\Http\Controllers\Api\LogoutController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ResendEmailOtpController;
+use App\Http\Controllers\Api\ResetPasswordController;
 use App\Http\Controllers\Api\VerifyEmailOtpController;
+use App\Http\Controllers\Api\VerifyForgotPasswordOtpController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -14,12 +19,29 @@ Route::prefix('v1')->group(function (): void {
     // Master Data
     Route::apiResource('games', GameController::class);
 
+    // Auth — protected
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::get('/profile', [ProfileController::class, 'show']);
+        Route::put('/profile', [ProfileController::class, 'update']);
+        Route::post('/logout', LogoutController::class);
+    });
+
     // Auth — public, rate limited
+
+    // Login 
     Route::middleware('throttle:login')->post('/login', LoginController::class);
+
+    // Register
     Route::middleware('throttle:register')->post('/register', RegisterController::class);
     Route::middleware('throttle:otp')->group(function (): void {
         Route::post('/verify-email-otp', VerifyEmailOtpController::class);
         Route::post('/resend-email-otp', ResendEmailOtpController::class);
     });
 
+    // Forgot password
+    Route::middleware('throttle:otp')->group(function (): void {
+        Route::post('/forgot-password',            ForgotPasswordController::class);
+        Route::post('/verify-forgot-password-otp', VerifyForgotPasswordOtpController::class);
+        Route::post('/reset-password',             ResetPasswordController::class);
+    });
 });

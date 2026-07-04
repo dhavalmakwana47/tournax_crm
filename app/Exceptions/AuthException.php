@@ -41,6 +41,11 @@ class AuthException extends Exception
         return new self('Please verify your email before logging in.', 403);
     }
 
+    public static function invalidResetToken(): self
+    {
+        return new self('Invalid or expired password reset token.', 422);
+    }
+
     public function getStatusCode(): int
     {
         return $this->statusCode;

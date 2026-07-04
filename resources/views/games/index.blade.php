@@ -29,8 +29,6 @@
                     <th>Game</th>
                     <th>Slug</th>
                     <th>Tournaments</th>
-                    <th>Teams</th>
-                    <th>Players</th>
                     <th>Status</th>
                     <th>Created</th>
                     <th>Actions</th>
@@ -60,10 +58,6 @@ $('#gamesTable').DataTable({
         { data: 'slug',               name: 'slug',
           render: v => `<code style="font-size:.75rem;color:var(--text-muted);">${v}</code>` },
         { data: 'tournaments_count',  name: 'tournaments_count',  searchable: false,
-          render: v => `<span class="badge badge-muted">${v ?? 0}</span>` },
-        { data: 'teams_count',        name: 'teams_count',        searchable: false,
-          render: v => `<span class="badge badge-muted">${v ?? 0}</span>` },
-        { data: 'players_count',      name: 'players_count',      searchable: false,
           render: v => `<span class="badge badge-muted">${v ?? 0}</span>` },
         { data: 'is_active',          name: 'is_active',          searchable: false,
           render: v => v

@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
@@ -50,6 +51,10 @@ class RegisterRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): never
     {
+        Log::error('Validation failed for RegisterRequest', [
+            'errors' => $validator->errors(),
+            'input'  => $this->all(),
+        ]);
         throw new HttpResponseException(response()->json([
             'success' => false,
             'message' => 'Validation failed.',

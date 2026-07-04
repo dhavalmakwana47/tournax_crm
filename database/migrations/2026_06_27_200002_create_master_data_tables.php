@@ -15,7 +15,7 @@ return new class extends Migration
             $table->text('icon_url')->nullable();
             $table->text('description')->nullable();
             $table->boolean('is_active')->default(true);
-            $table->timestamp('created_at')->useCurrent();
+            $table->timestamps();
         });
 
     }

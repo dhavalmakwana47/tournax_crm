@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\OtpPurpose;
 use App\Exceptions\OtpException;
 use App\Mail\EmailOtpMail;
 use App\Models\EmailVerification;
@@ -18,7 +19,7 @@ class OtpService
      * Generate a fresh OTP, persist it (hashed), and send via email.
      * Always resets attempts and lock. Safe to call for new registrations.
      */
-    public function generateAndSend(User $user): void
+    public function generateAndSend(User $user, OtpPurpose $purpose = OtpPurpose::EmailVerification): void
     {
         $plainOtp = $this->generateOtp();
         $now      = now();
@@ -36,7 +37,7 @@ class OtpService
             ]
         );
 
-        Mail::to($user->email)->send(new EmailOtpMail($plainOtp, $user->name));
+        Mail::to($user->email)->send(new EmailOtpMail($plainOtp, $user->name, $purpose));
     }
 
     /**

@@ -31,7 +31,7 @@ class GameController extends Controller
 
     public function datatable(): JsonResponse
     {
-        $query = Game::withCount(['tournaments', 'teams', 'players']);
+        $query = Game::withCount(['tournaments']);
 
         return datatables()->eloquent($query)
             ->addColumn('actions', fn(Game $g) => $g->id)

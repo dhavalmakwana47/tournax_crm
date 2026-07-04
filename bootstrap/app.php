@@ -2,6 +2,7 @@
 
 use App\Exceptions\AuthException;
 use App\Exceptions\OtpException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,18 +25,16 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (AuthException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
-            }
-            return null;
+        $exceptions->render(function (AuthenticationException $e, Request $request): \Illuminate\Http\JsonResponse {
+            return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
         });
 
-        $exceptions->render(function (OtpException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
-            }
-            return null;
+        $exceptions->render(function (AuthException $e, Request $request): \Illuminate\Http\JsonResponse {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (OtpException $e, Request $request): \Illuminate\Http\JsonResponse {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
     })
     ->booted(function (): void {

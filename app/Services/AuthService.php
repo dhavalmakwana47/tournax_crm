@@ -20,6 +20,13 @@ class AuthService
         private readonly LoginHistoryService $loginHistoryService,
     ) {}
 
+    public function logout(User $user): void
+    {
+        $user->currentAccessToken()->delete();
+
+        Log::info('User logged out', ['user_id' => $user->id]);
+    }
+
     /**
      * Attempt login and return a Sanctum token.
      *
@@ -51,7 +58,7 @@ class AuthService
                 $user->tokens()->delete();
             }
 
-            $expiresAt = now()->addDays((int) config('sanctum.expiration', 30));
+            $expiresAt = now()->addDays((int) (config('sanctum.expiration') ?? 30));
             $token = $user->createToken(
                 name:       $dto->deviceName ?? 'mobile',
                 expiresAt:  $expiresAt,

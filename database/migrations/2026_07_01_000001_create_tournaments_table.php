@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('max_players_per_team');
             $table->dateTime('start_date');
             $table->dateTime('end_date');
-            $table->foreignId('points_system_id')->nullable()->constrained('points_systems')->nullOnDelete();
+            $table->unsignedBigInteger('points_system_id')->nullable();
             $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });
