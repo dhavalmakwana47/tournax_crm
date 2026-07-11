@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Tournament;
+
+use App\Enums\LeaderboardType;
+use App\Enums\TournamentMode;
+use App\Enums\TournamentType;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Enum;
+
+class CreateTournamentRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name'                 => ['required', 'string', 'max:100'],
+            'description'          => ['nullable', 'string', 'max:2000'],
+            'mode'                 => ['required', new Enum(TournamentMode::class)],
+            'tournament_type'      => ['required', new Enum(TournamentType::class)],
+            'max_teams'            => ['required', 'integer', 'min:2', 'max:512'],
+            'max_players_per_team' => ['required', 'integer', 'min:1', 'max:20'],
+            'start_date'           => ['required', 'date', 'after:now'],
+            'end_date'             => ['required', 'date', 'after:start_date'],
+            'registration_start'   => ['nullable', 'date'],
+            'registration_end'     => ['nullable', 'date', 'after:registration_start'],
+            'check_in_enabled'     => ['boolean'],
+            'allow_substitute'     => ['boolean'],
+            'auto_qualify'         => ['boolean'],
+            'leaderboard_type'     => ['nullable', new Enum(LeaderboardType::class)],
+            'rules'                => ['nullable', 'string', 'max:5000'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'end_date.after'         => 'End date must be after start date.',
+            'registration_end.after' => 'Registration end must be after registration start.',
+        ];
+    }
+}

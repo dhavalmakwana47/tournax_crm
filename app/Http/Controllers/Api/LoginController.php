@@ -18,9 +18,23 @@ class LoginController extends Controller
     public function __construct(private readonly AuthService $authService) {}
 
     /**
-     * Handle mobile login via email/username + password.
+     * @group Authentication
+     * @unauthenticated
      *
-     * POST /api/login
+     * Login
+     *
+     * Authenticate with email/username and password. Returns a Bearer token.
+     *
+     * @response 200 scenario="Success" {
+     *   "data": {
+     *     "token": "1|abc123...",
+     *     "user": { "id": 1, "name": "John", "email": "john@example.com" }
+     *   }
+     * }
+     * @response 401 scenario="Invalid credentials" {
+     *   "success": false,
+     *   "message": "Invalid credentials."
+     * }
      */
     public function __invoke(LoginRequest $request): LoginResource|JsonResponse
     {

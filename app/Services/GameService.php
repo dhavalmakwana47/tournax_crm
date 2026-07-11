@@ -57,7 +57,7 @@ class GameService
         DB::transaction(function () use ($id): void {
             $game = $this->gameRepository->findById($id);
 
-            if ($game->tournaments()->exists() || $game->teams()->exists() || $game->players()->exists()) {
+            if ($game->tournaments()->exists()) {
                 throw GameException::hasActiveData($game->name);
             }
 

@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\DTOs\CreateTournamentDTO;
+use App\Models\Tournament;
+use App\Repositories\Contracts\TournamentRepositoryInterface;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+class TournamentService
+{
+    public function __construct(
+        private readonly TournamentRepositoryInterface $repository,
+    ) {}
+
+    public function create(CreateTournamentDTO $dto): Tournament
+    {
+        return $this->repository->create($dto);
+    }
+
+    public function listByUser(int $userId, int $perPage = 15): LengthAwarePaginator
+    {
+        return $this->repository->paginateByUser($userId, $perPage);
+    }
+}

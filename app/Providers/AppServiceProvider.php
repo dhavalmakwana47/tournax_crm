@@ -17,6 +17,8 @@ use App\Repositories\Eloquent\PermissionRepository;
 use App\Repositories\Eloquent\RoleRepository;
 use App\Repositories\Eloquent\SubscriptionFeatureRepository;
 use App\Repositories\Eloquent\SubscriptionPlanRepository;
+use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Repositories\Eloquent\TournamentRepository;
 use App\Repositories\Eloquent\UserRoleRepository;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UserRoleRepositoryInterface::class, UserRoleRepository::class);
         $this->app->bind(SubscriptionPlanRepositoryInterface::class, SubscriptionPlanRepository::class);
         $this->app->bind(SubscriptionFeatureRepositoryInterface::class, SubscriptionFeatureRepository::class);
+        $this->app->bind(TournamentRepositoryInterface::class, TournamentRepository::class);
     }
 
     public function boot(): void {}

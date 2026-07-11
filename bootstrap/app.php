@@ -8,7 +8,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -35,6 +37,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (OtpException $e, Request $request): \Illuminate\Http\JsonResponse {
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (ValidationException $e, Request $request): \Illuminate\Http\JsonResponse {
+            Log::error('Validation error: '.$e->getMessage(), [
+                'errors' => $e->errors(),
+                'request' => $request->all(),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'errors'  => $e->errors(),
+            ], 422);
         });
     })
     ->booted(function (): void {

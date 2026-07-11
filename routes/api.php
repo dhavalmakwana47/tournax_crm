@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\LogoutController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\Tournament\TournamentController;
+use App\Http\Controllers\Api\Tournament\TournamentMetaController;
 use App\Http\Controllers\Api\ResendEmailOtpController;
 use App\Http\Controllers\Api\ResetPasswordController;
 use App\Http\Controllers\Api\VerifyEmailOtpController;
@@ -24,6 +26,11 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::put('/profile', [ProfileController::class, 'update']);
         Route::post('/logout', LogoutController::class);
+
+        // Tournaments
+        Route::get('/tournaments/meta', TournamentMetaController::class);
+        Route::get('/tournaments', [TournamentController::class, 'index']);
+        Route::post('/tournaments', [TournamentController::class, 'store']);
     });
 
     // Auth — public, rate limited

@@ -10,11 +10,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Team extends Model
 {
-    protected $fillable = ['name', 'short_name', 'logo', 'country', 'owner_id'];
+    protected $fillable = ['name', 'short_name', 'logo', 'country', 'owner_id', 'created_by'];
 
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function players(): HasMany

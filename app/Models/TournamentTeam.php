@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TournamentTeam extends Model
 {
+    protected $table = 'tournament_team';
+
     public $timestamps = false;
 
     protected $fillable = ['tournament_id', 'team_id', 'seed', 'status', 'registered_at'];

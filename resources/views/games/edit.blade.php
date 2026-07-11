@@ -92,7 +92,7 @@
                 <div class="col-4">
                     <div class="stat-card text-center">
                         <div style="font-size:1.5rem;font-weight:800;color:var(--accent);">
-                            {{ $game->teams()->count() }}
+                            {{ $game->tournaments()->withCount('tournamentTeams')->get()->sum('tournament_teams_count') }}
                         </div>
                         <div style="font-size:.72rem;color:var(--text-muted);margin-top:2px;">Teams</div>
                     </div>
@@ -100,14 +100,14 @@
                 <div class="col-4">
                     <div class="stat-card text-center">
                         <div style="font-size:1.5rem;font-weight:800;color:var(--accent);">
-                            {{ $game->players()->count() }}
+                            {{ $game->tournaments()->count() }}
                         </div>
                         <div style="font-size:.72rem;color:var(--text-muted);margin-top:2px;">Players</div>
                     </div>
                 </div>
             </div>
 
-            @if($game->tournaments()->count() || $game->teams()->count() || $game->players()->count())
+            @if($game->tournaments()->exists())
             <div class="tx-alert-danger mt-3" style="font-size:.82rem;">
                 <i class="bi bi-exclamation-triangle me-1"></i>
                 This game has linked data. It <strong>cannot be deleted</strong> until all linked records are removed.
