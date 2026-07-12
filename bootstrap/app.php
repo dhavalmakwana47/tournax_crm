@@ -2,6 +2,7 @@
 
 use App\Exceptions\AuthException;
 use App\Exceptions\OtpException;
+use App\Exceptions\TeamException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
@@ -36,6 +37,10 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (OtpException $e, Request $request): \Illuminate\Http\JsonResponse {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (TeamException $e, Request $request): \Illuminate\Http\JsonResponse {
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 

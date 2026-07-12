@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories\Contracts;
+
+use App\DTOs\CreatePlayerDTO;
+use App\DTOs\CreateTeamDTO;
+use App\Models\Player;
+use App\Models\Team;
+use Illuminate\Database\Eloquent\Collection;
+
+interface TeamRepositoryInterface
+{
+    public function create(CreateTeamDTO $dto): Team;
+
+    public function addPlayer(CreatePlayerDTO $dto): Player;
+
+    public function findWithPlayers(int $teamId): Team;
+
+    public function getByTournament(int $tournamentId): Collection;
+
+    public function registerToTournament(int $teamId, int $tournamentId): void;
+
+    public function isRegistered(int $teamId, int $tournamentId): bool;
+
+    public function playerCount(int $teamId): int;
+
+    public function existsByNameInTournament(string $name, int $tournamentId): bool;
+
+    public function updateTeam(Team $team, array $data): Team;
+
+    public function updatePlayer(Player $player, array $data): Player;
+
+    public function deleteTeam(Team $team): void;
+
+    public function deletePlayer(Player $player): void;
+}

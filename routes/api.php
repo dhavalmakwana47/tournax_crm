@@ -7,9 +7,11 @@ use App\Http\Controllers\GameController;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\LogoutController;
+use App\Http\Controllers\Api\PlayerSearchController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\Tournament\TournamentController;
 use App\Http\Controllers\Api\Tournament\TournamentMetaController;
+use App\Http\Controllers\Api\Tournament\TournamentTeamController;
 use App\Http\Controllers\Api\ResendEmailOtpController;
 use App\Http\Controllers\Api\ResetPasswordController;
 use App\Http\Controllers\Api\VerifyEmailOtpController;
@@ -27,10 +29,25 @@ Route::prefix('v1')->group(function (): void {
         Route::put('/profile', [ProfileController::class, 'update']);
         Route::post('/logout', LogoutController::class);
 
+        // Player search (for Add Player dropdown)
+        Route::get('/players/search', PlayerSearchController::class);
+
         // Tournaments
         Route::get('/tournaments/meta', TournamentMetaController::class);
         Route::get('/tournaments', [TournamentController::class, 'index']);
         Route::post('/tournaments', [TournamentController::class, 'store']);
+
+        // Tournament Teams & Players (organizer only)
+        Route::get('/tournaments/{tournament}/teams', [TournamentTeamController::class, 'index']);
+        Route::post('/tournaments/{tournament}/teams', [TournamentTeamController::class, 'store']);
+        Route::get('/tournaments/{tournament}/teams/{team}', [TournamentTeamController::class, 'show']);
+        Route::put('/tournaments/{tournament}/teams/{team}', [TournamentTeamController::class, 'update']);
+        Route::get('/tournaments/{tournament}/teams/{team}/players', [TournamentTeamController::class, 'players']);
+        Route::post('/tournaments/{tournament}/teams/{team}/players', [TournamentTeamController::class, 'storePlayer']);
+        Route::get('/tournaments/{tournament}/teams/{team}/players/{player}', [TournamentTeamController::class, 'showPlayer']);
+        Route::put('/tournaments/{tournament}/teams/{team}/players/{player}', [TournamentTeamController::class, 'updatePlayer']);
+        Route::delete('/tournaments/{tournament}/teams/{team}/players/{player}', [TournamentTeamController::class, 'destroyPlayer']);
+        Route::delete('/tournaments/{tournament}/teams/{team}', [TournamentTeamController::class, 'destroyTeam']);
     });
 
     // Auth — public, rate limited
