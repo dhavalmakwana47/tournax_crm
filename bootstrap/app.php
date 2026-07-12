@@ -28,23 +28,28 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (AuthenticationException $e, Request $request): \Illuminate\Http\JsonResponse {
+        $exceptions->render(function (AuthenticationException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
             return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
         });
 
-        $exceptions->render(function (AuthException $e, Request $request): \Illuminate\Http\JsonResponse {
+        $exceptions->render(function (AuthException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (OtpException $e, Request $request): \Illuminate\Http\JsonResponse {
+        $exceptions->render(function (OtpException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (TeamException $e, Request $request): \Illuminate\Http\JsonResponse {
+        $exceptions->render(function (TeamException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (ValidationException $e, Request $request): \Illuminate\Http\JsonResponse {
+        $exceptions->render(function (ValidationException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
             Log::error('Validation error: '.$e->getMessage(), [
                 'errors' => $e->errors(),
                 'request' => $request->all(),

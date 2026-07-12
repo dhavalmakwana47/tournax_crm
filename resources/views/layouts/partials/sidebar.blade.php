@@ -9,34 +9,52 @@
             <i class="bi bi-speedometer2"></i> Dashboard
         </a>
 
+        @canany(['tournaments.view'])
         <div class="nav-section">Master Data</div>
+        @can('tournaments.view')
         <a href="{{ url('/games') }}" class="{{ request()->is('games*') ? 'active' : '' }}">
             <i class="bi bi-controller"></i> Games
         </a>
+        @endcan
+        @endcanany
 
+        @canany(['roles.view', 'permissions.view'])
         <div class="nav-section">Access Control</div>
+        @can('roles.view')
         <a href="{{ url('/roles') }}" class="{{ request()->is('roles*') ? 'active' : '' }}">
             <i class="bi bi-shield-lock"></i> Roles
         </a>
+        @endcan
+        @can('permissions.view')
         <a href="{{ url('/permissions') }}" class="{{ request()->is('permissions*') ? 'active' : '' }}">
             <i class="bi bi-key"></i> Permissions
         </a>
+        @endcan
+        @endcanany
 
+        @canany(['subscriptions.view'])
         <div class="nav-section">Subscriptions</div>
+        @can('subscriptions.view')
         <a href="{{ url('/subscription-plans') }}" class="{{ request()->is('subscription-plans*') ? 'active' : '' }}">
             <i class="bi bi-layers"></i> Plans
         </a>
         <a href="{{ url('/subscription-features') }}" class="{{ request()->is('subscription-features*') ? 'active' : '' }}">
             <i class="bi bi-toggles"></i> Features
         </a>
+        @endcan
+        @endcanany
 
+        @canany(['users.view'])
         <div class="nav-section">Management</div>
+        @can('users.view')
         <a href="{{ url('/users') }}" class="{{ request()->is('users') ? 'active' : '' }}">
             <i class="bi bi-people"></i> Users
         </a>
         <a href="{{ url('/users/roles') }}" class="{{ request()->is('users/roles*') ? 'active' : '' }}">
             <i class="bi bi-person-badge"></i> User Roles
         </a>
+        @endcan
+        @endcanany
     </nav>
 
     <div class="sidebar-footer">

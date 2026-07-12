@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\GameController;
+use App\Enums\PermissionEnum;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GameController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SubscriptionFeatureController;
@@ -22,43 +23,83 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 Route::get('/', fn() => view('welcome'))->name('home');
+Route::get('/privacy-policy', fn() => view('privacy-policy'))->name('privacy-policy');
+Route::get('/faq', fn() => view('faq'))->name('faq');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn() => view('dashboard'))->name('dashboard');
 
     // Users
-    Route::get('/users/datatable', [UserController::class, 'datatable'])->name('users.datatable');
-    Route::get('/users/roles', fn() => view('users.roles', [
-        'users' => User::with('roles')->get(),
-        'roles' => Role::all(),
-    ]))->name('users.roles');
-    Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'destroy']);
+    Route::middleware('permission:'.PermissionEnum::UsersView->value)->group(function () {
+        Route::get('/users/datatable', [UserController::class, 'datatable'])->name('users.datatable');
+        Route::get('/users/roles', fn() => view('users.roles', [
+            'users' => User::with('roles')->get(),
+            'roles' => Role::all(),
+        ]))->name('users.roles');
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    });
+    Route::middleware('permission:'.PermissionEnum::UsersCreate->value)
+        ->group(fn() => Route::resource('users', UserController::class)->only(['create', 'store']));
+    Route::middleware('permission:'.PermissionEnum::UsersDelete->value)
+        ->group(fn() => Route::resource('users', UserController::class)->only(['destroy']));
 
     // Games
-    Route::get('/games',           [GameController::class, 'webIndex'])->name('games.index');
-    Route::get('/games/datatable', [GameController::class, 'datatable'])->name('games.datatable');
-    Route::get('/games/create',    fn() => view('games.create'));
-    Route::get('/games/{game}/edit', fn(string $game) => view('games.edit', [
-        'game' => \App\Models\Game::findOrFail($game),
-    ]));
+    Route::middleware('permission:'.PermissionEnum::TournamentsView->value)->group(function () {
+        Route::get('/games',           [GameController::class, 'webIndex'])->name('games.index');
+        Route::get('/games/datatable', [GameController::class, 'datatable'])->name('games.datatable');
+    });
+    Route::middleware('permission:'.PermissionEnum::TournamentsCreate->value)
+        ->get('/games/create', fn() => view('games.create'));
+    Route::middleware('permission:'.PermissionEnum::TournamentsEdit->value)
+        ->get('/games/{game}/edit', fn(string $game) => view('games.edit', [
+            'game' => \App\Models\Game::findOrFail($game),
+        ]));
 
     // Roles
-    Route::get('/roles',           [RoleController::class, 'webIndex'])->name('roles.index');
-    Route::get('/roles/datatable', [RoleController::class, 'datatable'])->name('roles.datatable');
-    Route::resource('roles', RoleController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+    Route::middleware('permission:'.PermissionEnum::RolesView->value)->group(function () {
+        Route::get('/roles',           [RoleController::class, 'webIndex'])->name('roles.index');
+        Route::get('/roles/datatable', [RoleController::class, 'datatable'])->name('roles.datatable');
+    });
+    Route::middleware('permission:'.PermissionEnum::RolesCreate->value)
+        ->group(fn() => Route::resource('roles', RoleController::class)->only(['create', 'store']));
+    Route::middleware('permission:'.PermissionEnum::RolesEdit->value)
+        ->group(fn() => Route::resource('roles', RoleController::class)->only(['edit', 'update']));
+    Route::middleware('permission:'.PermissionEnum::RolesDelete->value)
+        ->group(fn() => Route::resource('roles', RoleController::class)->only(['destroy']));
 
     // Permissions
-    Route::get('/permissions',           [PermissionController::class, 'webIndex'])->name('permissions.index');
-    Route::get('/permissions/datatable', [PermissionController::class, 'datatable'])->name('permissions.datatable');
-    Route::resource('permissions', PermissionController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+    Route::middleware('permission:'.PermissionEnum::PermissionsView->value)->group(function () {
+        Route::get('/permissions',           [PermissionController::class, 'webIndex'])->name('permissions.index');
+        Route::get('/permissions/datatable', [PermissionController::class, 'datatable'])->name('permissions.datatable');
+    });
+    Route::middleware('permission:'.PermissionEnum::PermissionsCreate->value)
+        ->group(fn() => Route::resource('permissions', PermissionController::class)->only(['create', 'store']));
+    Route::middleware('permission:'.PermissionEnum::PermissionsEdit->value)
+        ->group(fn() => Route::resource('permissions', PermissionController::class)->only(['edit', 'update']));
+    Route::middleware('permission:'.PermissionEnum::PermissionsDelete->value)
+        ->group(fn() => Route::resource('permissions', PermissionController::class)->only(['destroy']));
 
     // Subscription Plans
-    Route::get('/subscription-plans',           [SubscriptionPlanController::class, 'webIndex'])->name('subscription-plans.index');
-    Route::get('/subscription-plans/datatable', [SubscriptionPlanController::class, 'datatable'])->name('subscription-plans.datatable');
-    Route::resource('subscription-plans', SubscriptionPlanController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+    Route::middleware('permission:'.PermissionEnum::SubscriptionsView->value)->group(function () {
+        Route::get('/subscription-plans',           [SubscriptionPlanController::class, 'webIndex'])->name('subscription-plans.index');
+        Route::get('/subscription-plans/datatable', [SubscriptionPlanController::class, 'datatable'])->name('subscription-plans.datatable');
+    });
+    Route::middleware('permission:'.PermissionEnum::SubscriptionsCreate->value)
+        ->group(fn() => Route::resource('subscription-plans', SubscriptionPlanController::class)->only(['create', 'store']));
+    Route::middleware('permission:'.PermissionEnum::SubscriptionsEdit->value)
+        ->group(fn() => Route::resource('subscription-plans', SubscriptionPlanController::class)->only(['edit', 'update']));
+    Route::middleware('permission:'.PermissionEnum::SubscriptionsDelete->value)
+        ->group(fn() => Route::resource('subscription-plans', SubscriptionPlanController::class)->only(['destroy']));
 
     // Subscription Features
-    Route::get('/subscription-features',           [SubscriptionFeatureController::class, 'webIndex'])->name('subscription-features.index');
-    Route::get('/subscription-features/datatable', [SubscriptionFeatureController::class, 'datatable'])->name('subscription-features.datatable');
-    Route::resource('subscription-features', SubscriptionFeatureController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+    Route::middleware('permission:'.PermissionEnum::SubscriptionsView->value)->group(function () {
+        Route::get('/subscription-features',           [SubscriptionFeatureController::class, 'webIndex'])->name('subscription-features.index');
+        Route::get('/subscription-features/datatable', [SubscriptionFeatureController::class, 'datatable'])->name('subscription-features.datatable');
+    });
+    Route::middleware('permission:'.PermissionEnum::SubscriptionsCreate->value)
+        ->group(fn() => Route::resource('subscription-features', SubscriptionFeatureController::class)->only(['create', 'store']));
+    Route::middleware('permission:'.PermissionEnum::SubscriptionsEdit->value)
+        ->group(fn() => Route::resource('subscription-features', SubscriptionFeatureController::class)->only(['edit', 'update']));
+    Route::middleware('permission:'.PermissionEnum::SubscriptionsDelete->value)
+        ->group(fn() => Route::resource('subscription-features', SubscriptionFeatureController::class)->only(['destroy']));
 });
