@@ -7,9 +7,13 @@ namespace App\Http\Controllers\Api\Tournament;
 use App\Actions\Tournament\CreateTournamentAction;
 use App\Actions\Tournament\ListMyTournamentsAction;
 use App\DTOs\CreateTournamentDTO;
+use App\DTOs\UpdateTournamentDTO;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tournament\CreateTournamentRequest;
+use App\Http\Requests\Tournament\ShowTournamentRequest;
+use App\Http\Requests\Tournament\UpdateTournamentRequest;
 use App\Http\Resources\Tournament\TournamentResource;
+use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -17,8 +21,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class TournamentController extends Controller
 {
     public function __construct(
-        private readonly CreateTournamentAction    $createAction,
-        private readonly ListMyTournamentsAction   $listAction,
+        private readonly CreateTournamentAction       $createAction,
+        private readonly ListMyTournamentsAction      $listAction,
+        private readonly TournamentRepositoryInterface $repository,
     ) {}
 
     /**
@@ -120,5 +125,67 @@ class TournamentController extends Controller
         return (new TournamentResource($tournament))
             ->response()
             ->setStatusCode(201);
+    }
+
+    /**
+     * @group Tournaments
+     * @authenticated
+     *
+     * Show tournament
+     *
+     * Returns full tournament details for pre-filling the edit form.
+     *
+     * @bodyParam tournament_id integer required The tournament ID. Example: 1
+     *
+     * @response 200 scenario="Success" {"data": {"id": 1, "name": "BGMI Pro League", "..." : "..."}}
+     * @response 403 scenario="Not owner" {"message": "This action is unauthorized."}
+     */
+    public function show(ShowTournamentRequest $request): JsonResponse
+    {
+        $tournament = $this->repository->findById((int) $request->validated('tournament_id'));
+
+        return (new TournamentResource($tournament))->response();
+    }
+
+    /**
+     * @group Tournaments
+     * @authenticated
+     *
+     * Update tournament
+     *
+     * Updates an existing tournament. Only the tournament owner can do this.
+     * All fields are optional — send only what needs to change.
+     *
+     * @bodyParam tournament_id integer required The tournament ID. Example: 1
+     * @bodyParam name string optional Tournament name. Example: BGMI Pro League S2
+     * @bodyParam description string optional Description. Example: Updated description.
+     * @bodyParam mode string optional Game mode. Enum: solo, duo, squad. Example: duo
+     * @bodyParam tournament_type string optional Format. Enum: league, knockout, swiss, battle_royale. Example: knockout
+     * @bodyParam max_teams integer optional Max teams (2–512). Example: 32
+     * @bodyParam max_players_per_team integer optional Players per team (1–20). Example: 2
+     * @bodyParam start_date string optional Start datetime. Example: 2025-09-01 10:00:00
+     * @bodyParam end_date string optional End datetime (after start). Example: 2025-09-10 20:00:00
+     * @bodyParam registration_start string optional Registration open. Example: 2025-08-15 00:00:00
+     * @bodyParam registration_end string optional Registration close. Example: 2025-08-30 23:59:59
+     * @bodyParam check_in_enabled boolean optional. Example: true
+     * @bodyParam allow_substitute boolean optional. Example: false
+     * @bodyParam auto_qualify boolean optional. Example: false
+     * @bodyParam leaderboard_type string optional Enum: points, kills, wins, combined. Example: kills
+     * @bodyParam rules string optional Max 5000 chars. Example: No teaming.
+     *
+     * @response 200 scenario="Success" {"data": {"id": 1, "name": "BGMI Pro League S2", "..." : "..."}}
+     * @response 403 scenario="Not owner" {"message": "This action is unauthorized."}
+     */
+    public function update(UpdateTournamentRequest $request): JsonResponse
+    {
+        $data       = $request->validated();
+        $tournament = $this->repository->findById((int) $data['tournament_id']);
+
+        unset($data['tournament_id']);
+
+        $dto     = UpdateTournamentDTO::fromArray($data);
+        $updated = $this->repository->update($tournament, $dto);
+
+        return (new TournamentResource($updated))->response();
     }
 }

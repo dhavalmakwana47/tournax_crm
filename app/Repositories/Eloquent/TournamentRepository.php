@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories\Eloquent;
 
 use App\DTOs\CreateTournamentDTO;
+use App\DTOs\UpdateTournamentDTO;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -49,5 +50,38 @@ class TournamentRepository implements TournamentRepositoryInterface
             ->where('created_by', $userId)
             ->latest()
             ->paginate($perPage);
+    }
+
+    public function findById(int $id): Tournament
+    {
+        return Tournament::with(['game', 'settings'])->findOrFail($id);
+    }
+
+    public function update(Tournament $tournament, UpdateTournamentDTO $dto): Tournament
+    {
+        return \DB::transaction(function () use ($tournament, $dto): Tournament {
+            $tournament->update(array_filter([
+                'name'                 => $dto->name,
+                'description'          => $dto->description,
+                'mode'                 => $dto->mode,
+                'tournament_type'      => $dto->tournamentType,
+                'max_teams'            => $dto->maxTeams,
+                'max_players_per_team' => $dto->maxPlayersPerTeam,
+                'start_date'           => $dto->startDate,
+                'end_date'             => $dto->endDate,
+            ], fn ($v) => $v !== null));
+
+            $tournament->settings()->update(array_filter([
+                'registration_start' => $dto->registrationStart,
+                'registration_end'   => $dto->registrationEnd,
+                'check_in_enabled'   => $dto->checkInEnabled,
+                'allow_substitute'   => $dto->allowSubstitute,
+                'auto_qualify'       => $dto->autoQualify,
+                'leaderboard_type'   => $dto->leaderboardType,
+                'rules'              => $dto->rules,
+            ], fn ($v) => $v !== null));
+
+            return $tournament->refresh()->load('settings', 'game');
+        });
     }
 }

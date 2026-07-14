@@ -18,6 +18,33 @@ class ResendEmailOtpController extends Controller
     /**
      * POST /api/v1/resend-email-otp
      */
+    /**
+     * @group Authentication
+     * @unauthenticated
+     *
+     * Resend email OTP
+     *
+     * Resends a verification OTP to the given email. Subject to a 5-minute cooldown and a 3-resend-per-15-min window.
+     *
+     * @bodyParam email string required The email address to resend OTP to. Example: john@example.com
+     *
+     * @response 200 scenario="Success" {
+     *   "success": true,
+     *   "message": "A new OTP has been sent to your email address."
+     * }
+     * @response 404 scenario="Not found" {
+     *   "success": false,
+     *   "message": "No account found with this email address."
+     * }
+     * @response 409 scenario="Already verified" {
+     *   "success": false,
+     *   "message": "This email is already verified."
+     * }
+     * @response 429 scenario="Cooldown active" {
+     *   "success": false,
+     *   "message": "Please wait 4 minute(s) before requesting a new OTP."
+     * }
+     */
     public function __invoke(ResendEmailOtpRequest $request): JsonResponse
     {
         $user = User::where('email', $request->input('email'))->first();

@@ -17,6 +17,21 @@ class PlayerSearchController extends Controller
         private readonly UserRepositoryInterface $repository,
     ) {}
 
+    /**
+     * @group Players
+     * @authenticated
+     *
+     * Search players
+     *
+     * Searches registered users by name or username. Used for the Add Player dropdown.
+     *
+     * @queryParam q string required Search query (min 2 chars). Example: john
+     *
+     * @response 200 scenario="Success" {
+     *   "success": true,
+     *   "data": [{"id": 1, "name": "John", "username": "john123", "email": "john@example.com"}]
+     * }
+     */
     public function __invoke(PlayerSearchRequest $request): JsonResponse
     {
         $users = $this->repository->searchPlayers($request->validated('q'));

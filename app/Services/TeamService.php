@@ -33,7 +33,6 @@ class TeamService
     public function addPlayer(CreatePlayerDTO $dto, Tournament $tournament): Player
     {
         $this->assertOrganizer($tournament, $dto->addedBy);
-        $this->assertPlayerSlotAvailable($dto->teamId, $tournament->max_players_per_team);
 
         return $this->repository->addPlayer($dto);
     }
@@ -80,17 +79,12 @@ class TeamService
         }
     }
 
-    private function assertPlayerSlotAvailable(int $teamId, int $maxPlayers): void
-    {
-        if ($this->repository->playerCount($teamId) >= $maxPlayers) {
-            throw new TeamException("Team already has the maximum {$maxPlayers} players allowed.");
-        }
-    }
-
     private function assertUniqueNameInTournament(string $name, Tournament $tournament): void
     {
         if ($this->repository->existsByNameInTournament($name, $tournament->id)) {
-            throw new TeamException("A team named '{$name}' is already registered in this tournament.");
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'name' => "A team named '{$name}' is already registered in this tournament.",
+            ]);
         }
     }
 }

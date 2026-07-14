@@ -18,6 +18,21 @@ class ForgotPasswordController extends Controller
     /**
      * POST /api/v1/forgot-password
      */
+    /**
+     * @group Authentication
+     * @unauthenticated
+     *
+     * Forgot password
+     *
+     * Sends a password reset OTP to the given email if an account exists. Always returns 200 to prevent email enumeration.
+     *
+     * @bodyParam email string required The account email address. Example: john@example.com
+     *
+     * @response 200 scenario="Success" {
+     *   "success": true,
+     *   "message": "If an account with that email exists, an OTP has been sent."
+     * }
+     */
     public function __invoke(ForgotPasswordRequest $request): JsonResponse
     {
         try {

@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Resources\Tournament;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class StageResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id'          => $this->id,
+            'name'        => $this->name,
+            'stage_type'  => $this->stage_type->value,
+            'order'       => $this->order,
+            'status'      => $this->status->value,
+            'created_at'  => $this->created_at,
+        ];
+    }
+}

@@ -19,10 +19,12 @@ class ProfileController extends Controller
      * @group Profile
      * @authenticated
      *
-     * Get authenticated user profile
+     * Get profile
+     *
+     * Returns the authenticated user's profile.
      *
      * @response 200 scenario="Success" {
-     *   "data": { "id": 1, "name": "John", "email": "john@example.com" }
+     *   "data": { "id": 1, "name": "John", "email": "john@example.com", "username": "john123" }
      * }
      */
     public function show(Request $request): ProfileResource
@@ -36,12 +38,18 @@ class ProfileController extends Controller
      * @group Profile
      * @authenticated
      *
-     * Update authenticated user profile
+     * Update profile
+     *
+     * Updates the authenticated user's profile fields.
+     *
+     * @bodyParam name string optional Display name. Example: John Doe
+     * @bodyParam username string optional Unique username. Example: johndoe99
+     * @bodyParam country string optional ISO 3166-1 alpha-3 country code. Example: IND
      *
      * @response 200 scenario="Success" {
      *   "success": true,
      *   "message": "Profile updated successfully.",
-     *   "data": { "id": 1, "name": "John Updated" }
+     *   "data": { "id": 1, "name": "John Doe", "username": "johndoe99" }
      * }
      */
     public function update(UpdateProfileRequest $request): ProfileResource
