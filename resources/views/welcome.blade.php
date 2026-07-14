@@ -212,7 +212,7 @@
                     build your team, climb leaderboards — all in one powerful platform.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="{{ route('register') }}" class="btn-hero-primary">
+                    <a href="{{ url('/portal/register') }}" class="btn-hero-primary">
                         Get Started Free <i class="bi bi-arrow-right"></i>
                     </a>
                     <a href="#how-it-works" class="btn-hero-secondary">
@@ -411,10 +411,10 @@
                 TournaX gives you everything you need.
             </p>
             <div class="d-flex flex-wrap gap-3 justify-content-center">
-                <a href="{{ route('register') }}?role=player" class="btn-hero-primary">
+                <a href="{{ url('/portal/register?role=player') }}" class="btn-hero-primary">
                     <i class="bi bi-controller"></i> Join as Player
                 </a>
-                <a href="{{ route('register') }}?role=organizer" class="btn-hero-secondary">
+                <a href="{{ url('/portal/register?role=organizer') }}" class="btn-hero-secondary">
                     <i class="bi bi-trophy"></i> Become an Organizer
                 </a>
             </div>

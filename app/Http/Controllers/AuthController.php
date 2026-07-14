@@ -63,9 +63,16 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        $user = Auth::user();
+        $isPortalUser = $user && ($user->hasRole('Organizer') || $user->hasRole('Player'));
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($isPortalUser) {
+            return redirect('/portal/login');
+        }
 
         return redirect('/login');
     }

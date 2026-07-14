@@ -70,10 +70,16 @@
 
         <div class="d-flex align-items-center gap-2 ms-auto">
             @auth
-                <a href="{{ url('/dashboard') }}" class="btn-nav-register">Dashboard</a>
+                @if(auth()->user()->hasRole('Organizer'))
+                    <a href="{{ url('/organizer/dashboard') }}" class="btn-nav-register">Dashboard</a>
+                @elseif(auth()->user()->hasRole('Player'))
+                    <a href="{{ url('/player/dashboard') }}" class="btn-nav-register">Dashboard</a>
+                @else
+                    <a href="{{ url('/dashboard') }}" class="btn-nav-register">Dashboard</a>
+                @endif
             @else
-                <a href="{{ route('login') }}" class="btn-nav-login text-decoration-none">Login</a>
-                <a href="{{ route('register') }}" class="btn-nav-register">Register</a>
+                <a href="{{ url('/portal/login') }}" class="btn-nav-login text-decoration-none">Login</a>
+                <a href="{{ url('/portal/register') }}" class="btn-nav-register">Register</a>
             @endauth
         </div>
     </div>
@@ -89,8 +95,8 @@
             <div class="footer-links d-flex gap-3">
                 <a href="#features">Features</a>
                 <a href="#how-it-works">How It Works</a>
-                <a href="{{ route('login') }}">Login</a>
-                <a href="{{ route('register') }}">Register</a>
+                <a href="{{ url('/portal/login') }}">Login</a>
+                <a href="{{ url('/portal/register') }}">Register</a>
                 <a href="{{ route('privacy-policy') }}">Privacy Policy</a>
                 <a href="{{ route('faq') }}">FAQ</a>
             </div>

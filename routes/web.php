@@ -12,22 +12,41 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Role;
 
+use App\Http\Controllers\PortalAuthController;
+use App\Http\Controllers\PricingController;
+
 // Auth (guest only)
 Route::middleware('guest')->group(function () {
     Route::get('/login',     [AuthController::class, 'loginForm'])->name('login');
     Route::post('/login',    [AuthController::class, 'login']);
     Route::get('/register',  [AuthController::class, 'registerForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+
+    // Portal Auth (front users)
+    Route::get('/portal/login',      [PortalAuthController::class, 'loginForm'])->name('portal.login');
+    Route::post('/portal/login',     [PortalAuthController::class, 'login']);
+    Route::get('/portal/register',   [PortalAuthController::class, 'registerForm'])->name('portal.register');
+    Route::post('/portal/register',  [PortalAuthController::class, 'register']);
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-Route::get('/', fn() => view('welcome'))->name('home');
-Route::get('/privacy-policy', fn() => view('privacy-policy'))->name('privacy-policy');
-Route::get('/faq', fn() => view('faq'))->name('faq');
+Route::get('/', fn() => \Inertia\Inertia::render('Welcome'))->name('home');
+Route::get('/privacy-policy', fn() => \Inertia\Inertia::render('PrivacyPolicy'))->name('privacy-policy');
+Route::get('/faq', fn() => \Inertia\Inertia::render('FAQ'))->name('faq');
+Route::get('/pricing', PricingController::class)->name('pricing');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn() => view('dashboard'))->name('dashboard');
+
+    // Portal Dashboards (role-restricted)
+    Route::middleware('role:Organizer')->get('/organizer/dashboard', function () {
+        return \Inertia\Inertia::render('Organizer/Dashboard');
+    })->name('organizer.dashboard');
+
+    Route::middleware('role:Player')->get('/player/dashboard', function () {
+        return \Inertia\Inertia::render('Player/Dashboard');
+    })->name('player.dashboard');
 
     // Users
     Route::middleware('permission:'.PermissionEnum::UsersView->value)->group(function () {
