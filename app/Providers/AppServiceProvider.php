@@ -20,9 +20,11 @@ use App\Repositories\Eloquent\SubscriptionPlanRepository;
 use App\Repositories\Contracts\StageRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Repositories\Contracts\RoundRepositoryInterface;
 use App\Repositories\Eloquent\StageRepository;
 use App\Repositories\Eloquent\TeamRepository;
 use App\Repositories\Eloquent\TournamentRepository;
+use App\Repositories\Eloquent\RoundRepository;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Eloquent\UserRepository;
 use Illuminate\Support\ServiceProvider;
@@ -40,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SubscriptionFeatureRepositoryInterface::class, SubscriptionFeatureRepository::class);
         $this->app->bind(TournamentRepositoryInterface::class, TournamentRepository::class);
         $this->app->bind(StageRepositoryInterface::class, StageRepository::class);
+        $this->app->bind(RoundRepositoryInterface::class, RoundRepository::class);
         $this->app->bind(TeamRepositoryInterface::class, TeamRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
     }

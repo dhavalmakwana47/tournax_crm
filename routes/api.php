@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\LogoutController;
 use App\Http\Controllers\Api\PlayerSearchController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\Tournament\RoundController;
 use App\Http\Controllers\Api\Tournament\StageController;
 use App\Http\Controllers\Api\Tournament\TournamentController;
 use App\Http\Controllers\Api\Tournament\TournamentMetaController;
@@ -46,6 +47,13 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/stages/show',     [StageController::class, 'show']);
         Route::post('/stages/update',   [StageController::class, 'update']);
         Route::post('/stages/delete',   [StageController::class, 'destroy']);
+
+        // Tournament Rounds
+        Route::post('/rounds',          [RoundController::class, 'store']);
+        Route::post('/rounds/list',     [RoundController::class, 'index']);
+        Route::post('/rounds/show',     [RoundController::class, 'show']);
+        Route::post('/rounds/update',   [RoundController::class, 'update']);
+        Route::post('/rounds/delete',   [RoundController::class, 'destroy']);
 
         // Tournament Teams & Players (organizer only)
         Route::get('/tournaments/{tournament}/teams', [TournamentTeamController::class, 'index']);
