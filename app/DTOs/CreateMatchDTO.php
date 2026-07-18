@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\DTOs;
+
+use App\Enums\MatchStatus;
+use DateTimeInterface;
+
+final readonly class CreateMatchDTO
+{
+    public function __construct(
+        public int                $groupId,
+        public int                $matchNumber,
+        public ?string            $name,
+        public ?string            $map,
+        public ?DateTimeInterface $scheduledAt,
+        public MatchStatus        $status,
+    ) {}
+
+    public static function fromArray(array $data, int $groupId): self
+    {
+        return new self(
+            groupId:     $groupId,
+            matchNumber: (int) $data['match_number'],
+            name:        $data['name'] ?? null,
+            map:         $data['map'] ?? null,
+            scheduledAt: isset($data['scheduled_at']) ? new \DateTime($data['scheduled_at']) : null,
+            status:      isset($data['status']) ? MatchStatus::tryFrom($data['status']) ?? MatchStatus::Scheduled : MatchStatus::Scheduled,
+        );
+    }
+}

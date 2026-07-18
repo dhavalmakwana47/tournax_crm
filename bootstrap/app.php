@@ -3,6 +3,9 @@
 use App\Exceptions\AuthException;
 use App\Exceptions\OtpException;
 use App\Exceptions\TeamException;
+use App\Exceptions\GroupException;
+use App\Exceptions\MatchException;
+use App\Exceptions\PointSystemException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
@@ -48,6 +51,25 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (TeamException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (GroupException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'warning' => $e->isWarning(),
+            ], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (MatchException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (PointSystemException $e, Request $request): ?\Illuminate\Http\JsonResponse {
             if (! $request->expectsJson()) return null;
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });

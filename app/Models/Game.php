@@ -21,11 +21,6 @@ class Game extends Model
         return $this->hasMany(Map::class);
     }
 
-    public function pointSystems(): HasMany
-    {
-        return $this->hasMany(PointSystem::class);
-    }
-
     public function tournaments(): HasMany
     {
         return $this->hasMany(Tournament::class);

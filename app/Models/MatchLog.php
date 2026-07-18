@@ -15,7 +15,7 @@ class MatchLog extends Model
 
     public function match(): BelongsTo
     {
-        return $this->belongsTo(Match::class);
+        return $this->belongsTo(GameMatch::class, 'match_id');
     }
 
     public function creator(): BelongsTo

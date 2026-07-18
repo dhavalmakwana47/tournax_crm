@@ -29,13 +29,17 @@ class Group extends Model
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class, 'group_team')
-            ->withPivot('seed', 'joined_at')
-            ->withTimestamps();
+            ->withPivot('seed', 'joined_at');
     }
 
     public function matches(): HasMany
     {
-        return $this->hasMany(Match::class);
+        return $this->hasMany(GameMatch::class, 'group_id');
+    }
+
+    public function pointSystems(): HasMany
+    {
+        return $this->hasMany(PointSystem::class);
     }
 
     public function leaderboard(): HasMany

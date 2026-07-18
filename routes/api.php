@@ -14,6 +14,9 @@ use App\Http\Controllers\Api\Tournament\StageController;
 use App\Http\Controllers\Api\Tournament\TournamentController;
 use App\Http\Controllers\Api\Tournament\TournamentMetaController;
 use App\Http\Controllers\Api\Tournament\TournamentTeamController;
+use App\Http\Controllers\Api\Tournament\GroupController;
+use App\Http\Controllers\Api\Tournament\MatchController;
+use App\Http\Controllers\Api\Tournament\PointSystemController;
 use App\Http\Controllers\Api\ResendEmailOtpController;
 use App\Http\Controllers\Api\ResetPasswordController;
 use App\Http\Controllers\Api\VerifyEmailOtpController;
@@ -54,6 +57,31 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/rounds/show',     [RoundController::class, 'show']);
         Route::post('/rounds/update',   [RoundController::class, 'update']);
         Route::post('/rounds/delete',   [RoundController::class, 'destroy']);
+
+        // Tournament Groups
+        Route::post('/groups',             [GroupController::class, 'store']);
+        Route::post('/groups/list',        [GroupController::class, 'index']);
+        Route::post('/groups/show',        [GroupController::class, 'show']);
+        Route::post('/groups/update',      [GroupController::class, 'update']);
+        Route::post('/groups/delete',      [GroupController::class, 'destroy']);
+        Route::post('/groups/add-team',    [GroupController::class, 'addTeam']);
+        Route::post('/groups/remove-team', [GroupController::class, 'removeTeam']);
+
+        // Tournament Matches
+        Route::post('/matches',             [MatchController::class, 'store']);
+        Route::post('/matches/list',        [MatchController::class, 'index']);
+        Route::post('/matches/show',        [MatchController::class, 'show']);
+        Route::post('/matches/update',      [MatchController::class, 'update']);
+        Route::post('/matches/delete',      [MatchController::class, 'destroy']);
+        Route::post('/matches/add-team',    [MatchController::class, 'addTeam']);
+        Route::post('/matches/remove-team', [MatchController::class, 'removeTeam']);
+
+        // Point Systems
+        Route::post('/point-systems',        [PointSystemController::class, 'store']);
+        Route::post('/point-systems/list',   [PointSystemController::class, 'index']);
+        Route::post('/point-systems/show',   [PointSystemController::class, 'show']);
+        Route::post('/point-systems/update', [PointSystemController::class, 'update']);
+        Route::post('/point-systems/delete', [PointSystemController::class, 'destroy']);
 
         // Tournament Teams & Players (organizer only)
         Route::get('/tournaments/{tournament}/teams', [TournamentTeamController::class, 'index']);

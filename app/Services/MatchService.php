@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Exceptions\MatchException;
+use App\Models\GameMatch;
+use App\Models\TournamentTeam;
+use App\Repositories\Contracts\MatchRepositoryInterface;
+
+class MatchService
+{
+    public function __construct(
+        private readonly MatchRepositoryInterface $repository,
+    ) {}
+
+    /**
+     * Add a team to a match.
+     */
+    public function addTeam(GameMatch $match, int $teamId, ?int $slot, ?string $lane): void
+    {
+        $match->loadMissing('group.round.stage');
+        $group        = $match->group;
+        $tournamentId = $group->round->stage->tournament_id;
+
+        // 1. Verify the team is registered in the tournament
+        $isRegistered = TournamentTeam::where('tournament_id', $tournamentId)
+            ->where('team_id', $teamId)
+            ->exists();
+
+        if (! $isRegistered) {
+            throw new MatchException('This team is not registered in the tournament.', 400);
+        }
+
+        // 2. Verify the team is assigned to the parent group
+        $isAssignedToGroup = $group->teams()->where('team_id', $teamId)->exists();
+        if (! $isAssignedToGroup) {
+            throw new MatchException('This team is not assigned to the parent group of this match.', 400);
+        }
+
+        // 3. Verify if the team is already in this match
+        if ($match->teams()->where('team_id', $teamId)->exists()) {
+            throw new MatchException('This team is already assigned to this match.', 400);
+        }
+
+        $this->repository->addTeam($match, $teamId, $slot, $lane);
+    }
+
+    /**
+     * Remove a team from a match.
+     */
+    public function removeTeam(GameMatch $match, int $teamId): void
+    {
+        if (! $match->teams()->where('team_id', $teamId)->exists()) {
+            throw new MatchException('This team is not assigned to this match.', 400);
+        }
+
+        $this->repository->removeTeam($match, $teamId);
+    }
+}

@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories\Contracts;
+
+use App\DTOs\CreateGroupDTO;
+use App\Models\Group;
+use Illuminate\Database\Eloquent\Collection;
+
+interface GroupRepositoryInterface
+{
+    public function create(CreateGroupDTO $dto): Group;
+
+    public function nextDisplayOrder(int $roundId): int;
+
+    public function getByRound(int $roundId): Collection;
+
+    public function findById(int $groupId): Group;
+
+    public function update(Group $group, array $data): Group;
+
+    public function delete(Group $group): void;
+
+    public function addTeam(Group $group, int $teamId, ?int $seed): void;
+
+    public function removeTeam(Group $group, int $teamId): void;
+}
