@@ -456,4 +456,56 @@ class MatchApiTest extends TestCase
             'team_id'  => $this->team->id,
         ]);
     }
+
+    public function test_match_teams_are_ordered_by_slot_number(): void
+    {
+        $match = GameMatch::create([
+            'group_id'     => $this->group->id,
+            'match_number' => 1,
+            'name'         => 'Match 1',
+            'status'       => MatchStatus::Scheduled,
+        ]);
+
+        // Create two extra teams
+        $team2 = Team::create([
+            'name'       => 'Beta Esports 2',
+            'short_name' => 'BE2',
+            'country'    => 'US',
+            'created_by' => $this->organizer->id,
+        ]);
+        $team3 = Team::create([
+            'name'       => 'Gamma Esports 3',
+            'short_name' => 'GE3',
+            'country'    => 'US',
+            'created_by' => $this->organizer->id,
+        ]);
+
+        // Assign to the group
+        $this->group->teams()->attach($team2->id, ['joined_at' => now()]);
+        $this->group->teams()->attach($team3->id, ['joined_at' => now()]);
+
+        // Attach to the match with unordered slot numbers:
+        // $this->team => slot 3
+        // $team2 => slot 1
+        // $team3 => slot 2
+        $match->teams()->attach($this->team->id, ['slot' => 3, 'status' => MatchTeamStatus::Confirmed->value]);
+        $match->teams()->attach($team2->id, ['slot' => 1, 'status' => MatchTeamStatus::Confirmed->value]);
+        $match->teams()->attach($team3->id, ['slot' => 2, 'status' => MatchTeamStatus::Confirmed->value]);
+
+        Sanctum::actingAs($this->otherUser);
+
+        $response = $this->postJson('/api/v1/matches/show', [
+            'match_id' => $match->id,
+        ]);
+
+        $response->assertStatus(200);
+
+        $teams = $response->json('data.teams');
+
+        $this->assertCount(3, $teams);
+        $this->assertEquals($team2->id, $teams[0]['id']); // slot 1
+        $this->assertEquals($team3->id, $teams[1]['id']); // slot 2
+        $this->assertEquals($this->team->id, $teams[2]['id']); // slot 3
+    }
 }
+

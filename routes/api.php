@@ -16,7 +16,9 @@ use App\Http\Controllers\Api\Tournament\TournamentMetaController;
 use App\Http\Controllers\Api\Tournament\TournamentTeamController;
 use App\Http\Controllers\Api\Tournament\GroupController;
 use App\Http\Controllers\Api\Tournament\MatchController;
+use App\Http\Controllers\Api\Tournament\MatchResultController;
 use App\Http\Controllers\Api\Tournament\PointSystemController;
+use App\Http\Controllers\Api\Tournament\LeaderboardController;
 use App\Http\Controllers\Api\ResendEmailOtpController;
 use App\Http\Controllers\Api\ResetPasswordController;
 use App\Http\Controllers\Api\VerifyEmailOtpController;
@@ -75,6 +77,18 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/matches/delete',      [MatchController::class, 'destroy']);
         Route::post('/matches/add-team',    [MatchController::class, 'addTeam']);
         Route::post('/matches/remove-team', [MatchController::class, 'removeTeam']);
+
+        // Tournament Match Results
+        Route::post('/matches/results',             [MatchResultController::class, 'store']);
+        Route::post('/matches/results/show',        [MatchResultController::class, 'show']);
+        Route::post('/matches/results/delete',      [MatchResultController::class, 'destroy']);
+
+        // Leaderboards
+        Route::post('/leaderboard/match',           [LeaderboardController::class, 'match']);
+        Route::post('/leaderboard/group',           [LeaderboardController::class, 'group']);
+        Route::post('/leaderboard/round',           [LeaderboardController::class, 'round']);
+        Route::post('/leaderboard/stage',           [LeaderboardController::class, 'stage']);
+        Route::post('/leaderboard/tournament',      [LeaderboardController::class, 'tournament']);
 
         // Point Systems
         Route::post('/point-systems',        [PointSystemController::class, 'store']);

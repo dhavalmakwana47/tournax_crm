@@ -33,6 +33,10 @@ use App\Repositories\Eloquent\MatchRepository;
 use App\Repositories\Eloquent\PointSystemRepository;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Eloquent\UserRepository;
+use App\Repositories\Contracts\MatchResultRepositoryInterface;
+use App\Repositories\Eloquent\MatchResultRepository;
+use App\Repositories\Contracts\LeaderboardRepositoryInterface;
+use App\Repositories\Eloquent\LeaderboardRepository;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -54,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PointSystemRepositoryInterface::class, PointSystemRepository::class);
         $this->app->bind(TeamRepositoryInterface::class, TeamRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+        $this->app->bind(MatchResultRepositoryInterface::class, MatchResultRepository::class);
+        $this->app->bind(LeaderboardRepositoryInterface::class, LeaderboardRepository::class);
     }
 
     public function boot(): void {}

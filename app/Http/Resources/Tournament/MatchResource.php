@@ -23,7 +23,7 @@ class MatchResource extends JsonResource
             'status'       => $this->status->value,
             'created_at'   => $this->created_at,
             'teams'        => $this->whenLoaded('teams', function () {
-                return $this->teams->map(function ($team) {
+                return $this->teams->sortBy(fn ($team) => $team->pivot?->slot)->values()->map(function ($team) {
                     return [
                         'id'         => $team->id,
                         'name'       => $team->name,

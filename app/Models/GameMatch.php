@@ -42,21 +42,22 @@ class GameMatch extends Model
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class, 'match_team', 'match_id', 'team_id')
-            ->withPivot('slot', 'lane', 'status');
+            ->withPivot('slot', 'lane', 'status')
+            ->orderByPivot('slot', 'asc');
     }
 
     public function results(): HasMany
     {
-        return $this->hasMany(MatchResult::class);
+        return $this->hasMany(MatchResult::class, 'match_id');
     }
 
     public function playerResults(): HasMany
     {
-        return $this->hasMany(PlayerResult::class);
+        return $this->hasMany(PlayerResult::class, 'match_id');
     }
 
     public function logs(): HasMany
     {
-        return $this->hasMany(MatchLog::class);
+        return $this->hasMany(MatchLog::class, 'match_id');
     }
 }

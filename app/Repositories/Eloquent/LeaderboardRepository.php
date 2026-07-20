@@ -1,0 +1,210 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories\Eloquent;
+
+use App\Models\GroupLeaderboard;
+use App\Models\RoundLeaderboard;
+use App\Models\StageLeaderboard;
+use App\Models\TournamentLeaderboard;
+use App\Repositories\Contracts\LeaderboardRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+
+class LeaderboardRepository implements LeaderboardRepositoryInterface
+{
+    public function recalculateGroup(int $groupId): void
+    {
+        $results = DB::table('match_results')
+            ->join('matches', 'matches.id', '=', 'match_results.match_id')
+            ->select(
+                'match_results.team_id',
+                DB::raw('COUNT(match_results.match_id) as matches'),
+                DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
+                DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.total_points) as points')
+            )
+            ->where('matches.group_id', $groupId)
+            ->groupBy('match_results.team_id')
+            ->get();
+
+        $sorted = $this->sortResults($results);
+
+        DB::transaction(function () use ($groupId, $sorted): void {
+            GroupLeaderboard::where('group_id', $groupId)->delete();
+            foreach ($sorted as $index => $row) {
+                GroupLeaderboard::create([
+                    'group_id' => $groupId,
+                    'team_id'  => $row->team_id,
+                    'matches'  => (int) $row->matches,
+                    'wins'     => (int) $row->wins,
+                    'kills'    => (int) $row->kills,
+                    'points'   => (int) $row->points,
+                    'rank'     => $index + 1,
+                ]);
+            }
+        });
+    }
+
+    public function recalculateRound(int $roundId): void
+    {
+        $results = DB::table('match_results')
+            ->join('matches', 'matches.id', '=', 'match_results.match_id')
+            ->join('groups', 'groups.id', '=', 'matches.group_id')
+            ->select(
+                'match_results.team_id',
+                DB::raw('COUNT(match_results.match_id) as matches'),
+                DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
+                DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.total_points) as points')
+            )
+            ->where('groups.round_id', $roundId)
+            ->groupBy('match_results.team_id')
+            ->get();
+
+        $sorted = $this->sortResults($results);
+
+        DB::transaction(function () use ($roundId, $sorted): void {
+            RoundLeaderboard::where('round_id', $roundId)->delete();
+            foreach ($sorted as $index => $row) {
+                RoundLeaderboard::create([
+                    'round_id' => $roundId,
+                    'team_id'  => $row->team_id,
+                    'matches'  => (int) $row->matches,
+                    'wins'     => (int) $row->wins,
+                    'kills'    => (int) $row->kills,
+                    'points'   => (int) $row->points,
+                    'rank'     => $index + 1,
+                ]);
+            }
+        });
+    }
+
+    public function recalculateStage(int $stageId): void
+    {
+        $results = DB::table('match_results')
+            ->join('matches', 'matches.id', '=', 'match_results.match_id')
+            ->join('groups', 'groups.id', '=', 'matches.group_id')
+            ->join('rounds', 'rounds.id', '=', 'groups.round_id')
+            ->select(
+                'match_results.team_id',
+                DB::raw('COUNT(match_results.match_id) as matches'),
+                DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
+                DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.total_points) as points')
+            )
+            ->where('rounds.stage_id', $stageId)
+            ->groupBy('match_results.team_id')
+            ->get();
+
+        $sorted = $this->sortResults($results);
+
+        DB::transaction(function () use ($stageId, $sorted): void {
+            StageLeaderboard::where('stage_id', $stageId)->delete();
+            foreach ($sorted as $index => $row) {
+                StageLeaderboard::create([
+                    'stage_id' => $stageId,
+                    'team_id'  => $row->team_id,
+                    'matches'  => (int) $row->matches,
+                    'wins'     => (int) $row->wins,
+                    'kills'    => (int) $row->kills,
+                    'points'   => (int) $row->points,
+                    'rank'     => $index + 1,
+                ]);
+            }
+        });
+    }
+
+    public function recalculateTournament(int $tournamentId): void
+    {
+        $results = DB::table('match_results')
+            ->join('matches', 'matches.id', '=', 'match_results.match_id')
+            ->join('groups', 'groups.id', '=', 'matches.group_id')
+            ->join('rounds', 'rounds.id', '=', 'groups.round_id')
+            ->join('stages', 'stages.id', '=', 'rounds.stage_id')
+            ->select(
+                'match_results.team_id',
+                DB::raw('COUNT(match_results.match_id) as matches'),
+                DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
+                DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.total_points) as points')
+            )
+            ->where('stages.tournament_id', $tournamentId)
+            ->groupBy('match_results.team_id')
+            ->get();
+
+        $sorted = $this->sortResults($results);
+
+        DB::transaction(function () use ($tournamentId, $sorted): void {
+            TournamentLeaderboard::where('tournament_id', $tournamentId)->delete();
+            foreach ($sorted as $index => $row) {
+                TournamentLeaderboard::create([
+                    'tournament_id' => $tournamentId,
+                    'team_id'       => $row->team_id,
+                    'matches'       => (int) $row->matches,
+                    'wins'          => (int) $row->wins,
+                    'kills'         => (int) $row->kills,
+                    'points'        => (int) $row->points,
+                    'rank'          => $index + 1,
+                ]);
+            }
+        });
+    }
+
+    public function getGroupStandings(int $groupId): Collection
+    {
+        return GroupLeaderboard::with('team')
+            ->where('group_id', $groupId)
+            ->orderBy('rank', 'asc')
+            ->get();
+    }
+
+    public function getRoundStandings(int $roundId): Collection
+    {
+        return RoundLeaderboard::with('team')
+            ->where('round_id', $roundId)
+            ->orderBy('rank', 'asc')
+            ->get();
+    }
+
+    public function getStageStandings(int $stageId): Collection
+    {
+        return StageLeaderboard::with('team')
+            ->where('stage_id', $stageId)
+            ->orderBy('rank', 'asc')
+            ->get();
+    }
+
+    public function getTournamentStandings(int $tournamentId): Collection
+    {
+        return TournamentLeaderboard::with('team')
+            ->where('tournament_id', $tournamentId)
+            ->orderBy('rank', 'asc')
+            ->get();
+    }
+
+    public function getMatchStandings(int $matchId): Collection
+    {
+        return \App\Models\MatchResult::with('team')
+            ->where('match_id', $matchId)
+            ->orderBy('rank', 'asc')
+            ->get();
+    }
+
+    /**
+     * Sort helper based on Tie-breaker rules: Points > Kills > Wins
+     */
+    private function sortResults(\Illuminate\Support\Collection $results): \Illuminate\Support\Collection
+    {
+        return $results->sort(function ($a, $b) {
+            if ($a->points != $b->points) {
+                return $b->points <=> $a->points;
+            }
+            if ($a->kills != $b->kills) {
+                return $b->kills <=> $a->kills;
+            }
+            return $b->wins <=> $a->wins;
+        })->values();
+    }
+}
