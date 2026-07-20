@@ -29,7 +29,7 @@ class UpdateTournamentRequest extends FormRequest
             'mode'                 => ['sometimes', new Enum(TournamentMode::class)],
             'tournament_type'      => ['sometimes', new Enum(TournamentType::class)],
             'max_teams'            => ['sometimes', 'integer', 'min:2', 'max:512'],
-            'max_players_per_team' => ['sometimes', 'integer', 'min:1', 'max:20'],
+            'max_players_per_team' => ['sometimes', 'integer', 'min:1', 'max:6'],
             'start_date'           => ['sometimes', 'date', 'after:now'],
             'end_date'             => ['sometimes', 'date', 'after:start_date'],
             'registration_start'   => ['sometimes', 'nullable', 'date'],

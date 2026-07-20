@@ -28,11 +28,26 @@ class CreateMatchRequest extends FormRequest
     {
         return [
             'group_id'     => ['required', 'integer', 'exists:groups,id'],
-            'match_number' => ['required', 'integer', 'min:1'],
+            'match_number' => [
+                'required',
+                'integer',
+                'min:1',
+                'max:99',
+                Rule::unique('matches', 'match_number')->where(function ($query) {
+                    return $query->where('group_id', $this->input('group_id'));
+                })
+            ],
             'name'         => ['sometimes', 'nullable', 'string', 'max:255'],
             'map'          => ['sometimes', 'nullable', 'string', 'max:255'],
             'scheduled_at' => ['sometimes', 'nullable', 'date'],
             'status'       => ['sometimes', Rule::enum(MatchStatus::class)],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'match_number.unique' => 'Match number already exists for this group.',
         ];
     }
 }

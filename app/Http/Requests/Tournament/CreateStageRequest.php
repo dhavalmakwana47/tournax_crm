@@ -27,10 +27,17 @@ class CreateStageRequest extends FormRequest
     public function rules(): array
     {
         return [
-        'tournament_id' => ['required', 'integer', 'exists:tournaments,id'],
-            'name'       => ['required', 'string', 'max:100'],
+            'tournament_id' => ['required', 'integer', 'exists:tournaments,id'],
+            'name'       => ['required', 'string', 'max:50'],
             'stage_type' => ['required', Rule::enum(StageType::class)],
-            'order'      => ['sometimes', 'integer', 'min:1'],
+            'order'      => ['sometimes', 'integer', 'min:1', 'max:99'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'stage_type.in' => 'Please provide a valid stage type.',
         ];
     }
 }

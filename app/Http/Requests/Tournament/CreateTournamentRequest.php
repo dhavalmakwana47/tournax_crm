@@ -25,7 +25,7 @@ class CreateTournamentRequest extends FormRequest
             'mode'                 => ['required', new Enum(TournamentMode::class)],
             'tournament_type'      => ['required', new Enum(TournamentType::class)],
             'max_teams'            => ['required', 'integer', 'min:2', 'max:512'],
-            'max_players_per_team' => ['required', 'integer', 'min:1', 'max:20'],
+            'max_players_per_team' => ['required', 'integer', 'min:1', 'max:6'],
             'start_date'           => ['required', 'date', 'after:now'],
             'end_date'             => ['required', 'date', 'after:start_date'],
             'registration_start'   => ['nullable', 'date'],

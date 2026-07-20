@@ -6,6 +6,7 @@ namespace App\Http\Requests\Tournament;
 
 use App\Models\GameMatch;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AddMatchTeamRequest extends FormRequest
 {
@@ -27,8 +28,17 @@ class AddMatchTeamRequest extends FormRequest
         return [
             'match_id' => ['required', 'integer', 'exists:matches,id'],
             'team_id'  => ['required', 'integer', 'exists:teams,id'],
-            'slot'     => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'slot'     => ['required', 'nullable', 'integer', 'min:1', 'max:99', Rule::unique('match_team', 'slot')->where(function ($query) {
+                return $query->where('match_id', $this->input('match_id'));
+            })],
             'lane'     => ['sometimes', 'nullable', 'string', 'max:255'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'slot.unique' => 'Slot already exists for this match.',
         ];
     }
 }

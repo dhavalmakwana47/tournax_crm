@@ -28,9 +28,18 @@ class CreateGroupRequest extends FormRequest
     {
         return [
             'round_id'      => ['required', 'integer', 'exists:rounds,id'],
-            'name'          => ['required', 'string', 'max:10'],
-            'display_order' => ['sometimes', 'integer', 'min:1'],
+            'name'          => ['required', 'string', 'max:20'],
+            'display_order' => ['sometimes', 'integer', 'min:1', 'max:99'],
             'status'        => ['sometimes', Rule::enum(GroupStatus::class)],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'round_id.exists'   => 'The selected round is invalid.',
+            'display_order.in'  => 'Please provide a valid display order.',
+            'status.in' => 'Please provide a valid status.',
         ];
     }
 }

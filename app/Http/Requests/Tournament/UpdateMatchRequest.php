@@ -11,6 +11,8 @@ use Illuminate\Validation\Rule;
 
 class UpdateMatchRequest extends FormRequest
 {
+    protected $match;
+
     public function authorize(): bool
     {
         $matchId = $this->input('match_id');
@@ -20,6 +22,7 @@ class UpdateMatchRequest extends FormRequest
         }
 
         $match = GameMatch::with('group.round.stage.tournament')->find($matchId);
+        $this->match = $match;
 
         return $match !== null && $match->group->round->stage->tournament->created_by === $this->user()->id;
     }
@@ -28,7 +31,13 @@ class UpdateMatchRequest extends FormRequest
     {
         return [
             'match_id'     => ['required', 'integer', 'exists:matches,id'],
-            'match_number' => ['sometimes', 'integer', 'min:1'],
+            'match_number' => [
+                'required',
+                'integer',
+                'min:1',
+                'max:99',
+                Rule::unique('matches', 'match_number')->where('group_id', $this->match->group_id)->ignore($this->match->id),
+            ],
             'name'         => ['sometimes', 'nullable', 'string', 'max:255'],
             'map'          => ['sometimes', 'nullable', 'string', 'max:255'],
             'scheduled_at' => ['sometimes', 'nullable', 'date'],
