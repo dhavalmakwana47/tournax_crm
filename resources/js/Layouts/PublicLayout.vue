@@ -8,8 +8,8 @@
           Tourna<span class="text-orange-500">X</span>
         </Link>
 
-        <!-- Navbar Links -->
-        <div class="flex items-center gap-6">
+        <!-- Desktop Navbar Links -->
+        <div class="hidden md:flex items-center gap-6">
           <div class="flex items-center gap-2">
             <Link 
               href="/pricing" 
@@ -63,7 +63,97 @@
             </Link>
           </div>
         </div>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button 
+          @click="toggleMobileMenu" 
+          class="md:hidden flex items-center justify-center w-10 h-10 rounded-xl border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white transition-all bg-slate-900/30 focus:outline-none"
+          aria-label="Toggle Menu"
+        >
+          <i :class="['bi text-xl', isMobileMenuOpen ? 'bi-x-lg' : 'bi-list']"></i>
+        </button>
       </div>
+
+      <!-- Mobile Menu Dropdown -->
+      <transition
+        enter-active-class="transition ease-out duration-200"
+        enter-from-class="opacity-0 -translate-y-2"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition ease-in duration-150"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-2"
+      >
+        <div v-if="isMobileMenuOpen" class="md:hidden border-t border-slate-900 bg-slate-950/95 backdrop-blur-lg px-6 py-5 flex flex-col gap-4">
+          <!-- Mobile Links -->
+          <div class="flex flex-col gap-2">
+            <Link 
+              href="/pricing" 
+              @click="isMobileMenuOpen = false"
+              :class="[
+                'text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl transition-all flex items-center gap-3 border',
+                isActive('/pricing') 
+                  ? 'text-orange-500 bg-orange-500/10 border-orange-500/25 shadow-sm shadow-orange-500/5' 
+                  : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-slate-900/40'
+              ]"
+            >
+              <i class="bi bi-tag text-base"></i> Pricing
+            </Link>
+            <Link 
+              href="/faq" 
+              @click="isMobileMenuOpen = false"
+              :class="[
+                'text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl transition-all flex items-center gap-3 border',
+                isActive('/faq') 
+                  ? 'text-orange-500 bg-orange-500/10 border-orange-500/25 shadow-sm shadow-orange-500/5' 
+                  : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-slate-900/40'
+              ]"
+            >
+              <i class="bi bi-question-circle text-base"></i> FAQ
+            </Link>
+            <Link 
+              href="/privacy-policy" 
+              @click="isMobileMenuOpen = false"
+              :class="[
+                'text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl transition-all flex items-center gap-3 border',
+                isActive('/privacy-policy') 
+                  ? 'text-orange-500 bg-orange-500/10 border-orange-500/25 shadow-sm shadow-orange-500/5' 
+                  : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-slate-900/40'
+              ]"
+            >
+              <i class="bi bi-shield-check text-base"></i> Privacy
+            </Link>
+          </div>
+
+          <hr class="border-slate-900" />
+
+          <!-- Mobile Actions -->
+          <div v-if="user" class="flex flex-col gap-2">
+            <Link 
+              :href="dashboardUrl" 
+              @click="isMobileMenuOpen = false"
+              class="w-full text-center bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.97] text-white font-black text-xs uppercase tracking-wider py-3.5 rounded-xl transition-all cursor-pointer border border-orange-400/10 shadow-md shadow-orange-500/5"
+            >
+              Dashboard
+            </Link>
+          </div>
+          <div v-else class="flex flex-col gap-2">
+            <Link 
+              href="/portal/login" 
+              @click="isMobileMenuOpen = false"
+              class="w-full text-center text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700 bg-slate-900/30 text-xs font-bold uppercase tracking-wider py-3.5 rounded-xl transition-colors"
+            >
+              Login
+            </Link>
+            <Link 
+              href="/portal/register" 
+              @click="isMobileMenuOpen = false"
+              class="w-full text-center bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.97] text-white font-black text-xs uppercase tracking-wider py-3.5 rounded-xl transition-all cursor-pointer border border-orange-400/10 shadow-md shadow-orange-500/5"
+            >
+              Register
+            </Link>
+          </div>
+        </div>
+      </transition>
     </nav>
 
     <!-- Main Content Slot -->
@@ -100,10 +190,15 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 
 const page = usePage();
+const isMobileMenuOpen = ref(false);
+
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value;
+};
 
 const user = computed(() => page.props.auth?.user);
 
