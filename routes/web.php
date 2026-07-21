@@ -35,6 +35,7 @@ Route::get('/', fn() => \Inertia\Inertia::render('Welcome'))->name('home');
 Route::get('/privacy-policy', fn() => \Inertia\Inertia::render('PrivacyPolicy'))->name('privacy-policy');
 Route::get('/faq', fn() => \Inertia\Inertia::render('FAQ'))->name('faq');
 Route::get('/pricing', PricingController::class)->name('pricing');
+Route::get('/download-beta', fn() => \Inertia\Inertia::render('DownloadBeta'))->name('download-beta');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn() => view('dashboard'))->name('dashboard');

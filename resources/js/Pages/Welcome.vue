@@ -31,6 +31,9 @@
               <Link href="/portal/register" class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.98] text-white font-black text-xs uppercase tracking-wider px-7 py-4 rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 border border-orange-400/20">
                 Get Started Free <i class="bi bi-arrow-right text-sm"></i>
               </Link>
+              <Link href="/download-beta" class="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 active:scale-[0.98] text-slate-950 font-black text-xs uppercase tracking-wider px-7 py-4 rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 border border-cyan-400/20">
+                <i class="bi bi-android2 text-sm"></i> Try Beta Version
+              </Link>
               <a href="#how-it-works" class="border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider px-7 py-4 rounded-xl transition-all flex items-center gap-2 cursor-pointer bg-slate-900/40 backdrop-blur-sm">
                 <i class="bi bi-play-circle text-sm"></i> How It Works
               </a>

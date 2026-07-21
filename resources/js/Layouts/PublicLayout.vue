@@ -44,6 +44,17 @@
             >
               <i class="bi bi-shield-check text-sm"></i> Privacy
             </Link>
+            <Link 
+              href="/download-beta" 
+              :class="[
+                'text-xs font-bold uppercase tracking-wider px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 border',
+                isActive('/download-beta') 
+                  ? 'text-orange-500 bg-orange-500/10 border-orange-500/25 shadow-sm shadow-orange-500/5' 
+                  : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-slate-900/40'
+              ]"
+            >
+              <i class="bi bi-android2 text-sm"></i> Beta
+            </Link>
           </div>
 
           <span class="w-[1px] h-4 bg-slate-850"></span>
@@ -122,6 +133,18 @@
             >
               <i class="bi bi-shield-check text-base"></i> Privacy
             </Link>
+            <Link 
+              href="/download-beta" 
+              @click="isMobileMenuOpen = false"
+              :class="[
+                'text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl transition-all flex items-center gap-3 border',
+                isActive('/download-beta') 
+                  ? 'text-orange-500 bg-orange-500/10 border-orange-500/25 shadow-sm shadow-orange-500/5' 
+                  : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-slate-900/40'
+              ]"
+            >
+              <i class="bi bi-android2 text-base"></i> Beta
+            </Link>
           </div>
 
           <hr class="border-slate-900" />
@@ -177,6 +200,7 @@
           <Link href="/pricing" class="hover:text-white transition-colors">Pricing</Link>
           <Link href="/faq" class="hover:text-white transition-colors">FAQ</Link>
           <Link href="/privacy-policy" class="hover:text-white transition-colors">Privacy Policy</Link>
+          <Link href="/download-beta" class="hover:text-white transition-colors">Beta App</Link>
         </div>
         <div class="flex gap-4 text-slate-400 text-sm">
           <a href="https://linkedin.com" target="_blank" class="hover:text-orange-500 transition-all hover:-translate-y-0.5" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
