@@ -65,9 +65,13 @@ $('#permissionsTable').DataTable({
 
 function deletePermission(id) {
     if (!confirm('Delete this permission? It will be removed from all roles.')) return;
-    fetch(`/api/v1/permissions/${id}`, {
+    fetch(`/permissions/${id}`, {
         method: 'DELETE',
-        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: { 
+            'Accept': 'application/json', 
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
     }).then(r => r.ok
         ? $('#permissionsTable').DataTable().ajax.reload(null, false)
         : r.json().then(j => alert(j.message)));

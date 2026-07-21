@@ -14,6 +14,8 @@ use Spatie\Permission\Models\Role;
 
 use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PricingController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\SupportController;
 
 // Auth (guest only)
 Route::middleware('guest')->group(function () {
@@ -36,6 +38,8 @@ Route::get('/privacy-policy', fn() => \Inertia\Inertia::render('PrivacyPolicy'))
 Route::get('/faq', fn() => \Inertia\Inertia::render('FAQ'))->name('faq');
 Route::get('/pricing', PricingController::class)->name('pricing');
 Route::get('/download-beta', fn() => \Inertia\Inertia::render('DownloadBeta'))->name('download-beta');
+Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn() => view('dashboard'))->name('dashboard');
@@ -57,6 +61,16 @@ Route::middleware('auth')->group(function () {
             'roles' => Role::all(),
         ]))->name('users.roles');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    });
+
+    // Support Tickets
+    Route::middleware('permission:'.PermissionEnum::SupportView->value)->group(function () {
+        Route::get('/support', [SupportController::class, 'index'])->name('support.index');
+        Route::get('/support/datatable', [SupportController::class, 'datatable'])->name('support.datatable');
+    });
+    Route::middleware('permission:'.PermissionEnum::SupportEdit->value)->group(function () {
+        Route::put('/support/{id}/status', [SupportController::class, 'updateStatus'])->name('support.status');
+        Route::delete('/support/{id}', [SupportController::class, 'destroy'])->name('support.destroy');
     });
     Route::middleware('permission:'.PermissionEnum::UsersCreate->value)
         ->group(fn() => Route::resource('users', UserController::class)->only(['create', 'store']));
@@ -82,8 +96,10 @@ Route::middleware('auth')->group(function () {
     });
     Route::middleware('permission:'.PermissionEnum::RolesCreate->value)
         ->group(fn() => Route::resource('roles', RoleController::class)->only(['create', 'store']));
-    Route::middleware('permission:'.PermissionEnum::RolesEdit->value)
-        ->group(fn() => Route::resource('roles', RoleController::class)->only(['edit', 'update']));
+    Route::middleware('permission:'.PermissionEnum::RolesEdit->value)->group(function () {
+        Route::resource('roles', RoleController::class)->only(['edit', 'update']);
+        Route::post('/roles/{id}/permissions/sync', [RoleController::class, 'syncPermissions'])->name('roles.permissions.sync');
+    });
     Route::middleware('permission:'.PermissionEnum::RolesDelete->value)
         ->group(fn() => Route::resource('roles', RoleController::class)->only(['destroy']));
 

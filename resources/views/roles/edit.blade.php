@@ -85,7 +85,12 @@
 @push('scripts')
 <script>
 const roleId = document.getElementById('roleForm').dataset.id;
-const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+const headers = { 
+    'Content-Type': 'application/json', 
+    'Accept': 'application/json', 
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+};
 
 document.getElementById('selectAll').addEventListener('click', function() {
     const checks = document.querySelectorAll('.perm-check');
@@ -100,11 +105,11 @@ document.getElementById('roleForm').addEventListener('submit', async function(e)
     btn.disabled = true; btn.textContent = 'Saving…';
 
     const [nameRes] = await Promise.all([
-        fetch(`/api/v1/roles/${roleId}`, {
+        fetch(`/roles/${roleId}`, {
             method: 'PUT', headers,
             body: JSON.stringify({ name: this.name.value, guard_name: this.guard_name.value }),
         }),
-        fetch(`/api/v1/roles/${roleId}/permissions/sync`, {
+        fetch(`/roles/${roleId}/permissions/sync`, {
             method: 'POST', headers,
             body: JSON.stringify({ permissions: [...document.querySelectorAll('.perm-check:checked')].map(c => c.value) }),
         }),
@@ -121,8 +126,8 @@ document.getElementById('roleForm').addEventListener('submit', async function(e)
 @if(!in_array($role->name, \App\Enums\RoleEnum::protected()))
 document.getElementById('deleteBtn').addEventListener('click', async function() {
     if (!confirm('Delete role "{{ $role->name }}"? This cannot be undone.')) return;
-    const res = await fetch(`/api/v1/roles/${roleId}`, {
-        method: 'DELETE', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    const res = await fetch(`/roles/${roleId}`, {
+        method: 'DELETE', headers,
     });
     if (res.ok) window.location.href = '/roles';
 });

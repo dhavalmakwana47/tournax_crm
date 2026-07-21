@@ -23,7 +23,7 @@
 <div class="row justify-content-center">
     <div class="col-md-7 col-lg-5">
         <div class="card-dark p-4">
-            <form id="permForm" action="{{ url('/api/v1/permissions') }}">
+            <form id="permForm" action="{{ url('/permissions') }}">
                 <div class="mb-3">
                     <label class="form-label">Module</label>
                     <select id="moduleSelect" class="form-select">
@@ -83,7 +83,12 @@ document.getElementById('permForm').addEventListener('submit', async function(e)
     btn.disabled = true; btn.textContent = 'Creating…';
     const res = await fetch(this.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: { 
+            'Content-Type': 'application/json', 
+            'Accept': 'application/json', 
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
         body: JSON.stringify({ name }),
     });
     const json = await res.json();

@@ -70,9 +70,13 @@ $('#rolesTable').DataTable({
 
 function deleteRole(id) {
     if (!confirm('Delete this role?')) return;
-    fetch(`/api/v1/roles/${id}`, {
+    fetch(`/roles/${id}`, {
         method: 'DELETE',
-        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: { 
+            'Accept': 'application/json', 
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
     }).then(r => r.ok ? $('#rolesTable').DataTable().ajax.reload() : r.json().then(j => alert(j.message)));
 }
 </script>

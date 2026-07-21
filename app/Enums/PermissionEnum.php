@@ -48,6 +48,10 @@ enum PermissionEnum: string
     case SubscriptionsEdit   = 'subscriptions.edit';
     case SubscriptionsDelete = 'subscriptions.delete';
 
+    // Support Submissions
+    case SupportView   = 'support.view';
+    case SupportEdit   = 'support.edit';
+
     public static function values(): array
     {
         return array_column(self::cases(), 'value');

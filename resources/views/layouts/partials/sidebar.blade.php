@@ -44,7 +44,7 @@
         @endcan
         @endcanany
 
-        @canany(['users.view'])
+        @canany(['users.view', 'support.view'])
         <div class="nav-section">Management</div>
         @can('users.view')
         <a href="{{ url('/users') }}" class="{{ request()->is('users') ? 'active' : '' }}">
@@ -52,6 +52,11 @@
         </a>
         <a href="{{ url('/users/roles') }}" class="{{ request()->is('users/roles*') ? 'active' : '' }}">
             <i class="bi bi-person-badge"></i> User Roles
+        </a>
+        @endcan
+        @can('support.view')
+        <a href="{{ url('/support') }}" class="{{ request()->is('support*') ? 'active' : '' }}">
+            <i class="bi bi-headset"></i> Support Tickets
         </a>
         @endcan
         @endcanany

@@ -20,7 +20,7 @@
     </div>
 </div>
 
-<form id="roleForm" action="{{ url('/api/v1/roles') }}">
+<form id="roleForm" action="{{ url('/roles') }}">
 <div class="row g-3">
     <div class="col-lg-4">
         <div class="card-dark p-4">
@@ -88,7 +88,12 @@ document.getElementById('roleForm').addEventListener('submit', async function(e)
     btn.disabled = true; btn.textContent = 'Creating…';
     const res = await fetch(this.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: { 
+            'Content-Type': 'application/json', 
+            'Accept': 'application/json', 
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
         body: JSON.stringify({
             name: this.name.value,
             guard_name: this.guard_name.value,

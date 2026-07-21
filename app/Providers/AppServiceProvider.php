@@ -37,6 +37,8 @@ use App\Repositories\Contracts\MatchResultRepositoryInterface;
 use App\Repositories\Eloquent\MatchResultRepository;
 use App\Repositories\Contracts\LeaderboardRepositoryInterface;
 use App\Repositories\Eloquent\LeaderboardRepository;
+use App\Repositories\Contracts\ContactSubmissionRepositoryInterface;
+use App\Repositories\Eloquent\ContactSubmissionRepository;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -60,6 +62,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(MatchResultRepositoryInterface::class, MatchResultRepository::class);
         $this->app->bind(LeaderboardRepositoryInterface::class, LeaderboardRepository::class);
+        $this->app->bind(ContactSubmissionRepositoryInterface::class, ContactSubmissionRepository::class);
     }
 
     public function boot(): void {}
