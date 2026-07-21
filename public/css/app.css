@@ -530,9 +530,28 @@ div.dataTables_wrapper div.dataTables_paginate .paginate_button.disabled:hover {
     padding: .875rem 1.5rem;
     border-top: 1px solid var(--border);
     font-size: .72rem; color: var(--text-muted);
-    display: flex; align-items: center; gap: .5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 .tx-footer-sep { opacity: .4; }
+.tx-footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.tx-footer-socials a {
+    color: var(--text-muted);
+    font-size: .95rem;
+    transition: color .15s, transform .15s;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+.tx-footer-socials a:hover {
+    color: var(--accent);
+    transform: translateY(-1.5px);
+}
 
 /* ============================================================
    UTILITIES

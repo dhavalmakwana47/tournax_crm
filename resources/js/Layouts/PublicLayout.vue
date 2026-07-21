@@ -81,12 +81,18 @@
           <span class="text-slate-600">|</span>
           <p class="text-slate-500">© {{ new Date().getFullYear() }} TournaX. All rights reserved.</p>
         </div>
-        <div class="flex gap-6 text-slate-400">
+        <div class="flex flex-wrap gap-6 text-slate-400 justify-center">
           <Link href="/#features" class="hover:text-white transition-colors">Features</Link>
           <Link href="/#how-it-works" class="hover:text-white transition-colors">How It Works</Link>
           <Link href="/pricing" class="hover:text-white transition-colors">Pricing</Link>
           <Link href="/faq" class="hover:text-white transition-colors">FAQ</Link>
           <Link href="/privacy-policy" class="hover:text-white transition-colors">Privacy Policy</Link>
+        </div>
+        <div class="flex gap-4 text-slate-400 text-sm">
+          <a href="https://linkedin.com" target="_blank" class="hover:text-orange-500 transition-all hover:-translate-y-0.5" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="https://www.instagram.com/tournax_official" target="_blank" class="hover:text-orange-500 transition-all hover:-translate-y-0.5" title="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="https://youtube.com" target="_blank" class="hover:text-orange-500 transition-all hover:-translate-y-0.5" title="YouTube"><i class="bi bi-youtube"></i></a>
+          <a href="https://facebook.com" target="_blank" class="hover:text-orange-500 transition-all hover:-translate-y-0.5" title="Facebook"><i class="bi bi-facebook"></i></a>
         </div>
       </div>
     </footer>

@@ -88,11 +88,18 @@
 
     <!-- Public Gamers Footer -->
     <footer class="mt-auto bg-slate-900/20 border-t border-slate-900/60 py-6 text-center text-xs text-slate-600">
-      <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
         <span>© {{ new Date().getFullYear() }} TournaX. Dominate the bracket.</span>
-        <div class="flex gap-4">
+        <div class="flex flex-wrap justify-center items-center gap-4">
           <a href="#" class="hover:text-slate-400 transition-colors">Privacy Policy</a>
           <a href="#" class="hover:text-slate-400 transition-colors">Terms of Service</a>
+          <span class="text-slate-800 d-none d-sm-inline">|</span>
+          <div class="flex gap-3 text-sm">
+            <a href="https://linkedin.com" target="_blank" class="hover:text-cyan-400 transition-all hover:-translate-y-0.5" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+            <a href="https://instagram.com" target="_blank" class="hover:text-cyan-400 transition-all hover:-translate-y-0.5" title="Instagram"><i class="bi bi-instagram"></i></a>
+            <a href="https://youtube.com" target="_blank" class="hover:text-cyan-400 transition-all hover:-translate-y-0.5" title="YouTube"><i class="bi bi-youtube"></i></a>
+            <a href="https://facebook.com" target="_blank" class="hover:text-cyan-400 transition-all hover:-translate-y-0.5" title="Facebook"><i class="bi bi-facebook"></i></a>
+          </div>
         </div>
       </div>
     </footer>
