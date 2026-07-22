@@ -23,12 +23,20 @@ use App\Http\Controllers\Api\ResendEmailOtpController;
 use App\Http\Controllers\Api\ResetPasswordController;
 use App\Http\Controllers\Api\VerifyEmailOtpController;
 use App\Http\Controllers\Api\VerifyForgotPasswordOtpController;
+use App\Http\Controllers\Api\V1\WidgetController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
 
-    // Master Data
+    // Master Data & Widget Management System
     Route::apiResource('games', GameController::class);
+
+    // Widget CMS Endpoints
+    Route::get('/widgets/types', [WidgetController::class, 'indexTypes']);
+    Route::get('/widgets/categories', [WidgetController::class, 'indexCategories']);
+    Route::get('/widgets/templates', [WidgetController::class, 'indexTemplates']);
+    Route::get('/widgets/templates/{slug}', [WidgetController::class, 'showTemplate']);
+    Route::post('/widgets/sync-manifest', [WidgetController::class, 'syncManifest']);
 
     // Auth — protected
     Route::middleware('auth:sanctum')->group(function (): void {
