@@ -15,7 +15,6 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             SuperAdminSeeder::class,
             SubscriptionPlanSeeder::class,
-            WidgetSystemSeeder::class,
         ]);
     }
 }

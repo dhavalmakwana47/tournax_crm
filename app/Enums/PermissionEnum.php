@@ -52,13 +52,6 @@ enum PermissionEnum: string
     case SupportView   = 'support.view';
     case SupportEdit   = 'support.edit';
 
-    // Widgets (Design CMS)
-    case WidgetsView    = 'widgets.view';
-    case WidgetsCreate  = 'widgets.create';
-    case WidgetsEdit    = 'widgets.edit';
-    case WidgetsDelete  = 'widgets.delete';
-    case WidgetsPublish = 'widgets.publish';
-
     public static function values(): array
     {
         return array_column(self::cases(), 'value');

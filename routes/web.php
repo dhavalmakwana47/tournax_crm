@@ -12,7 +12,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Role;
 
-use App\Http\Controllers\WidgetAdminController;
 use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ContactController;
@@ -140,25 +139,4 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:'.PermissionEnum::SubscriptionsDelete->value)
         ->group(fn() => Route::resource('subscription-features', SubscriptionFeatureController::class)->only(['destroy']));
 
-    // Widget CMS (Design Management System)
-    Route::middleware('permission:'.PermissionEnum::WidgetsView->value)->group(function () {
-        Route::get('/admin/widgets', [WidgetAdminController::class, 'index'])->name('admin.widgets.index');
-        Route::get('/admin/widgets/datatable', [WidgetAdminController::class, 'datatable'])->name('admin.widgets.datatable');
-        Route::get('/admin/widgets/{id}', [WidgetAdminController::class, 'show'])->name('admin.widgets.show')->where('id', '[0-9]+');
-    });
-    Route::middleware('permission:'.PermissionEnum::WidgetsCreate->value)->group(function () {
-        Route::get('/admin/widgets/create', [WidgetAdminController::class, 'create'])->name('admin.widgets.create');
-        Route::post('/admin/widgets', [WidgetAdminController::class, 'store'])->name('admin.widgets.store');
-        Route::post('/admin/widgets/{id}/duplicate', [WidgetAdminController::class, 'duplicate'])->name('admin.widgets.duplicate');
-    });
-    Route::middleware('permission:'.PermissionEnum::WidgetsEdit->value)->group(function () {
-        Route::get('/admin/widgets/{id}/edit', [WidgetAdminController::class, 'edit'])->name('admin.widgets.edit');
-        Route::put('/admin/widgets/{id}', [WidgetAdminController::class, 'update'])->name('admin.widgets.update');
-        Route::post('/admin/widgets/{id}/publish', [WidgetAdminController::class, 'publish'])->name('admin.widgets.publish');
-        Route::delete('/admin/widgets/assets/{assetId}', [WidgetAdminController::class, 'deleteAsset'])->name('admin.widgets.assets.delete');
-    });
-    Route::middleware('permission:'.PermissionEnum::WidgetsDelete->value)->group(function () {
-        Route::delete('/admin/widgets/{id}', [WidgetAdminController::class, 'destroy'])->name('admin.widgets.destroy');
-        Route::post('/admin/widgets/bulk-action', [WidgetAdminController::class, 'bulkAction'])->name('admin.widgets.bulk-action');
-    });
 });

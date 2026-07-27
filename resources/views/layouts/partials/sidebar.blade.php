@@ -44,20 +44,6 @@
         @endcan
         @endcanany
 
-        @canany(['widgets.view'])
-        <div class="nav-section">Design CMS</div>
-        @can('widgets.view')
-        <a href="{{ route('admin.widgets.index') }}" class="{{ request()->is('admin/widgets') ? 'active' : '' }}">
-            <i class="bi bi-palette"></i> Widget List
-        </a>
-        @endcan
-        @can('widgets.create')
-        <a href="{{ route('admin.widgets.create') }}" class="{{ request()->is('admin/widgets/create') ? 'active' : '' }}">
-            <i class="bi bi-plus-square"></i> Create Widget
-        </a>
-        @endcan
-        @endcanany
-
         @canany(['users.view', 'support.view'])
         <div class="nav-section">Management</div>
         @can('users.view')
