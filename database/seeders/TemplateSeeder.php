@@ -12,11 +12,11 @@ class TemplateSeeder extends Seeder
 {
     public function run(): void
     {
-        // 12-Slot Free Fire MAX Crimson Graphic Template (1080 x 1350)
+        // 24-Slot Dark Sci-Fi Ember Inferno Graphic Template (1080 x 1350)
         $slotListJson = [
-            'id' => '12_slot_freefire_crimson_preset',
-            'name' => '12-Slot Free Fire MAX Crimson Graphic',
-            'description' => 'Official 12-Slot Free Fire MAX Crimson Tournament Graphic template.',
+            'id' => '24_slot_dark_inferno_preset',
+            'name' => '24-Slot Dark Sci-Fi Ember Inferno Graphic',
+            'description' => 'Official 24-Slot Dark Sci-Fi Ember Inferno Tournament Graphic template.',
             'category' => 'Slot List',
             'version' => 1,
             'createdAt' => now()->toIso8601String(),
@@ -25,21 +25,21 @@ class TemplateSeeder extends Seeder
                 'width' => 1080,
                 'height' => 1350,
                 'presetName' => 'Poster (4:5)',
-                'backgroundColorHex' => 4279374356, // Dark Charcoal (0xFF121214)
-                'backgroundImageUrl' => 'http://10.151.118.115:8000/api/v1/template_assets/slot_list_background/freefire_crimson_bg.png',
+                'backgroundColorHex' => 4278857239, // Dark Obsidian Black (0xFF0A0E17)
+                'backgroundImageUrl' => 'http://10.151.118.115:8000/api/v1/template_assets/slot_list_background/dark_inferno_bg.png',
                 'showGrid' => true,
                 'gridSize' => 20,
                 'snapToGrid' => true,
                 'snapToObjects' => true,
                 'showRulers' => true,
             ],
-            'layers' => $this->build12SlotLayers(),
+            'layers' => $this->build24SlotLayers(),
             'globalVariables' => $this->buildGlobalVariables(),
             'metadata' => [],
         ];
 
         Template::updateOrCreate(
-            ['name' => '12-Slot Free Fire MAX Crimson Graphic'],
+            ['name' => '24-Slot Dark Sci-Fi Ember Inferno Graphic'],
             [
                 'thumbnail' => null,
                 'width' => 1080,
@@ -50,7 +50,7 @@ class TemplateSeeder extends Seeder
         );
     }
 
-    private function build12SlotLayers(): array
+    private function build24SlotLayers(): array
     {
         $layers = [];
         $zIndex = 0;
@@ -102,14 +102,14 @@ class TemplateSeeder extends Seeder
             'type' => 0, // LayerType.text
             'text' => 'Organiser Name',
             'x' => 0,
-            'y' => 110,
+            'y' => 80,
             'width' => 1080,
             'height' => 40,
             'isLocked' => false,
             'isVisible' => true,
             'zIndex' => $zIndex++,
             'style' => [
-                'fontSize' => 28,
+                'fontSize' => 32,
                 'fontFamily' => 'Montserrat',
                 'fontWeightValue' => 800,
                 'textColorHex' => 4294967295, // White (0xFFFFFFFF)
@@ -117,37 +117,14 @@ class TemplateSeeder extends Seeder
             ],
         ];
 
-        // 4. PRESENTS Subtitle (Centered Light Grey)
-        $layers[] = [
-            'id' => (string) Str::uuid(),
-            'name' => 'PRESENTS Subtitle',
-            'type' => 0, // LayerType.text
-            'text' => 'PRESENTS',
-            'x' => 0,
-            'y' => 150,
-            'width' => 1080,
-            'height' => 25,
-            'isLocked' => false,
-            'isVisible' => true,
-            'zIndex' => $zIndex++,
-            'style' => [
-                'fontSize' => 14,
-                'fontFamily' => 'Montserrat',
-                'fontWeightValue' => 700,
-                'textColorHex' => 4291611852, // Light Grey (0xFFD0D0D0)
-                'textAlign' => 2, // Center
-                'letterSpacing' => 2.0,
-            ],
-        ];
-
-        // 5. Event Name Title (Bright Yellow)
+        // 4. Event Name Title (Fiery Orange)
         $layers[] = [
             'id' => (string) Str::uuid(),
             'name' => 'Event Name Title',
             'type' => 0, // LayerType.text
             'text' => 'Event Name',
             'x' => 0,
-            'y' => 180,
+            'y' => 130,
             'width' => 1080,
             'height' => 55,
             'isLocked' => false,
@@ -157,26 +134,26 @@ class TemplateSeeder extends Seeder
                 'fontSize' => 44,
                 'fontFamily' => 'Montserrat',
                 'fontWeightValue' => 900,
-                'textColorHex' => 4294954496, // Bright Yellow (0xFFFFCC00)
+                'textColorHex' => 4294929152, // Fiery Orange (0xFFFF6B00)
                 'textAlign' => 2, // Center
             ],
         ];
 
-        // 6. SCRIMS Title (Large White Stencil)
+        // 5. SCRIMS Title (Large White Sci-Fi Stencil)
         $layers[] = [
             'id' => (string) Str::uuid(),
             'name' => 'SCRIMS Title',
             'type' => 0, // LayerType.text
             'text' => 'SCRIMS',
             'x' => 0,
-            'y' => 235,
+            'y' => 185,
             'width' => 1080,
             'height' => 80,
             'isLocked' => false,
             'isVisible' => true,
             'zIndex' => $zIndex++,
             'style' => [
-                'fontSize' => 76,
+                'fontSize' => 84,
                 'fontFamily' => 'Cinzel',
                 'fontWeightValue' => 900,
                 'textColorHex' => 4294967295, // White (0xFFFFFFFF)
@@ -184,33 +161,35 @@ class TemplateSeeder extends Seeder
             ],
         ];
 
-        // 7. SLOT LIST Yellow Pill Ribbon Shape
+        // 6. SLOT LIST Sunset Orange Gradient Ribbon Shape
         $layers[] = [
             'id' => (string) Str::uuid(),
             'name' => 'SLOT LIST Ribbon Shape',
             'type' => 3, // LayerType.shape
             'shapeType' => 2, // Rounded Rectangle
             'x' => 390,
-            'y' => 340,
+            'y' => 280,
             'width' => 300,
             'height' => 44,
             'isLocked' => false,
             'isVisible' => true,
             'zIndex' => $zIndex++,
             'style' => [
-                'fillColorHex' => 4294954496, // Bright Yellow (0xFFFFCC00)
+                'fillColorHex' => 4294954496, // Fallback Yellow (0xFFFFCC00)
+                'isGradientFill' => true,
+                'gradientColorsHex' => [4294954496, 4294919936], // Yellow to Orange (0xFFFFCC00 -> 0xFFFF4500)
                 'borderRadius' => 6,
             ],
         ];
 
-        // 8. SLOT LIST Ribbon Text (Black)
+        // 7. SLOT LIST Ribbon Text (Dark Charcoal)
         $layers[] = [
             'id' => (string) Str::uuid(),
             'name' => 'SLOT LIST Ribbon Text',
             'type' => 0, // LayerType.text
             'text' => 'SLOT LIST',
             'x' => 390,
-            'y' => 350,
+            'y' => 290,
             'width' => 300,
             'height' => 30,
             'isLocked' => false,
@@ -220,172 +199,138 @@ class TemplateSeeder extends Seeder
                 'fontSize' => 18,
                 'fontFamily' => 'Montserrat',
                 'fontWeightValue' => 900,
-                'textColorHex' => 4278190080, // Black (0xFF000000)
+                'textColorHex' => 4279374356, // Dark Charcoal (0xFF121214)
                 'textAlign' => 2, // Center
                 'letterSpacing' => 1.5,
             ],
         ];
 
-        // 9. Main Dark Slot Container Frame
+        // 8. Vertical Watermarks (Left & Right Rotated)
         $layers[] = [
             'id' => (string) Str::uuid(),
-            'name' => 'Main Slot Container Frame',
-            'type' => 3, // LayerType.shape
-            'shapeType' => 2,
-            'x' => 100,
-            'y' => 400,
-            'width' => 880,
-            'height' => 415,
-            'isLocked' => true,
-            'isVisible' => true,
-            'zIndex' => $zIndex++,
-            'style' => [
-                'fillColorHex' => 4279374356, // Dark Charcoal (0xFF121214)
-                'borderColorHex' => 4294954496, // Yellow Border (0xFFFFCC00)
-                'borderWidth' => 2.0,
-                'borderRadius' => 12,
-            ],
-        ];
-
-        // 10. Table Column Headers
-        $layers[] = [
-            'id' => (string) Str::uuid(),
-            'name' => 'Header Left TEAM NAME',
+            'name' => 'Left Vertical Watermark',
             'type' => 0,
-            'text' => 'TEAM NAME',
-            'x' => 140,
-            'y' => 415,
-            'width' => 200,
-            'height' => 25,
+            'text' => 'B A T T L E   B E G I N S',
+            'x' => 40,
+            'y' => 550,
+            'width' => 300,
+            'height' => 40,
+            'rotation' => 270.0,
             'isLocked' => false,
             'isVisible' => true,
             'zIndex' => $zIndex++,
             'style' => [
                 'fontSize' => 16,
                 'fontFamily' => 'Montserrat',
-                'fontWeightValue' => 900,
-                'textColorHex' => 4294967295, // White
-                'textAlign' => 0, // Left
+                'fontWeightValue' => 800,
+                'textColorHex' => 4288716960, // Metallic Grey (0xFFA0A0A0)
+                'textAlign' => 2,
             ],
         ];
 
         $layers[] = [
             'id' => (string) Str::uuid(),
-            'name' => 'Header Left SLOT',
+            'name' => 'Right Vertical Watermark',
             'type' => 0,
-            'text' => 'SLOT',
-            'x' => 450,
-            'y' => 415,
-            'width' => 55,
-            'height' => 25,
+            'text' => 'B A T T L E   B E G I N S',
+            'x' => 740,
+            'y' => 550,
+            'width' => 300,
+            'height' => 40,
+            'rotation' => 90.0,
             'isLocked' => false,
             'isVisible' => true,
             'zIndex' => $zIndex++,
             'style' => [
                 'fontSize' => 16,
                 'fontFamily' => 'Montserrat',
-                'fontWeightValue' => 900,
-                'textColorHex' => 4294967295, // White
-                'textAlign' => 2, // Center
+                'fontWeightValue' => 800,
+                'textColorHex' => 4288716960, // Metallic Grey (0xFFA0A0A0)
+                'textAlign' => 2,
             ],
         ];
 
-        $layers[] = [
-            'id' => (string) Str::uuid(),
-            'name' => 'Header Right SLOT',
-            'type' => 0,
-            'text' => 'SLOT',
-            'x' => 535,
-            'y' => 415,
-            'width' => 55,
-            'height' => 25,
-            'isLocked' => false,
-            'isVisible' => true,
-            'zIndex' => $zIndex++,
-            'style' => [
-                'fontSize' => 16,
-                'fontFamily' => 'Montserrat',
-                'fontWeightValue' => 900,
-                'textColorHex' => 4294967295, // White
-                'textAlign' => 2, // Center
-            ],
-        ];
+        // 9. 24 Glassmorphic Slot Rows (12 Rows x 2 Columns)
+        for ($row = 0; $row < 12; $row++) {
+            $rowY = 345.0 + ($row * 46.0);
 
-        $layers[] = [
-            'id' => (string) Str::uuid(),
-            'name' => 'Header Right TEAM NAME',
-            'type' => 0,
-            'text' => 'TEAM NAME',
-            'x' => 600,
-            'y' => 415,
-            'width' => 200,
-            'height' => 25,
-            'isLocked' => false,
-            'isVisible' => true,
-            'zIndex' => $zIndex++,
-            'style' => [
-                'fontSize' => 16,
-                'fontFamily' => 'Montserrat',
-                'fontWeightValue' => 900,
-                'textColorHex' => 4294967295, // White
-                'textAlign' => 0, // Left
-            ],
-        ];
-
-        // 11. 12 Slot Rows (6 Rows x 2 Columns)
-        for ($row = 0; $row < 6; $row++) {
-            $rowY = 445.0 + ($row * 56.0);
+            // Full Row Metallic Glassmorphic Container
+            $layers[] = [
+                'id' => (string) Str::uuid(),
+                'name' => "Glass Row #" . sprintf('%02d', $row + 1),
+                'type' => 3, // LayerType.shape
+                'shapeType' => 2,
+                'x' => 140,
+                'y' => $rowY,
+                'width' => 800,
+                'height' => 42,
+                'isLocked' => false,
+                'isVisible' => true,
+                'zIndex' => $zIndex++,
+                'style' => [
+                    'fillColorHex' => 856855060, // 0x33121214 (Dark Translucent)
+                    'borderColorHex' => 4294937600, // Gold/Orange (0xFFFF8C00)
+                    'borderWidth' => 1.0,
+                    'borderRadius' => 6,
+                ],
+            ];
 
             // --- Left Column Slot ---
             $leftNum = $row + 1;
             $leftNumStr = sprintf('%02d', $leftNum);
 
-            // Left Team Card (White Card)
+            // Left Slot Number Text
             $layers[] = [
                 'id' => (string) Str::uuid(),
-                'name' => "Left Card #{$leftNumStr}",
-                'type' => 3,
-                'shapeType' => 2,
-                'x' => 140,
-                'y' => $rowY,
-                'width' => 300,
-                'height' => 46,
+                'name' => "Left Slot Text #{$leftNumStr}",
+                'type' => 0,
+                'text' => $leftNumStr,
+                'x' => 155,
+                'y' => $rowY + 9,
+                'width' => 40,
+                'height' => 28,
                 'isLocked' => false,
                 'isVisible' => true,
                 'zIndex' => $zIndex++,
                 'style' => [
-                    'fillColorHex' => 4294967295, // White (0xFFFFFFFF)
-                    'borderRadius' => 4,
+                    'fontSize' => 20,
+                    'fontFamily' => 'Montserrat',
+                    'fontWeightValue' => 900,
+                    'textColorHex' => 4294967295, // White
+                    'textAlign' => 2, // Center
                 ],
             ];
 
-            // Left Team Yellow Strip Accent
+            // Left Vertical Divider Line |
             $layers[] = [
                 'id' => (string) Str::uuid(),
-                'name' => "Left Accent #{$leftNumStr}",
-                'type' => 3,
-                'shapeType' => 2,
-                'x' => 140,
-                'y' => $rowY,
-                'width' => 35,
-                'height' => 46,
+                'name' => "Left Divider #{$leftNumStr}",
+                'type' => 0,
+                'text' => '|',
+                'x' => 205,
+                'y' => $rowY + 9,
+                'width' => 10,
+                'height' => 28,
                 'isLocked' => false,
                 'isVisible' => true,
                 'zIndex' => $zIndex++,
                 'style' => [
-                    'fillColorHex' => 4294954496, // Yellow (0xFFFFCC00)
-                    'borderRadius' => 4,
+                    'fontSize' => 18,
+                    'fontFamily' => 'Montserrat',
+                    'fontWeightValue' => 700,
+                    'textColorHex' => 4294937600, // Orange (0xFFFF8C00)
+                    'textAlign' => 2,
                 ],
             ];
 
-            // Left Team Name Text (Dark Charcoal Left Aligned)
+            // Left Team Name Text
             $layers[] = [
                 'id' => (string) Str::uuid(),
                 'name' => "Left Team Name #{$leftNumStr}",
                 'type' => 0,
                 'text' => "Team {$leftNumStr}",
-                'x' => 185,
-                'y' => $rowY + 12,
+                'x' => 225,
+                'y' => $rowY + 9,
                 'width' => 250,
                 'height' => 28,
                 'isLocked' => false,
@@ -396,144 +341,46 @@ class TemplateSeeder extends Seeder
                     'fontSize' => 20,
                     'fontFamily' => 'Montserrat',
                     'fontWeightValue' => 800,
-                    'textColorHex' => 4279374356, // Dark Charcoal (0xFF121214)
+                    'textColorHex' => 4294967295, // White
                     'textAlign' => 0, // Left
                 ],
             ];
 
-            // Left Slot Badge Box (Crimson Red Box)
+            // --- Center Divider Star ✶ ---
             $layers[] = [
                 'id' => (string) Str::uuid(),
-                'name' => "Left Slot Box #{$leftNumStr}",
-                'type' => 3,
-                'shapeType' => 2,
-                'x' => 450,
-                'y' => $rowY,
-                'width' => 55,
-                'height' => 46,
-                'isLocked' => false,
-                'isVisible' => true,
-                'zIndex' => $zIndex++,
-                'style' => [
-                    'fillColorHex' => 4288258048, // Crimson Red (0xFF990000)
-                    'borderRadius' => 4,
-                ],
-            ];
-
-            // Left Slot Badge Text (White)
-            $layers[] = [
-                'id' => (string) Str::uuid(),
-                'name' => "Left Slot Text #{$leftNumStr}",
+                'name' => "Center Star #{$leftNumStr}",
                 'type' => 0,
-                'text' => $leftNumStr,
-                'x' => 450,
-                'y' => $rowY + 12,
-                'width' => 55,
+                'text' => '✶',
+                'x' => 530,
+                'y' => $rowY + 9,
+                'width' => 20,
                 'height' => 28,
                 'isLocked' => false,
                 'isVisible' => true,
                 'zIndex' => $zIndex++,
                 'style' => [
-                    'fontSize' => 20,
+                    'fontSize' => 18,
                     'fontFamily' => 'Montserrat',
                     'fontWeightValue' => 900,
-                    'textColorHex' => 4294967295, // White (0xFFFFFFFF)
+                    'textColorHex' => 4294937600, // Orange (0xFFFF8C00)
                     'textAlign' => 2, // Center
                 ],
             ];
 
             // --- Right Column Slot ---
-            $rightNum = $row + 7;
-            $rightNumStr = sprintf('%02d', $rightNum);
+            $rightNum = $row + 13;
+            $rightNumStr = (string) $rightNum;
 
-            // Right Slot Badge Box (Crimson Red Box)
-            $layers[] = [
-                'id' => (string) Str::uuid(),
-                'name' => "Right Slot Box #{$rightNumStr}",
-                'type' => 3,
-                'shapeType' => 2,
-                'x' => 535,
-                'y' => $rowY,
-                'width' => 55,
-                'height' => 46,
-                'isLocked' => false,
-                'isVisible' => true,
-                'zIndex' => $zIndex++,
-                'style' => [
-                    'fillColorHex' => 4288258048, // Crimson Red (0xFF990000)
-                    'borderRadius' => 4,
-                ],
-            ];
-
-            // Right Slot Badge Text (White)
-            $layers[] = [
-                'id' => (string) Str::uuid(),
-                'name' => "Right Slot Text #{$rightNumStr}",
-                'type' => 0,
-                'text' => $rightNumStr,
-                'x' => 535,
-                'y' => $rowY + 12,
-                'width' => 55,
-                'height' => 28,
-                'isLocked' => false,
-                'isVisible' => true,
-                'zIndex' => $zIndex++,
-                'style' => [
-                    'fontSize' => 20,
-                    'fontFamily' => 'Montserrat',
-                    'fontWeightValue' => 900,
-                    'textColorHex' => 4294967295, // White (0xFFFFFFFF)
-                    'textAlign' => 2, // Center
-                ],
-            ];
-
-            // Right Team Card (White Card)
-            $layers[] = [
-                'id' => (string) Str::uuid(),
-                'name' => "Right Card #{$rightNumStr}",
-                'type' => 3,
-                'shapeType' => 2,
-                'x' => 600,
-                'y' => $rowY,
-                'width' => 300,
-                'height' => 46,
-                'isLocked' => false,
-                'isVisible' => true,
-                'zIndex' => $zIndex++,
-                'style' => [
-                    'fillColorHex' => 4294967295, // White (0xFFFFFFFF)
-                    'borderRadius' => 4,
-                ],
-            ];
-
-            // Right Team Yellow Strip Accent
-            $layers[] = [
-                'id' => (string) Str::uuid(),
-                'name' => "Right Accent #{$rightNumStr}",
-                'type' => 3,
-                'shapeType' => 2,
-                'x' => 865,
-                'y' => $rowY,
-                'width' => 35,
-                'height' => 46,
-                'isLocked' => false,
-                'isVisible' => true,
-                'zIndex' => $zIndex++,
-                'style' => [
-                    'fillColorHex' => 4294954496, // Yellow (0xFFFFCC00)
-                    'borderRadius' => 4,
-                ],
-            ];
-
-            // Right Team Name Text (Dark Charcoal Left Aligned)
+            // Right Team Name Text
             $layers[] = [
                 'id' => (string) Str::uuid(),
                 'name' => "Right Team Name #{$rightNumStr}",
                 'type' => 0,
                 'text' => "Team {$rightNumStr}",
                 'x' => 615,
-                'y' => $rowY + 12,
-                'width' => 240,
+                'y' => $rowY + 9,
+                'width' => 220,
                 'height' => 28,
                 'isLocked' => false,
                 'isVisible' => true,
@@ -543,83 +390,128 @@ class TemplateSeeder extends Seeder
                     'fontSize' => 20,
                     'fontFamily' => 'Montserrat',
                     'fontWeightValue' => 800,
-                    'textColorHex' => 4279374356, // Dark Charcoal (0xFF121214)
-                    'textAlign' => 0, // Left
+                    'textColorHex' => 4294967295, // White
+                    'textAlign' => 1, // Right
+                ],
+            ];
+
+            // Right Vertical Divider Line |
+            $layers[] = [
+                'id' => (string) Str::uuid(),
+                'name' => "Right Divider #{$rightNumStr}",
+                'type' => 0,
+                'text' => '|',
+                'x' => 845,
+                'y' => $rowY + 9,
+                'width' => 10,
+                'height' => 28,
+                'isLocked' => false,
+                'isVisible' => true,
+                'zIndex' => $zIndex++,
+                'style' => [
+                    'fontSize' => 18,
+                    'fontFamily' => 'Montserrat',
+                    'fontWeightValue' => 700,
+                    'textColorHex' => 4294937600, // Orange (0xFFFF8C00)
+                    'textAlign' => 2,
+                ],
+            ];
+
+            // Right Slot Number Text
+            $layers[] = [
+                'id' => (string) Str::uuid(),
+                'name' => "Right Slot Text #{$rightNumStr}",
+                'type' => 0,
+                'text' => $rightNumStr,
+                'x' => 865,
+                'y' => $rowY + 9,
+                'width' => 40,
+                'height' => 28,
+                'isLocked' => false,
+                'isVisible' => true,
+                'zIndex' => $zIndex++,
+                'style' => [
+                    'fontSize' => 20,
+                    'fontFamily' => 'Montserrat',
+                    'fontWeightValue' => 900,
+                    'textColorHex' => 4294967295, // White
+                    'textAlign' => 2, // Center
                 ],
             ];
         }
 
-        // 12. Slogan Banner Text
+        // 10. Footer Watermarks & Publisher Logos
         $layers[] = [
             'id' => (string) Str::uuid(),
-            'name' => 'Slogan Banner',
+            'name' => 'Footer Publisher Logos',
             'type' => 0,
-            'text' => '"MARCH TOWARD VICTORY."',
-            'x' => 0,
-            'y' => 840,
-            'width' => 1080,
+            'text' => "BATTLEGROUNDS MOBILE INDIA   KRAFTON",
+            'x' => 80,
+            'y' => 1250,
+            'width' => 320,
             'height' => 40,
             'isLocked' => false,
             'isVisible' => true,
             'zIndex' => $zIndex++,
             'style' => [
-                'fontSize' => 22,
+                'fontSize' => 15,
                 'fontFamily' => 'Montserrat',
                 'fontWeightValue' => 900,
                 'textColorHex' => 4294967295, // White
-                'textAlign' => 2, // Center
-                'letterSpacing' => 4.0,
+                'textAlign' => 0, // Left
             ],
         ];
 
-        // 13. Yellow Footer Banner Shape
         $layers[] = [
             'id' => (string) Str::uuid(),
-            'name' => 'Yellow Footer Shape',
-            'type' => 3,
-            'shapeType' => 0,
-            'x' => 0,
-            'y' => 1240,
-            'width' => 1080,
-            'height' => 110,
-            'isLocked' => true,
-            'isVisible' => true,
-            'zIndex' => $zIndex++,
-            'style' => [
-                'fillColorHex' => 4294954496, // Yellow (0xFFFFCC00)
-            ],
-        ];
-
-        // 14. Footer Logos & Watermarks
-        $layers[] = [
-            'id' => (string) Str::uuid(),
-            'name' => 'FREE FIRE MAX Logo',
+            'name' => 'FOLLOW US Title',
             'type' => 0,
-            'text' => "FREE FIRE\nMAX",
-            'x' => 60,
-            'y' => 1265,
-            'width' => 300,
-            'height' => 45,
+            'text' => "FOLLOW US ON\nSOCIAL MEDIA",
+            'x' => 440,
+            'y' => 1250,
+            'width' => 240,
+            'height' => 40,
             'isLocked' => false,
             'isVisible' => true,
             'zIndex' => $zIndex++,
             'style' => [
-                'fontSize' => 22,
+                'fontSize' => 14,
                 'fontFamily' => 'Montserrat',
                 'fontWeightValue' => 900,
-                'textColorHex' => 4278190080, // Black
-                'textAlign' => 0, // Left
+                'textColorHex' => 4294929152, // Fiery Orange (0xFFFF6B00)
+                'textAlign' => 2, // Center
             ],
         ];
 
         $layers[] = [
             'id' => (string) Str::uuid(),
-            'name' => 'Instagram Watermark',
+            'name' => 'Footer Divider Line',
             'type' => 0,
-            'text' => "Instagram\nhuw",
-            'x' => 500,
-            'y' => 1265,
-            'width' => 200,
+            'text' => '|',
+            'x' => 685,
+            'y' => 1250,
+            'width' => 10,
+            'height' => 40,
+            'isLocked' => false,
+            'isVisible' => true,
+            'zIndex' => $zIndex++,
+            'style' => [
+                'fontSize' => 24,
+                'fontFamily' => 'Montserrat',
+                'fontWeightValue' => 700,
+                'textColorHex' => 4294967295, // White
+                'textAlign' => 2,
+            ],
+        ];
+
+        $layers[] = [
+            'id' => (string) Str::uuid(),
+            'name' => 'Footer Social Handles',
+            'type' => 0,
+            'text' => "huw\nhje",
+            'x' => 705,
+            'y' => 1250,
+            'width' => 180,
             'height' => 40,
             'isLocked' => false,
             'isVisible' => true,
@@ -628,28 +520,7 @@ class TemplateSeeder extends Seeder
                 'fontSize' => 15,
                 'fontFamily' => 'Montserrat',
                 'fontWeightValue' => 800,
-                'textColorHex' => 4278190080, // Black
-                'textAlign' => 0, // Left
-            ],
-        ];
-
-        $layers[] = [
-            'id' => (string) Str::uuid(),
-            'name' => 'Youtube Watermark',
-            'type' => 0,
-            'text' => "Youtube\nhje",
-            'x' => 780,
-            'y' => 1265,
-            'width' => 200,
-            'height' => 40,
-            'isLocked' => false,
-            'isVisible' => true,
-            'zIndex' => $zIndex++,
-            'style' => [
-                'fontSize' => 15,
-                'fontFamily' => 'Montserrat',
-                'fontWeightValue' => 800,
-                'textColorHex' => 4278190080, // Black
+                'textColorHex' => 4294967295, // White
                 'textAlign' => 0, // Left
             ],
         ];
@@ -660,7 +531,7 @@ class TemplateSeeder extends Seeder
     private function buildGlobalVariables(): array
     {
         $vars = [];
-        for ($i = 1; $i <= 12; $i++) {
+        for ($i = 1; $i <= 24; $i++) {
             $numStr = sprintf('%02d', $i);
             $vars["{{team_name_{$i}}}"] = "Team {$numStr}";
         }
