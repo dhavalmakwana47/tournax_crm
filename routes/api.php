@@ -23,9 +23,39 @@ use App\Http\Controllers\Api\ResendEmailOtpController;
 use App\Http\Controllers\Api\ResetPasswordController;
 use App\Http\Controllers\Api\VerifyEmailOtpController;
 use App\Http\Controllers\Api\VerifyForgotPasswordOtpController;
+use App\Http\Controllers\Api\TemplateController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
+
+    // Asset Proxy with CORS Headers for Template & Graphic Images
+    Route::get('/template_assets/{path}', function (string $path) {
+        $filePath = public_path("template_assets/{$path}");
+        if (! file_exists($filePath)) {
+            $filePath = public_path("template_assets/" . urldecode($path));
+        }
+        if (! file_exists($filePath)) {
+            abort(404);
+        }
+        $mimeType = mime_content_type($filePath) ?: 'image/png';
+        return response()->file($filePath, [
+            'Content-Type' => $mimeType,
+            'Access-Control-Allow-Origin' => '*',
+            'Access-Control-Allow-Methods' => 'GET, OPTIONS',
+            'Access-Control-Allow-Headers' => '*',
+        ]);
+    })->where('path', '.*');
+
+    // Template Management — Protected by API Key ONLY
+    Route::middleware('api_key')->group(function (): void {
+        Route::get('/templates', [TemplateController::class, 'index']);
+        Route::get('/templates/{id}', [TemplateController::class, 'show']);
+        Route::post('/templates', [TemplateController::class, 'store']);
+        Route::put('/templates/{id}', [TemplateController::class, 'update']);
+        Route::delete('/templates/{id}', [TemplateController::class, 'destroy']);
+        Route::post('/templates/{id}/duplicate', [TemplateController::class, 'duplicate']);
+        Route::patch('/templates/{id}/rename', [TemplateController::class, 'rename']);
+    });
 
     // Master Data
     Route::apiResource('games', GameController::class);

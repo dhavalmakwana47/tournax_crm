@@ -17,6 +17,21 @@ use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\SupportController;
 
+// Public asset route with CORS headers for Flutter Web/Mobile
+Route::get('/template_assets/{path}', function (string $path) {
+    $filePath = public_path("template_assets/{$path}");
+    if (! file_exists($filePath)) {
+        abort(404);
+    }
+    $mimeType = mime_content_type($filePath) ?: 'image/png';
+    return response()->file($filePath, [
+        'Content-Type' => $mimeType,
+        'Access-Control-Allow-Origin' => '*',
+        'Access-Control-Allow-Methods' => 'GET, OPTIONS',
+        'Access-Control-Allow-Headers' => '*',
+    ]);
+})->where('path', '.*');
+
 // Auth (guest only)
 Route::middleware('guest')->group(function () {
     Route::get('/login',     [AuthController::class, 'loginForm'])->name('login');
