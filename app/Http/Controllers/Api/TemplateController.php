@@ -22,13 +22,18 @@ class TemplateController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $perPage = (int) $request->query('per_page', 20);
-        $search  = $request->query('search');
+        $perPage      = (int) $request->query('per_page', 10);
+        $search       = $request->query('search');
+        $categoryType = $request->query('category_type', 'slot_list');
 
         $query = Template::query()->orderBy('updated_at', 'desc');
 
         if (! empty($search)) {
             $query->where('name', 'like', '%' . $search . '%');
+        }
+
+        if (! empty($categoryType) && $categoryType !== 'all') {
+            $query->where('category_type', $categoryType);
         }
 
         $paginator = $query->paginate($perPage);
@@ -68,14 +73,16 @@ class TemplateController extends Controller
         $width = $validated['width'] ?? ($jsonData['canvasSpec']['width'] ?? 1080);
         $height = $validated['height'] ?? ($jsonData['canvasSpec']['height'] ?? 1920);
         $layersCount = $validated['layers_count'] ?? (isset($jsonData['layers']) ? count($jsonData['layers']) : 0);
+        $categoryType = $validated['category_type'] ?? ($jsonData['category_type'] ?? ($jsonData['categoryType'] ?? 'slot_list'));
 
         $template = Template::create([
-            'name'         => $validated['name'],
-            'thumbnail'    => $validated['thumbnail'] ?? null,
-            'width'        => (int) $width,
-            'height'       => (int) $height,
-            'layers_count' => (int) $layersCount,
-            'json_data'    => $jsonData,
+            'name'          => $validated['name'],
+            'category_type' => $categoryType,
+            'thumbnail'     => $validated['thumbnail'] ?? null,
+            'width'         => (int) $width,
+            'height'        => (int) $height,
+            'layers_count'  => (int) $layersCount,
+            'json_data'     => $jsonData,
         ]);
 
         return response()->json([
@@ -144,6 +151,9 @@ class TemplateController extends Controller
             }
             if (! isset($validated['layers_count']) && isset($jsonData['layers'])) {
                 $validated['layers_count'] = count($jsonData['layers']);
+            }
+            if (! isset($validated['category_type']) && (isset($jsonData['category_type']) || isset($jsonData['categoryType']))) {
+                $validated['category_type'] = $jsonData['category_type'] ?? $jsonData['categoryType'];
             }
         }
 

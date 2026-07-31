@@ -27,15 +27,16 @@ class TemplateResource extends JsonResource
         }
 
         return [
-            'id'           => (string) $this->id,
-            'name'         => $this->name,
-            'thumbnail'    => $thumbnailUrl,
-            'width'        => (int) $this->width,
-            'height'       => (int) $this->height,
-            'layers_count' => (int) $this->layers_count,
-            'json_data'    => is_string($this->json_data) ? json_decode($this->json_data, true) : $this->json_data,
-            'created_at'   => $this->created_at?->toIso8601String(),
-            'updated_at'   => $this->updated_at?->toIso8601String(),
+            'id'            => (string) $this->id,
+            'name'          => $this->name,
+            'category_type' => $this->category_type?->value ?? (is_string($this->category_type) ? $this->category_type : 'slot_list'),
+            'thumbnail'     => $thumbnailUrl,
+            'width'         => (int) $this->width,
+            'height'        => (int) $this->height,
+            'layers_count'  => (int) $this->layers_count,
+            'json_data'     => is_string($this->json_data) ? json_decode($this->json_data, true) : $this->json_data,
+            'created_at'    => $this->created_at?->toIso8601String(),
+            'updated_at'    => $this->updated_at?->toIso8601String(),
         ];
     }
 }

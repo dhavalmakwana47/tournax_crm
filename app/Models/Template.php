@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\TemplateCategoryTypeEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -13,6 +14,7 @@ class Template extends Model
 
     protected $fillable = [
         'name',
+        'category_type',
         'thumbnail',
         'width',
         'height',
@@ -21,6 +23,7 @@ class Template extends Model
     ];
 
     protected $casts = [
+        'category_type' => TemplateCategoryTypeEnum::class,
         'width' => 'integer',
         'height' => 'integer',
         'layers_count' => 'integer',

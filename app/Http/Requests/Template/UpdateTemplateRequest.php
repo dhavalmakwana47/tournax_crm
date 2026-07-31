@@ -16,12 +16,13 @@ class UpdateTemplateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'         => ['sometimes', 'required', 'string', 'max:255'],
-            'width'        => ['sometimes', 'nullable', 'integer', 'min:1'],
-            'height'       => ['sometimes', 'nullable', 'integer', 'min:1'],
-            'layers_count' => ['sometimes', 'nullable', 'integer', 'min:0'],
-            'json_data'    => ['sometimes', 'required'],
-            'thumbnail'    => ['sometimes', 'nullable'],
+            'name'          => ['sometimes', 'required', 'string', 'max:255'],
+            'category_type' => ['sometimes', 'nullable', 'string', 'in:slot_list,leaderboard'],
+            'width'         => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'height'        => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'layers_count'  => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'json_data'     => ['sometimes', 'required'],
+            'thumbnail'     => ['sometimes', 'nullable'],
         ];
     }
 }
