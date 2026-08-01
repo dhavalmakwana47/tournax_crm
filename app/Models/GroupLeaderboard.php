@@ -11,7 +11,7 @@ class GroupLeaderboard extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['group_id', 'team_id', 'matches', 'wins', 'kills', 'points', 'rank'];
+    protected $fillable = ['group_id', 'team_id', 'matches', 'wins', 'kills', 'placement_points', 'points', 'rank'];
 
     public function group(): BelongsTo
     {

@@ -13,6 +13,7 @@ use App\Http\Requests\Tournament\GetMatchLeaderboardRequest;
 use App\Http\Resources\Tournament\LeaderboardResource;
 use App\Services\LeaderboardService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class LeaderboardController extends Controller
 {
@@ -29,6 +30,7 @@ class LeaderboardController extends Controller
     public function group(GetGroupLeaderboardRequest $request): JsonResponse
     {
         $standings = $this->service->getGroupStandings((int) $request->validated('group_id'));
+        Log::info('Group Standings', ['standings' => $standings]);
 
         return response()->json([
             'success' => true,

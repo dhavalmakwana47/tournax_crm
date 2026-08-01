@@ -9,11 +9,16 @@
             <i class="bi bi-speedometer2"></i> Dashboard
         </a>
 
-        @canany(['tournaments.view'])
+        @canany(['tournaments.view', 'templates.view'])
         <div class="nav-section">Master Data</div>
         @can('tournaments.view')
         <a href="{{ url('/games') }}" class="{{ request()->is('games*') ? 'active' : '' }}">
             <i class="bi bi-controller"></i> Games
+        </a>
+        @endcan
+        @can('templates.view')
+        <a href="{{ url('/templates') }}" class="{{ request()->is('templates*') ? 'active' : '' }}">
+            <i class="bi bi-layout-text-window"></i> Templates
         </a>
         @endcan
         @endcanany

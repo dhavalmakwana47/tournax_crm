@@ -11,7 +11,7 @@ class RoundLeaderboard extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['round_id', 'team_id', 'matches', 'wins', 'kills', 'points', 'rank'];
+    protected $fillable = ['round_id', 'team_id', 'matches', 'wins', 'kills', 'placement_points', 'points', 'rank'];
 
     public function round(): BelongsTo
     {

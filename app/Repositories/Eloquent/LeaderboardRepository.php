@@ -23,6 +23,7 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
                 DB::raw('COUNT(match_results.match_id) as matches'),
                 DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
                 DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.placement_points) as placement_points'),
                 DB::raw('SUM(match_results.total_points) as points')
             )
             ->where('matches.group_id', $groupId)
@@ -35,13 +36,14 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
             GroupLeaderboard::where('group_id', $groupId)->delete();
             foreach ($sorted as $index => $row) {
                 GroupLeaderboard::create([
-                    'group_id' => $groupId,
-                    'team_id'  => $row->team_id,
-                    'matches'  => (int) $row->matches,
-                    'wins'     => (int) $row->wins,
-                    'kills'    => (int) $row->kills,
-                    'points'   => (int) $row->points,
-                    'rank'     => $index + 1,
+                    'group_id'         => $groupId,
+                    'team_id'          => $row->team_id,
+                    'matches'          => (int) $row->matches,
+                    'wins'             => (int) $row->wins,
+                    'kills'            => (int) $row->kills,
+                    'placement_points' => (int) $row->placement_points,
+                    'points'           => (int) $row->points,
+                    'rank'             => $index + 1,
                 ]);
             }
         });
@@ -57,6 +59,7 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
                 DB::raw('COUNT(match_results.match_id) as matches'),
                 DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
                 DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.placement_points) as placement_points'),
                 DB::raw('SUM(match_results.total_points) as points')
             )
             ->where('groups.round_id', $roundId)
@@ -69,13 +72,14 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
             RoundLeaderboard::where('round_id', $roundId)->delete();
             foreach ($sorted as $index => $row) {
                 RoundLeaderboard::create([
-                    'round_id' => $roundId,
-                    'team_id'  => $row->team_id,
-                    'matches'  => (int) $row->matches,
-                    'wins'     => (int) $row->wins,
-                    'kills'    => (int) $row->kills,
-                    'points'   => (int) $row->points,
-                    'rank'     => $index + 1,
+                    'round_id'         => $roundId,
+                    'team_id'          => $row->team_id,
+                    'matches'          => (int) $row->matches,
+                    'wins'             => (int) $row->wins,
+                    'kills'            => (int) $row->kills,
+                    'placement_points' => (int) $row->placement_points,
+                    'points'           => (int) $row->points,
+                    'rank'             => $index + 1,
                 ]);
             }
         });
@@ -92,6 +96,7 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
                 DB::raw('COUNT(match_results.match_id) as matches'),
                 DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
                 DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.placement_points) as placement_points'),
                 DB::raw('SUM(match_results.total_points) as points')
             )
             ->where('rounds.stage_id', $stageId)
@@ -104,13 +109,14 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
             StageLeaderboard::where('stage_id', $stageId)->delete();
             foreach ($sorted as $index => $row) {
                 StageLeaderboard::create([
-                    'stage_id' => $stageId,
-                    'team_id'  => $row->team_id,
-                    'matches'  => (int) $row->matches,
-                    'wins'     => (int) $row->wins,
-                    'kills'    => (int) $row->kills,
-                    'points'   => (int) $row->points,
-                    'rank'     => $index + 1,
+                    'stage_id'         => $stageId,
+                    'team_id'          => $row->team_id,
+                    'matches'          => (int) $row->matches,
+                    'wins'             => (int) $row->wins,
+                    'kills'            => (int) $row->kills,
+                    'placement_points' => (int) $row->placement_points,
+                    'points'           => (int) $row->points,
+                    'rank'             => $index + 1,
                 ]);
             }
         });
@@ -128,6 +134,7 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
                 DB::raw('COUNT(match_results.match_id) as matches'),
                 DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
                 DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.placement_points) as placement_points'),
                 DB::raw('SUM(match_results.total_points) as points')
             )
             ->where('stages.tournament_id', $tournamentId)
@@ -140,13 +147,14 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
             TournamentLeaderboard::where('tournament_id', $tournamentId)->delete();
             foreach ($sorted as $index => $row) {
                 TournamentLeaderboard::create([
-                    'tournament_id' => $tournamentId,
-                    'team_id'       => $row->team_id,
-                    'matches'       => (int) $row->matches,
-                    'wins'          => (int) $row->wins,
-                    'kills'         => (int) $row->kills,
-                    'points'        => (int) $row->points,
-                    'rank'          => $index + 1,
+                    'tournament_id'    => $tournamentId,
+                    'team_id'          => $row->team_id,
+                    'matches'          => (int) $row->matches,
+                    'wins'             => (int) $row->wins,
+                    'kills'            => (int) $row->kills,
+                    'placement_points' => (int) $row->placement_points,
+                    'points'           => (int) $row->points,
+                    'rank'             => $index + 1,
                 ]);
             }
         });

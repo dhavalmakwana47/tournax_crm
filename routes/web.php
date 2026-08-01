@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Role;
 
+use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ContactController;
@@ -129,6 +130,18 @@ Route::middleware('auth')->group(function () {
         ->group(fn() => Route::resource('permissions', PermissionController::class)->only(['edit', 'update']));
     Route::middleware('permission:'.PermissionEnum::PermissionsDelete->value)
         ->group(fn() => Route::resource('permissions', PermissionController::class)->only(['destroy']));
+
+    // Templates
+    Route::middleware('permission:'.PermissionEnum::TemplatesView->value)->group(function () {
+        Route::get('/templates/datatable', [TemplateController::class, 'datatable'])->name('templates.datatable');
+        Route::resource('templates', TemplateController::class)->only(['index', 'show']);
+    });
+    Route::middleware('permission:'.PermissionEnum::TemplatesCreate->value)
+        ->group(fn() => Route::resource('templates', TemplateController::class)->only(['create', 'store']));
+    Route::middleware('permission:'.PermissionEnum::TemplatesEdit->value)
+        ->group(fn() => Route::resource('templates', TemplateController::class)->only(['edit', 'update']));
+    Route::middleware('permission:'.PermissionEnum::TemplatesDelete->value)
+        ->group(fn() => Route::resource('templates', TemplateController::class)->only(['destroy']));
 
     // Subscription Plans
     Route::middleware('permission:'.PermissionEnum::SubscriptionsView->value)->group(function () {

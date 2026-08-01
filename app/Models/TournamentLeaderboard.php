@@ -11,7 +11,7 @@ class TournamentLeaderboard extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['tournament_id', 'team_id', 'matches', 'wins', 'kills', 'points', 'rank'];
+    protected $fillable = ['tournament_id', 'team_id', 'matches', 'wins', 'kills', 'placement_points', 'points', 'rank'];
 
     public function tournament(): BelongsTo
     {

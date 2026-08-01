@@ -11,7 +11,7 @@ class StageLeaderboard extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['stage_id', 'team_id', 'matches', 'wins', 'kills', 'points', 'rank'];
+    protected $fillable = ['stage_id', 'team_id', 'matches', 'wins', 'kills', 'placement_points', 'points', 'rank'];
 
     public function stage(): BelongsTo
     {

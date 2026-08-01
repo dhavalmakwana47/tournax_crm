@@ -48,6 +48,12 @@ enum PermissionEnum: string
     case SubscriptionsEdit   = 'subscriptions.edit';
     case SubscriptionsDelete = 'subscriptions.delete';
 
+    // Templates
+    case TemplatesView   = 'templates.view';
+    case TemplatesCreate = 'templates.create';
+    case TemplatesEdit   = 'templates.edit';
+    case TemplatesDelete = 'templates.delete';
+
     // Support Submissions
     case SupportView   = 'support.view';
     case SupportEdit   = 'support.edit';
