@@ -53,7 +53,7 @@
             <div class="space-y-6">
               <div class="flex flex-col sm:flex-row gap-4">
                 <a 
-                  href="https://drive.usercontent.google.com/download?id=17tYVbtiLA7mERtA7Z86ASd9dYUvNsn8O&export=download&authuser=0" 
+                  href="https://drive.usercontent.google.com/download?id=15tpptEriAE0HDmKzyzcs4y8bpSXJhn6x&export=download&authuser=0" 
                   target="_blank" 
                   class="flex-grow sm:flex-grow-0 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.98] text-white font-black text-xs uppercase tracking-wider px-8 py-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 border border-orange-400/20"
                 >
