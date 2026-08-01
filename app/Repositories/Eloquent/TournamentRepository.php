@@ -23,6 +23,7 @@ class TournamentRepository implements TournamentRepositoryInterface
                 'description'          => $dto->description,
                 'mode'                 => $dto->mode,
                 'tournament_type'      => $dto->tournamentType,
+                'status'               => $dto->status,
                 'max_teams'            => $dto->maxTeams,
                 'max_players_per_team' => $dto->maxPlayersPerTeam,
                 'start_date'           => $dto->startDate,
@@ -44,10 +45,10 @@ class TournamentRepository implements TournamentRepositoryInterface
         });
     }
 
-    public function paginateByUser(int $userId, int $perPage): LengthAwarePaginator
+    public function paginateByUser(int $userId, int $perPage, ?string $status = null): LengthAwarePaginator
     {
-        return Tournament::with(['game', 'settings'])
-            ->where('created_by', $userId)
+        return Tournament::where('created_by', $userId)
+            ->when($status, fn ($q) => $q->where('status', $status))
             ->latest()
             ->paginate($perPage);
     }
@@ -65,6 +66,7 @@ class TournamentRepository implements TournamentRepositoryInterface
                 'description'          => $dto->description,
                 'mode'                 => $dto->mode,
                 'tournament_type'      => $dto->tournamentType,
+                'status'               => $dto->status,
                 'max_teams'            => $dto->maxTeams,
                 'max_players_per_team' => $dto->maxPlayersPerTeam,
                 'start_date'           => $dto->startDate,

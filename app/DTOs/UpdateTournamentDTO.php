@@ -22,6 +22,7 @@ final readonly class UpdateTournamentDTO
         public ?bool   $autoQualify,
         public ?string $leaderboardType,
         public ?string $rules,
+        public ?string $status,
     ) {}
 
     public static function fromArray(array $data): self
@@ -42,6 +43,7 @@ final readonly class UpdateTournamentDTO
             autoQualify:       isset($data['auto_qualify']) ? (bool) $data['auto_qualify'] : null,
             leaderboardType:   $data['leaderboard_type'] ?? null,
             rules:             $data['rules'] ?? null,
+            status:            $data['status'] ?? null,
         );
     }
 }

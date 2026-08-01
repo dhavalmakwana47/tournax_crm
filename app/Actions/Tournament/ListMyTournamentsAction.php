@@ -13,8 +13,8 @@ class ListMyTournamentsAction
         private readonly TournamentService $service,
     ) {}
 
-    public function handle(int $userId, int $perPage = 15): LengthAwarePaginator
+    public function handle(int $userId, int $perPage = 15, ?string $status = null): LengthAwarePaginator
     {
-        return $this->service->listByUser($userId, $perPage);
+        return $this->service->listByUser($userId, $perPage, $status);
     }
 }

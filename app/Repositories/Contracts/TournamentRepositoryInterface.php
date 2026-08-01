@@ -13,7 +13,7 @@ interface TournamentRepositoryInterface
 {
     public function create(CreateTournamentDTO $dto): Tournament;
 
-    public function paginateByUser(int $userId, int $perPage): LengthAwarePaginator;
+    public function paginateByUser(int $userId, int $perPage, ?string $status = null): LengthAwarePaginator;
 
     public function findById(int $id): Tournament;
 

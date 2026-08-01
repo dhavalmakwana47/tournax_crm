@@ -8,6 +8,7 @@ use App\Enums\LeaderboardType;
 use App\Enums\PlayerRole;
 use App\Enums\StageType;
 use App\Enums\TournamentMode;
+use App\Enums\TournamentStatus;
 use App\Enums\TournamentType;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -43,7 +44,8 @@ class TournamentMetaController extends Controller
                 'leaderboard_types' => array_map(fn(LeaderboardType $e) => ['value' => $e->value, 'label' => ucfirst($e->value)], LeaderboardType::cases()),
                 'player_roles'      => array_map(fn(PlayerRole $e) => ['value' => $e->value, 'label' => ucfirst($e->value)], PlayerRole::cases()),
                 'stage_types'       => array_map(fn(StageType $e) => ['value' => $e->value, 'label' => str_replace('_', ' ', ucwords($e->value, '_'))], StageType::cases()),
-            ],
+                'status'            => array_map(fn(TournamentStatus $e) => ['value' => $e->value, 'label' => ucfirst($e->value)], TournamentStatus::cases()),
+                ],
         ]);
     }
 }

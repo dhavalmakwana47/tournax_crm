@@ -6,6 +6,7 @@ namespace App\Http\Requests\Tournament;
 
 use App\Enums\LeaderboardType;
 use App\Enums\TournamentMode;
+use App\Enums\TournamentStatus;
 use App\Enums\TournamentType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
@@ -26,7 +27,7 @@ class CreateTournamentRequest extends FormRequest
             'tournament_type'      => ['required', new Enum(TournamentType::class)],
             'max_teams'            => ['required', 'integer', 'min:2', 'max:512'],
             'max_players_per_team' => ['required', 'integer', 'min:1', 'max:6'],
-            'start_date'           => ['required', 'date', 'after:now'],
+            'start_date'           => ['required', 'date'],
             'end_date'             => ['required', 'date', 'after:start_date'],
             'registration_start'   => ['nullable', 'date'],
             'registration_end'     => ['nullable', 'date', 'after:registration_start'],
@@ -35,6 +36,7 @@ class CreateTournamentRequest extends FormRequest
             'auto_qualify'         => ['boolean'],
             'leaderboard_type'     => ['nullable', new Enum(LeaderboardType::class)],
             'rules'                => ['nullable', 'string', 'max:5000'],
+            'status'               => ['nullable', new Enum(TournamentStatus::class)],
         ];
     }
 

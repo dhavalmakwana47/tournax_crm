@@ -6,6 +6,7 @@ namespace App\DTOs;
 
 use App\Enums\LeaderboardType;
 use App\Enums\TournamentMode;
+use App\Enums\TournamentStatus;
 use App\Enums\TournamentType;
 
 final readonly class CreateTournamentDTO
@@ -26,8 +27,9 @@ final readonly class CreateTournamentDTO
         public bool           $allowSubstitute,
         public bool           $autoQualify,
         public LeaderboardType $leaderboardType,
-        public ?string        $rules,
-        public int            $createdBy,
+        public ?string         $rules,
+        public int             $createdBy,
+        public TournamentStatus $status = TournamentStatus::Draft,
     ) {}
 
     public static function fromArray(array $data, int $userId): self
@@ -50,6 +52,7 @@ final readonly class CreateTournamentDTO
             leaderboardType:   LeaderboardType::from($data['leaderboard_type'] ?? 'points'),
             rules:             $data['rules'] ?? null,
             createdBy:         $userId,
+            status:            TournamentStatus::from($data['status'] ?? 'draft'),
         );
     }
 
@@ -73,6 +76,7 @@ final readonly class CreateTournamentDTO
             leaderboardType:   $this->leaderboardType,
             rules:             $this->rules,
             createdBy:         $this->createdBy,
+            status:            $this->status,
         );
     }
 }

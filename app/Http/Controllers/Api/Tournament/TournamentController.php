@@ -17,6 +17,7 @@ use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Log;
 
 class TournamentController extends Controller
 {
@@ -62,8 +63,15 @@ class TournamentController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $perPage     = (int) $request->query('per_page', 15);
-        $tournaments = $this->listAction->handle($request->user()->id, $perPage);
+        $perPage     = (int) $request->query('per_page', 10);
+        $status      = $request->query('status');
+
+        if ($status !== null) {
+            $valid = array_column(\App\Enums\TournamentStatus::cases(), 'value');
+            abort_if(! in_array($status, $valid, true), 422, 'Invalid status value. Allowed: ' . implode(', ', $valid));
+        }
+
+        $tournaments = $this->listAction->handle($request->user()->id, $perPage, $status);
 
         return TournamentResource::collection($tournaments);
     }

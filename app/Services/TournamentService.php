@@ -20,8 +20,8 @@ class TournamentService
         return $this->repository->create($dto);
     }
 
-    public function listByUser(int $userId, int $perPage = 15): LengthAwarePaginator
+    public function listByUser(int $userId, int $perPage = 15, ?string $status = null): LengthAwarePaginator
     {
-        return $this->repository->paginateByUser($userId, $perPage);
+        return $this->repository->paginateByUser($userId, $perPage, $status);
     }
 }
