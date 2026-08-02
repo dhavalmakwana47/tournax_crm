@@ -6,6 +6,7 @@ namespace App\Repositories\Contracts;
 
 use App\DTOs\CreateStageDTO;
 use App\Models\Stage;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 interface StageRepositoryInterface
 {
@@ -13,8 +14,7 @@ interface StageRepositoryInterface
 
     public function nextOrder(int $tournamentId): int;
 
-    /** @return \Illuminate\Database\Eloquent\Collection<int, Stage> */
-    public function getByTournament(int $tournamentId): \Illuminate\Database\Eloquent\Collection;
+    public function getByTournament(int $tournamentId, int $perPage = 15): LengthAwarePaginator;
 
     public function findById(int $stageId): Stage;
 

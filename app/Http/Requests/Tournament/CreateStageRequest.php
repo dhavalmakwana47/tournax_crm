@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Tournament;
 
+use App\Enums\StageStatus;
 use App\Enums\StageType;
 use App\Models\Tournament;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,6 +32,7 @@ class CreateStageRequest extends FormRequest
             'name'       => ['required', 'string', 'max:50'],
             'stage_type' => ['required', Rule::enum(StageType::class)],
             'order'      => ['sometimes', 'integer', 'min:1', 'max:99'],
+            'status'     => ['sometimes', Rule::enum(StageStatus::class)],
         ];
     }
 

@@ -16,6 +16,8 @@ use App\Http\Resources\Tournament\StageResource;
 use App\Models\Tournament;
 use App\Repositories\Contracts\StageRepositoryInterface;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Log;
 
 class StageController extends Controller
 {
@@ -45,14 +47,12 @@ class StageController extends Controller
      *   "success": false, "message": "The tournament id field is required."
      * }
      */
-    public function index(ListStagesRequest $request): JsonResponse
+    public function index(ListStagesRequest $request): AnonymousResourceCollection
     {
-        $stages = $this->repository->getByTournament((int) $request->validated('tournament_id'));
+        $perPage = (int) $request->validated('per_page', 15);
+        $stages  = $this->repository->getByTournament((int) $request->validated('tournament_id'), $perPage);
 
-        return response()->json([
-            'success' => true,
-            'data'    => StageResource::collection($stages),
-        ]);
+        return StageResource::collection($stages);
     }
 
     /**

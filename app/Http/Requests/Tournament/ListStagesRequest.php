@@ -17,6 +17,7 @@ class ListStagesRequest extends FormRequest
     {
         return [
             'tournament_id' => ['required', 'integer', 'exists:tournaments,id'],
+            'per_page'      => ['sometimes', 'integer', 'min:1', 'max:100'],
         ];
     }
 }

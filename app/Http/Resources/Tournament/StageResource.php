@@ -12,12 +12,15 @@ class StageResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'          => $this->id,
-            'name'        => $this->name,
-            'stage_type'  => $this->stage_type->value,
-            'order'       => $this->order,
-            'status'      => $this->status->value,
-            'created_at'  => $this->created_at,
+            'id'            => $this->id,
+            'name'          => $this->name,
+            'stage_type'    => $this->stage_type->value,
+            'order'         => $this->order,
+            'status'        => $this->status->value,
+            'teams_count'   => $this->teams_count ?? 0,
+            'rounds_count'  => $this->rounds_count ?? 0,
+            'matches_count' => $this->matches_count ?? 0,
+            'created_at'    => $this->created_at,
         ];
     }
 }
