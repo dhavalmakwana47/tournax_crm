@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\ResendEmailOtpController;
 use App\Http\Controllers\Api\ResetPasswordController;
 use App\Http\Controllers\Api\VerifyEmailOtpController;
 use App\Http\Controllers\Api\VerifyForgotPasswordOtpController;
+use App\Http\Controllers\Api\DeleteAccountController;
 use App\Http\Controllers\Api\TemplateController;
 use Illuminate\Support\Facades\Route;
 
@@ -65,6 +66,10 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::put('/profile', [ProfileController::class, 'update']);
         Route::post('/logout', LogoutController::class);
+
+        // Account deletion (OTP-confirmed)
+        Route::post('/account/delete/send-otp', [DeleteAccountController::class, 'sendOtp']);
+        Route::post('/account/delete/confirm',  [DeleteAccountController::class, 'confirm']);
 
         // Player search (for Add Player dropdown)
         Route::get('/players/search', PlayerSearchController::class);

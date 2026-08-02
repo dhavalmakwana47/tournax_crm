@@ -254,16 +254,41 @@
         <div class="email-body">
 
             <p class="greeting">Hi {{ $userName }},</p>
-            <p class="message">
-                Welcome to <strong style="color:#f1f5f9;">TournaX</strong>! To complete your registration,
-                please verify your email address using the one-time password below.
-            </p>
+
+            @php use App\Enums\OtpPurpose; @endphp
+
+            @if($purpose === OtpPurpose::AccountDeletion)
+                <p class="message">
+                    We received a request to <strong style="color:#ef4444;">permanently delete</strong>
+                    your <strong style="color:#f1f5f9;">TournaX</strong> account.
+                    Use the one-time password below to confirm. This action
+                    <strong style="color:#ef4444;">cannot be undone</strong>.
+                </p>
+            @elseif($purpose === OtpPurpose::PasswordReset)
+                <p class="message">
+                    We received a request to reset your <strong style="color:#f1f5f9;">TournaX</strong>
+                    account password. Use the one-time password below to proceed.
+                </p>
+            @else
+                <p class="message">
+                    Welcome to <strong style="color:#f1f5f9;">TournaX</strong>! To complete your registration,
+                    please verify your email address using the one-time password below.
+                </p>
+            @endif
 
             {{-- OTP Block --}}
             <div class="otp-section">
-                <p class="otp-label">Your Verification Code</p>
-                <div class="otp-box">
-                    <div class="otp-code">{{ $otp }}</div>
+                @if($purpose === OtpPurpose::AccountDeletion)
+                    <p class="otp-label">Account Deletion Code</p>
+                @elseif($purpose === OtpPurpose::PasswordReset)
+                    <p class="otp-label">Password Reset Code</p>
+                @else
+                    <p class="otp-label">Your Verification Code</p>
+                @endif
+                <div class="otp-box" @if($purpose === OtpPurpose::AccountDeletion) style="border-color:#ef4444; box-shadow:0 0 30px rgba(239,68,68,0.15), inset 0 1px 0 rgba(255,255,255,0.05);" @endif>
+                    <div class="otp-code" @if($purpose === OtpPurpose::AccountDeletion) style="color:#ef4444; text-shadow:0 0 20px rgba(239,68,68,0.4);" @endif>
+                        {{ $otp }}
+                    </div>
                 </div>
                 <br>
                 <span class="expiry-pill">
@@ -274,29 +299,64 @@
             <hr class="divider">
 
             {{-- Steps --}}
-            <p class="steps-title">How to verify</p>
-
-            <div class="step">
-                <div class="step-num">1</div>
-                <div>Open the <strong style="color:#f1f5f9;">TournaX</strong> app on your device.</div>
-            </div>
-            <div class="step">
-                <div class="step-num">2</div>
-                <div>Enter the 6-digit code shown above in the verification screen.</div>
-            </div>
-            <div class="step">
-                <div class="step-num">3</div>
-                <div>Your account will be activated immediately.</div>
-            </div>
+            @if($purpose === OtpPurpose::AccountDeletion)
+                <p class="steps-title">What happens next</p>
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div>Open the <strong style="color:#f1f5f9;">TournaX</strong> app on your device.</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div>Enter the 6-digit code in the account deletion confirmation screen.</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div>Your account and all associated data will be <strong style="color:#ef4444;">permanently deleted</strong>.</div>
+                </div>
+            @elseif($purpose === OtpPurpose::PasswordReset)
+                <p class="steps-title">How to reset</p>
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div>Open the <strong style="color:#f1f5f9;">TournaX</strong> app on your device.</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div>Enter the 6-digit code shown above in the password reset screen.</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div>Create your new password to regain access.</div>
+                </div>
+            @else
+                <p class="steps-title">How to verify</p>
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div>Open the <strong style="color:#f1f5f9;">TournaX</strong> app on your device.</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div>Enter the 6-digit code shown above in the verification screen.</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div>Your account will be activated immediately.</div>
+                </div>
+            @endif
 
             <hr class="divider">
 
             {{-- Security Notice --}}
             <div class="security-box">
                 <p>
-                    <strong>⚠ Security Notice:</strong> Never share this OTP with anyone.
-                    TournaX will <strong>never</strong> ask for your OTP via phone, chat, or email.
-                    If you did not request this, please ignore this email — your account is safe.
+                    @if($purpose === OtpPurpose::AccountDeletion)
+                        <strong>⚠ Warning:</strong> If you did <strong>not</strong> request account deletion,
+                        ignore this email and your account will remain safe.
+                        Consider changing your password immediately.
+                    @else
+                        <strong>⚠ Security Notice:</strong> Never share this OTP with anyone.
+                        TournaX will <strong>never</strong> ask for your OTP via phone, chat, or email.
+                        If you did not request this, please ignore this email — your account is safe.
+                    @endif
                 </p>
             </div>
 
