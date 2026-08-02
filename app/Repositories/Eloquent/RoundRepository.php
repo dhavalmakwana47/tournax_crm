@@ -7,7 +7,7 @@ namespace App\Repositories\Eloquent;
 use App\DTOs\CreateRoundDTO;
 use App\Models\Round;
 use App\Repositories\Contracts\RoundRepositoryInterface;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class RoundRepository implements RoundRepositoryInterface
 {
@@ -18,7 +18,7 @@ class RoundRepository implements RoundRepositoryInterface
             'name'             => $dto->name,
             'round_number'     => $dto->roundNumber,
             'number_of_groups' => $dto->numberOfGroups,
-            'status'           => \App\Enums\RoundStatus::Pending,
+            'status'           => $dto->status,
         ]);
     }
 
@@ -27,11 +27,12 @@ class RoundRepository implements RoundRepositoryInterface
         return (int) (Round::where('stage_id', $stageId)->max('round_number') ?? 0) + 1;
     }
 
-    public function getByStage(int $stageId): Collection
+    public function getByStage(int $stageId, int $perPage = 15): LengthAwarePaginator
     {
         return Round::where('stage_id', $stageId)
+            ->withCount('groups')
             ->orderBy('round_number')
-            ->get();
+            ->paginate($perPage);
     }
 
     public function findById(int $roundId): Round

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\Tournament;
 
 use App\Enums\LeaderboardType;
 use App\Enums\PlayerRole;
+use App\Enums\RoundStatus;
 use App\Enums\StageType;
 use App\Enums\TournamentMode;
 use App\Enums\TournamentStatus;
@@ -47,6 +48,7 @@ class TournamentMetaController extends Controller
                 'stage_types'       => array_map(fn(StageType $e) => ['value' => $e->value, 'label' => str_replace('_', ' ', ucwords($e->value, '_'))], StageType::cases()),
                 'status'            => array_map(fn(TournamentStatus $e) => ['value' => $e->value, 'label' => ucfirst($e->value)], TournamentStatus::cases()),
                 'stage_status'      => array_map(fn(StageStatus $e) => ['value' => $e->value, 'label' => ucfirst($e->value)], StageStatus::cases()),
+                'round_status'      => array_map(fn(RoundStatus $e) => ['value' => $e->value, 'label' => ucfirst($e->value)], RoundStatus::cases()),
             ],
         ]);
     }

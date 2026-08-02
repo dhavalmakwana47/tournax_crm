@@ -17,6 +17,7 @@ class ListRoundsRequest extends FormRequest
     {
         return [
             'stage_id' => ['required', 'integer', 'exists:stages,id'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ];
     }
 }

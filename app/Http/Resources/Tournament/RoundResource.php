@@ -18,6 +18,7 @@ class RoundResource extends JsonResource
             'round_number'     => $this->round_number,
             'number_of_groups' => $this->number_of_groups,
             'status'           => $this->status->value,
+            'groups_count'     => $this->groups_count ?? 0,
             'created_at'       => $this->created_at,
         ];
     }

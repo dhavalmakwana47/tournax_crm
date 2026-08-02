@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Tournament;
 
+use App\Enums\RoundStatus;
 use App\Models\Stage;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CreateRoundRequest extends FormRequest
 {
@@ -29,6 +31,7 @@ class CreateRoundRequest extends FormRequest
             'name'             => ['required', 'string', 'max:50'],
             'round_number'     => ['sometimes', 'integer', 'min:1', 'max:99'],
             'number_of_groups' => ['sometimes', 'integer', 'min:1', 'max:99'],
+            'status'           => ['sometimes', Rule::enum(RoundStatus::class)],
         ];
     }
 

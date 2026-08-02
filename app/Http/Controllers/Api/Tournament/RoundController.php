@@ -16,6 +16,8 @@ use App\Http\Resources\Tournament\RoundResource;
 use App\Models\Stage;
 use App\Repositories\Contracts\RoundRepositoryInterface;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Log;
 
 class RoundController extends Controller
 {
@@ -45,14 +47,12 @@ class RoundController extends Controller
      *   "success": false, "message": "The stage id field is required."
      * }
      */
-    public function index(ListRoundsRequest $request): JsonResponse
+    public function index(ListRoundsRequest $request): AnonymousResourceCollection
     {
-        $rounds = $this->repository->getByStage((int) $request->validated('stage_id'));
+        $perPage = (int) $request->validated('per_page', 15);
+        $rounds  = $this->repository->getByStage((int) $request->validated('stage_id'), $perPage);
 
-        return response()->json([
-            'success' => true,
-            'data'    => RoundResource::collection($rounds),
-        ]);
+        return RoundResource::collection($rounds);
     }
 
     /**
@@ -126,6 +126,7 @@ class RoundController extends Controller
     public function show(ShowRoundRequest $request): JsonResponse
     {
         $round = $this->repository->findById((int) $request->validated('round_id'));
+        Log::info(['Round shown: ' => new RoundResource($round)]);
 
         return response()->json([
             'success' => true,
