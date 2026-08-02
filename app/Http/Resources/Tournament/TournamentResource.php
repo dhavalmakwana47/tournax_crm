@@ -37,6 +37,16 @@ class TournamentResource extends JsonResource
                 'leaderboard_type'   => $this->settings->leaderboard_type?->value ?? $this->settings->leaderboard_type,
                 'rules'              => $this->settings->rules,
             ]),
+            'stages'               => $this->whenLoaded('stages', function () {
+                $total     = $this->stages->count();
+                $completed = $this->stages->where('status', \App\Enums\StageStatus::Completed)->count();
+
+                return [
+                    'total'                => $total,
+                    'completed'            => $completed,
+                    'completed_percentage' => $total > 0 ? round(($completed / $total) * 100, 2) : 0,
+                ];
+            }),
             'created_by'           => $this->created_by,
             'created_at'           => $this->created_at?->toISOString(),
         ];

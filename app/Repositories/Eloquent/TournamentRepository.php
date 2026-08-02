@@ -45,9 +45,10 @@ class TournamentRepository implements TournamentRepositoryInterface
         });
     }
 
-    public function paginateByUser(int $userId, int $perPage, ?string $status = null): LengthAwarePaginator
+    public function paginateByUser(int $userId, int $perPage, ?string $status = null, array $with = []): LengthAwarePaginator
     {
-        return Tournament::where('created_by', $userId)
+        return Tournament::with($with)
+            ->where('created_by', $userId)
             ->when($status, fn ($q) => $q->where('status', $status))
             ->latest()
             ->paginate($perPage);

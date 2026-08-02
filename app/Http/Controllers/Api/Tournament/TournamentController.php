@@ -71,7 +71,7 @@ class TournamentController extends Controller
             abort_if(! in_array($status, $valid, true), 422, 'Invalid status value. Allowed: ' . implode(', ', $valid));
         }
 
-        $tournaments = $this->listAction->handle($request->user()->id, $perPage, $status);
+        $tournaments = $this->listAction->handle($request->user()->id, $perPage, $status, ['stages']);
 
         return TournamentResource::collection($tournaments);
     }
