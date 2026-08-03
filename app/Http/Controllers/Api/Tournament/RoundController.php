@@ -126,7 +126,6 @@ class RoundController extends Controller
     public function show(ShowRoundRequest $request): JsonResponse
     {
         $round = $this->repository->findById((int) $request->validated('round_id'));
-        Log::info(['Round shown: ' => new RoundResource($round)]);
 
         return response()->json([
             'success' => true,

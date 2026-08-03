@@ -6,7 +6,7 @@ namespace App\Repositories\Contracts;
 
 use App\DTOs\CreateGroupDTO;
 use App\Models\Group;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 interface GroupRepositoryInterface
 {
@@ -14,7 +14,7 @@ interface GroupRepositoryInterface
 
     public function nextDisplayOrder(int $roundId): int;
 
-    public function getByRound(int $roundId): Collection;
+    public function getByRound(int $roundId, int $perPage = 15): LengthAwarePaginator;
 
     public function findById(int $groupId): Group;
 

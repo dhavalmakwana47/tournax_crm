@@ -17,6 +17,7 @@ class ListGroupsRequest extends FormRequest
     {
         return [
             'round_id' => ['required', 'integer', 'exists:rounds,id'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ];
     }
 }

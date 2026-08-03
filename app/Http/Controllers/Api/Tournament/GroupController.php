@@ -19,6 +19,7 @@ use App\Models\Round;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Services\GroupService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class GroupController extends Controller
 {
@@ -46,14 +47,12 @@ class GroupController extends Controller
      *   ]
      * }
      */
-    public function index(ListGroupsRequest $request): JsonResponse
+    public function index(ListGroupsRequest $request): AnonymousResourceCollection
     {
-        $groups = $this->repository->getByRound((int) $request->validated('round_id'));
+        $perPage = (int) $request->validated('per_page', 15);
+        $groups  = $this->repository->getByRound((int) $request->validated('round_id'), $perPage);
 
-        return response()->json([
-            'success' => true,
-            'data'    => GroupResource::collection($groups),
-        ]);
+        return GroupResource::collection($groups);
     }
 
     /**

@@ -28,9 +28,9 @@ class UpdateRoundRequest extends FormRequest
     {
         return [
             'round_id'         => ['required', 'integer', 'exists:rounds,id'],
-            'name'             => ['sometimes', 'string', 'max:100'],
-            'round_number'     => ['sometimes', 'integer', 'min:1'],
-            'number_of_groups' => ['sometimes', 'integer', 'min:1'],
+            'name'             => ['sometimes', 'string', 'max:50'],
+            'round_number'     => ['sometimes', 'integer', 'min:1', 'max:99'],
+            'number_of_groups' => ['sometimes', 'integer', 'min:1', 'max:99'],
             'status'           => ['sometimes', Rule::enum(RoundStatus::class)],
         ];
     }

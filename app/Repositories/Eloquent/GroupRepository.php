@@ -7,7 +7,7 @@ namespace App\Repositories\Eloquent;
 use App\DTOs\CreateGroupDTO;
 use App\Models\Group;
 use App\Repositories\Contracts\GroupRepositoryInterface;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class GroupRepository implements GroupRepositoryInterface
 {
@@ -26,12 +26,12 @@ class GroupRepository implements GroupRepositoryInterface
         return (int) Group::where('round_id', $roundId)->max('display_order') + 1;
     }
 
-    public function getByRound(int $roundId): Collection
+    public function getByRound(int $roundId, int $perPage = 15): LengthAwarePaginator
     {
         return Group::with('teams')
             ->where('round_id', $roundId)
             ->orderBy('display_order')
-            ->get();
+            ->paginate($perPage);
     }
 
     public function findById(int $groupId): Group
