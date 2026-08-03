@@ -17,36 +17,55 @@ use App\Http\Controllers\Api\Tournament\TournamentTeamController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'update_activity'])->group(function (): void {
+
+    Route::prefix('organizer')->group(function (): void {
+        Route::get('/tournaments/meta', TournamentMetaController::class);
+        Route::post('/tournaments/show',    [TournamentController::class, 'show']);
+
+        Route::post('/stages/list',   [StageController::class, 'index']);
+        Route::post('/stages/show',   [StageController::class, 'show']);
+
+        Route::post('/rounds/list',   [RoundController::class, 'index']);
+        Route::post('/rounds/show',   [RoundController::class, 'show']);
+
+        Route::post('/groups/list',        [GroupController::class, 'index']);
+        Route::post('/groups/show',        [GroupController::class, 'show']);
+
+        Route::post('/matches/list',        [MatchController::class, 'index']);
+        Route::post('/matches/show',        [MatchController::class, 'show']);
+
+        // Leaderboards
+        Route::post('/leaderboard/match',      [LeaderboardController::class, 'match']);
+        Route::post('/leaderboard/group',      [LeaderboardController::class, 'group']);
+        Route::post('/leaderboard/round',      [LeaderboardController::class, 'round']);
+        Route::post('/leaderboard/stage',      [LeaderboardController::class, 'stage']);
+        Route::post('/leaderboard/tournament', [LeaderboardController::class, 'tournament']);
+    });
+});
+
+Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(function (): void {
     Route::prefix('organizer')->group(function (): void {
 
         // Player search
         Route::get('/players/search', PlayerSearchController::class);
 
         // Tournaments
-        Route::get('/tournaments/meta', TournamentMetaController::class);
         Route::get('/tournaments',          [TournamentController::class, 'index']);
         Route::post('/tournaments',         [TournamentController::class, 'store']);
-        Route::post('/tournaments/show',    [TournamentController::class, 'show']);
         Route::post('/tournaments/update',  [TournamentController::class, 'update']);
 
         // Stages
         Route::post('/stages',        [StageController::class, 'store']);
-        Route::post('/stages/list',   [StageController::class, 'index']);
-        Route::post('/stages/show',   [StageController::class, 'show']);
         Route::post('/stages/update', [StageController::class, 'update']);
         Route::post('/stages/delete', [StageController::class, 'destroy']);
 
         // Rounds
         Route::post('/rounds',        [RoundController::class, 'store']);
-        Route::post('/rounds/list',   [RoundController::class, 'index']);
-        Route::post('/rounds/show',   [RoundController::class, 'show']);
         Route::post('/rounds/update', [RoundController::class, 'update']);
         Route::post('/rounds/delete', [RoundController::class, 'destroy']);
 
         // Groups
         Route::post('/groups',             [GroupController::class, 'store']);
-        Route::post('/groups/list',        [GroupController::class, 'index']);
-        Route::post('/groups/show',        [GroupController::class, 'show']);
         Route::post('/groups/update',      [GroupController::class, 'update']);
         Route::post('/groups/delete',      [GroupController::class, 'destroy']);
         Route::post('/groups/add-team',    [GroupController::class, 'addTeam']);
@@ -54,8 +73,6 @@ Route::middleware(['auth:sanctum', 'update_activity'])->group(function (): void 
 
         // Matches
         Route::post('/matches',             [MatchController::class, 'store']);
-        Route::post('/matches/list',        [MatchController::class, 'index']);
-        Route::post('/matches/show',        [MatchController::class, 'show']);
         Route::post('/matches/update',      [MatchController::class, 'update']);
         Route::post('/matches/delete',      [MatchController::class, 'destroy']);
         Route::post('/matches/add-team',    [MatchController::class, 'addTeam']);
@@ -66,12 +83,6 @@ Route::middleware(['auth:sanctum', 'update_activity'])->group(function (): void 
         Route::post('/matches/results/show',   [MatchResultController::class, 'show']);
         Route::post('/matches/results/delete', [MatchResultController::class, 'destroy']);
 
-        // Leaderboards
-        Route::post('/leaderboard/match',      [LeaderboardController::class, 'match']);
-        Route::post('/leaderboard/group',      [LeaderboardController::class, 'group']);
-        Route::post('/leaderboard/round',      [LeaderboardController::class, 'round']);
-        Route::post('/leaderboard/stage',      [LeaderboardController::class, 'stage']);
-        Route::post('/leaderboard/tournament', [LeaderboardController::class, 'tournament']);
 
         // Point Systems
         Route::post('/point-systems',        [PointSystemController::class, 'store']);
