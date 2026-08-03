@@ -63,6 +63,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MatchResultRepositoryInterface::class, MatchResultRepository::class);
         $this->app->bind(LeaderboardRepositoryInterface::class, LeaderboardRepository::class);
         $this->app->bind(ContactSubmissionRepositoryInterface::class, ContactSubmissionRepository::class);
+        $this->app->bind(\App\Services\Player\PlayerTournamentService::class, \App\Services\Player\PlayerTournamentService::class);
     }
 
     public function boot(): void {}

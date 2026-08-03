@@ -15,6 +15,10 @@ interface TournamentRepositoryInterface
 
     public function paginateByUser(int $userId, int $perPage, ?string $status = null, array $with = []): LengthAwarePaginator;
 
+    public function paginatePublic(int $perPage, ?string $status = null, ?string $search = null): LengthAwarePaginator;
+
+    public function paginateParticipated(int $userId, int $perPage, ?string $status = null): LengthAwarePaginator;
+
     public function findById(int $id): Tournament;
 
     public function update(Tournament $tournament, UpdateTournamentDTO $dto): Tournament;

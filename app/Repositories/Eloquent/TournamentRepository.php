@@ -6,6 +6,7 @@ namespace App\Repositories\Eloquent;
 
 use App\DTOs\CreateTournamentDTO;
 use App\DTOs\UpdateTournamentDTO;
+use App\Enums\TournamentStatus;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -57,6 +58,25 @@ class TournamentRepository implements TournamentRepositoryInterface
     public function findById(int $id): Tournament
     {
         return Tournament::with(['game', 'settings'])->findOrFail($id);
+    }
+
+    public function paginatePublic(int $perPage, ?string $status = null, ?string $search = null): LengthAwarePaginator
+    {
+        return Tournament::with(['game', 'settings'])
+            ->whereIn('status', [TournamentStatus::Published->value, TournamentStatus::Live->value])
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->latest()
+            ->paginate($perPage);
+    }
+
+    public function paginateParticipated(int $userId, int $perPage, ?string $status = null): LengthAwarePaginator
+    {
+        return Tournament::with(['game', 'settings'])
+            ->whereHas('tournamentTeams.team.players', fn ($q) => $q->where('user_id', $userId))
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->latest()
+            ->paginate($perPage);
     }
 
     public function update(Tournament $tournament, UpdateTournamentDTO $dto): Tournament

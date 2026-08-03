@@ -39,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api_key'            => \App\Http\Middleware\ApiKeyMiddleware::class,
             'admin'              => \App\Http\Middleware\EnsureAdminRole::class,
             'update_activity'    => \App\Http\Middleware\UpdateLastActivity::class,
+            'organizer'          => \App\Http\Middleware\EnsureOrganizerRole::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
