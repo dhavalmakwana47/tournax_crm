@@ -38,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
             'api_key'            => \App\Http\Middleware\ApiKeyMiddleware::class,
             'admin'              => \App\Http\Middleware\EnsureAdminRole::class,
+            'update_activity'    => \App\Http\Middleware\UpdateLastActivity::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

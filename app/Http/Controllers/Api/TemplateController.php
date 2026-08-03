@@ -12,11 +12,47 @@ use App\Http\Resources\TemplateResource;
 use App\Models\Template;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class TemplateController extends Controller
 {
+    /**
+     * Serve a template asset file with caching headers.
+     */
+    public function serveAsset(string $path): Response
+    {
+        $filePath = public_path("template_assets/{$path}");
+
+        if (! file_exists($filePath)) {
+            $filePath = public_path('template_assets/' . urldecode($path));
+        }
+
+        abort_unless(file_exists($filePath), 404);
+
+        $mimeType     = mime_content_type($filePath) ?: 'image/png';
+        $lastModified = filemtime($filePath);
+        $etag         = md5($lastModified . $filePath);
+
+        if (
+            request()->header('If-None-Match') === $etag ||
+            request()->header('If-Modified-Since') === gmdate('D, d M Y H:i:s', $lastModified) . ' GMT'
+        ) {
+            return response('', 304);
+        }
+
+        return response()->file($filePath, [
+            'Content-Type'                 => $mimeType,
+            'Access-Control-Allow-Origin'  => '*',
+            'Access-Control-Allow-Methods' => 'GET, OPTIONS',
+            'Access-Control-Allow-Headers' => '*',
+            'Cache-Control'                => 'public, max-age=604800, immutable',
+            'ETag'                         => $etag,
+            'Last-Modified'                => gmdate('D, d M Y H:i:s', $lastModified) . ' GMT',
+        ]);
+    }
+
     /**
      * Display a paginated listing of templates.
      */

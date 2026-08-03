@@ -34,6 +34,7 @@ class User extends Authenticatable
         'failed_login_attempts',
         'locked_until',
         'last_login_at',
+        'last_activity_date',
         'email_verified_at',
     ];
 
@@ -49,6 +50,7 @@ class User extends Authenticatable
             'password'              => 'hashed',
             'locked_until'          => 'datetime',
             'last_login_at'         => 'datetime',
+            'last_activity_date'    => 'datetime',
             'failed_login_attempts' => 'integer',
             'status'                => 'integer',
         ];

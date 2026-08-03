@@ -30,22 +30,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function (): void {
 
     // Asset Proxy with CORS Headers for Template & Graphic Images
-    Route::get('/template_assets/{path}', function (string $path) {
-        $filePath = public_path("template_assets/{$path}");
-        if (! file_exists($filePath)) {
-            $filePath = public_path("template_assets/" . urldecode($path));
-        }
-        if (! file_exists($filePath)) {
-            abort(404);
-        }
-        $mimeType = mime_content_type($filePath) ?: 'image/png';
-        return response()->file($filePath, [
-            'Content-Type' => $mimeType,
-            'Access-Control-Allow-Origin' => '*',
-            'Access-Control-Allow-Methods' => 'GET, OPTIONS',
-            'Access-Control-Allow-Headers' => '*',
-        ]);
-    })->where('path', '.*');
+    Route::get('/template_assets/{path}', [TemplateController::class, 'serveAsset'])->where('path', '.*');
 
     // Template Management — Protected by API Key ONLY
     Route::middleware('api_key')->group(function (): void {
@@ -62,7 +47,7 @@ Route::prefix('v1')->group(function (): void {
     Route::apiResource('games', GameController::class);
 
     // Auth — protected
-    Route::middleware('auth:sanctum')->group(function (): void {
+    Route::middleware(['auth:sanctum', 'update_activity'])->group(function (): void {
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::put('/profile', [ProfileController::class, 'update']);
         Route::post('/logout', LogoutController::class);
