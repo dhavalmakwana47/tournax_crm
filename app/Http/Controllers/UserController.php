@@ -42,7 +42,8 @@ class UserController extends Controller
 
         return datatables()->eloquent($query)
             ->addColumn('roles', fn(User $u) => $u->roles->pluck('name')->implode(', '))
-            ->addColumn('last_activity_date', fn(User $u) => $u->last_activity_date?->toDateTimeString())
+            ->editColumn('last_activity_date', fn(User $u) => $u->last_activity_date?->toDateTimeString())
+            ->orderColumn('last_activity_date', 'users.last_activity_date $1')
             ->addColumn('actions', fn(User $u) => $u->id)
             ->toJson();
     }

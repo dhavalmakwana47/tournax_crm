@@ -79,7 +79,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (PointSystemException $e, Request $request): ?\Illuminate\Http\JsonResponse {
             if (! $request->expectsJson()) return null;
-            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'warning' => $e->isWarning(),
+            ], $e->getStatusCode());
         });
 
         $exceptions->render(function (ValidationException $e, Request $request): ?\Illuminate\Http\JsonResponse {
