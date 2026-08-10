@@ -24,9 +24,6 @@ class UpdatePlayerRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): never
     {
-    Log::info('Validation failed for UpdatePlayerRequest', [
-        'errors' => $validator->errors(),
-    ]);
         throw new HttpResponseException(response()->json([
             'success' => false,
             'message' => 'Validation failed.',
