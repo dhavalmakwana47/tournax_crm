@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\DeleteAccountController;
+use App\Http\Controllers\Api\ErrorLogController;
 use App\Http\Controllers\Api\ForgotPasswordController;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\LogoutController;
@@ -17,6 +18,9 @@ use App\Http\Controllers\GameController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
+
+    // Remote App Error Logging
+    Route::post('/log-error', ErrorLogController::class);
 
     // Asset proxy
     Route::get('/template_assets/{path}', [TemplateController::class, 'serveAsset'])->where('path', '.*');
