@@ -40,12 +40,12 @@ class TeamRepository implements TeamRepositoryInterface
 
     public function findWithPlayers(int $teamId): Team
     {
-        return Team::with('players')->findOrFail($teamId);
+        return Team::with('players.user')->findOrFail($teamId);
     }
 
     public function getByTournament(int $tournamentId): Collection
     {
-        return Team::with('players')
+        return Team::with('players.user')
             ->whereHas('tournamentTeams', fn ($q) => $q->where('tournament_id', $tournamentId))
             ->get();
     }

@@ -35,7 +35,6 @@ class PlayerSearchController extends Controller
     public function __invoke(PlayerSearchRequest $request): JsonResponse
     {
         $users = $this->repository->searchPlayers($request->validated('q'));
-        Log::info('Player search results', ['query' => $request->validated('q'), 'results' => $users]);
 
         return response()->json([
             'success' => true,

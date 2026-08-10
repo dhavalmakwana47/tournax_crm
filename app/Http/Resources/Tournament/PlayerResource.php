@@ -13,11 +13,22 @@ class PlayerResource extends JsonResource
     {
         return [
             'id'       => $this->id,
+            'user_id'  => $this->user_id,
             'name'     => $this->name,
             'game_uid' => $this->game_uid,
             'role'     => $this->role?->value ?? $this->role,
             'country'  => $this->country,
             'status'   => $this->status?->value ?? $this->status,
+            'user'     => $this->when($this->user_id !== null, function () {
+                $u = $this->user;
+                if (! $u) return null;
+                return [
+                    'id'       => $u->id,
+                    'name'     => $u->name,
+                    'username' => $u->username,
+                    'email'    => $u->email,
+                ];
+            }),
         ];
     }
 }
