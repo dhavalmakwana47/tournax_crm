@@ -13,6 +13,7 @@ use App\Models\Template;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -21,7 +22,7 @@ class TemplateController extends Controller
     /**
      * Serve a template asset file with caching headers.
      */
-    public function serveAsset(string $path): Response
+    public function serveAsset(string $path): Response|BinaryFileResponse
     {
         $filePath = public_path("template_assets/{$path}");
 
