@@ -17,6 +17,7 @@ class ListMatchesRequest extends FormRequest
     {
         return [
             'group_id' => ['required', 'integer', 'exists:groups,id'],
+            'status'   => ['nullable', 'string'],
         ];
     }
 }

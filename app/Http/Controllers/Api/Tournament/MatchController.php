@@ -48,7 +48,10 @@ class MatchController extends Controller
      */
     public function index(ListMatchesRequest $request): JsonResponse
     {
-        $matches = $this->repository->getByGroup((int) $request->validated('group_id'));
+        $matches = $this->repository->getByGroup(
+            (int) $request->validated('group_id'),
+            $request->validated('status')
+        );
 
         return response()->json([
             'success' => true,

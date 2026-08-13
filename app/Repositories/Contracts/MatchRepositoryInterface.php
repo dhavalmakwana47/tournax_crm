@@ -14,7 +14,7 @@ interface MatchRepositoryInterface
 
     public function nextMatchNumber(int $groupId): int;
 
-    public function getByGroup(int $groupId): Collection;
+    public function getByGroup(int $groupId, ?string $status = null): Collection;
 
     public function findById(int $matchId): GameMatch;
 

@@ -28,12 +28,20 @@ class MatchRepository implements MatchRepositoryInterface
         return (int) GameMatch::where('group_id', $groupId)->max('match_number') + 1;
     }
 
-    public function getByGroup(int $groupId): Collection
+    public function getByGroup(int $groupId, ?string $status = null): Collection
     {
-        return GameMatch::with('teams')
-            ->where('group_id', $groupId)
-            ->orderBy('match_number')
-            ->get();
+        $query = GameMatch::with('teams')
+            ->where('group_id', $groupId);
+
+        if ($status !== null && $status !== '' && $status !== 'all') {
+            if ($status === 'upcoming') {
+                $query->whereIn('status', ['scheduled', 'upcoming']);
+            } else {
+                $query->where('status', $status);
+            }
+        }
+
+        return $query->orderBy('match_number')->get();
     }
 
     public function findById(int $matchId): GameMatch
