@@ -14,6 +14,7 @@ use App\Http\Requests\Tournament\ShowMatchRequest;
 use App\Http\Requests\Tournament\UpdateMatchRequest;
 use App\Http\Requests\Tournament\AddMatchTeamRequest;
 use App\Http\Requests\Tournament\RemoveMatchTeamRequest;
+use App\Http\Requests\Tournament\UpdateMatchSlotsRequest;
 use App\Http\Resources\Tournament\MatchResource;
 use App\Models\Group;
 use App\Repositories\Contracts\MatchRepositoryInterface;
@@ -278,6 +279,33 @@ class MatchController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Team removed from match.',
+            'data'    => new MatchResource($match->fresh()->load('teams')),
+        ]);
+    }
+
+    /**
+     * @group Tournament Matches
+     * @authenticated
+     *
+     * Bulk Update Match Team Slots
+     *
+     * Updates or swaps team slots in a match in a single request.
+     *
+     * @bodyParam match_id integer required The match ID. Example: 1
+     * @bodyParam slots array required Array of objects with team_id and slot. Example: [{"team_id": 5, "slot": 1}, {"team_id": 6, "slot": 2}]
+     */
+    public function updateSlots(UpdateMatchSlotsRequest $request): JsonResponse
+    {
+        $matchId = (int) $request->validated('match_id');
+        $slots   = (array) $request->validated('slots');
+
+        $match = $this->repository->findById($matchId);
+
+        $this->service->updateSlots($match, $slots);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Match team slots updated successfully.',
             'data'    => new MatchResource($match->fresh()->load('teams')),
         ]);
     }

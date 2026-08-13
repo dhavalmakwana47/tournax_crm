@@ -58,4 +58,21 @@ class MatchService
 
         $this->repository->removeTeam($match, $teamId);
     }
+
+    /**
+     * Bulk update/swap team slots in a match.
+     */
+    public function updateSlots(GameMatch $match, array $slots): void
+    {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($match, $slots): void {
+            foreach ($slots as $item) {
+                $teamId = (int) $item['team_id'];
+                $slot   = isset($item['slot']) ? (int) $item['slot'] : null;
+
+                if ($match->teams()->where('team_id', $teamId)->exists()) {
+                    $match->teams()->updateExistingPivot($teamId, ['slot' => $slot]);
+                }
+            }
+        });
+    }
 }

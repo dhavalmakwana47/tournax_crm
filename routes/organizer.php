@@ -77,6 +77,7 @@ Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(funct
         Route::post('/matches/delete',      [MatchController::class, 'destroy']);
         Route::post('/matches/add-team',    [MatchController::class, 'addTeam']);
         Route::post('/matches/remove-team', [MatchController::class, 'removeTeam']);
+        Route::post('/matches/update-slots', [MatchController::class, 'updateSlots']);
 
         // Match Results
         Route::post('/matches/results',        [MatchResultController::class, 'store']);
