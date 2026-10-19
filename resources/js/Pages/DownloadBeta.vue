@@ -36,10 +36,7 @@
                 <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Version</p>
                 <p class="text-sm font-black text-white mt-1">1.0.0-beta</p>
               </div>
-              <div>
-                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">File Size</p>
-                <p class="text-sm font-black text-white mt-1">83 MB</p>
-              </div>
+     
               <div>
                 <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Requirement</p>
                 <p class="text-sm font-black text-white mt-1">Android 8.0+</p>
@@ -53,7 +50,7 @@
             <div class="space-y-6">
               <div class="flex flex-col sm:flex-row gap-4">
                 <a 
-                  href="https://drive.usercontent.google.com/download?id=1kOqzjshvWSiIXNGEW3cQfrwWaVuyvtnT&export=download" 
+                  href="https://play.google.com/store/apps/details?id=com.tournax.app&pcampaignid=web_share" 
                   target="_blank" 
                   class="flex-grow sm:flex-grow-0 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.98] text-white font-black text-xs uppercase tracking-wider px-8 py-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 border border-orange-400/20"
                 >

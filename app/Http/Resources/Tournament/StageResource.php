@@ -20,6 +20,7 @@ class StageResource extends JsonResource
             'teams_count'   => $this->teams_count ?? 0,
             'rounds_count'  => $this->rounds_count ?? 0,
             'matches_count' => $this->matches_count ?? 0,
+            'rounds'        => RoundResource::collection($this->whenLoaded('rounds')),
             'created_at'    => $this->created_at,
         ];
     }

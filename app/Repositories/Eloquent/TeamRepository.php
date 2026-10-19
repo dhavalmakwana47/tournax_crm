@@ -17,10 +17,10 @@ class TeamRepository implements TeamRepositoryInterface
     public function create(CreateTeamDTO $dto): Team
     {
         return Team::create([
-            'name'       => $dto->name,
+            'name' => $dto->name,
             'short_name' => $dto->shortName,
-            'country'    => $dto->country,
-            'owner_id'   => $dto->createdBy,
+            'country' => $dto->country,
+            'owner_id' => $dto->createdBy,
             'created_by' => $dto->createdBy,
         ]);
     }
@@ -28,12 +28,12 @@ class TeamRepository implements TeamRepositoryInterface
     public function addPlayer(CreatePlayerDTO $dto): Player
     {
         return Player::create([
-            'team_id'  => $dto->teamId,
-            'user_id'  => $dto->userId,
-            'name'     => $dto->name,
+            'team_id' => $dto->teamId,
+            'user_id' => $dto->userId,
+            'name' => $dto->name,
             'game_uid' => $dto->gameUid,
-            'role'     => $dto->role,
-            'country'  => $dto->country,
+            'role' => $dto->role,
+            'country' => $dto->country,
             'added_by' => $dto->addedBy,
         ]);
     }
@@ -54,8 +54,8 @@ class TeamRepository implements TeamRepositoryInterface
     {
         TournamentTeam::create([
             'tournament_id' => $tournamentId,
-            'team_id'       => $teamId,
-            'status'        => 'pending',
+            'team_id' => $teamId,
+            'status' => 'pending',
             'registered_at' => now(),
         ]);
     }
@@ -99,6 +99,11 @@ class TeamRepository implements TeamRepositoryInterface
         $team->players()->delete();
         $team->tournamentTeams()->delete();
         $team->delete();
+    }
+
+    public function findPlayer(int $playerId): Player
+    {
+        return Player::with('team.tournamentTeams.tournament')->findOrFail($playerId);
     }
 
     public function deletePlayer(Player $player): void

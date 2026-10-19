@@ -65,7 +65,7 @@ class TeamService
 
     private function assertOrganizer(Tournament $tournament, int $userId): void
     {
-        if ($tournament->created_by !== $userId) {
+        if ((int) $tournament->created_by !== (int) $userId) {
             throw new TeamException('Only the tournament organizer can perform this action.', 403);
         }
     }

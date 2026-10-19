@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Actions\Tournament\CreateMatchAction;
+use App\DTOs\CreateMatchDTO;
+use App\Http\Requests\Tournament\CreateMatchRequest;
+use App\Http\Requests\Tournament\DeleteMatchRequest;
+use App\Http\Requests\Tournament\UpdateMatchRequest;
+use App\Repositories\Contracts\GroupRepositoryInterface;
+use App\Repositories\Contracts\MatchRepositoryInterface;
+use Illuminate\Http\RedirectResponse;
+
+class OrganizerMatchController extends Controller
+{
+    public function __construct(
+        private readonly CreateMatchAction $createAction,
+        private readonly MatchRepositoryInterface $matchRepository,
+        private readonly GroupRepositoryInterface $groupRepository,
+    ) {}
+
+    /**
+     * Store a newly created match in storage.
+     */
+    public function store(CreateMatchRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $group = $this->groupRepository->findById((int) $data['group_id']);
+        $group->loadMissing('round.stage.tournament');
+
+        $dto = CreateMatchDTO::fromArray($data, $group->id);
+        $match = $this->createAction->handle($dto, $group);
+
+        return redirect()
+            ->route('organizer.tournaments.show', $group->round->stage->tournament_id)
+            ->with('success', "Match '{$match->name}' scheduled successfully!");
+    }
+
+    /**
+     * Update the specified match in storage.
+     */
+    public function update(UpdateMatchRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $match = $this->matchRepository->findById((int) $data['match_id']);
+        $match->loadMissing('group.round.stage.tournament');
+
+        unset($data['match_id']);
+
+        $updated = $this->matchRepository->update($match, $data);
+
+        return redirect()
+            ->route('organizer.tournaments.show', $match->group->round->stage->tournament_id)
+            ->with('success', "Match '{$updated->name}' updated successfully!");
+    }
+
+    /**
+     * Remove the specified match from storage.
+     */
+    public function destroy(DeleteMatchRequest $request): RedirectResponse
+    {
+        $match = $this->matchRepository->findById((int) $request->validated('match_id'));
+        $match->loadMissing('group.round.stage.tournament');
+        $tournamentId = $match->group->round->stage->tournament_id;
+
+        $this->matchRepository->delete($match);
+
+        return redirect()
+            ->route('organizer.tournaments.show', $tournamentId)
+            ->with('success', 'Match removed successfully.');
+    }
+}

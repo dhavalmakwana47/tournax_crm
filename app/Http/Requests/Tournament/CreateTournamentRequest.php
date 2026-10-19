@@ -30,7 +30,7 @@ class CreateTournamentRequest extends FormRequest
             'start_date'           => ['required', 'date'],
             'end_date'             => ['required', 'date', 'after:start_date'],
             'registration_start'   => ['nullable', 'date'],
-            'registration_end'     => ['nullable', 'date', 'after:registration_start'],
+            'registration_end'     => ['nullable', 'date', 'required_with:registration_start', 'after:registration_start'],
             'check_in_enabled'     => ['boolean'],
             'allow_substitute'     => ['boolean'],
             'auto_qualify'         => ['boolean'],

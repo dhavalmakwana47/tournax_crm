@@ -19,14 +19,14 @@ class RemoveGroupTeamRequest extends FormRequest
 
         $group = Group::with('round.stage.tournament')->find($groupId);
 
-        return $group !== null && $group->round->stage->tournament->created_by === $this->user()->id;
+        return $group !== null && (int) $group->round?->stage?->tournament?->created_by === (int) $this->user()->id;
     }
 
     public function rules(): array
     {
         return [
             'group_id' => ['required', 'integer', 'exists:groups,id'],
-            'team_id'  => ['required', 'integer', 'exists:teams,id'],
+            'team_id' => ['required', 'integer', 'exists:teams,id'],
         ];
     }
 }

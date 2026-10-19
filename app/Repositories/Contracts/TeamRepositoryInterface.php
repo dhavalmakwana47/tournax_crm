@@ -34,5 +34,7 @@ interface TeamRepositoryInterface
 
     public function deleteTeam(Team $team): void;
 
+    public function findPlayer(int $playerId): Player;
+
     public function deletePlayer(Player $player): void;
 }

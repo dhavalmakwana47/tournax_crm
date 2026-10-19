@@ -107,4 +107,11 @@ class TournamentRepository implements TournamentRepositoryInterface
             return $tournament->refresh()->load('settings', 'game');
         });
     }
+
+    public function countByUser(int $userId, ?array $statuses = null): int
+    {
+        return Tournament::where('created_by', $userId)
+            ->when($statuses !== null, fn ($q) => $q->whereIn('status', $statuses))
+            ->count();
+    }
 }

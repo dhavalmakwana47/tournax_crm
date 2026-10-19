@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Actions\Tournament\CreateGroupAction;
+use App\DTOs\CreateGroupDTO;
+use App\Enums\GroupStatus;
+use App\Http\Requests\Tournament\CreateGroupRequest;
+use App\Http\Requests\Tournament\DeleteGroupRequest;
+use App\Http\Requests\Tournament\GenerateGroupsRequest;
+use App\Http\Requests\Tournament\UpdateGroupRequest;
+use App\Repositories\Contracts\GroupRepositoryInterface;
+use App\Repositories\Contracts\RoundRepositoryInterface;
+use Illuminate\Http\RedirectResponse;
+
+class OrganizerGroupController extends Controller
+{
+    public function __construct(
+        private readonly CreateGroupAction $createAction,
+        private readonly GroupRepositoryInterface $groupRepository,
+        private readonly RoundRepositoryInterface $roundRepository,
+    ) {}
+
+    /**
+     * Store a newly created group in storage.
+     */
+    public function store(CreateGroupRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $round = $this->roundRepository->findById((int) $data['round_id']);
+        $round->loadMissing('stage.tournament', 'groups');
+
+        if (! isset($data['display_order'])) {
+            $data['display_order'] = $this->groupRepository->nextDisplayOrder($round->id);
+        }
+
+        if ($round->groups->count() >= $round->number_of_groups) {
+            $this->roundRepository->update($round, ['number_of_groups' => $round->groups->count() + 1]);
+            $round->refresh();
+        }
+
+        $dto = CreateGroupDTO::fromArray($data, $round->id);
+        $group = $this->createAction->handle($dto, $round);
+
+        return redirect()
+            ->route('organizer.tournaments.show', $round->stage->tournament_id)
+            ->with('success', "Group '{$group->name}' created successfully!");
+    }
+
+    /**
+     * Auto-generate sequential groups (Group A, B, etc.) for a round.
+     */
+    public function generate(GenerateGroupsRequest $request): RedirectResponse
+    {
+        $round = $this->roundRepository->findById((int) $request->validated('round_id'));
+        $round->loadMissing('stage.tournament', 'groups');
+
+        $count = (int) ($request->validated('count') ?? $round->number_of_groups);
+        if ($count > $round->number_of_groups) {
+            $this->roundRepository->update($round, ['number_of_groups' => $count]);
+            $round->refresh();
+        }
+
+        $existingCount = $round->groups->count();
+        $letters = range('A', 'Z');
+        $createdCount = 0;
+
+        for ($i = $existingCount; $i < $count; $i++) {
+            $letterName = 'Group '.($letters[$i] ?? (string) ($i + 1));
+            $dto = new CreateGroupDTO(
+                roundId: $round->id,
+                name: $letterName,
+                displayOrder: $i + 1,
+                status: GroupStatus::Pending,
+            );
+            $this->createAction->handle($dto, $round);
+            $createdCount++;
+        }
+
+        return redirect()
+            ->route('organizer.tournaments.show', $round->stage->tournament_id)
+            ->with('success', "{$createdCount} group(s) generated successfully for {$round->name}!");
+    }
+
+    /**
+     * Update the specified group in storage.
+     */
+    public function update(UpdateGroupRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $group = $this->groupRepository->findById((int) $data['group_id']);
+        $group->loadMissing('round.stage.tournament');
+
+        unset($data['group_id']);
+
+        $updated = $this->groupRepository->update($group, $data);
+
+        return redirect()
+            ->route('organizer.tournaments.show', $group->round->stage->tournament_id)
+            ->with('success', "Group '{$updated->name}' updated successfully!");
+    }
+
+    /**
+     * Remove the specified group from storage.
+     */
+    public function destroy(DeleteGroupRequest $request): RedirectResponse
+    {
+        $group = $this->groupRepository->findById((int) $request->validated('group_id'));
+        $group->loadMissing('round.stage.tournament');
+        $tournamentId = $group->round->stage->tournament_id;
+
+        $this->groupRepository->delete($group);
+
+        return redirect()
+            ->route('organizer.tournaments.show', $tournamentId)
+            ->with('success', 'Group removed successfully.');
+    }
+}

@@ -22,4 +22,9 @@ interface TournamentRepositoryInterface
     public function findById(int $id): Tournament;
 
     public function update(Tournament $tournament, UpdateTournamentDTO $dto): Tournament;
+
+    /**
+     * @param array<string>|null $statuses
+     */
+    public function countByUser(int $userId, ?array $statuses = null): int;
 }

@@ -31,6 +31,7 @@ class GroupResource extends JsonResource
                     ];
                 });
             }),
+            'matches'       => MatchResource::collection($this->whenLoaded('matches')),
         ];
     }
 }

@@ -19,6 +19,7 @@ class RoundResource extends JsonResource
             'number_of_groups' => $this->number_of_groups,
             'status'           => $this->status->value,
             'groups_count'     => $this->groups_count ?? 0,
+            'groups'           => GroupResource::collection($this->whenLoaded('groups')),
             'created_at'       => $this->created_at,
         ];
     }
