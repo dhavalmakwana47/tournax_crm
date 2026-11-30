@@ -25,7 +25,7 @@ final readonly class CreateMatchDTO
             matchNumber: (int) $data['match_number'],
             name:        $data['name'] ?? null,
             map:         $data['map'] ?? null,
-            scheduledAt: isset($data['scheduled_at']) ? new \DateTime($data['scheduled_at']) : null,
+            scheduledAt: ! empty($data['scheduled_at']) ? new \DateTime((string) $data['scheduled_at']) : null,
             status:      isset($data['status']) ? MatchStatus::tryFrom($data['status']) ?? MatchStatus::Scheduled : MatchStatus::Scheduled,
         );
     }

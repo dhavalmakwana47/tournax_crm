@@ -184,6 +184,42 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
             ->get();
     }
 
+    public function getStageStandingsByIds(array $stageIds): Collection
+    {
+        if ($stageIds === []) {
+            return new Collection();
+        }
+
+        return StageLeaderboard::with('team')
+            ->whereIn('stage_id', $stageIds)
+            ->orderBy('rank', 'asc')
+            ->get();
+    }
+
+    public function getRoundStandingsByIds(array $roundIds): Collection
+    {
+        if ($roundIds === []) {
+            return new Collection();
+        }
+
+        return RoundLeaderboard::with('team')
+            ->whereIn('round_id', $roundIds)
+            ->orderBy('rank', 'asc')
+            ->get();
+    }
+
+    public function getGroupStandingsByIds(array $groupIds): Collection
+    {
+        if ($groupIds === []) {
+            return new Collection();
+        }
+
+        return GroupLeaderboard::with('team')
+            ->whereIn('group_id', $groupIds)
+            ->orderBy('rank', 'asc')
+            ->get();
+    }
+
     public function getTournamentStandings(int $tournamentId): Collection
     {
         return TournamentLeaderboard::with('team')

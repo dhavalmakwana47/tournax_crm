@@ -5,16 +5,22 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Tournament\CreateTournamentAction;
+use App\Actions\Tournament\EnsureGroupPointSystemAction;
+use App\Actions\Tournament\GetTournamentLeaderboardsAction;
 use App\Actions\Tournament\GetTournamentMetadataAction;
 use App\Actions\Tournament\ListMyTournamentsAction;
 use App\Actions\Tournament\UpdateTournamentAction;
 use App\DTOs\CreateTournamentDTO;
 use App\DTOs\UpdateTournamentDTO;
+use App\Enums\TournamentStatus;
 use App\Http\Requests\Tournament\CreateTournamentRequest;
+use App\Http\Requests\Tournament\UpdateTournamentStatusRequest;
 use App\Http\Requests\Tournament\UpdateWebTournamentRequest;
+use App\Http\Resources\Tournament\PointSystemResource;
 use App\Http\Resources\Tournament\StageResource;
 use App\Http\Resources\Tournament\TeamResource;
 use App\Http\Resources\Tournament\TournamentResource;
+use App\Repositories\Contracts\PointSystemRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Http\RedirectResponse;
@@ -29,8 +35,11 @@ class OrganizerTournamentController extends Controller
         private readonly UpdateTournamentAction     $updateAction,
         private readonly ListMyTournamentsAction     $listAction,
         private readonly GetTournamentMetadataAction $metaAction,
+        private readonly EnsureGroupPointSystemAction $ensurePointSystemAction,
+        private readonly GetTournamentLeaderboardsAction $leaderboardsAction,
         private readonly TournamentRepositoryInterface $repository,
         private readonly TeamRepositoryInterface       $teamRepository,
+        private readonly PointSystemRepositoryInterface $pointSystemRepository,
     ) {}
 
     /**
@@ -92,17 +101,36 @@ class OrganizerTournamentController extends Controller
                 'rounds' => fn ($r) => $r->orderBy('round_number')->with([
                     'groups' => fn ($g) => $g->orderBy('display_order')->with([
                         'teams',
-                        'matches' => fn ($m) => $m->orderBy('match_number'),
+                        'matches' => fn ($m) => $m->orderBy('match_number')->with([
+                            'teams',
+                            'results.team',
+                            'results.match.playerResults.player',
+                        ]),
+                        'pointSystems.rules' => fn ($pr) => $pr->orderBy('placement'),
                     ]),
                 ]),
             ]),
         ]);
 
+        foreach ($item->stages as $stage) {
+            foreach ($stage->rounds as $round) {
+                foreach ($round->groups as $group) {
+                    if ($group->pointSystems->isEmpty()) {
+                        $pointSystem = $this->ensurePointSystemAction->handle($group);
+                        $group->setRelation('pointSystems', collect([$pointSystem]));
+                    }
+                }
+            }
+        }
+
         return Inertia::render('Organizer/Tournaments/Show', [
-            'tournament' => new TournamentResource($item),
-            'stages'     => StageResource::collection($item->stages),
-            'teams'      => TeamResource::collection($this->teamRepository->getByTournament($item->id)),
-            'metadata'   => $this->metaAction->handle(),
+            'tournament'          => new TournamentResource($item),
+            'stages'              => StageResource::collection($item->stages),
+            'teams'               => TeamResource::collection($this->teamRepository->getByTournament($item->id)),
+            'defaultPointSystems' => PointSystemResource::collection($this->pointSystemRepository->getGlobalDefaults()),
+            'leaderboards'        => $this->leaderboardsAction->handle($item),
+            'metadata'            => $this->metaAction->handle(),
+            'initialTab'          => $request->query('tab', 'overview'),
         ]);
     }
 
@@ -136,5 +164,20 @@ class OrganizerTournamentController extends Controller
         return redirect()
             ->route('organizer.tournaments.show', $updated->id)
             ->with('success', "Tournament '{$updated->name}' updated successfully!");
+    }
+
+    /**
+     * Quick-update tournament lifecycle status from the workspace header.
+     */
+    public function updateStatus(UpdateTournamentStatusRequest $request, int $tournament): RedirectResponse
+    {
+        $item = $this->repository->findById($tournament);
+        $status = TournamentStatus::from((string) $request->validated('status'));
+
+        $updated = $this->repository->updateStatus($item, $status);
+
+        return redirect()
+            ->route('organizer.tournaments.show', $updated->id)
+            ->with('success', "Tournament status changed to " . ucfirst($status->value) . '.');
     }
 }

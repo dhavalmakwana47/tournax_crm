@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Tournament\CreateMatchAction;
+use App\Actions\Tournament\GenerateMatchesAction;
 use App\DTOs\CreateMatchDTO;
+use App\DTOs\GenerateMatchesDTO;
 use App\Http\Requests\Tournament\CreateMatchRequest;
 use App\Http\Requests\Tournament\DeleteMatchRequest;
+use App\Http\Requests\Tournament\GenerateMatchesRequest;
 use App\Http\Requests\Tournament\UpdateMatchRequest;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Repositories\Contracts\MatchRepositoryInterface;
@@ -17,6 +20,7 @@ class OrganizerMatchController extends Controller
 {
     public function __construct(
         private readonly CreateMatchAction $createAction,
+        private readonly GenerateMatchesAction $generateAction,
         private readonly MatchRepositoryInterface $matchRepository,
         private readonly GroupRepositoryInterface $groupRepository,
     ) {}
@@ -70,5 +74,18 @@ class OrganizerMatchController extends Controller
         return redirect()
             ->route('organizer.tournaments.show', $tournamentId)
             ->with('success', 'Match removed successfully.');
+    }
+
+    /**
+     * Bulk-schedule sequential matches for a lobby group or entire round.
+     */
+    public function generate(GenerateMatchesRequest $request): RedirectResponse
+    {
+        $dto = GenerateMatchesDTO::fromArray($request->validated());
+        $result = $this->generateAction->handle($dto);
+
+        return redirect()
+            ->route('organizer.tournaments.show', $result['tournament_id'])
+            ->with('success', "{$result['created']} match(es) scheduled successfully!");
     }
 }

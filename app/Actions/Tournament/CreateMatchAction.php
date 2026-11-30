@@ -8,15 +8,22 @@ use App\DTOs\CreateMatchDTO;
 use App\Models\GameMatch;
 use App\Models\Group;
 use App\Repositories\Contracts\MatchRepositoryInterface;
+use Illuminate\Support\Facades\DB;
 
 class CreateMatchAction
 {
     public function __construct(
         private readonly MatchRepositoryInterface $repository,
+        private readonly EnsureGroupPointSystemAction $ensurePointSystemAction,
     ) {}
 
     public function handle(CreateMatchDTO $dto, Group $group): GameMatch
     {
-        return $this->repository->create($dto);
+        return DB::transaction(function () use ($dto, $group): GameMatch {
+            $match = $this->repository->create($dto);
+            $this->ensurePointSystemAction->handle($group);
+
+            return $match;
+        });
     }
 }

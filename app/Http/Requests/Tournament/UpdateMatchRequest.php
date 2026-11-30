@@ -27,6 +27,21 @@ class UpdateMatchRequest extends FormRequest
         return $match !== null && $match->group->round->stage->tournament->created_by === $this->user()->id;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $normalized = [];
+
+        foreach (['name', 'map', 'scheduled_at', 'started_at', 'ended_at'] as $field) {
+            if ($this->has($field) && $this->input($field) === '') {
+                $normalized[$field] = null;
+            }
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+    }
+
     public function rules(): array
     {
         return [
