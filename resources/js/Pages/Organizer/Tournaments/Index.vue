@@ -2,182 +2,168 @@
   <OrganizerLayout>
     <template #title>My Tournaments</template>
 
-    <div class="space-y-8 max-w-7xl mx-auto">
+    <div class="space-y-6 max-w-7xl mx-auto">
       <!-- Top Action Bar -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-black text-white">Championships & Events</h2>
-          <p class="text-xs text-slate-400 mt-1">Manage, schedule, and track all tournaments created under your organizer account.</p>
+          <h2 class="text-xl font-bold text-zinc-100">Championships & Events</h2>
+          <p class="text-xs text-zinc-400 mt-1">Manage, schedule, and track all tournaments under your organizer account.</p>
         </div>
 
-        <Link 
+        <Link
           href="/organizer/tournaments/create"
-          class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white text-xs font-bold px-5 py-3 rounded-xl transition-all shadow-lg shadow-orange-500/20 border border-orange-400/20 self-start sm:self-auto cursor-pointer"
+          class="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors self-start sm:self-auto cursor-pointer"
         >
-          <i class="bi bi-plus-lg text-sm"></i>
+          <i class="bi bi-plus-lg"></i>
           <span>Create Tournament</span>
         </Link>
       </div>
 
       <!-- Filters & Search Toolbar -->
-      <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-        <!-- Status Filter Tabs -->
+      <div class="bg-surface border border-line rounded-2xl p-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
-          <button 
+          <button
             type="button"
             v-for="filter in statusFilters"
             :key="filter.value"
             @click="applyStatusFilter(filter.value)"
             :class="[
-              'px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer',
+              'px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border',
               activeFilter === filter.value
-                ? 'bg-orange-500 text-white shadow-md shadow-orange-500/10'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                ? 'bg-elevated border-line text-zinc-100'
+                : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/50'
             ]"
           >
             {{ filter.label }}
           </button>
         </div>
 
-        <!-- Search Input -->
         <div class="relative w-full md:w-72">
-          <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-          <input 
-            type="text" 
+          <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+          <input
+            type="text"
             v-model="searchQuery"
             placeholder="Search tournaments..."
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-slate-700 transition-colors"
+            class="w-full bg-canvas border border-line rounded-xl pl-9 pr-4 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent transition-colors"
           />
         </div>
       </div>
 
       <!-- Tournaments Grid -->
-      <div v-if="filteredTournaments.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div 
-          v-for="t in filteredTournaments" 
+      <div v-if="filteredTournaments.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div
+          v-for="t in filteredTournaments"
           :key="t.id"
-          class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 hover:border-slate-700/80 transition-all flex flex-col justify-between group relative overflow-hidden shadow-xl"
+          class="bg-surface border border-line rounded-2xl p-5 hover:border-zinc-700 transition-colors flex flex-col justify-between group"
         >
-          <!-- Top Badges & Status -->
           <div>
             <div class="flex items-center justify-between mb-4">
-              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-400 flex items-center gap-1.5">
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-elevated border border-line text-zinc-300 flex items-center gap-1.5">
                 <i class="bi bi-controller"></i>
                 {{ formatMode(t.mode) }}
               </span>
 
-              <span 
-                :class="[
-                  'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border flex items-center gap-1.5',
-                  t.status === 'live'
-                    ? 'bg-emerald-950/50 border-emerald-500/30 text-emerald-400'
-                    : t.status === 'published'
-                      ? 'bg-cyan-950/50 border-cyan-500/30 text-cyan-400'
-                      : t.status === 'completed'
-                        ? 'bg-slate-950 border-slate-800 text-slate-400'
-                        : 'bg-amber-950/50 border-amber-500/30 text-amber-400'
-                ]"
-              >
-                <span v-if="t.status === 'live'" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-elevated border border-line text-zinc-300 flex items-center gap-1.5">
+                <span
+                  :class="[
+                    'w-1.5 h-1.5 rounded-full',
+                    t.status === 'live' ? 'bg-emerald-400' : t.status === 'published' ? 'bg-accent' : 'bg-zinc-500'
+                  ]"
+                ></span>
                 {{ t.status }}
               </span>
             </div>
 
-            <!-- Title & Format -->
-            <h3 class="text-base font-bold text-white mb-1 group-hover:text-orange-400 transition-colors line-clamp-1">
+            <h3 class="text-base font-bold text-zinc-100 mb-1 line-clamp-1">
               {{ t.name }}
             </h3>
-            <p class="text-xs text-slate-400 mb-4 line-clamp-2 min-h-[32px]">
+            <p class="text-xs text-zinc-400 mb-4 line-clamp-2 min-h-[32px]">
               {{ t.description || 'No description provided.' }}
             </p>
 
-            <!-- Key Info Box -->
-            <div class="space-y-2 p-3 bg-slate-950/40 border border-slate-800/80 rounded-xl mb-6 text-xs">
+            <div class="space-y-2 p-3 bg-canvas border border-line rounded-xl mb-5 text-xs">
               <div class="flex items-center justify-between">
-                <span class="text-slate-400">Format:</span>
-                <span class="font-bold text-slate-200 capitalize">{{ formatType(t.tournament_type) }}</span>
+                <span class="text-zinc-500">Format:</span>
+                <span class="font-semibold text-zinc-200 capitalize">{{ formatType(t.tournament_type) }}</span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-slate-400">Capacity:</span>
-                <span class="font-bold text-slate-200">{{ t.max_teams }} Teams ({{ t.max_players_per_team }}/sq)</span>
+                <span class="text-zinc-500">Capacity:</span>
+                <span class="font-semibold text-zinc-200">{{ t.max_teams }} Teams ({{ t.max_players_per_team }}/sq)</span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-slate-400">Start Date:</span>
-                <span class="font-bold text-slate-200">{{ formatDate(t.start_date) }}</span>
+                <span class="text-zinc-500">Start Date:</span>
+                <span class="font-semibold text-zinc-200">{{ formatDate(t.start_date) }}</span>
               </div>
             </div>
           </div>
 
-          <!-- Bottom Actions -->
-          <div class="flex items-center justify-between pt-4 border-t border-slate-800/80">
-            <span class="text-[10px] text-slate-400">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3.5 border-t border-line">
+            <span class="text-[11px] text-zinc-500">
               Created {{ formatDate(t.created_at) }}
             </span>
 
             <div class="flex items-center gap-3">
-              <Link 
+              <Link
                 :href="`/organizer/tournaments/${t.id}/edit`"
-                class="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title="Edit tournament"
+                class="inline-flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
               >
-                <i class="bi bi-pencil text-xs"></i>
+                <i class="bi bi-pencil text-[11px]"></i>
                 <span>Edit</span>
               </Link>
-              <span class="text-slate-700">|</span>
-              <Link 
+              <span class="text-line">|</span>
+              <Link
                 :href="`/organizer/tournaments/${t.id}`"
-                class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-400 hover:text-orange-300 transition-colors cursor-pointer"
+                class="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline cursor-pointer"
               >
-                <span>Details</span>
+                <span>Open Hub</span>
                 <i class="bi bi-chevron-right text-[10px]"></i>
               </Link>
             </div>
           </div>
-
         </div>
       </div>
 
       <!-- Empty State -->
-      <div 
-        v-else 
-        class="bg-slate-900 border border-slate-800/80 rounded-2xl p-16 text-center max-w-xl mx-auto space-y-5"
+      <div
+        v-else
+        class="bg-surface border border-line rounded-2xl p-8 sm:p-14 text-center max-w-xl mx-auto space-y-4"
       >
-        <div class="w-16 h-16 rounded-2xl bg-orange-950/40 border border-orange-500/20 text-orange-400 text-3xl flex items-center justify-center mx-auto shadow-lg shadow-orange-500/10">
+        <div class="w-12 h-12 rounded-xl bg-elevated border border-line text-zinc-400 text-2xl flex items-center justify-center mx-auto">
           <i class="bi bi-trophy"></i>
         </div>
 
         <div>
-          <h3 class="text-lg font-bold text-white mb-1">
+          <h3 class="text-base font-bold text-zinc-100 mb-1">
             {{ searchQuery ? 'No tournaments match your search' : 'No tournaments created yet' }}
           </h3>
-          <p class="text-xs text-slate-400 max-w-md mx-auto">
-            {{ searchQuery 
-              ? `We couldn't find any championships matching "${searchQuery}". Try a different keyword or reset filters.` 
-              : 'Get started by creating your very first tournament. Configure stages, groups, and match lobbies.' 
+          <p class="text-xs text-zinc-400 max-w-md mx-auto">
+            {{
+              searchQuery
+                ? `We couldn't find any championships matching "${searchQuery}". Try a different keyword or reset filters.`
+                : 'Get started by creating your first tournament, then set up stages, lobbies, and squads.'
             }}
           </p>
         </div>
 
-        <div class="pt-2">
-          <Link 
+        <div class="pt-1">
+          <Link
             v-if="!searchQuery"
             href="/organizer/tournaments/create"
-            class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold px-6 py-3 rounded-xl transition-all shadow-lg shadow-orange-500/20 border border-orange-400/20 cursor-pointer"
+            class="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
           >
             <i class="bi bi-plus-lg"></i>
             <span>Create Your First Tournament</span>
           </Link>
-          <button 
-            v-else 
-            type="button" 
+          <button
+            v-else
+            type="button"
             @click="searchQuery = ''; activeFilter = 'all'"
-            class="text-xs font-bold text-orange-400 hover:text-orange-300 underline cursor-pointer"
+            class="text-xs font-semibold text-accent hover:underline cursor-pointer"
           >
             Clear Filters
           </button>
         </div>
       </div>
-
     </div>
   </OrganizerLayout>
 </template>
@@ -190,16 +176,16 @@ import OrganizerLayout from '../../../Layouts/OrganizerLayout.vue';
 const props = defineProps({
   tournaments: {
     type: Object,
-    default: () => ({ data: [] })
+    default: () => ({ data: [] }),
   },
   currentStatus: {
     type: String,
-    default: null
+    default: null,
   },
   metadata: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const searchQuery = ref('');
@@ -213,23 +199,22 @@ const statusFilters = [
   { label: 'Completed', value: 'completed' },
 ];
 
-const tournamentList = computed(() => {
-  return props.tournaments?.data || [];
-});
+const tournamentList = computed(() => props.tournaments?.data || []);
 
 const filteredTournaments = computed(() => {
   let list = tournamentList.value;
 
   if (activeFilter.value !== 'all') {
-    list = list.filter(t => t.status === activeFilter.value);
+    list = list.filter((t) => t.status === activeFilter.value);
   }
 
   if (searchQuery.value.trim()) {
     const q = searchQuery.value.toLowerCase();
-    list = list.filter(t => 
-      t.name.toLowerCase().includes(q) || 
-      (t.description && t.description.toLowerCase().includes(q)) ||
-      t.mode.toLowerCase().includes(q)
+    list = list.filter(
+      (t) =>
+        t.name.toLowerCase().includes(q) ||
+        (t.description && t.description.toLowerCase().includes(q)) ||
+        t.mode.toLowerCase().includes(q)
     );
   }
 
@@ -252,7 +237,7 @@ const formatMode = (mode) => {
 
 const formatType = (type) => {
   if (!type) return 'Battle Royale';
-  return type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+  return type.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase());
 };
 
 const formatDate = (val) => {

@@ -9,6 +9,14 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Calm Matte Charcoal & Muted Steel Blue Theme */
+    --color-canvas: #111317;
+    --color-surface: #181b20;
+    --color-elevated: #1f232a;
+    --color-line: #2a2f38;
+    --color-accent: #3b6fd8;
+    --color-accent-hover: #3260be;
 }
 
 html {

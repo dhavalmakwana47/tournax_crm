@@ -60,7 +60,7 @@ class MatchService
     }
 
     /**
-     * Bulk update/swap team slots in a match.
+     * Bulk update/swap team slots, lanes, and statuses in a match.
      */
     public function updateSlots(GameMatch $match, array $slots): void
     {
@@ -70,7 +70,17 @@ class MatchService
                 $slot   = isset($item['slot']) ? (int) $item['slot'] : null;
 
                 if ($match->teams()->where('team_id', $teamId)->exists()) {
-                    $match->teams()->updateExistingPivot($teamId, ['slot' => $slot]);
+                    $payload = ['slot' => $slot];
+
+                    if (array_key_exists('lane', $item)) {
+                        $payload['lane'] = $item['lane'] !== '' ? $item['lane'] : null;
+                    }
+
+                    if (! empty($item['status'])) {
+                        $payload['status'] = (string) $item['status'];
+                    }
+
+                    $match->teams()->updateExistingPivot($teamId, $payload);
                 }
             }
         });

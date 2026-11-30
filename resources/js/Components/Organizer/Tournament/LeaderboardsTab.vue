@@ -1,0 +1,400 @@
+<template>
+  <div class="space-y-6">
+    <!-- Top Header & 5-Level Scope Switcher -->
+    <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-bold text-zinc-100 flex items-center gap-2">
+            <i class="bi bi-bar-chart-line text-accent"></i>
+            Leaderboards & Standings
+          </h3>
+          <p class="text-xs text-zinc-400 mt-0.5">
+            View live standings by Tournament, Stage, Round, Lobby Group, or individual Match (tie-breaker: Points &gt; Kills &gt; Wins).
+          </p>
+        </div>
+
+        <button
+          type="button"
+          @click="emit('navigate-tab', 'matches')"
+          class="bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer self-start md:self-auto flex items-center gap-1.5"
+        >
+          <i class="bi bi-trophy"></i>
+          <span>Submit Match Results</span>
+        </button>
+      </div>
+
+      <!-- Scope Pills -->
+      <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-line">
+        <button
+          v-for="s in scopes"
+          :key="s.id"
+          type="button"
+          @click="activeScope = s.id"
+          :class="[
+            'px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border flex items-center gap-1.5',
+            activeScope === s.id
+              ? 'bg-accent border-accent text-white'
+              : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200'
+          ]"
+        >
+          <i :class="['bi', s.icon]"></i>
+          <span>{{ s.label }}</span>
+        </button>
+      </div>
+
+      <!-- Target Selector + Search -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div v-if="activeScope !== 'tournament'" class="md:col-span-7">
+          <select
+            v-if="activeScope === 'stage'"
+            v-model="selectedStageId"
+            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+          >
+            <option v-if="stages.length === 0" :value="null" disabled>No stages created yet</option>
+            <option v-for="st in stages" :key="st.id" :value="String(st.id)">
+              #{{ st.order }} · {{ st.name }}
+            </option>
+          </select>
+
+          <select
+            v-else-if="activeScope === 'round'"
+            v-model="selectedRoundId"
+            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+          >
+            <option v-if="allRounds.length === 0" :value="null" disabled>No rounds created yet</option>
+            <option v-for="r in allRounds" :key="r.id" :value="String(r.id)">
+              {{ r.label }}
+            </option>
+          </select>
+
+          <select
+            v-else-if="activeScope === 'group'"
+            v-model="selectedGroupId"
+            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+          >
+            <option v-if="allGroups.length === 0" :value="null" disabled>No lobby groups created yet</option>
+            <option v-for="g in allGroups" :key="g.id" :value="String(g.id)">
+              {{ g.label }}
+            </option>
+          </select>
+
+          <select
+            v-else-if="activeScope === 'match'"
+            v-model="selectedMatchId"
+            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+          >
+            <option v-if="allMatches.length === 0" :value="null" disabled>No matches scheduled yet</option>
+            <option v-for="m in allMatches" :key="m.id" :value="String(m.id)">
+              {{ m.label }}
+            </option>
+          </select>
+        </div>
+
+        <div :class="activeScope === 'tournament' ? 'md:col-span-12' : 'md:col-span-5'" class="relative">
+          <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Filter squad in standings..."
+            class="w-full bg-canvas border border-line rounded-xl pl-9 pr-4 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary KPI Strip (when standings exist) -->
+    <div v-if="currentRows.length > 0" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-surface border border-line rounded-2xl p-4">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Ranked Squads</span>
+        <div class="text-xl font-bold text-zinc-100">{{ currentRows.length }}</div>
+      </div>
+      <div class="bg-surface border border-line rounded-2xl p-4">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Current Leader</span>
+        <div class="text-sm font-bold text-zinc-100 truncate">{{ currentRows[0]?.team_name || '—' }}</div>
+        <span class="text-[11px] text-zinc-400">{{ currentRows[0]?.points ?? 0 }} pts</span>
+      </div>
+      <div class="bg-surface border border-line rounded-2xl p-4">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Most Kills</span>
+        <div class="text-sm font-bold text-zinc-100 truncate">{{ topKillsRow?.team_name || '—' }}</div>
+        <span class="text-[11px] text-zinc-400">{{ topKillsRow?.kills ?? 0 }} kills</span>
+      </div>
+      <div class="bg-surface border border-line rounded-2xl p-4">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Scope</span>
+        <div class="text-sm font-bold text-zinc-100 truncate">{{ activeScopeLabel }}</div>
+      </div>
+    </div>
+
+    <!-- Empty Standings State -->
+    <div
+      v-if="filteredRows.length === 0"
+      class="bg-surface border border-line rounded-2xl p-10 sm:p-14 text-center space-y-3"
+    >
+      <div class="w-12 h-12 rounded-xl bg-elevated border border-line text-zinc-400 text-xl flex items-center justify-center mx-auto">
+        <i class="bi bi-bar-chart"></i>
+      </div>
+      <h4 class="text-sm font-bold text-zinc-100">
+        {{ searchQuery ? 'No Squads Match Your Search' : 'No Standings Recorded Yet' }}
+      </h4>
+      <p class="text-xs text-zinc-400 max-w-md mx-auto">
+        {{
+          searchQuery
+            ? 'Try clearing your search filter to view all ranked squads.'
+            : 'Standings update automatically once you submit results for at least one match in this scope.'
+        }}
+      </p>
+      <div v-if="!searchQuery" class="pt-1">
+        <button
+          type="button"
+          @click="emit('navigate-tab', 'matches')"
+          class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold cursor-pointer"
+        >
+          Go to Match Schedule
+        </button>
+      </div>
+    </div>
+
+    <!-- Standings View -->
+    <div v-else class="bg-surface border border-line rounded-2xl overflow-hidden">
+      <!-- Desktop Table -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-canvas border-b border-line text-[10px] uppercase tracking-wider text-zinc-400">
+            <tr>
+              <th class="px-5 py-3.5 font-bold">Rank</th>
+              <th class="px-5 py-3.5 font-bold">Squad</th>
+              <th class="px-4 py-3.5 font-bold text-center">Matches</th>
+              <th class="px-4 py-3.5 font-bold text-center">Wins</th>
+              <th class="px-4 py-3.5 font-bold text-center">Place Pts</th>
+              <th class="px-4 py-3.5 font-bold text-center">Kills</th>
+              <th class="px-5 py-3.5 font-bold text-right">Total Points</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <tr
+              v-for="row in filteredRows"
+              :key="`${row.team_id}-${row.rank}`"
+              class="hover:bg-elevated/40 transition-colors"
+            >
+              <td class="px-5 py-3.5">
+                <span
+                  :class="[
+                    'inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-xs border',
+                    row.rank === 1
+                      ? 'bg-accent/15 border-accent text-zinc-100'
+                      : row.rank <= 3
+                        ? 'bg-elevated border-zinc-600 text-zinc-200'
+                        : 'bg-canvas border-line text-zinc-400'
+                  ]"
+                >
+                  #{{ row.rank }}
+                </span>
+              </td>
+              <td class="px-5 py-3.5">
+                <div class="font-bold text-zinc-100">{{ row.team_name }}</div>
+                <div v-if="row.team_short_name" class="text-[10px] font-mono text-zinc-500">
+                  [{{ row.team_short_name }}]
+                </div>
+              </td>
+              <td class="px-4 py-3.5 text-center font-mono text-zinc-300">{{ row.matches }}</td>
+              <td class="px-4 py-3.5 text-center font-mono text-zinc-300">{{ row.wins }}</td>
+              <td class="px-4 py-3.5 text-center font-mono text-zinc-300">{{ row.placement_points }}</td>
+              <td class="px-4 py-3.5 text-center font-mono text-zinc-300">{{ row.kills }}</td>
+              <td class="px-5 py-3.5 text-right font-mono font-bold text-sm text-zinc-100">
+                {{ row.points }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Card List -->
+      <div class="md:hidden divide-y divide-line">
+        <div
+          v-for="row in filteredRows"
+          :key="`mob-${row.team_id}-${row.rank}`"
+          class="p-4 space-y-3"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span
+                :class="[
+                  'inline-flex items-center justify-center w-8 h-8 rounded-lg font-mono font-bold text-xs border flex-shrink-0',
+                  row.rank === 1
+                    ? 'bg-accent/15 border-accent text-zinc-100'
+                    : 'bg-canvas border-line text-zinc-300'
+                ]"
+              >
+                #{{ row.rank }}
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-zinc-100 truncate">{{ row.team_name }}</div>
+                <div v-if="row.team_short_name" class="text-[10px] font-mono text-zinc-500">
+                  [{{ row.team_short_name }}]
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right flex-shrink-0">
+              <div class="text-base font-bold font-mono text-zinc-100">{{ row.points }}</div>
+              <div class="text-[10px] uppercase text-zinc-500 font-semibold">Pts</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 p-2.5 rounded-xl bg-canvas border border-line text-center">
+            <div>
+              <div class="text-[10px] text-zinc-500">Matches</div>
+              <div class="text-xs font-mono font-bold text-zinc-200">{{ row.matches }}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-zinc-500">Wins</div>
+              <div class="text-xs font-mono font-bold text-zinc-200">{{ row.wins }}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-zinc-500">Place</div>
+              <div class="text-xs font-mono font-bold text-zinc-200">{{ row.placement_points }}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-zinc-500">Kills</div>
+              <div class="text-xs font-mono font-bold text-zinc-200">{{ row.kills }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, ref, watch } from 'vue';
+import { getGroups, getMatches, getRounds, unwrapList } from './tournamentHelpers';
+
+const props = defineProps({
+  stages: { type: Array, default: () => [] },
+  leaderboards: {
+    type: Object,
+    default: () => ({
+      tournament: [],
+      stages: {},
+      rounds: {},
+      groups: {},
+      matches: {},
+    }),
+  },
+});
+
+const emit = defineEmits(['navigate-tab']);
+
+const scopes = [
+  { id: 'tournament', label: 'Tournament', icon: 'bi-trophy' },
+  { id: 'stage', label: 'Stage', icon: 'bi-diagram-3' },
+  { id: 'round', label: 'Round', icon: 'bi-layers' },
+  { id: 'group', label: 'Lobby Group', icon: 'bi-collection' },
+  { id: 'match', label: 'Match', icon: 'bi-controller' },
+];
+
+const activeScope = ref('tournament');
+const searchQuery = ref('');
+
+const selectedStageId = ref(null);
+const selectedRoundId = ref(null);
+const selectedGroupId = ref(null);
+const selectedMatchId = ref(null);
+
+const allRounds = computed(() => {
+  const list = [];
+  props.stages.forEach((s) => {
+    getRounds(s).forEach((r) => {
+      list.push({ id: r.id, label: `${s.name} → ${r.name}` });
+    });
+  });
+  return list;
+});
+
+const allGroups = computed(() => {
+  const list = [];
+  props.stages.forEach((s) => {
+    getRounds(s).forEach((r) => {
+      getGroups(r).forEach((g) => {
+        list.push({ id: g.id, label: `${s.name} → ${r.name} → ${g.name}` });
+      });
+    });
+  });
+  return list;
+});
+
+const allMatches = computed(() => {
+  const list = [];
+  props.stages.forEach((s) => {
+    getRounds(s).forEach((r) => {
+      getGroups(r).forEach((g) => {
+        getMatches(g).forEach((m) => {
+          list.push({
+            id: m.id,
+            label: `${s.name} → ${r.name} → ${g.name} → M${m.match_number} (${m.map || 'Erangel'})`,
+          });
+        });
+      });
+    });
+  });
+  return list;
+});
+
+watch(
+  () => props.stages,
+  (stages) => {
+    if (stages.length > 0 && !stages.some((s) => String(s.id) === selectedStageId.value)) {
+      selectedStageId.value = String(stages[0].id);
+    }
+    if (allRounds.value.length > 0 && !allRounds.value.some((r) => String(r.id) === selectedRoundId.value)) {
+      selectedRoundId.value = String(allRounds.value[0].id);
+    }
+    if (allGroups.value.length > 0 && !allGroups.value.some((g) => String(g.id) === selectedGroupId.value)) {
+      selectedGroupId.value = String(allGroups.value[0].id);
+    }
+    if (allMatches.value.length > 0 && !allMatches.value.some((m) => String(m.id) === selectedMatchId.value)) {
+      selectedMatchId.value = String(allMatches.value[0].id);
+    }
+  },
+  { immediate: true, deep: true }
+);
+
+const currentRows = computed(() => {
+  const lb = props.leaderboards || {};
+  if (activeScope.value === 'tournament') return unwrapList(lb.tournament);
+  if (activeScope.value === 'stage') return unwrapList(lb.stages?.[selectedStageId.value]);
+  if (activeScope.value === 'round') return unwrapList(lb.rounds?.[selectedRoundId.value]);
+  if (activeScope.value === 'group') return unwrapList(lb.groups?.[selectedGroupId.value]);
+  if (activeScope.value === 'match') return unwrapList(lb.matches?.[selectedMatchId.value]);
+  return [];
+});
+
+const filteredRows = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase();
+  if (!q) return currentRows.value;
+  return currentRows.value.filter(
+    (r) =>
+      (r.team_name || '').toLowerCase().includes(q) ||
+      (r.team_short_name || '').toLowerCase().includes(q)
+  );
+});
+
+const topKillsRow = computed(() => {
+  if (currentRows.value.length === 0) return null;
+  return [...currentRows.value].sort((a, b) => Number(b.kills) - Number(a.kills))[0];
+});
+
+const activeScopeLabel = computed(() => {
+  if (activeScope.value === 'tournament') return 'Overall Tournament';
+  if (activeScope.value === 'stage') {
+    return props.stages.find((s) => String(s.id) === selectedStageId.value)?.name || 'Stage';
+  }
+  if (activeScope.value === 'round') {
+    return allRounds.value.find((r) => String(r.id) === selectedRoundId.value)?.label || 'Round';
+  }
+  if (activeScope.value === 'group') {
+    return allGroups.value.find((g) => String(g.id) === selectedGroupId.value)?.label || 'Group';
+  }
+  return allMatches.value.find((m) => String(m.id) === selectedMatchId.value)?.label || 'Match';
+});
+</script>
+

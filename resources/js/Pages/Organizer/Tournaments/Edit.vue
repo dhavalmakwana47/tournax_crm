@@ -2,7 +2,7 @@
   <OrganizerLayout>
     <template #title>
       <div class="flex items-center gap-2">
-        <Link :href="`/organizer/tournaments/${tournamentData.id}`" class="text-slate-400 hover:text-white transition-colors">
+        <Link :href="`/organizer/tournaments/${tournamentData.id}`" class="text-zinc-400 hover:text-white transition-colors">
           <i class="bi bi-arrow-left"></i>
         </Link>
         <span>Edit Tournament: {{ tournamentData.name }}</span>
@@ -11,17 +11,17 @@
 
     <div class="max-w-6xl mx-auto space-y-8">
       <!-- Breadcrumb & Intro Header -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-6">
         <div>
-          <div class="inline-flex items-center gap-2 px-3 py-1 bg-orange-500/10 border border-orange-500/30 text-orange-400 text-[10px] font-black uppercase tracking-widest rounded-full mb-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-zinc-300 text-[10px] font-black uppercase tracking-widest rounded-full mb-2">
             <i class="bi bi-pencil-square text-xs"></i> Championship Editor
           </div>
           <h2 class="text-2xl font-black text-white">Edit Tournament Details</h2>
-          <p class="text-xs text-slate-400 mt-1">Update your championship configuration, squad limits, schedule dates, and scoring rules.</p>
+          <p class="text-xs text-zinc-400 mt-1">Update your championship configuration, squad limits, schedule dates, and scoring rules.</p>
         </div>
 
         <!-- Stepper Navigation -->
-        <div class="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1.5 self-start">
+        <div class="flex items-center bg-surface border border-line rounded-xl p-1.5 self-start w-full md:w-auto overflow-x-auto">
           <button 
             type="button"
             v-for="(step, idx) in steps" 
@@ -30,11 +30,11 @@
             :class="[
               'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
               currentStep === idx 
-                ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20' 
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-accent text-white' 
+                : 'text-zinc-400 hover:text-zinc-200'
             ]"
           >
-            <span class="w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-black" :class="currentStep === idx ? 'bg-white/20' : 'bg-slate-800'">
+            <span class="w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-black" :class="currentStep === idx ? 'bg-white/20' : 'bg-elevated'">
               {{ idx + 1 }}
             </span>
             <span class="hidden sm:inline">{{ step.name }}</span>
@@ -50,16 +50,16 @@
 
           <!-- STEP 1: Basic Info & Format -->
           <div v-show="currentStep === 0" class="space-y-6 animate-fadeIn">
-            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 space-y-5">
+            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                <i class="bi bi-card-text text-orange-500"></i>
+                <i class="bi bi-card-text text-accent"></i>
                 General Information
               </h3>
 
               <!-- Name -->
               <div>
-                <label for="name" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                  Tournament Name <span class="text-orange-500">*</span>
+                <label for="name" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
+                  Tournament Name <span class="text-accent">*</span>
                 </label>
                 <input 
                   type="text" 
@@ -67,7 +67,7 @@
                   v-model="form.name" 
                   required 
                   maxlength="100"
-                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-colors"
+                  class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors"
                   placeholder="e.g. BGMI Pro Championship Season 1"
                 />
                 <p v-if="form.errors.name" class="text-xs text-red-400 mt-1.5">{{ form.errors.name }}</p>
@@ -75,7 +75,7 @@
 
               <!-- Description -->
               <div>
-                <label for="description" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <label for="description" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
                   Description
                 </label>
                 <textarea 
@@ -83,7 +83,7 @@
                   v-model="form.description" 
                   rows="3"
                   maxlength="2000"
-                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-colors resize-none"
+                  class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors resize-none"
                   placeholder="Provide an overview of the event, eligibility, prize pool, or stream details..."
                 ></textarea>
                 <p v-if="form.errors.description" class="text-xs text-red-400 mt-1.5">{{ form.errors.description }}</p>
@@ -91,10 +91,10 @@
             </div>
 
             <!-- Game Mode -->
-            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 space-y-4">
+            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                <i class="bi bi-controller text-orange-500"></i>
-                Game Mode <span class="text-orange-500">*</span>
+                <i class="bi bi-controller text-accent"></i>
+                Game Mode <span class="text-accent">*</span>
               </h3>
               
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -105,21 +105,21 @@
                   :class="[
                     'p-4 rounded-xl border text-left cursor-pointer transition-all duration-200 flex flex-col justify-between group',
                     form.mode === mode.value 
-                      ? 'border-orange-500 bg-orange-950/20 shadow-lg shadow-orange-500/10' 
-                      : 'border-slate-800 bg-slate-950/40 hover:border-slate-700 hover:bg-slate-950/80'
+                      ? 'border-accent bg-accent/10' 
+                      : 'border-line bg-canvas hover:border-line hover:bg-canvas/80'
                   ]"
                 >
                   <div class="flex items-center justify-between mb-3">
-                    <span :class="['w-9 h-9 rounded-xl flex items-center justify-center text-lg', form.mode === mode.value ? 'bg-orange-500 text-white' : 'bg-slate-900 text-slate-400 group-hover:text-slate-200']">
+                    <span :class="['w-9 h-9 rounded-xl flex items-center justify-center text-lg', form.mode === mode.value ? 'bg-accent text-white' : 'bg-surface text-zinc-400 group-hover:text-zinc-200']">
                       <i :class="['bi', mode.icon || 'bi-controller']"></i>
                     </span>
-                    <span v-if="form.mode === mode.value" class="text-orange-400 text-xs font-bold">
+                    <span v-if="form.mode === mode.value" class="text-accent text-xs font-bold">
                       <i class="bi bi-check-circle-fill"></i>
                     </span>
                   </div>
                   <div>
                     <h4 class="text-xs font-bold text-white mb-1">{{ mode.label }}</h4>
-                    <p class="text-[11px] text-slate-400 leading-snug">{{ mode.description }}</p>
+                    <p class="text-[11px] text-zinc-400 leading-snug">{{ mode.description }}</p>
                   </div>
                 </div>
               </div>
@@ -127,10 +127,10 @@
             </div>
 
             <!-- Tournament Type / Format -->
-            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 space-y-4">
+            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                <i class="bi bi-diagram-3 text-orange-500"></i>
-                Tournament Format <span class="text-orange-500">*</span>
+                <i class="bi bi-diagram-3 text-accent"></i>
+                Tournament Format <span class="text-accent">*</span>
               </h3>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -141,20 +141,20 @@
                   :class="[
                     'p-4 rounded-xl border text-left cursor-pointer transition-all duration-200 flex flex-col justify-between group',
                     form.tournament_type === type.value 
-                      ? 'border-orange-500 bg-orange-950/20 shadow-lg shadow-orange-500/10' 
-                      : 'border-slate-800 bg-slate-950/40 hover:border-slate-700 hover:bg-slate-950/80'
+                      ? 'border-accent bg-accent/10' 
+                      : 'border-line bg-canvas hover:border-line hover:bg-canvas/80'
                   ]"
                 >
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-2">
-                      <i :class="['bi', type.icon || 'bi-trophy', form.tournament_type === type.value ? 'text-orange-400' : 'text-slate-500']"></i>
+                      <i :class="['bi', type.icon || 'bi-trophy', form.tournament_type === type.value ? 'text-accent' : 'text-zinc-500']"></i>
                       <h4 class="text-xs font-bold text-white">{{ type.label }}</h4>
                     </div>
-                    <span v-if="form.tournament_type === type.value" class="text-orange-400 text-xs font-bold">
+                    <span v-if="form.tournament_type === type.value" class="text-accent text-xs font-bold">
                       <i class="bi bi-check-circle-fill"></i>
                     </span>
                   </div>
-                  <p class="text-[11px] text-slate-400 leading-snug">{{ type.description }}</p>
+                  <p class="text-[11px] text-zinc-400 leading-snug">{{ type.description }}</p>
                 </div>
               </div>
               <p v-if="form.errors.tournament_type" class="text-xs text-red-400 mt-1.5">{{ form.errors.tournament_type }}</p>
@@ -165,7 +165,7 @@
               <button 
                 type="button" 
                 @click="currentStep = 1" 
-                class="bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs font-bold px-6 py-3 rounded-xl transition-all flex items-center gap-2 shadow-lg shadow-orange-500/20 cursor-pointer"
+                class="bg-accent hover:bg-accent-hover text-white text-xs font-bold px-6 py-3 rounded-xl transition-all flex items-center gap-2  cursor-pointer"
               >
                 <span>Continue to Slots & Rosters</span>
                 <i class="bi bi-arrow-right"></i>
@@ -175,19 +175,19 @@
 
           <!-- STEP 2: Slots & Team Roster Rules -->
           <div v-show="currentStep === 1" class="space-y-6 animate-fadeIn">
-            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 space-y-6">
+            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                <i class="bi bi-people text-orange-500"></i>
+                <i class="bi bi-people text-accent"></i>
                 Team Capacity & Squad Rules
               </h3>
 
               <!-- Max Teams -->
               <div>
                 <div class="flex items-center justify-between mb-2">
-                  <label for="max_teams" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                    Total Teams Allowed <span class="text-orange-500">*</span>
+                  <label for="max_teams" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                    Total Teams Allowed <span class="text-accent">*</span>
                   </label>
-                  <span class="text-xs font-bold text-orange-400">{{ form.max_teams }} Teams</span>
+                  <span class="text-xs font-bold text-accent">{{ form.max_teams }} Teams</span>
                 </div>
 
                 <!-- Quick Presets -->
@@ -200,8 +200,8 @@
                     :class="[
                       'px-3 py-1.5 rounded-lg text-xs font-bold transition-all border cursor-pointer',
                       form.max_teams === num 
-                        ? 'border-orange-500 bg-orange-500/20 text-orange-300' 
-                        : 'border-slate-800 bg-slate-950/40 text-slate-400 hover:text-white hover:border-slate-700'
+                        ? 'border-accent bg-accent/15 text-zinc-100' 
+                        : 'border-line bg-canvas text-zinc-400 hover:text-white hover:border-line'
                     ]"
                   >
                     {{ num }}
@@ -215,18 +215,18 @@
                   min="2" 
                   max="512" 
                   required
-                  class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-colors"
+                  class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors"
                 />
-                <p class="text-[11px] text-slate-500 mt-1">Accepts between 2 and 512 teams.</p>
+                <p class="text-[11px] text-zinc-500 mt-1">Accepts between 2 and 512 teams.</p>
                 <p v-if="form.errors.max_teams" class="text-xs text-red-400 mt-1.5">{{ form.errors.max_teams }}</p>
               </div>
 
               <!-- Max Players Per Team -->
               <div>
-                <label for="max_players_per_team" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                  Max Players Per Team <span class="text-orange-500">*</span>
+                <label for="max_players_per_team" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
+                  Max Players Per Team <span class="text-accent">*</span>
                 </label>
-                <div class="grid grid-cols-4 gap-2 mb-2">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
                   <button 
                     v-for="count in [1, 2, 4, 5]" 
                     :key="count"
@@ -235,12 +235,12 @@
                     :class="[
                       'p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer flex flex-col items-center gap-1',
                       form.max_players_per_team === count 
-                        ? 'border-orange-500 bg-orange-500/20 text-orange-300' 
-                        : 'border-slate-800 bg-slate-950/40 text-slate-400 hover:border-slate-700 hover:text-white'
+                        ? 'border-accent bg-accent/15 text-zinc-100' 
+                        : 'border-line bg-canvas text-zinc-400 hover:border-line hover:text-white'
                     ]"
                   >
                     <span>{{ count }} Player{{ count > 1 ? 's' : '' }}</span>
-                    <span class="text-[9px] text-slate-500 font-normal">
+                    <span class="text-[9px] text-zinc-500 font-normal">
                       {{ count === 1 ? 'Solo' : count === 2 ? 'Duo' : count === 4 ? 'Squad' : 'Squad+Sub' }}
                     </span>
                   </button>
@@ -249,40 +249,40 @@
               </div>
 
               <!-- Additional Team Flags -->
-              <div class="pt-4 border-t border-slate-800/80 space-y-4">
-                <label class="flex items-center justify-between p-3.5 bg-slate-950/40 border border-slate-800 rounded-xl cursor-pointer hover:border-slate-700/60 transition-colors">
+              <div class="pt-4 border-t border-line space-y-4">
+                <label class="flex items-center justify-between gap-3 p-3.5 bg-canvas border border-line rounded-xl cursor-pointer hover:border-line/60 transition-colors">
                   <div>
                     <span class="text-xs font-bold text-white block">Allow Substitute Players</span>
-                    <span class="text-[11px] text-slate-400">Rosters may designate bench/substitute players in match lobbies.</span>
+                    <span class="text-[11px] text-zinc-400">Rosters may designate bench/substitute players in match lobbies.</span>
                   </div>
                   <input 
                     type="checkbox" 
                     v-model="form.allow_substitute" 
-                    class="h-4 w-4 rounded bg-slate-900 border-slate-700 text-orange-500 focus:ring-0 cursor-pointer"
+                    class="h-4 w-4 rounded bg-surface border-line text-accent focus:ring-0 cursor-pointer"
                   />
                 </label>
 
-                <label class="flex items-center justify-between p-3.5 bg-slate-950/40 border border-slate-800 rounded-xl cursor-pointer hover:border-slate-700/60 transition-colors">
+                <label class="flex items-center justify-between gap-3 p-3.5 bg-canvas border border-line rounded-xl cursor-pointer hover:border-line/60 transition-colors">
                   <div>
                     <span class="text-xs font-bold text-white block">Auto-Qualify Registered Teams</span>
-                    <span class="text-[11px] text-slate-400">Automatically approve teams when they register without manual review.</span>
+                    <span class="text-[11px] text-zinc-400">Automatically approve teams when they register without manual review.</span>
                   </div>
                   <input 
                     type="checkbox" 
                     v-model="form.auto_qualify" 
-                    class="h-4 w-4 rounded bg-slate-900 border-slate-700 text-orange-500 focus:ring-0 cursor-pointer"
+                    class="h-4 w-4 rounded bg-surface border-line text-accent focus:ring-0 cursor-pointer"
                   />
                 </label>
 
-                <label class="flex items-center justify-between p-3.5 bg-slate-950/40 border border-slate-800 rounded-xl cursor-pointer hover:border-slate-700/60 transition-colors">
+                <label class="flex items-center justify-between gap-3 p-3.5 bg-canvas border border-line rounded-xl cursor-pointer hover:border-line/60 transition-colors">
                   <div>
                     <span class="text-xs font-bold text-white block">Require Match Check-In</span>
-                    <span class="text-[11px] text-slate-400">Teams must check-in before match start time to confirm presence.</span>
+                    <span class="text-[11px] text-zinc-400">Teams must check-in before match start time to confirm presence.</span>
                   </div>
                   <input 
                     type="checkbox" 
                     v-model="form.check_in_enabled" 
-                    class="h-4 w-4 rounded bg-slate-900 border-slate-700 text-orange-500 focus:ring-0 cursor-pointer"
+                    class="h-4 w-4 rounded bg-surface border-line text-accent focus:ring-0 cursor-pointer"
                   />
                 </label>
               </div>
@@ -294,14 +294,14 @@
               <button 
                 type="button" 
                 @click="currentStep = 0" 
-                class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-bold px-5 py-3 rounded-xl transition-all cursor-pointer"
+                class="bg-surface hover:bg-elevated border border-line text-zinc-300 text-xs font-bold px-5 py-3 rounded-xl transition-all cursor-pointer"
               >
                 <i class="bi bi-arrow-left mr-1.5"></i> Back
               </button>
               <button 
                 type="button" 
                 @click="currentStep = 2" 
-                class="bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs font-bold px-6 py-3 rounded-xl transition-all flex items-center gap-2 shadow-lg shadow-orange-500/20 cursor-pointer"
+                class="bg-accent hover:bg-accent-hover text-white text-xs font-bold px-6 py-3 rounded-xl transition-all flex items-center gap-2  cursor-pointer"
               >
                 <span>Continue to Schedule</span>
                 <i class="bi bi-arrow-right"></i>
@@ -311,17 +311,17 @@
 
           <!-- STEP 3: Dates & Schedule -->
           <div v-show="currentStep === 2" class="space-y-6 animate-fadeIn">
-            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 space-y-6">
+            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                <i class="bi bi-calendar-event text-orange-500"></i>
+                <i class="bi bi-calendar-event text-accent"></i>
                 Tournament Dates & Schedule
               </h3>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <!-- Start Date -->
                 <div>
-                  <label for="start_date" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                    Start Date & Time <span class="text-orange-500">*</span>
+                  <label for="start_date" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
+                    Start Date & Time <span class="text-accent">*</span>
                   </label>
                   <div class="relative">
                     <input 
@@ -332,12 +332,12 @@
                       @click="openPicker($event)"
                       style="color-scheme: dark;"
                       required 
-                      class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-4 pr-11 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-colors cursor-pointer"
+                      class="w-full bg-canvas border border-line rounded-xl pl-4 pr-11 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors cursor-pointer"
                     />
                     <button 
                       type="button" 
                       @click="openRefPicker(startDateInputRef)"
-                      class="absolute right-2.5 top-1/2 -translate-y-1/2 text-orange-400 hover:text-orange-300 p-1.5 rounded-lg hover:bg-slate-800/60 transition-colors cursor-pointer"
+                      class="absolute right-2.5 top-1/2 -translate-y-1/2 text-accent hover:text-zinc-200 p-1.5 rounded-lg hover:bg-elevated/60 transition-colors cursor-pointer"
                       title="Open Calendar"
                     >
                       <i class="bi bi-calendar-event text-sm"></i>
@@ -348,8 +348,8 @@
 
                 <!-- End Date -->
                 <div>
-                  <label for="end_date" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                    End Date & Time <span class="text-orange-500">*</span>
+                  <label for="end_date" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
+                    End Date & Time <span class="text-accent">*</span>
                   </label>
                   <div class="relative">
                     <input 
@@ -360,12 +360,12 @@
                       @click="openPicker($event)"
                       style="color-scheme: dark;"
                       required 
-                      class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-4 pr-11 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-colors cursor-pointer"
+                      class="w-full bg-canvas border border-line rounded-xl pl-4 pr-11 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors cursor-pointer"
                     />
                     <button 
                       type="button" 
                       @click="openRefPicker(endDateInputRef)"
-                      class="absolute right-2.5 top-1/2 -translate-y-1/2 text-orange-400 hover:text-orange-300 p-1.5 rounded-lg hover:bg-slate-800/60 transition-colors cursor-pointer"
+                      class="absolute right-2.5 top-1/2 -translate-y-1/2 text-accent hover:text-zinc-200 p-1.5 rounded-lg hover:bg-elevated/60 transition-colors cursor-pointer"
                       title="Open Calendar"
                     >
                       <i class="bi bi-calendar-event text-sm"></i>
@@ -376,17 +376,17 @@
               </div>
 
               <!-- Registration Window (Optional) -->
-              <div class="pt-4 border-t border-slate-800/80">
+              <div class="pt-4 border-t border-line">
                 <div class="flex items-center justify-between mb-4">
                   <div>
                     <h4 class="text-xs font-bold text-white">Player Registration Window</h4>
-                    <p class="text-[11px] text-slate-400">Specify when registration opens and closes for participants (optional).</p>
+                    <p class="text-[11px] text-zinc-400">Specify when registration opens and closes for participants (optional).</p>
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label for="registration_start" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                    <label for="registration_start" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
                       Registration Opens
                     </label>
                     <div class="relative">
@@ -397,12 +397,12 @@
                         v-model="form.registration_start" 
                         @click="openPicker($event)"
                         style="color-scheme: dark;"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-4 pr-11 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-colors cursor-pointer"
+                        class="w-full bg-canvas border border-line rounded-xl pl-4 pr-11 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors cursor-pointer"
                       />
                       <button 
                         type="button" 
                         @click="openRefPicker(regStartInputRef)"
-                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-orange-400 hover:text-orange-300 p-1.5 rounded-lg hover:bg-slate-800/60 transition-colors cursor-pointer"
+                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-accent hover:text-zinc-200 p-1.5 rounded-lg hover:bg-elevated/60 transition-colors cursor-pointer"
                         title="Open Calendar"
                       >
                         <i class="bi bi-calendar-event text-sm"></i>
@@ -412,7 +412,7 @@
                   </div>
 
                   <div>
-                    <label for="registration_end" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                    <label for="registration_end" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
                       Registration Closes
                     </label>
                     <div class="relative">
@@ -423,12 +423,12 @@
                         v-model="form.registration_end" 
                         @click="openPicker($event)"
                         style="color-scheme: dark;"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-4 pr-11 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-colors cursor-pointer"
+                        class="w-full bg-canvas border border-line rounded-xl pl-4 pr-11 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors cursor-pointer"
                       />
                       <button 
                         type="button" 
                         @click="openRefPicker(regEndInputRef)"
-                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-orange-400 hover:text-orange-300 p-1.5 rounded-lg hover:bg-slate-800/60 transition-colors cursor-pointer"
+                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-accent hover:text-zinc-200 p-1.5 rounded-lg hover:bg-elevated/60 transition-colors cursor-pointer"
                         title="Open Calendar"
                       >
                         <i class="bi bi-calendar-event text-sm"></i>
@@ -446,14 +446,14 @@
               <button 
                 type="button" 
                 @click="currentStep = 1" 
-                class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-bold px-5 py-3 rounded-xl transition-all cursor-pointer"
+                class="bg-surface hover:bg-elevated border border-line text-zinc-300 text-xs font-bold px-5 py-3 rounded-xl transition-all cursor-pointer"
               >
                 <i class="bi bi-arrow-left mr-1.5"></i> Back
               </button>
               <button 
                 type="button" 
                 @click="currentStep = 3" 
-                class="bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs font-bold px-6 py-3 rounded-xl transition-all flex items-center gap-2 shadow-lg shadow-orange-500/20 cursor-pointer"
+                class="bg-accent hover:bg-accent-hover text-white text-xs font-bold px-6 py-3 rounded-xl transition-all flex items-center gap-2  cursor-pointer"
               >
                 <span>Continue to Scoring & Rules</span>
                 <i class="bi bi-arrow-right"></i>
@@ -464,9 +464,9 @@
           <!-- STEP 4: Scoring, Rules & Update -->
           <div v-show="currentStep === 3" class="space-y-6 animate-fadeIn">
             <!-- Leaderboard Scoring Type -->
-            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 space-y-4">
+            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                <i class="bi bi-bar-chart text-orange-500"></i>
+                <i class="bi bi-bar-chart text-accent"></i>
                 Leaderboard Scoring Type
               </h3>
 
@@ -478,26 +478,26 @@
                   :class="[
                     'p-3.5 rounded-xl border text-left cursor-pointer transition-all duration-200 flex flex-col justify-between group',
                     form.leaderboard_type === lb.value 
-                      ? 'border-orange-500 bg-orange-950/20 shadow-md shadow-orange-500/10' 
-                      : 'border-slate-800 bg-slate-950/40 hover:border-slate-700 hover:bg-slate-950/80'
+                      ? 'border-accent bg-accent/10' 
+                      : 'border-line bg-canvas hover:border-line hover:bg-canvas/80'
                   ]"
                 >
                   <div class="flex items-center justify-between mb-1.5">
                     <span class="text-xs font-bold text-white">{{ lb.label }}</span>
-                    <span v-if="form.leaderboard_type === lb.value" class="text-orange-400 text-xs font-bold">
+                    <span v-if="form.leaderboard_type === lb.value" class="text-accent text-xs font-bold">
                       <i class="bi bi-check-circle-fill"></i>
                     </span>
                   </div>
-                  <p class="text-[11px] text-slate-400 leading-snug">{{ lb.description }}</p>
+                  <p class="text-[11px] text-zinc-400 leading-snug">{{ lb.description }}</p>
                 </div>
               </div>
               <p v-if="form.errors.leaderboard_type" class="text-xs text-red-400 mt-1.5">{{ form.errors.leaderboard_type }}</p>
             </div>
 
             <!-- Rules & Guidelines -->
-            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 space-y-4">
+            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                <i class="bi bi-shield-check text-orange-500"></i>
+                <i class="bi bi-shield-check text-accent"></i>
                 Tournament Rules
               </h3>
 
@@ -506,34 +506,34 @@
                 v-model="form.rules" 
                 rows="4"
                 maxlength="5000"
-                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-colors resize-none font-mono text-xs"
+                class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors resize-none font-mono text-xs"
                 placeholder="Tournament rules and requirements..."
               ></textarea>
               <p v-if="form.errors.rules" class="text-xs text-red-400 mt-1.5">{{ form.errors.rules }}</p>
             </div>
 
             <!-- Status / Publication -->
-            <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 space-y-4">
+            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                <i class="bi bi-flag text-orange-500"></i>
+                <i class="bi bi-flag text-accent"></i>
                 Championship Status
               </h3>
 
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div 
                   @click="form.status = 'draft'"
                   :class="[
                     'p-4 rounded-xl border text-left cursor-pointer transition-all',
                     form.status === 'draft' 
-                      ? 'border-orange-500 bg-orange-950/20 text-orange-300' 
-                      : 'border-slate-800 bg-slate-950/40 text-slate-400 hover:border-slate-700'
+                      ? 'border-accent bg-accent/10 text-zinc-100' 
+                      : 'border-line bg-canvas text-zinc-400 hover:border-line'
                   ]"
                 >
                   <div class="flex items-center justify-between mb-1">
                     <span class="text-xs font-bold text-white">Draft</span>
-                    <i v-if="form.status === 'draft'" class="bi bi-check-circle-fill text-orange-400"></i>
+                    <i v-if="form.status === 'draft'" class="bi bi-check-circle-fill text-accent"></i>
                   </div>
-                  <p class="text-[10px] text-slate-400">Hidden from players. Ideal while setting up rounds.</p>
+                  <p class="text-[10px] text-zinc-400">Hidden from players. Ideal while setting up rounds.</p>
                 </div>
 
                 <div 
@@ -541,15 +541,15 @@
                   :class="[
                     'p-4 rounded-xl border text-left cursor-pointer transition-all',
                     form.status === 'published' 
-                      ? 'border-cyan-500 bg-cyan-950/20 text-cyan-300' 
-                      : 'border-slate-800 bg-slate-950/40 text-slate-400 hover:border-slate-700'
+                      ? 'border-accent bg-accent/10 text-zinc-100' 
+                      : 'border-line bg-canvas text-zinc-400 hover:border-line'
                   ]"
                 >
                   <div class="flex items-center justify-between mb-1">
                     <span class="text-xs font-bold text-white">Published</span>
-                    <i v-if="form.status === 'published'" class="bi bi-check-circle-fill text-cyan-400"></i>
+                    <i v-if="form.status === 'published'" class="bi bi-check-circle-fill text-accent"></i>
                   </div>
-                  <p class="text-[10px] text-slate-400">Visible for team registrations and live bracket viewing.</p>
+                  <p class="text-[10px] text-zinc-400">Visible for team registrations and live bracket viewing.</p>
                 </div>
               </div>
             </div>
@@ -559,7 +559,7 @@
               <button 
                 type="button" 
                 @click="currentStep = 2" 
-                class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-bold px-5 py-3 rounded-xl transition-all cursor-pointer"
+                class="bg-surface hover:bg-elevated border border-line text-zinc-300 text-xs font-bold px-5 py-3 rounded-xl transition-all cursor-pointer"
               >
                 <i class="bi bi-arrow-left mr-1.5"></i> Back
               </button>
@@ -567,7 +567,7 @@
               <button 
                 type="submit" 
                 :disabled="form.processing"
-                class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white text-xs font-bold px-8 py-3.5 rounded-xl transition-all flex items-center gap-2 shadow-xl shadow-orange-500/25 cursor-pointer disabled:opacity-50"
+                class="bg-accent hover:bg-accent-hover text-white text-xs font-bold px-8 py-3.5 rounded-xl transition-all flex items-center gap-2  cursor-pointer disabled:opacity-50"
               >
                 <i v-if="form.processing" class="bi bi-arrow-repeat animate-spin text-sm"></i>
                 <i v-else class="bi bi-check2-circle text-sm"></i>
@@ -581,19 +581,19 @@
         <!-- Right: Live Tournament Card Preview (5 cols) -->
         <div class="lg:col-span-5 sticky top-6 space-y-4">
           <div class="flex items-center justify-between px-1">
-            <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Live Changes Preview</span>
-            <span class="text-[10px] font-bold text-orange-400 bg-orange-950/50 border border-orange-500/30 px-2 py-0.5 rounded-md">
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">Live Changes Preview</span>
+            <span class="text-[10px] font-bold text-accent bg-elevated border border-line px-2 py-0.5 rounded-md">
               Live Card
             </span>
           </div>
 
           <!-- Preview Card -->
-          <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-6 shadow-2xl relative overflow-hidden group">
-            <div class="absolute -top-16 -right-16 w-40 h-40 bg-orange-500/10 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="bg-surface border border-line rounded-2xl p-6 shadow-2xl relative overflow-hidden group">
+            <div class="absolute -top-16 -right-16 w-40 h-40 bg-orange-500/10 rounded-full hidden pointer-events-none"></div>
             
             <!-- Top Badges -->
             <div class="flex items-center justify-between mb-4">
-              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-400 flex items-center gap-1.5">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-elevated border border-line text-zinc-300 flex items-center gap-1.5">
                 <i class="bi bi-controller"></i>
                 {{ formatMode(form.mode) }}
               </span>
@@ -602,8 +602,8 @@
                 :class="[
                   'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border',
                   form.status === 'published' 
-                    ? 'bg-cyan-950/50 border-cyan-500/30 text-cyan-400' 
-                    : 'bg-amber-950/50 border-amber-500/30 text-amber-400'
+                    ? 'bg-elevated border-line text-zinc-200' 
+                    : 'bg-elevated border-line text-zinc-400'
                 ]"
               >
                 {{ form.status }}
@@ -614,40 +614,40 @@
             <h3 class="text-base font-black text-white mb-1 tracking-tight line-clamp-2">
               {{ form.name || 'Tournament Title Preview' }}
             </h3>
-            <p class="text-xs text-slate-400 mb-5 line-clamp-2">
+            <p class="text-xs text-zinc-400 mb-5 line-clamp-2">
               {{ form.description || 'Championship description.' }}
             </p>
 
             <!-- Metadata Pills -->
-            <div class="grid grid-cols-2 gap-3 mb-5 p-3.5 bg-slate-950/60 border border-slate-800/80 rounded-xl">
+            <div class="grid grid-cols-2 gap-3 mb-5 p-3.5 bg-canvas border border-line rounded-xl">
               <div>
-                <span class="text-[9px] uppercase font-bold text-slate-500 tracking-wider block">Format</span>
-                <span class="text-xs font-bold text-slate-200">{{ formatType(form.tournament_type) }}</span>
+                <span class="text-[9px] uppercase font-bold text-zinc-500 tracking-wider block">Format</span>
+                <span class="text-xs font-bold text-zinc-200">{{ formatType(form.tournament_type) }}</span>
               </div>
               <div>
-                <span class="text-[9px] uppercase font-bold text-slate-500 tracking-wider block">Team Capacity</span>
-                <span class="text-xs font-bold text-slate-200">{{ form.max_teams }} Teams ({{ form.max_players_per_team }}/sq)</span>
+                <span class="text-[9px] uppercase font-bold text-zinc-500 tracking-wider block">Team Capacity</span>
+                <span class="text-xs font-bold text-zinc-200">{{ form.max_teams }} Teams ({{ form.max_players_per_team }}/sq)</span>
               </div>
               <div>
-                <span class="text-[9px] uppercase font-bold text-slate-500 tracking-wider block">Starts</span>
-                <span class="text-xs font-bold text-slate-200">{{ formatDate(form.start_date) || 'TBD' }}</span>
+                <span class="text-[9px] uppercase font-bold text-zinc-500 tracking-wider block">Starts</span>
+                <span class="text-xs font-bold text-zinc-200">{{ formatDate(form.start_date) || 'TBD' }}</span>
               </div>
               <div>
-                <span class="text-[9px] uppercase font-bold text-slate-500 tracking-wider block">Scoring</span>
-                <span class="text-xs font-bold text-orange-400 capitalize">{{ form.leaderboard_type }}</span>
+                <span class="text-[9px] uppercase font-bold text-zinc-500 tracking-wider block">Scoring</span>
+                <span class="text-xs font-bold text-accent capitalize">{{ form.leaderboard_type }}</span>
               </div>
             </div>
 
             <!-- Rules / Feature Tags -->
-            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-850">
-              <span v-if="form.check_in_enabled" class="text-[10px] bg-slate-900 border border-slate-800 text-slate-300 px-2 py-0.5 rounded-md flex items-center gap-1">
-                <i class="bi bi-clock-history text-cyan-400"></i> Check-in Req.
+            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-line">
+              <span v-if="form.check_in_enabled" class="text-[10px] bg-surface border border-line text-zinc-300 px-2 py-0.5 rounded-md flex items-center gap-1">
+                <i class="bi bi-clock-history text-accent"></i> Check-in Req.
               </span>
-              <span v-if="form.allow_substitute" class="text-[10px] bg-slate-900 border border-slate-800 text-slate-300 px-2 py-0.5 rounded-md flex items-center gap-1">
-                <i class="bi bi-person-plus text-emerald-400"></i> Subs Allowed
+              <span v-if="form.allow_substitute" class="text-[10px] bg-surface border border-line text-zinc-300 px-2 py-0.5 rounded-md flex items-center gap-1">
+                <i class="bi bi-person-plus text-zinc-300"></i> Subs Allowed
               </span>
-              <span v-if="form.auto_qualify" class="text-[10px] bg-slate-900 border border-slate-800 text-slate-300 px-2 py-0.5 rounded-md flex items-center gap-1">
-                <i class="bi bi-lightning-charge text-amber-400"></i> Auto-Qualify
+              <span v-if="form.auto_qualify" class="text-[10px] bg-surface border border-line text-zinc-300 px-2 py-0.5 rounded-md flex items-center gap-1">
+                <i class="bi bi-lightning-charge text-zinc-300"></i> Auto-Qualify
               </span>
             </div>
           </div>
@@ -656,7 +656,7 @@
           <div class="pt-2 text-center">
             <Link 
               :href="`/organizer/tournaments/${tournamentData.id}`"
-              class="text-xs font-bold text-slate-400 hover:text-white transition-colors"
+              class="text-xs font-bold text-zinc-400 hover:text-white transition-colors"
             >
               <i class="bi bi-x-circle mr-1"></i> Cancel and Discard Edits
             </Link>

@@ -208,6 +208,11 @@ class OrganizerTournamentTest extends TestCase
             ->component('Organizer/Tournaments/Show')
             ->has('tournament')
             ->has('stages')
+            ->has('leaderboards.tournament')
+            ->has('leaderboards.stages')
+            ->has('leaderboards.rounds')
+            ->has('leaderboards.groups')
+            ->has('leaderboards.matches')
             ->has('metadata')
         );
     }
@@ -809,6 +814,504 @@ class OrganizerTournamentTest extends TestCase
         $this->assertDatabaseMissing('group_team', [
             'group_id' => $group->id,
             'team_id' => $team->id,
+        ]);
+    }
+
+    public function test_organizer_can_quick_update_tournament_status(): void
+    {
+        $this->actingAs($this->organizer)->post('/organizer/tournaments', [
+            'name' => 'Quick Status Cup',
+            'mode' => 'squad',
+            'tournament_type' => 'battle_royale',
+            'max_teams' => 16,
+            'max_players_per_team' => 4,
+            'start_date' => now()->addDays(2)->format('Y-m-d H:i:s'),
+            'end_date' => now()->addDays(4)->format('Y-m-d H:i:s'),
+            'status' => 'draft',
+        ]);
+        $tournament = Tournament::where('name', 'Quick Status Cup')->firstOrFail();
+
+        $response = $this->actingAs($this->organizer)
+            ->patch("/organizer/tournaments/{$tournament->id}/status", ['status' => 'live']);
+
+        $response->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseHas('tournaments', [
+            'id' => $tournament->id,
+            'status' => 'live',
+        ]);
+    }
+
+    public function test_organizer_can_bulk_assign_and_auto_distribute_squads(): void
+    {
+        $this->actingAs($this->organizer)->post('/organizer/tournaments', [
+            'name' => 'Seeding Board Cup',
+            'mode' => 'squad',
+            'tournament_type' => 'battle_royale',
+            'max_teams' => 16,
+            'max_players_per_team' => 4,
+            'start_date' => now()->addDays(2)->format('Y-m-d H:i:s'),
+            'end_date' => now()->addDays(4)->format('Y-m-d H:i:s'),
+            'status' => 'draft',
+        ]);
+        $tournament = Tournament::where('name', 'Seeding Board Cup')->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/stages', [
+            'tournament_id' => $tournament->id,
+            'name' => 'Qualifiers',
+            'stage_type' => 'qualifier',
+            'order' => 1,
+        ]);
+        $stage = Stage::where('tournament_id', $tournament->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/rounds', [
+            'stage_id' => $stage->id,
+            'name' => 'Round 1',
+            'round_number' => 1,
+            'number_of_groups' => 2,
+        ]);
+        $round = Round::where('stage_id', $stage->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/groups/generate', [
+            'round_id' => $round->id,
+            'count' => 2,
+        ]);
+        $groups = Group::where('round_id', $round->id)->orderBy('display_order')->get();
+
+        foreach (['Alpha', 'Bravo', 'Charlie', 'Delta'] as $idx => $name) {
+            $this->actingAs($this->organizer)->post('/organizer/teams', [
+                'tournament_id' => $tournament->id,
+                'name' => "Team {$name}",
+                'short_name' => "T{$idx}",
+                'country' => 'US',
+            ]);
+        }
+        $teams = Team::orderBy('id')->get();
+
+        // Bulk assign first 2 teams to Group A
+        $bulkResponse = $this->actingAs($this->organizer)->post('/organizer/groups/bulk-assign', [
+            'group_id' => $groups[0]->id,
+            'team_ids' => [$teams[0]->id, $teams[1]->id],
+        ]);
+        $bulkResponse->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseCount('group_team', 2);
+
+        // Auto-distribute remaining 2 teams across round (should balance into Group B)
+        $autoResponse = $this->actingAs($this->organizer)->post('/organizer/groups/auto-distribute', [
+            'round_id' => $round->id,
+            'shuffle' => false,
+        ]);
+        $autoResponse->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseCount('group_team', 4);
+    }
+
+    public function test_organizer_can_bulk_generate_matches_for_round(): void
+    {
+        $this->actingAs($this->organizer)->post('/organizer/tournaments', [
+            'name' => 'Bulk Match Cup',
+            'mode' => 'squad',
+            'tournament_type' => 'battle_royale',
+            'max_teams' => 16,
+            'max_players_per_team' => 4,
+            'start_date' => now()->addDays(2)->format('Y-m-d H:i:s'),
+            'end_date' => now()->addDays(4)->format('Y-m-d H:i:s'),
+            'status' => 'draft',
+        ]);
+        $tournament = Tournament::where('name', 'Bulk Match Cup')->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/stages', [
+            'tournament_id' => $tournament->id,
+            'name' => 'Finals',
+            'stage_type' => 'grand_final',
+            'order' => 1,
+        ]);
+        $stage = Stage::where('tournament_id', $tournament->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/rounds', [
+            'stage_id' => $stage->id,
+            'name' => 'Final Round',
+            'round_number' => 1,
+            'number_of_groups' => 2,
+        ]);
+        $round = Round::where('stage_id', $stage->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/groups/generate', [
+            'round_id' => $round->id,
+            'count' => 2,
+        ]);
+
+        $response = $this->actingAs($this->organizer)->post('/organizer/matches/generate', [
+            'round_id' => $round->id,
+            'count' => 3,
+            'maps' => ['Erangel', 'Miramar', 'Sanhok'],
+            'start_at' => now()->addDays(3)->format('Y-m-d H:i:s'),
+            'interval_minutes' => 45,
+        ]);
+
+        $response->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseCount('matches', 6);
+    }
+
+    public function test_organizer_can_create_update_and_delete_point_system_for_round_or_group(): void
+    {
+        $this->actingAs($this->organizer)->post('/organizer/tournaments', [
+            'name' => 'Points Cup',
+            'mode' => 'squad',
+            'tournament_type' => 'battle_royale',
+            'max_teams' => 16,
+            'max_players_per_team' => 4,
+            'start_date' => now()->addDays(2)->format('Y-m-d H:i:s'),
+            'end_date' => now()->addDays(4)->format('Y-m-d H:i:s'),
+            'status' => 'draft',
+        ]);
+        $tournament = Tournament::where('name', 'Points Cup')->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/stages', [
+            'tournament_id' => $tournament->id,
+            'name' => 'Qualifiers',
+            'stage_type' => 'qualifier',
+            'order' => 1,
+        ]);
+        $stage = Stage::where('tournament_id', $tournament->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/rounds', [
+            'stage_id' => $stage->id,
+            'name' => 'Round 1',
+            'round_number' => 1,
+            'number_of_groups' => 2,
+        ]);
+        $round = Round::where('stage_id', $stage->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/groups/generate', [
+            'round_id' => $round->id,
+            'count' => 2,
+        ]);
+
+        // Apply to entire round (2 groups)
+        $storeResponse = $this->actingAs($this->organizer)->post('/organizer/point-systems', [
+            'round_id' => $round->id,
+            'name' => 'BGMI 10-Point System',
+            'kill_point' => 1,
+            'rules' => [
+                ['placement' => 1, 'placement_points' => 10],
+                ['placement' => 2, 'placement_points' => 6],
+            ],
+        ]);
+        $storeResponse->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseCount('point_systems', 2);
+        $this->assertDatabaseCount('point_system_rules', 4);
+
+        $ps = \App\Models\PointSystem::firstOrFail();
+
+        // Update point system
+        $updateResponse = $this->actingAs($this->organizer)->put('/organizer/point-systems', [
+            'point_system_id' => $ps->id,
+            'name' => 'Updated 15-Point System',
+            'kill_point' => 1.5,
+            'status' => false,
+            'rules' => [
+                ['placement' => 1, 'placement_points' => 15],
+            ],
+        ]);
+        $updateResponse->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseHas('point_systems', [
+            'id' => $ps->id,
+            'name' => 'Updated 15-Point System',
+            'status' => false,
+        ]);
+
+        // Delete point system is blocked because point systems are required for matches
+        $deleteResponse = $this->actingAs($this->organizer)->delete('/organizer/point-systems', [
+            'point_system_id' => $ps->id,
+        ]);
+        $deleteResponse->assertSessionHas('error');
+        $this->assertDatabaseHas('point_systems', ['id' => $ps->id]);
+    }
+
+    public function test_default_point_system_is_auto_created_when_match_is_scheduled(): void
+    {
+        $this->actingAs($this->organizer)->post('/organizer/tournaments', [
+            'name' => 'Auto Points Cup',
+            'mode' => 'squad',
+            'tournament_type' => 'battle_royale',
+            'max_teams' => 16,
+            'max_players_per_team' => 4,
+            'start_date' => now()->addDays(2)->format('Y-m-d H:i:s'),
+            'end_date' => now()->addDays(4)->format('Y-m-d H:i:s'),
+            'status' => 'draft',
+        ]);
+        $tournament = Tournament::where('name', 'Auto Points Cup')->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/stages', [
+            'tournament_id' => $tournament->id,
+            'name' => 'Qualifiers',
+            'stage_type' => 'qualifier',
+            'order' => 1,
+        ]);
+        $stage = Stage::where('tournament_id', $tournament->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/rounds', [
+            'stage_id' => $stage->id,
+            'name' => 'Round 1',
+            'round_number' => 1,
+            'number_of_groups' => 1,
+        ]);
+        $round = Round::where('stage_id', $stage->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/groups', [
+            'round_id' => $round->id,
+            'name' => 'Group A',
+            'display_order' => 1,
+        ]);
+        $group = Group::where('round_id', $round->id)->firstOrFail();
+
+        // Point system is already auto-created on group creation
+        $this->assertDatabaseHas('point_systems', [
+            'group_id' => $group->id,
+            'status' => true,
+        ]);
+
+        $this->actingAs($this->organizer)->post('/organizer/matches', [
+            'group_id' => $group->id,
+            'match_number' => 1,
+            'name' => 'Match 1',
+            'map' => 'Erangel',
+        ]);
+
+        $this->assertDatabaseCount('point_systems', 1);
+        $this->assertDatabaseCount('point_system_rules', 8);
+    }
+
+    public function test_organizer_can_import_assign_update_slots_and_remove_teams_in_match(): void
+    {
+        $this->actingAs($this->organizer)->post('/organizer/tournaments', [
+            'name' => 'Match Lineup Cup',
+            'mode' => 'squad',
+            'tournament_type' => 'battle_royale',
+            'max_teams' => 16,
+            'max_players_per_team' => 4,
+            'start_date' => now()->addDays(2)->format('Y-m-d H:i:s'),
+            'end_date' => now()->addDays(4)->format('Y-m-d H:i:s'),
+            'status' => 'draft',
+        ]);
+        $tournament = Tournament::where('name', 'Match Lineup Cup')->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/stages', [
+            'tournament_id' => $tournament->id,
+            'name' => 'Qualifiers',
+            'stage_type' => 'qualifier',
+            'order' => 1,
+        ]);
+        $stage = Stage::where('tournament_id', $tournament->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/rounds', [
+            'stage_id' => $stage->id,
+            'name' => 'Round 1',
+            'round_number' => 1,
+            'number_of_groups' => 1,
+        ]);
+        $round = Round::where('stage_id', $stage->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/groups', [
+            'round_id' => $round->id,
+            'name' => 'Group A',
+            'display_order' => 1,
+        ]);
+        $group = Group::where('round_id', $round->id)->firstOrFail();
+
+        foreach (['Team One', 'Team Two', 'Team Three'] as $idx => $name) {
+            $this->actingAs($this->organizer)->post('/organizer/teams', [
+                'tournament_id' => $tournament->id,
+                'name' => $name,
+                'short_name' => 'T'.($idx + 1),
+                'country' => 'US',
+            ]);
+        }
+        $teams = Team::orderBy('id')->get();
+
+        // Assign first 2 teams to Group A
+        $this->actingAs($this->organizer)->post('/organizer/groups/bulk-assign', [
+            'group_id' => $group->id,
+            'team_ids' => [$teams[0]->id, $teams[1]->id],
+        ]);
+
+        // Create Match 1
+        $this->actingAs($this->organizer)->post('/organizer/matches', [
+            'group_id' => $group->id,
+            'match_number' => 1,
+            'name' => 'Match 1',
+            'map' => 'Erangel',
+        ]);
+        $match = GameMatch::where('group_id', $group->id)->firstOrFail();
+
+        // 1. Import all lobby teams into match
+        $importResponse = $this->actingAs($this->organizer)->post('/organizer/matches/import-group-teams', [
+            'match_id' => $match->id,
+        ]);
+        $importResponse->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseCount('match_team', 2);
+
+        // 2. Update slots & lanes in bulk
+        $slotsResponse = $this->actingAs($this->organizer)->post('/organizer/matches/update-slots', [
+            'match_id' => $match->id,
+            'slots' => [
+                ['team_id' => $teams[0]->id, 'slot' => 5, 'lane' => 'Drop A', 'status' => 'confirmed'],
+                ['team_id' => $teams[1]->id, 'slot' => 2, 'lane' => 'Drop B', 'status' => 'no_show'],
+            ],
+        ]);
+        $slotsResponse->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseHas('match_team', [
+            'match_id' => $match->id,
+            'team_id' => $teams[0]->id,
+            'slot' => 5,
+            'lane' => 'Drop A',
+        ]);
+
+        // 3. Remove 1 team and re-add manually
+        $removeResponse = $this->actingAs($this->organizer)->post('/organizer/matches/remove-team', [
+            'match_id' => $match->id,
+            'team_id' => $teams[1]->id,
+        ]);
+        $removeResponse->assertRedirect("/organizer/tournaments/{$tournament->id}");
+
+        $addResponse = $this->actingAs($this->organizer)->post('/organizer/matches/add-team', [
+            'match_id' => $match->id,
+            'team_id' => $teams[1]->id,
+            'slot' => 1,
+            'lane' => 'North',
+        ]);
+        $addResponse->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseHas('match_team', [
+            'match_id' => $match->id,
+            'team_id' => $teams[1]->id,
+            'slot' => 1,
+            'lane' => 'North',
+        ]);
+    }
+
+    public function test_organizer_can_submit_and_reset_match_results_on_web(): void
+    {
+        $this->actingAs($this->organizer)->post('/organizer/tournaments', [
+            'name' => 'Results Cup',
+            'mode' => 'squad',
+            'tournament_type' => 'battle_royale',
+            'max_teams' => 16,
+            'max_players_per_team' => 4,
+            'start_date' => now()->addDays(2)->format('Y-m-d H:i:s'),
+            'end_date' => now()->addDays(4)->format('Y-m-d H:i:s'),
+            'status' => 'draft',
+        ]);
+        $tournament = Tournament::where('name', 'Results Cup')->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/stages', [
+            'tournament_id' => $tournament->id,
+            'name' => 'Finals',
+            'stage_type' => 'grand_final',
+            'order' => 1,
+        ]);
+        $stage = Stage::where('tournament_id', $tournament->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/rounds', [
+            'stage_id' => $stage->id,
+            'name' => 'Final Round',
+            'round_number' => 1,
+            'number_of_groups' => 1,
+        ]);
+        $round = Round::where('stage_id', $stage->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/groups', [
+            'round_id' => $round->id,
+            'name' => 'Lobby A',
+            'display_order' => 1,
+        ]);
+        $group = Group::where('round_id', $round->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/teams', [
+            'tournament_id' => $tournament->id,
+            'name' => 'Team Apex',
+            'short_name' => 'APX',
+            'country' => 'US',
+        ]);
+        $team = Team::where('name', 'Team Apex')->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/players', [
+            'tournament_id' => $tournament->id,
+            'team_id' => $team->id,
+            'name' => 'ApexOne',
+            'game_uid' => '1001',
+            'role' => 'igl',
+            'country' => 'US',
+        ]);
+        $player = Player::where('team_id', $team->id)->firstOrFail();
+
+        $this->actingAs($this->organizer)->post('/organizer/groups/assign-team', [
+            'group_id' => $group->id,
+            'team_id' => $team->id,
+            'seed' => 1,
+        ]);
+
+        $this->actingAs($this->organizer)->post('/organizer/matches', [
+            'group_id' => $group->id,
+            'match_number' => 1,
+            'name' => 'Match 1',
+            'map' => 'Erangel',
+        ]);
+        $match = GameMatch::where('group_id', $group->id)->firstOrFail();
+
+        // 1. Submit match results (Standard 10-pt default: #1 = 10 + 4 kills = 14 pts)
+        $submitResponse = $this->actingAs($this->organizer)->post('/organizer/matches/results', [
+            'match_id' => $match->id,
+            'results' => [
+                [
+                    'team_id' => $team->id,
+                    'rank' => 1,
+                    'kills' => 4,
+                    'bonus_points' => 0,
+                    'penalty_points' => 0,
+                    'players' => [
+                        [
+                            'player_id' => $player->id,
+                            'kills' => 4,
+                            'assists' => 1,
+                            'damage' => 620,
+                            'headshots' => 2,
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+        $submitResponse->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseHas('match_results', [
+            'match_id' => $match->id,
+            'team_id' => $team->id,
+            'rank' => 1,
+            'placement_points' => 10,
+            'kill_points' => 4,
+            'total_points' => 14,
+        ]);
+        $this->assertDatabaseHas('matches', [
+            'id' => $match->id,
+            'status' => 'completed',
+        ]);
+
+        // Verify all 5 leaderboard scopes populate on the workspace show page
+        $showResponse = $this->actingAs($this->organizer)->get("/organizer/tournaments/{$tournament->id}");
+        $showResponse->assertInertia(fn ($page) => $page
+            ->where('leaderboards.tournament.0.points', 14)
+            ->where("leaderboards.stages.{$stage->id}.0.points", 14)
+            ->where("leaderboards.rounds.{$round->id}.0.points", 14)
+            ->where("leaderboards.groups.{$group->id}.0.points", 14)
+            ->where("leaderboards.matches.{$match->id}.0.points", 14)
+        );
+
+        // 2. Reset match results
+        $deleteResponse = $this->actingAs($this->organizer)->delete('/organizer/matches/results', [
+            'match_id' => $match->id,
+        ]);
+        $deleteResponse->assertRedirect("/organizer/tournaments/{$tournament->id}");
+        $this->assertDatabaseMissing('match_results', ['match_id' => $match->id]);
+        $this->assertDatabaseHas('matches', [
+            'id' => $match->id,
+            'status' => 'scheduled',
         ]);
     }
 }

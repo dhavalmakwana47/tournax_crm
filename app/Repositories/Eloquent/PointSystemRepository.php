@@ -52,6 +52,25 @@ class PointSystemRepository implements PointSystemRepositoryInterface
             ->get();
     }
 
+    public function getGlobalDefaults(): Collection
+    {
+        return PointSystem::with('rules')
+            ->whereNull('group_id')
+            ->where('status', true)
+            ->orderByDesc('is_default')
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function findByGroup(int $groupId): ?PointSystem
+    {
+        return PointSystem::with('rules')
+            ->where('group_id', $groupId)
+            ->orderByDesc('status')
+            ->orderBy('id')
+            ->first();
+    }
+
     public function findById(int $pointSystemId): PointSystem
     {
         return PointSystem::with('rules')->findOrFail($pointSystemId);

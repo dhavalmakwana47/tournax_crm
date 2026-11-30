@@ -108,6 +108,13 @@ class TournamentRepository implements TournamentRepositoryInterface
         });
     }
 
+    public function updateStatus(Tournament $tournament, TournamentStatus $status): Tournament
+    {
+        $tournament->update(['status' => $status->value]);
+
+        return $tournament->refresh()->load('settings', 'game');
+    }
+
     public function countByUser(int $userId, ?array $statuses = null): int
     {
         return Tournament::where('created_by', $userId)

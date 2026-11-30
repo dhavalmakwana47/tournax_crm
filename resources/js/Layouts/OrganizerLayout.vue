@@ -1,155 +1,271 @@
 <template>
-  <div class="flex h-screen bg-slate-950 text-slate-100 font-sans overflow-hidden">
-    <!-- Sidebar -->
-    <aside class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col flex-shrink-0 z-20">
-      <!-- Brand Logo -->
-      <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800">
-        <a href="/" class="text-xl font-black tracking-wider text-white">
-          Tourna<span class="text-orange-500">X</span>
+  <div class="flex min-h-screen lg:h-screen bg-canvas text-zinc-200 font-sans lg:overflow-hidden">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex w-64 bg-surface border-r border-line flex-col flex-shrink-0 z-20">
+      <div class="h-16 flex items-center justify-between px-6 border-b border-line">
+        <a href="/" class="text-xl font-bold tracking-tight text-zinc-100">
+          Tourna<span class="text-accent">X</span>
         </a>
-        <span class="text-[10px] uppercase font-bold tracking-wider text-orange-500 bg-orange-950/40 px-2 py-0.5 rounded-full border border-orange-500/20">
+        <span class="text-[10px] uppercase font-semibold tracking-wider text-zinc-400 bg-elevated px-2 py-0.5 rounded-md border border-line">
           Organizer
         </span>
       </div>
 
-      <!-- Quick Action CTA -->
       <div class="px-4 pt-4">
-        <Link 
+        <Link
           href="/organizer/tournaments/create"
-          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.98] text-white shadow-lg shadow-orange-500/10 transition-all cursor-pointer border border-orange-400/20"
+          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent-hover text-white transition-colors cursor-pointer"
         >
-          <i class="bi bi-plus-circle-fill text-sm"></i>
+          <i class="bi bi-plus-lg text-xs"></i>
           <span>Create Tournament</span>
         </Link>
       </div>
 
-      <!-- Nav Links -->
       <nav class="flex-grow px-4 py-4 space-y-1 overflow-y-auto">
-        <Link 
-          href="/organizer/dashboard" 
+        <Link
+          href="/organizer/dashboard"
           :class="[
-            'flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all cursor-pointer',
+            'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
             isCurrent('/organizer/dashboard')
-              ? 'bg-slate-800/80 text-orange-400 border border-orange-500/20 shadow-sm'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/40 border border-transparent'
+              ? 'bg-elevated text-zinc-100 border-line'
+              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
           ]"
         >
-          <i class="bi bi-speedometer2 text-lg"></i>
+          <i class="bi bi-speedometer2 text-base"></i>
           <span>Dashboard</span>
         </Link>
-        
-        <Link 
-          href="/organizer/tournaments" 
+
+        <Link
+          href="/organizer/tournaments"
           :class="[
-            'flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all cursor-pointer',
+            'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
             isCurrent('/organizer/tournaments')
-              ? 'bg-slate-800/80 text-orange-400 border border-orange-500/20 shadow-sm'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/40 border border-transparent'
+              ? 'bg-elevated text-zinc-100 border-line'
+              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
           ]"
         >
-          <i class="bi bi-trophy text-lg"></i>
+          <i class="bi bi-trophy text-base"></i>
           <span>My Tournaments</span>
         </Link>
 
-        <Link 
-          href="/organizer/tournaments" 
-          class="flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800/40 transition-all cursor-pointer"
+        <Link
+          href="/organizer/tournaments"
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 transition-colors cursor-pointer"
         >
           <div class="flex items-center gap-3">
-            <i class="bi bi-people text-lg"></i>
+            <i class="bi bi-people text-base"></i>
             <span>Squads & Rosters</span>
           </div>
-          <span class="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-orange-500/10 border border-orange-500/20 text-orange-400">Manage</span>
+          <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated border border-line text-zinc-400">
+            Manage
+          </span>
         </Link>
 
-        <a 
-          href="#" 
-          class="flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-400 hover:bg-slate-800/20 transition-all cursor-pointer"
+        <a
+          href="#"
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-500 hover:text-zinc-400 hover:bg-elevated/30 transition-colors cursor-pointer"
         >
           <div class="flex items-center gap-3">
-            <i class="bi bi-wallet2 text-lg"></i>
+            <i class="bi bi-wallet2 text-base"></i>
             <span>Earnings</span>
           </div>
-          <span class="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Soon</span>
+          <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated text-zinc-500">Soon</span>
         </a>
       </nav>
 
-      <!-- Bottom Profile / Logout -->
-      <div class="p-4 border-t border-slate-800 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2 overflow-hidden">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center font-bold text-white uppercase text-sm shadow-md">
+      <div class="p-4 border-t border-line flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 overflow-hidden">
+          <div class="w-9 h-9 rounded-xl bg-elevated border border-line flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0">
             {{ userInitials }}
           </div>
           <div class="overflow-hidden">
-            <p class="text-xs font-bold text-slate-200 truncate">{{ userName }}</p>
-            <p class="text-[10px] text-slate-500 truncate">Organizer Portal</p>
+            <p class="text-xs font-semibold text-zinc-200 truncate">{{ userName }}</p>
+            <p class="text-[11px] text-zinc-500 truncate">Organizer Portal</p>
           </div>
         </div>
-        
-        <!-- Logout Link -->
-        <Link 
-          href="/logout" 
-          method="post" 
-          as="button" 
-          class="p-2 text-slate-400 hover:text-red-400 hover:bg-red-950/20 border border-transparent hover:border-red-500/10 rounded-xl transition-all cursor-pointer"
+
+        <Link
+          href="/logout"
+          method="post"
+          as="button"
+          class="p-2 text-zinc-400 hover:text-red-400 hover:bg-elevated border border-transparent hover:border-line rounded-xl transition-colors cursor-pointer"
           title="Logout"
         >
-          <i class="bi bi-box-arrow-right text-lg"></i>
+          <i class="bi bi-box-arrow-right text-base"></i>
         </Link>
       </div>
     </aside>
 
+    <!-- Mobile Navigation Drawer -->
+    <div v-if="mobileNavOpen" class="fixed inset-0 z-50 flex lg:hidden">
+      <div class="fixed inset-0 bg-canvas/80 backdrop-blur-sm" @click="mobileNavOpen = false"></div>
+
+      <aside class="relative w-72 max-w-[82vw] bg-surface border-r border-line flex flex-col h-full z-10 shadow-lg">
+        <div class="h-16 flex items-center justify-between px-5 border-b border-line">
+          <a href="/" class="text-lg font-bold tracking-tight text-zinc-100">
+            Tourna<span class="text-accent">X</span>
+          </a>
+          <button
+            type="button"
+            @click="mobileNavOpen = false"
+            class="p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-elevated cursor-pointer"
+            aria-label="Close navigation"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <div class="px-4 pt-4">
+          <Link
+            href="/organizer/tournaments/create"
+            @click="mobileNavOpen = false"
+            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent-hover text-white transition-colors"
+          >
+            <i class="bi bi-plus-lg text-xs"></i>
+            <span>Create Tournament</span>
+          </Link>
+        </div>
+
+        <nav class="flex-grow px-4 py-4 space-y-1 overflow-y-auto">
+          <Link
+            href="/organizer/dashboard"
+            @click="mobileNavOpen = false"
+            :class="[
+              'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border',
+              isCurrent('/organizer/dashboard')
+                ? 'bg-elevated text-zinc-100 border-line'
+                : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+            ]"
+          >
+            <i class="bi bi-speedometer2 text-base"></i>
+            <span>Dashboard</span>
+          </Link>
+
+          <Link
+            href="/organizer/tournaments"
+            @click="mobileNavOpen = false"
+            :class="[
+              'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border',
+              isCurrent('/organizer/tournaments')
+                ? 'bg-elevated text-zinc-100 border-line'
+                : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+            ]"
+          >
+            <i class="bi bi-trophy text-base"></i>
+            <span>My Tournaments</span>
+          </Link>
+
+          <Link
+            href="/organizer/tournaments"
+            @click="mobileNavOpen = false"
+            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 transition-colors"
+          >
+            <div class="flex items-center gap-3">
+              <i class="bi bi-people text-base"></i>
+              <span>Squads & Rosters</span>
+            </div>
+            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated border border-line text-zinc-400">
+              Manage
+            </span>
+          </Link>
+
+          <a
+            href="#"
+            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-500"
+          >
+            <div class="flex items-center gap-3">
+              <i class="bi bi-wallet2 text-base"></i>
+              <span>Earnings</span>
+            </div>
+            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated text-zinc-500">Soon</span>
+          </a>
+        </nav>
+
+        <div class="p-4 border-t border-line flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 overflow-hidden">
+            <div class="w-9 h-9 rounded-xl bg-elevated border border-line flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0">
+              {{ userInitials }}
+            </div>
+            <div class="overflow-hidden">
+              <p class="text-xs font-semibold text-zinc-200 truncate">{{ userName }}</p>
+              <p class="text-[11px] text-zinc-500 truncate">Organizer Portal</p>
+            </div>
+          </div>
+
+          <Link
+            href="/logout"
+            method="post"
+            as="button"
+            class="p-2 text-zinc-400 hover:text-red-400 hover:bg-elevated border border-transparent hover:border-line rounded-xl transition-colors cursor-pointer"
+            title="Logout"
+          >
+            <i class="bi bi-box-arrow-right text-base"></i>
+          </Link>
+        </div>
+      </aside>
+    </div>
+
     <!-- Main Content Area -->
-    <div class="flex-grow flex flex-col min-w-0 overflow-hidden">
+    <div class="flex-grow flex flex-col min-w-0 lg:overflow-hidden">
       <!-- Top header bar -->
-      <header class="h-16 border-b border-slate-800/80 bg-slate-900/40 backdrop-blur-md flex items-center justify-between px-8 z-10">
-        <div class="flex items-center gap-3">
-          <h1 class="font-bold text-lg text-slate-100">
+      <header class="h-16 border-b border-line bg-surface flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-10">
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            @click="mobileNavOpen = true"
+            class="lg:hidden p-2 rounded-xl bg-elevated border border-line text-zinc-300 hover:text-white flex-shrink-0 cursor-pointer"
+            aria-label="Open navigation"
+          >
+            <i class="bi bi-list text-lg leading-none"></i>
+          </button>
+
+          <h1 class="font-semibold text-sm sm:text-base text-zinc-100 truncate">
             <slot name="title">Overview</slot>
           </h1>
         </div>
 
-        <div class="flex items-center gap-4">
-          <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span class="text-slate-400 font-medium">Server Online</span>
+        <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div class="hidden sm:flex bg-elevated border border-line rounded-xl px-3 py-1.5 items-center gap-2 text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-zinc-400 font-medium">Online</span>
           </div>
 
           <Link
             href="/organizer/tournaments/create"
-            class="hidden sm:inline-flex items-center gap-1.5 bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 text-orange-400 px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
+            class="inline-flex items-center gap-1.5 bg-elevated hover:bg-line/70 border border-line text-zinc-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors"
           >
             <i class="bi bi-plus-lg"></i>
-            <span>New Tournament</span>
+            <span class="hidden sm:inline">New Tournament</span>
+            <span class="sm:hidden">New</span>
           </Link>
         </div>
       </header>
 
       <!-- Main Body -->
-      <main class="flex-grow overflow-y-auto px-8 py-8 relative">
+      <main class="flex-grow overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 relative">
         <!-- Flash Alert -->
-        <div 
-          v-if="flashSuccess" 
-          class="mb-6 p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-sm flex items-center justify-between shadow-lg shadow-emerald-950/20"
+        <div
+          v-if="flashSuccess"
+          class="mb-5 p-3.5 rounded-xl bg-surface border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between gap-3"
         >
-          <div class="flex items-center gap-3">
-            <i class="bi bi-check-circle-fill text-emerald-400 text-lg"></i>
-            <span>{{ flashSuccess }}</span>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i class="bi bi-check-circle-fill text-emerald-400 text-sm flex-shrink-0"></i>
+            <span class="break-words">{{ flashSuccess }}</span>
           </div>
-          <button @click="dismissFlash" class="text-emerald-400/60 hover:text-emerald-300">
+          <button @click="dismissFlash" class="text-zinc-400 hover:text-zinc-200 cursor-pointer flex-shrink-0">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
 
-        <div 
-          v-if="flashError" 
-          class="mb-6 p-4 rounded-xl bg-red-950/60 border border-red-500/30 text-red-300 text-sm flex items-center justify-between shadow-lg shadow-red-950/20"
+        <div
+          v-if="flashError"
+          class="mb-5 p-3.5 rounded-xl bg-surface border border-red-500/30 text-red-300 text-xs flex items-center justify-between gap-3"
         >
-          <div class="flex items-center gap-3">
-            <i class="bi bi-exclamation-octagon-fill text-red-400 text-lg"></i>
-            <span>{{ flashError }}</span>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i class="bi bi-exclamation-octagon-fill text-red-400 text-sm flex-shrink-0"></i>
+            <span class="break-words">{{ flashError }}</span>
           </div>
-          <button @click="dismissFlash" class="text-red-400/60 hover:text-red-300">
+          <button @click="dismissFlash" class="text-zinc-400 hover:text-zinc-200 cursor-pointer flex-shrink-0">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
@@ -165,6 +281,7 @@ import { computed, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 
 const page = usePage();
+const mobileNavOpen = ref(false);
 
 const userName = computed(() => page.props.auth?.user?.name || 'Organizer');
 
@@ -185,13 +302,16 @@ const isCurrent = (path) => {
   return page.url.startsWith(path);
 };
 
-// Flash messages
 const dismissed = ref(false);
 const flashSuccess = computed(() => (!dismissed.value ? page.props.flash?.success : null));
 const flashError = computed(() => (!dismissed.value ? page.props.flash?.error : null));
 
 watch(() => page.props.flash, () => {
   dismissed.value = false;
+});
+
+watch(() => page.url, () => {
+  mobileNavOpen.value = false;
 });
 
 const dismissFlash = () => {

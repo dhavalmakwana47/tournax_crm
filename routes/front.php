@@ -4,7 +4,11 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\OrganizerDashboardController;
 use App\Http\Controllers\OrganizerGroupController;
 use App\Http\Controllers\OrganizerMatchController;
+use App\Http\Controllers\OrganizerMatchResultController;
+use App\Http\Controllers\OrganizerMatchTeamController;
+use App\Http\Controllers\OrganizerPointSystemController;
 use App\Http\Controllers\OrganizerRoundController;
+use App\Http\Controllers\OrganizerSeedingController;
 use App\Http\Controllers\OrganizerStageController;
 use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTournamentController;
@@ -40,6 +44,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/organizer/tournaments/{tournament}', [OrganizerTournamentController::class, 'show'])->name('organizer.tournaments.show');
         Route::get('/organizer/tournaments/{tournament}/edit', [OrganizerTournamentController::class, 'edit'])->name('organizer.tournaments.edit');
         Route::put('/organizer/tournaments/{tournament}', [OrganizerTournamentController::class, 'update'])->name('organizer.tournaments.update');
+        Route::patch('/organizer/tournaments/{tournament}/status', [OrganizerTournamentController::class, 'updateStatus'])->name('organizer.tournaments.status');
 
         // Stage management
         Route::post('/organizer/stages', [OrganizerStageController::class, 'store'])->name('organizer.stages.store');
@@ -59,8 +64,15 @@ Route::middleware('auth')->group(function () {
 
         // Match management
         Route::post('/organizer/matches', [OrganizerMatchController::class, 'store'])->name('organizer.matches.store');
+        Route::post('/organizer/matches/generate', [OrganizerMatchController::class, 'generate'])->name('organizer.matches.generate');
         Route::put('/organizer/matches', [OrganizerMatchController::class, 'update'])->name('organizer.matches.update');
         Route::delete('/organizer/matches', [OrganizerMatchController::class, 'destroy'])->name('organizer.matches.destroy');
+        Route::post('/organizer/matches/add-team', [OrganizerMatchTeamController::class, 'addTeam'])->name('organizer.matches.add-team');
+        Route::post('/organizer/matches/remove-team', [OrganizerMatchTeamController::class, 'removeTeam'])->name('organizer.matches.remove-team');
+        Route::post('/organizer/matches/update-slots', [OrganizerMatchTeamController::class, 'updateSlots'])->name('organizer.matches.update-slots');
+        Route::post('/organizer/matches/import-group-teams', [OrganizerMatchTeamController::class, 'importGroupTeams'])->name('organizer.matches.import-group-teams');
+        Route::post('/organizer/matches/results', [OrganizerMatchResultController::class, 'store'])->name('organizer.matches.results.store');
+        Route::delete('/organizer/matches/results', [OrganizerMatchResultController::class, 'destroy'])->name('organizer.matches.results.destroy');
 
         // Team & Player Roster management
         Route::post('/organizer/teams', [OrganizerTeamController::class, 'storeTeam'])->name('organizer.teams.store');
@@ -73,6 +85,13 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/organizer/groups/assign-team', [OrganizerTeamController::class, 'assignToGroup'])->name('organizer.groups.assign-team');
         Route::post('/organizer/groups/remove-team', [OrganizerTeamController::class, 'removeFromGroup'])->name('organizer.groups.remove-team');
+        Route::post('/organizer/groups/bulk-assign', [OrganizerSeedingController::class, 'bulkAssign'])->name('organizer.groups.bulk-assign');
+        Route::post('/organizer/groups/auto-distribute', [OrganizerSeedingController::class, 'autoDistribute'])->name('organizer.groups.auto-distribute');
+
+        // Point Systems management
+        Route::post('/organizer/point-systems', [OrganizerPointSystemController::class, 'store'])->name('organizer.point-systems.store');
+        Route::put('/organizer/point-systems', [OrganizerPointSystemController::class, 'update'])->name('organizer.point-systems.update');
+        Route::delete('/organizer/point-systems', [OrganizerPointSystemController::class, 'destroy'])->name('organizer.point-systems.destroy');
     });
 
     Route::middleware('role:Player')->get('/player/dashboard', function () {

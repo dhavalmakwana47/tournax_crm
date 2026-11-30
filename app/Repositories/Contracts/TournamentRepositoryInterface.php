@@ -6,6 +6,7 @@ namespace App\Repositories\Contracts;
 
 use App\DTOs\CreateTournamentDTO;
 use App\DTOs\UpdateTournamentDTO;
+use App\Enums\TournamentStatus;
 use App\Models\Tournament;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -22,6 +23,8 @@ interface TournamentRepositoryInterface
     public function findById(int $id): Tournament;
 
     public function update(Tournament $tournament, UpdateTournamentDTO $dto): Tournament;
+
+    public function updateStatus(Tournament $tournament, TournamentStatus $status): Tournament;
 
     /**
      * @param array<string>|null $statuses
