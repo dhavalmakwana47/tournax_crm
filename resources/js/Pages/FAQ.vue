@@ -1,228 +1,275 @@
-<template>
-  <PublicLayout>
-    <div class="max-w-4xl mx-auto px-6 py-16 lg:py-24 relative bg-slate-950 text-slate-100">
-      
-      <!-- Background glowing widgets -->
-      <div class="absolute top-[-10%] left-[-20%] w-[50%] h-[50%] bg-orange-600/5 rounded-full blur-[120px] pointer-events-none animate-pulse-glow"></div>
-      <div class="absolute bottom-[-10%] right-[-20%] w-[50%] h-[50%] bg-cyan-600/5 rounded-full blur-[120px] pointer-events-none animate-pulse-glow-delayed"></div>
-
-      <div class="relative z-10">
-        <!-- Header -->
-        <div class="text-center mb-16 space-y-3">
-          <span class="text-xs font-black uppercase tracking-widest text-orange-500">FAQ Deck</span>
-          <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">Frequently Asked Questions</h1>
-          <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
-            Have questions about brackets, team creation, permissions, or billing? Find answers instantly.
-          </p>
-        </div>
-
-        <!-- Interactive Search Bar with Pulse Glow -->
-        <div class="relative mb-16 bg-slate-900 border border-slate-800 rounded-2xl p-1 flex items-center transition-all duration-300 shadow-xl focus-within:border-orange-500/40 focus-within:shadow-[0_0_30px_rgba(249,115,22,0.12)]">
-          <span class="pl-4 text-slate-500 text-lg flex items-center justify-center">
-            <i class="bi bi-search"></i>
-          </span>
-          <input 
-            type="text" 
-            v-model="searchQuery" 
-            placeholder="Search for questions, rules, or categories..." 
-            class="w-full bg-transparent border-0 text-slate-100 text-sm py-4 px-4 focus:ring-0 focus:outline-none placeholder-slate-650"
-          />
-          <button 
-            v-if="searchQuery" 
-            @click="searchQuery = ''"
-            class="pr-4 text-slate-500 hover:text-slate-200 transition-colors text-xs font-bold uppercase tracking-wider cursor-pointer"
-          >
-            Clear
-          </button>
-        </div>
-
-        <!-- FAQ Categories -->
-        <div class="space-y-16">
-          <div 
-            v-for="category in filteredCategories" 
-            :key="category.name" 
-            class="space-y-6"
-          >
-            <!-- Category Banner -->
-            <div class="flex items-center gap-3">
-              <span class="w-8 h-[2px] bg-orange-500"></span>
-              <h3 class="text-xs font-black uppercase tracking-widest text-orange-500">{{ category.name }}</h3>
-            </div>
-
-            <!-- Accordion Items -->
-            <div class="space-y-4">
-              <div 
-                v-for="item in category.items" 
-                :key="item.id" 
-                :class="[
-                  'bg-gradient-to-b border rounded-2xl overflow-hidden transition-all duration-300 card-faq',
-                  activeFaqId === item.id 
-                    ? 'from-slate-900 to-slate-950 border-orange-500/30 shadow-[0_0_30px_rgba(249,115,22,0.06)]' 
-                    : 'from-slate-900/60 to-slate-900/30 border-slate-900 hover:border-slate-800/80 hover:translate-x-1'
-                ]"
-              >
-                <!-- Question Header -->
-                <button 
-                  @click="toggleFaq(item.id)" 
-                  type="button" 
-                  class="w-full text-left px-6 py-5 font-extrabold text-sm sm:text-base flex items-center justify-between gap-4 cursor-pointer focus:outline-none"
-                  :class="activeFaqId === item.id ? 'text-orange-400' : 'text-slate-200'"
-                >
-                  <span>{{ item.question }}</span>
-                  <div 
-                    class="w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-200 border"
-                    :class="activeFaqId === item.id ? 'bg-orange-500/10 border-orange-500/20 text-orange-400' : 'bg-slate-950/40 border-slate-850 text-slate-500'"
-                  >
-                    <i 
-                      class="bi bi-chevron-down text-xs transition-transform duration-350" 
-                      :class="{ 'rotate-180': activeFaqId === item.id }"
-                    ></i>
-                  </div>
-                </button>
-
-                <!-- Answer Content with transition -->
-                <transition name="slide">
-                  <div 
-                    v-if="activeFaqId === item.id" 
-                    class="px-6 pb-6 pt-1 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-950 bg-slate-950/20"
-                  >
-                    <div v-html="item.answer" class="space-y-2"></div>
-                  </div>
-                </transition>
-              </div>
-            </div>
-          </div>
-
-          <!-- Empty Search State -->
-          <div v-if="filteredCategories.length === 0" class="text-center py-16 bg-slate-900/10 border border-dashed border-slate-850 rounded-3xl">
-            <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-850 flex items-center justify-center text-slate-500 text-xl mx-auto mb-4 animate-bounce">
-              <i class="bi bi-patch-question"></i>
-            </div>
-            <h4 class="font-extrabold text-white mb-1">No matches found</h4>
-            <p class="text-xs text-slate-500 max-w-xs mx-auto">We couldn't find matches for "{{ searchQuery }}". Try check the spelling or search another gaming category.</p>
-          </div>
-        </div>
-
-        <!-- Help Card -->
-        <div class="bg-gradient-to-r from-orange-500/10 to-transparent border border-orange-500/20 rounded-2xl p-8 text-center mt-20 relative overflow-hidden">
-          <div class="absolute -right-16 -bottom-16 w-32 h-32 bg-orange-500/5 rounded-full blur-2xl"></div>
-          <h3 class="font-black text-white text-lg mb-1">Need Direct Assistance?</h3>
-          <p class="text-xs text-slate-400 mb-5 max-w-sm mx-auto">If you are facing custom payment bugs or lockouts, contact our tournament directors directly.</p>
-          <a href="mailto:tournaxsupport@gmail.com" class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.98] text-white font-black text-xs uppercase tracking-wider px-5 py-3 rounded-xl transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-lg shadow-orange-500/10 border border-orange-400/20">
-            <i class="bi bi-envelope"></i> Open Ticket
-          </a>
-        </div>
-
-      </div>
-    </div>
-  </PublicLayout>
-</template>
-
 <script setup>
+import { Head, Link } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
-import PublicLayout from '../Layouts/PublicLayout.vue';
+import PublicLayout from '@/Layouts/PublicLayout.vue';
+import EsportsSticker from '@/Components/Public/EsportsSticker.vue';
 
 const searchQuery = ref('');
 const activeFaqId = ref(null);
+const selectedCategory = ref('All');
 
 const toggleFaq = (id) => {
-  activeFaqId.value = activeFaqId.value === id ? null : id;
+    activeFaqId.value = activeFaqId.value === id ? null : id;
 };
 
 const faqData = [
-  {
-    name: 'Getting Started',
-    items: [
-      { id: 1, question: 'What is TournaX?', answer: 'TournaX is a comprehensive tournament management platform designed for competitive gaming. Whether you\'re a player looking to join tournaments or an organizer wanting to host events, TournaX provides all the tools you need to create teams, manage brackets, track scores, and climb leaderboards.' },
-      { id: 2, question: 'How do I create an account?', answer: 'Click the "Register" button on the home page. You can sign up as either a Player or an Organizer. Fill in your details, verify your email, and you\'re ready to go. The registration process takes less than 2 minutes.' },
-      { id: 3, question: 'What\'s the difference between Player and Organizer accounts?', answer: '<strong>Players</strong> can join teams, register for tournaments, track their stats, and compete in matches. <strong>Organizers</strong> can create and manage tournaments, set up brackets, handle registrations, and oversee entire events. You can switch roles or have both capabilities based on your subscription plan.' }
-    ]
-  },
-  {
-    name: 'Teams & Players',
-    items: [
-      { id: 4, question: 'How do I create or join a team?', answer: 'After logging in, go to your dashboard and navigate to the Teams section. You can create a new team by setting a name, logo, and description. To join an existing team, search for the team name or accept an invitation from a team captain. Teams can have multiple players with different roles.' },
-      { id: 5, question: 'Is there a limit on team size?', answer: 'Team size limits depend on the game and tournament format. Most games support 5v5 teams, but some support different configurations. Tournament organizers set specific team size requirements when creating events. Check the tournament details for exact requirements.' },
-      { id: 6, question: 'Can I be on multiple teams?', answer: 'Yes, you can be a member of multiple teams across different games or tournaments. However, for a specific tournament, you can only represent one team to prevent conflicts of interest.' }
-    ]
-  },
-  {
-    name: 'Tournaments',
-    items: [
-      { id: 7, question: 'What tournament formats are supported?', answer: 'TournaX supports multiple tournament formats including Single Elimination, Double Elimination, Round Robin, and Swiss system. Organizers can choose the format that best fits their event. Each format has automatic bracket generation and progression logic.' },
-      { id: 8, question: 'How do I register for a tournament?', answer: 'Browse available tournaments from your dashboard or the tournaments page. Click on a tournament to view details, then click "Register" if registration is open. You can register individually or as a team, depending on the tournament requirements. Some tournaments may have entry fees or qualification requirements.' },
-      { id: 9, question: 'What happens if I can\'t attend a scheduled match?', answer: 'Contact your team captain and the tournament organizer as soon as possible. Many tournaments have substitute player policies or rescheduling options. Repeated no-shows may result in penalties or disqualification from the tournament. Always communicate proactively with organizers.' },
-      { id: 10, question: 'How are winners determined and prizes distributed?', answer: 'Winners are determined based on the tournament format and bracket progression. Final standings are updated on the leaderboard. Prize distribution is handled by the tournament organizer according to the prize structure announced before the event. TournaX provides tools to track and verify results for transparency.' }
-    ]
-  },
-  {
-    name: 'Account & Billing',
-    items: [
-      { id: 11, question: 'Is TournaX free to use?', answer: 'TournaX offers a free tier with basic features for players and organizers. Premium subscription plans are available for advanced features like unlimited tournaments, custom branding, priority support, and analytics tools. Tournament entry fees are set by individual organizers and are separate from platform subscriptions.' },
-      { id: 12, question: 'How do I cancel my subscription?', answer: 'You can cancel your subscription at any time from your account settings. Your premium features will remain active until the end of your current billing period. No refunds are provided for partial months, but you won\'t be charged again after cancellation.' },
-      { id: 13, question: 'How do I delete my account?', answer: 'Account deletion can be requested from your account settings. This will permanently remove your profile, team memberships, and tournament history. Please note that some data may be retained for legal and record-keeping purposes as outlined in our Privacy Policy. Active tournament participation may need to be completed before deletion.' }
-    ]
-  },
-  {
-    name: 'Technical Support',
-    items: [
-      { id: 14, question: 'What games are supported on TournaX?', answer: 'TournaX supports a wide range of competitive games including popular titles like Valorant, CS2, League of Legends, Dota 2, Fortnite, Apex Legends, and more. Organizers can also add custom games to the platform. Check our Games section for the full list of supported titles.' },
-      { id: 15, question: 'How do I report a bug or technical issue?', answer: 'If you encounter a bug or technical issue, please contact our support team at tournaxsupport@gmail.com with a detailed description of the problem, steps to reproduce it, and any screenshots. Our team will investigate and resolve the issue as quickly as possible.' },
-      { id: 16, question: 'Is my data secure on TournaX?', answer: 'Yes, we take data security seriously. All data is encrypted in transit and at rest. We use industry-standard security measures, regular security audits, and comply with data protection regulations. For detailed information, please review our Privacy Policy.' }
-    ]
-  }
+    {
+        category: 'Getting Started',
+        items: [
+            {
+                id: 'gs-1',
+                q: 'What is TournaX?',
+                a: 'TournaX is a tournament management and esports networking platform built for mobile and PC players, organizers, and squad managers. Create tournaments, manage lobbies, track live point standings, and organize teams in one place.',
+            },
+            {
+                id: 'gs-2',
+                q: 'Is TournaX free to use?',
+                a: 'Yes. Players can register, create squads, join open tournaments, and track stats completely free. Organizers also get access to a generous Free Starter tier, with optional Pro and Suite subscriptions for larger scrims and commercial brackets.',
+            },
+            {
+                id: 'gs-3',
+                q: 'Which games are supported on TournaX?',
+                a: 'TournaX supports popular esports titles including BGMI (Battlegrounds Mobile India), Free Fire MAX, COD Mobile, Valorant, CS2, and other Battle Royale or 5v5 competitive titles.',
+            },
+            {
+                id: 'gs-4',
+                q: 'How do I download the mobile app?',
+                a: 'You can grab the latest Android Beta release on our Download Beta page. Simply download the build from Google Play and sign in with your TournaX account.',
+            },
+        ],
+    },
+    {
+        category: 'Teams & Players',
+        items: [
+            {
+                id: 'tp-1',
+                q: 'How do I create or join a squad?',
+                a: 'From the Team Dashboard in the TournaX app, tap Create Team to register your roster tag, logo, and captain. You can generate invite links or search for teammates via their in-game IGN or player ID.',
+            },
+            {
+                id: 'tp-2',
+                q: 'How many players can be on a team roster?',
+                a: 'A standard squad includes 4 core players plus up to 2 substitutes (total 6 members). Rosters can be tailored per tournament rules before lock-in deadlines.',
+            },
+            {
+                id: 'tp-3',
+                q: 'Can I update my In-Game Name (IGN) or UID after registering?',
+                a: 'Yes, you can update your profile IGN and Character ID in Profile Settings. Note that once a tournament locks rosters, mid-tournament ID changes require organizer approval.',
+            },
+        ],
+    },
+    {
+        category: 'Tournaments',
+        items: [
+            {
+                id: 'tn-1',
+                q: 'How do organizers configure custom point systems?',
+                a: 'In the Organizer Panel, navigate to Point Systems or any lobby group to configure placement points (1st through 16th+), per-kill points, and tie-breaker criteria. Standings recalculate automatically when scores are submitted.',
+            },
+            {
+                id: 'tn-2',
+                q: 'How do players receive Room IDs and Passwords?',
+                a: 'Once an organizer sets Room ID & Password inside the scheduled match card, players assigned to that lobby group receive push notifications and see the credentials unlocked 15 minutes prior to match start.',
+            },
+            {
+                id: 'tn-3',
+                q: 'What happens in case of a tie in Battle Royale standings?',
+                a: 'TournaX automatically applies standard esports tie-breakers: Total Winner Chicken Dinners (WWCD), followed by Total Placement Points, Total Kill Points, and finally placement in the latest match.',
+            },
+            {
+                id: 'tn-4',
+                q: 'How are match scores verified and submitted?',
+                a: 'Organizers and appointed moderators can enter or verify match rankings and team eliminations directly from the match scoreboard panel or review player-uploaded end-screen proof screenshots.',
+            },
+        ],
+    },
+    {
+        category: 'Account & Billing',
+        items: [
+            {
+                id: 'ab-1',
+                q: 'What does an Organizer Subscription unlock?',
+                a: 'Upgrading to Pro Organizer or Esports Suite unlocks unlimited concurrent lobbies, automated lobby seeding, verified organization badges, custom point rulebooks, and priority support.',
+            },
+            {
+                id: 'ab-2',
+                q: 'Can I cancel or downgrade my organizer plan anytime?',
+                a: 'Yes. Subscriptions can be paused or downgraded directly from Billing Settings. Your upgraded organizer tools remain active until the end of the current billing cycle.',
+            },
+            {
+                id: 'ab-3',
+                q: 'How do I delete my TournaX account?',
+                a: 'You can request permanent account deletion inside Account Settings in the app or by emailing our support desk at tournaxsupport@gmail.com.',
+            },
+        ],
+    },
+    {
+        category: 'Technical Support',
+        items: [
+            {
+                id: 'ts-1',
+                q: 'I did not receive push notifications for my match lobby.',
+                a: 'Verify that notification permissions are enabled for the TournaX app in your device settings and ensure battery optimization does not restrict background notifications.',
+            },
+            {
+                id: 'ts-2',
+                q: 'How do I report a bug, unfair player, or glitch?',
+                a: 'Use the Contact Us page or email tournaxsupport@gmail.com with screenshots, match ID, and a brief summary so our technical and moderation team can investigate promptly.',
+            },
+        ],
+    },
 ];
 
-const filteredCategories = computed(() => {
-  const query = searchQuery.value.toLowerCase().trim();
-  if (!query) return faqData;
+const categoryNames = ['All', ...faqData.map((cat) => cat.category)];
 
-  return faqData
-    .map(category => {
-      const matchedItems = category.items.filter(item => 
-        item.question.toLowerCase().includes(query) || 
-        item.answer.toLowerCase().includes(query)
-      );
-      return { ...category, items: matchedItems };
-    })
-    .filter(category => category.items.length > 0);
+const filteredCategories = computed(() => {
+    const q = searchQuery.value.toLowerCase().trim();
+    const base = selectedCategory.value === 'All'
+        ? faqData
+        : faqData.filter((cat) => cat.category === selectedCategory.value);
+
+    if (!q) return base;
+
+    return base
+        .map((cat) => ({
+            ...cat,
+            items: cat.items.filter(
+                (item) => item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q)
+            ),
+        }))
+        .filter((cat) => cat.items.length > 0);
 });
 </script>
 
-<style scoped>
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.15; transform: scale(1); }
-  50% { opacity: 0.25; transform: scale(1.03); }
-}
+<template>
+    <Head title="FAQ - TournaX Esports Platform" />
 
-@keyframes pulse-glow-delayed {
-  0%, 100% { opacity: 0.1; transform: scale(1.02); }
-  50% { opacity: 0.2; transform: scale(0.97); }
-}
+    <PublicLayout>
+        <div class="border-b border-line bg-surface/40">
+            <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center rounded-md border border-line bg-elevated px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
+                            Knowledge Base
+                        </span>
+                        <h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                            Frequently Asked Questions
+                        </h1>
+                        <p class="mt-2 text-base text-zinc-400">
+                            Quick answers on squads, point systems, match lobbies, billing, and the Android Beta app.
+                        </p>
+                    </div>
+                    <EsportsSticker variant="crosshair" size-class="hidden sm:block w-16 h-16 shrink-0" />
+                </div>
 
-.animate-pulse-glow {
-  animation: pulse-glow 7s ease-in-out infinite;
-}
+                <!-- Search Input -->
+                <div class="relative mt-6">
+                    <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input
+                        v-model="searchQuery"
+                        type="search"
+                        placeholder="Search topics like Room ID, point system, squad, beta..."
+                        class="w-full rounded-lg border border-line bg-elevated py-2.5 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+                    />
+                </div>
 
-.animate-pulse-glow-delayed {
-  animation: pulse-glow-delayed 9s ease-in-out infinite;
-}
+                <!-- Category Filter Pills -->
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button
+                        v-for="catName in categoryNames"
+                        :key="catName"
+                        type="button"
+                        @click="selectedCategory = catName"
+                        :class="[
+                            'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
+                            selectedCategory === catName
+                                ? 'border-accent bg-accent/15 text-white'
+                                : 'border-line bg-surface text-zinc-400 hover:bg-elevated hover:text-zinc-200',
+                        ]"
+                    >
+                        {{ catName }}
+                    </button>
+                </div>
+            </div>
+        </div>
 
-.card-faq {
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.3s;
-}
+        <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+            <div v-if="filteredCategories.length === 0" class="rounded-xl border border-line bg-surface p-10 text-center">
+                <p class="text-base font-medium text-zinc-300">No matching answers found</p>
+                <p class="mt-1 text-sm text-zinc-500">Try a broader keyword or switch the category filter above.</p>
+                <button
+                    type="button"
+                    @click="searchQuery = ''; selectedCategory = 'All'"
+                    class="mt-4 rounded-lg border border-line bg-elevated px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-surface"
+                >
+                    Reset filters
+                </button>
+            </div>
 
-/* Slide Transition for Accordion */
-.slide-enter-active,
-.slide-leave-active {
-  transition: all 0.35s ease;
-  max-height: 250px;
-}
+            <div v-else class="space-y-8">
+                <div v-for="category in filteredCategories" :key="category.category">
+                    <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-zinc-400">
+                        {{ category.category }}
+                    </h2>
 
-.slide-enter-from,
-.slide-leave-to {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-}
-</style>
+                    <div class="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+                        <div v-for="item in category.items" :key="item.id">
+                            <button
+                                type="button"
+                                @click="toggleFaq(item.id)"
+                                :aria-expanded="activeFaqId === item.id"
+                                class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-elevated/60"
+                            >
+                                <span class="text-sm font-medium text-white sm:text-base">{{ item.q }}</span>
+                                <svg
+                                    :class="[
+                                        'h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-150',
+                                        activeFaqId === item.id ? 'rotate-180 text-accent' : '',
+                                    ]"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <div
+                                v-show="activeFaqId === item.id"
+                                class="border-t border-line bg-elevated/35 px-5 py-4 text-sm leading-relaxed text-zinc-300"
+                            >
+                                {{ item.a }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="mt-12 flex flex-col items-start justify-between gap-4 rounded-xl border border-line bg-surface p-6 sm:flex-row sm:items-center">
+                <div>
+                    <h3 class="text-base font-semibold text-white">Still need assistance?</h3>
+                    <p class="mt-1 text-sm text-zinc-400">
+                        Reach our support team directly by email or submit an inquiry form.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a
+                        href="mailto:tournaxsupport@gmail.com"
+                        class="rounded-lg border border-line bg-elevated px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:text-white"
+                    >
+                        Email Support
+                    </a>
+                    <Link
+                        href="/contact"
+                        class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+                    >
+                        Contact Us
+                    </Link>
+                </div>
+            </div>
+        </section>
+    </PublicLayout>
+</template>

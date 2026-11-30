@@ -55,7 +55,8 @@
                 <th>Name</th>
                 <th>Email</th>
                 <th>Roles</th>
-                <th>Last Activity</th>
+                <th>Mobile Activity</th>
+                <th>Web Activity</th>
                 <th>Joined</th>
                 <th>Actions</th>
             </tr>
@@ -67,6 +68,10 @@
 
 @push('scripts')
 <script>
+const formatDateTime = val => val
+    ? new Date(val).toLocaleString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+    : '<span style="color:var(--text-muted);">—</span>';
+
 const table = $('#usersTable').DataTable({
     scrollX: true,
     processing: true,
@@ -87,9 +92,11 @@ const table = $('#usersTable').DataTable({
             ? val.split(',').map(r => `<span class="badge badge-accent me-1">${r.trim()}</span>`).join('')
             : '<span style="color:var(--text-muted);font-size:.75rem;">No role</span>' },
         { data: 'last_activity_date', name: 'last_activity_date', orderable: true, searchable: false,
-          render: val => val ? new Date(val).toLocaleString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '<span style="color:var(--text-muted);">—</span>' },
+          render: formatDateTime },
+        { data: 'web_last_activity_date', name: 'web_last_activity_date', orderable: true, searchable: false,
+          render: formatDateTime },
         { data: 'created_at', name: 'created_at',
-          render: val => val ? new Date(val).toLocaleString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '—' },
+          render: formatDateTime },
         { data: 'actions',    name: 'actions',    orderable: false, searchable: false, width: '60px',
           render: id => `
             <form method="POST" action="/users/${id}" onsubmit="return confirm('Delete this user?')" class="d-inline">

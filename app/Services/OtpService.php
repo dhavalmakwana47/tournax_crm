@@ -103,15 +103,14 @@ class OtpService
     {
         $record = $user->emailVerification;
 
-        // Enforce 5-minute cooldown between any resend requests
+        // Enforce cooldown between resend requests
         if ($record !== null && $record->last_sent_at !== null) {
             $secondsSinceLast = (int) $record->last_sent_at->diffInSeconds(now(), false);
-            $cooldownSeconds  = OtpConfig::RESEND_COOLDOWN_MINUTES * 60;
+            $cooldownSeconds  = OtpConfig::RESEND_COOLDOWN_SECONDS;
 
             if ($secondsSinceLast < $cooldownSeconds) {
-                $waitSeconds = $cooldownSeconds - $secondsSinceLast;
-                $waitMinutes = (int) ceil($waitSeconds / 60);
-                throw OtpException::lockedWithWait("{$waitMinutes} minute(s)");
+                $waitSeconds = max(1, $cooldownSeconds - $secondsSinceLast);
+                throw OtpException::resendCooldown($waitSeconds);
             }
         }
 

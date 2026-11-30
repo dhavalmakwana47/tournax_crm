@@ -23,4 +23,22 @@ class UserRepository implements UserRepositoryInterface
             ->limit(20)
             ->get();
     }
+
+    public function findByEmail(string $email): ?User
+    {
+        return User::where('email', trim(strtolower($email)))->first();
+    }
+
+    public function hasUnverifiedAccount(string $email, string $username): bool
+    {
+        return User::where('email', trim(strtolower($email)))
+            ->where('username', trim($username))
+            ->whereNull('email_verified_at')
+            ->exists();
+    }
+
+    public function markEmailVerified(User $user): void
+    {
+        $user->update(['email_verified_at' => now()]);
+    }
 }

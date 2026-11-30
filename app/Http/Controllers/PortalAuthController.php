@@ -4,19 +4,27 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\DTOs\RegisterDTO;
+use App\Enums\RoleEnum;
+use App\Exceptions\OtpException;
+use App\Http\Requests\Portal\PortalLoginRequest;
+use App\Http\Requests\Portal\PortalRegisterRequest;
+use App\Http\Requests\Portal\PortalResendOtpRequest;
+use App\Http\Requests\Portal\PortalVerifyOtpRequest;
 use App\Models\User;
+use App\Services\PortalAuthService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
 class PortalAuthController extends Controller
 {
-    /**
-     * Show the portal login page.
-     */
+    public function __construct(
+        private readonly PortalAuthService $portalAuthService,
+    ) {}
+
     public function loginForm(Request $request): InertiaResponse|RedirectResponse
     {
         if (Auth::check()) {
@@ -28,46 +36,43 @@ class PortalAuthController extends Controller
         ]);
     }
 
-    /**
-     * Handle the portal login submission.
-     */
-    public function login(Request $request): RedirectResponse
+    public function login(PortalLoginRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'email'    => ['required', 'email'],
-            'password' => ['required'],
-            'role'     => ['required', 'in:player,organizer'],
-        ]);
+        $credentials = $request->only(['email', 'password']);
 
-        $credentials = [
-            'email'    => $data['email'],
-            'password' => $data['password'],
-        ];
-
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $user = Auth::user();
-            $requiredRole = $data['role'] === 'organizer' ? 'Organizer' : 'Player';
-
-            if (!$user->hasRole($requiredRole)) {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
-                return back()->withErrors([
-                    'email' => "Your account is not registered as an {$requiredRole}.",
-                ])->onlyInput('email');
-            }
-
-            $request->session()->regenerate();
-            return $this->redirectUserByRole($user);
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            return back()->withErrors(['email' => 'Invalid email or password.'])->onlyInput('email');
         }
 
-        return back()->withErrors(['email' => 'Invalid email or password.'])->onlyInput('email');
+        /** @var User $user */
+        $user         = Auth::user();
+        $requiredRole = $request->input('role') === 'organizer'
+            ? RoleEnum::Organizer->value
+            : RoleEnum::Player->value;
+
+        if (! $user->hasRole($requiredRole)) {
+            $this->clearAuthSession($request);
+
+            return back()->withErrors([
+                'email' => "Your account is not registered as an {$requiredRole}.",
+            ])->onlyInput('email');
+        }
+
+        if (! $user->isEmailVerified()) {
+            $this->clearAuthSession($request);
+            $this->portalAuthService->sendPendingVerificationOtp($user);
+            $this->storePendingOtpSession($request, $user->email, $request->string('role')->toString());
+
+            return redirect()
+                ->route('portal.verify-otp')
+                ->with('error', 'Please verify your email with the 6-digit OTP sent to your inbox before signing in.');
+        }
+
+        $request->session()->regenerate();
+
+        return $this->redirectUserByRole($user);
     }
 
-    /**
-     * Show the portal registration page.
-     */
     public function registerForm(Request $request): InertiaResponse|RedirectResponse
     {
         if (Auth::check()) {
@@ -79,52 +84,118 @@ class PortalAuthController extends Controller
         ]);
     }
 
-    /**
-     * Handle the portal registration submission.
-     */
-    public function register(Request $request): RedirectResponse
+    public function register(PortalRegisterRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name'     => ['required', 'string', 'max:100'],
-            'email'    => ['required', 'email', 'unique:users'],
-            'password' => ['required', 'min:8', 'confirmed'],
-            'role'     => ['required', 'in:player,organizer'],
+        $dto = RegisterDTO::fromRequest($request->validated());
+
+        try {
+            $user = $this->portalAuthService->register($dto);
+            $this->storePendingOtpSession($request, $user->email, $dto->role);
+
+            return redirect()
+                ->route('portal.verify-otp')
+                ->with('success', 'Account created. Enter the 6-digit OTP sent to your email to activate your portal access.');
+        } catch (OtpException $e) {
+            $this->storePendingOtpSession($request, $dto->email, $dto->role);
+
+            return redirect()
+                ->route('portal.verify-otp')
+                ->with('error', $e->getMessage());
+        }
+    }
+
+    public function verifyOtpForm(Request $request): InertiaResponse|RedirectResponse
+    {
+        if (Auth::check()) {
+            return $this->redirectUserByRole(Auth::user());
+        }
+
+        $email = (string) ($request->query('email') ?: $request->session()->get('portal_otp_email', ''));
+        $role  = (string) ($request->query('role') ?: $request->session()->get('portal_otp_role', 'player'));
+
+        return Inertia::render('Auth/VerifyOtp', [
+            'email' => $email,
+            'role'  => $role,
         ]);
+    }
 
-        $user = User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'password' => Hash::make($data['password']),
-        ]);
+    public function verifyOtp(PortalVerifyOtpRequest $request): RedirectResponse
+    {
+        $email = $request->string('email')->toString();
 
-        // Map request role to Spatie role names (Organizer / Player)
-        $roleName = $data['role'] === 'organizer' ? 'Organizer' : 'Player';
-        $user->assignRole($roleName);
+        try {
+            $user = $this->portalAuthService->verifyEmailOtp(
+                email: $email,
+                otp:   $request->string('otp')->toString(),
+            );
+        } catch (OtpException $e) {
+            if ($e->getStatusCode() === 409) {
+                return redirect()
+                    ->route('portal.login')
+                    ->with('success', 'Your email is already verified. You can sign in now.');
+            }
 
+            return back()
+                ->withErrors(['otp' => $e->getMessage()])
+                ->onlyInput('email');
+        }
+
+        $request->session()->forget(['portal_otp_email', 'portal_otp_role']);
         Auth::login($user);
         $request->session()->regenerate();
 
         return $this->redirectUserByRole($user);
     }
 
-    /**
-     * Redirect users to their specific layout/dashboard depending on role.
-     */
+    public function resendOtp(PortalResendOtpRequest $request): RedirectResponse
+    {
+        $email = $request->string('email')->toString();
+        $request->session()->put('portal_otp_email', $email);
+
+        try {
+            $this->portalAuthService->resendEmailOtp($email);
+
+            return back()->with('success', 'A new 6-digit verification OTP has been sent to your email.');
+        } catch (OtpException $e) {
+            if ($e->getStatusCode() === 409) {
+                return redirect()
+                    ->route('portal.login')
+                    ->with('success', 'Your email is already verified. You can sign in now.');
+            }
+
+            return back()->withErrors(['otp' => $e->getMessage()]);
+        }
+    }
+
+    private function storePendingOtpSession(Request $request, string $email, string $role): void
+    {
+        $request->session()->put([
+            'portal_otp_email' => $email,
+            'portal_otp_role'  => $role,
+        ]);
+    }
+
+    private function clearAuthSession(Request $request): void
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+    }
+
     private function redirectUserByRole(User $user): RedirectResponse
     {
-        if ($user->hasRole('Organizer')) {
-            return redirect()->intended('/organizer/dashboard');
+        if ($user->hasRole(RoleEnum::Organizer->value)) {
+            return redirect()->intended(route('organizer.dashboard'));
         }
 
-        if ($user->hasRole('Player')) {
-            return redirect()->intended('/player/dashboard');
+        if ($user->hasRole(RoleEnum::Player->value)) {
+            return redirect()->intended(route('player.dashboard'));
         }
 
-        if ($user->hasRole('Super Admin') || $user->hasRole('Admin')) {
-            return redirect()->intended('/dashboard');
+        if ($user->hasAnyRole([RoleEnum::SuperAdmin->value, RoleEnum::Admin->value])) {
+            return redirect()->intended(route('dashboard'));
         }
 
-        // Fallback for role-less user
         return redirect()->intended('/');
     }
 }
