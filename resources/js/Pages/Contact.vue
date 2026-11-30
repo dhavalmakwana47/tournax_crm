@@ -1,261 +1,202 @@
-<template>
-  <PublicLayout>
-    <div class="relative overflow-hidden bg-slate-950 text-slate-100 min-h-screen py-16 lg:py-24">
-      
-      <!-- Glowing Background Highlights -->
-      <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-orange-600/10 rounded-full blur-[120px] pointer-events-none animate-pulse-glow"></div>
-      <div class="absolute bottom-[10%] right-[-10%] w-[50%] h-[50%] bg-cyan-600/10 rounded-full blur-[140px] pointer-events-none animate-pulse-glow-delayed"></div>
-
-      <div class="max-w-6xl mx-auto px-6 relative z-10">
-        
-        <!-- Header Section -->
-        <div class="text-center max-w-xl mx-auto mb-16 space-y-3">
-          <span class="text-xs font-black uppercase tracking-widest text-orange-500">Support Desk</span>
-          <h1 class="text-4xl sm:text-5xl font-black text-white tracking-tight">Contact & Support</h1>
-          <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
-            Have a question about tournament formats, subscription billing, or api keys? Send us a ticket and our support champions will resolve it.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
-          
-          <!-- Left Column: Form Section -->
-          <div class="lg:col-span-7 bg-gradient-to-b from-slate-900 to-slate-950/60 border border-slate-900 rounded-2xl p-8 shadow-xl flex flex-col justify-between">
-            <div>
-              <h2 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                <i class="bi bi-chat-left-text text-orange-500"></i> Submit a Ticket
-              </h2>
-
-              <!-- Success Alert -->
-              <transition
-                enter-active-class="transition ease-out duration-300"
-                enter-from-class="opacity-0 -translate-y-2"
-                enter-to-class="opacity-100 translate-y-0"
-              >
-                <div v-if="flashSuccess" class="mb-6 p-4 bg-emerald-950/30 border border-emerald-500/20 text-emerald-400 text-xs rounded-xl flex items-start gap-3">
-                  <i class="bi bi-check-circle-fill text-base mt-0.5 flex-shrink-0"></i>
-                  <div>
-                    <span class="font-bold">Success!</span>
-                    <p class="mt-0.5 opacity-90">{{ flashSuccess }}</p>
-                  </div>
-                </div>
-              </transition>
-
-              <!-- Error Alert -->
-              <transition
-                enter-active-class="transition ease-out duration-300"
-                enter-from-class="opacity-0 -translate-y-2"
-                enter-to-class="opacity-100 translate-y-0"
-              >
-                <div v-if="flashError" class="mb-6 p-4 bg-red-950/30 border border-red-500/20 text-red-400 text-xs rounded-xl flex items-start gap-3">
-                  <i class="bi bi-exclamation-triangle-fill text-base mt-0.5 flex-shrink-0"></i>
-                  <div>
-                    <span class="font-bold">Submission Failed</span>
-                    <p class="mt-0.5 opacity-90">{{ flashError }}</p>
-                  </div>
-                </div>
-              </transition>
-
-              <!-- Support Form -->
-              <form @submit.prevent="submit" class="space-y-5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label for="name" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Your Name</label>
-                    <input 
-                      type="text" 
-                      id="name" 
-                      v-model="form.name"
-                      placeholder="e.g. John Doe"
-                      :class="[
-                        'w-full bg-slate-950 border text-xs px-4 py-3 rounded-xl focus:outline-none transition-all',
-                        form.errors.name ? 'border-red-500/50 focus:border-red-500' : 'border-slate-850 focus:border-orange-500 focus:shadow-sm focus:shadow-orange-500/5'
-                      ]"
-                    />
-                    <span v-if="form.errors.name" class="text-[10px] text-red-400 font-semibold mt-1.5 block">
-                      {{ form.errors.name }}
-                    </span>
-                  </div>
-                  <div>
-                    <label for="email" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Email Address</label>
-                    <input 
-                      type="email" 
-                      id="email" 
-                      v-model="form.email"
-                      placeholder="e.g. john@example.com"
-                      :class="[
-                        'w-full bg-slate-950 border text-xs px-4 py-3 rounded-xl focus:outline-none transition-all',
-                        form.errors.email ? 'border-red-500/50 focus:border-red-500' : 'border-slate-850 focus:border-orange-500 focus:shadow-sm focus:shadow-orange-500/5'
-                      ]"
-                    />
-                    <span v-if="form.errors.email" class="text-[10px] text-red-400 font-semibold mt-1.5 block">
-                      {{ form.errors.email }}
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <label for="subject" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Subject</label>
-                  <input 
-                    type="text" 
-                    id="subject" 
-                    v-model="form.subject"
-                    placeholder="e.g. Question about tournament brackets"
-                    :class="[
-                      'w-full bg-slate-950 border text-xs px-4 py-3 rounded-xl focus:outline-none transition-all',
-                      form.errors.subject ? 'border-red-500/50 focus:border-red-500' : 'border-slate-850 focus:border-orange-500 focus:shadow-sm focus:shadow-orange-500/5'
-                    ]"
-                  />
-                  <span v-if="form.errors.subject" class="text-[10px] text-red-400 font-semibold mt-1.5 block">
-                    {{ form.errors.subject }}
-                  </span>
-                </div>
-
-                <div>
-                  <label for="message" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Message</label>
-                  <textarea 
-                    id="message" 
-                    rows="6"
-                    v-model="form.message"
-                    placeholder="Describe your question or issue in detail..."
-                    :class="[
-                      'w-full bg-slate-950 border text-xs px-4 py-3 rounded-xl focus:outline-none transition-all resize-none',
-                      form.errors.message ? 'border-red-500/50 focus:border-red-500' : 'border-slate-850 focus:border-orange-500 focus:shadow-sm focus:shadow-orange-500/5'
-                    ]"
-                  ></textarea>
-                  <span v-if="form.errors.message" class="text-[10px] text-red-400 font-semibold mt-1.5 block">
-                    {{ form.errors.message }}
-                  </span>
-                </div>
-
-                <div class="pt-2">
-                  <button 
-                    type="submit" 
-                    :disabled="form.processing"
-                    class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.98] text-white font-black text-xs uppercase tracking-wider px-6 py-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-orange-500/20 disabled:opacity-50 disabled:pointer-events-none"
-                  >
-                    <span v-if="form.processing" class="flex items-center gap-2">
-                      <svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                      Sending Ticket...
-                    </span>
-                    <span v-else class="flex items-center gap-2">
-                      <i class="bi bi-send-fill"></i> Send Support Ticket
-                    </span>
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          <!-- Right Column: Contact Details / Direct Support Info -->
-          <div class="lg:col-span-5 flex flex-col gap-6">
-            
-            <!-- Cards listing -->
-            <div class="bg-gradient-to-b from-slate-900 to-slate-950/60 border border-slate-900 rounded-2xl p-6 shadow-xl flex items-start gap-4">
-              <div class="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-400 text-lg flex-shrink-0">
-                <i class="bi bi-envelope-at-fill"></i>
-              </div>
-              <div>
-                <h3 class="text-xs font-black text-white uppercase tracking-wider mb-1">Direct Support Email</h3>
-                <p class="text-xs text-slate-400 leading-relaxed mb-2">Shoot us an email directly if you prefer traditional mail support.</p>
-                <a href="mailto:tournaxsupport@gmail.com" class="text-xs font-bold text-orange-400 hover:text-orange-300 transition-colors">
-                  tournaxsupport@gmail.com
-                </a>
-              </div>
-            </div>
-
-            <div class="bg-gradient-to-b from-slate-900 to-slate-950/60 border border-slate-900 rounded-2xl p-6 shadow-xl flex items-start gap-4">
-              <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-lg flex-shrink-0">
-                <i class="bi bi-discord"></i>
-              </div>
-              <div>
-                <h3 class="text-xs font-black text-white uppercase tracking-wider mb-1">Join Community Discord</h3>
-                <p class="text-xs text-slate-400 leading-relaxed mb-2">Get quick solutions, lobby updates, and chat with admins inside the Discord arena.</p>
-                <a href="#" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-1">
-                  Connect to Server <i class="bi bi-box-arrow-up-right"></i>
-                </a>
-              </div>
-            </div>
-
-            <div class="bg-gradient-to-b from-slate-900 to-slate-950/60 border border-slate-900 rounded-2xl p-6 shadow-xl flex items-start gap-4">
-              <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 text-lg flex-shrink-0">
-                <i class="bi bi-clock-history"></i>
-              </div>
-              <div>
-                <h3 class="text-xs font-black text-white uppercase tracking-wider mb-1">Response Guarantee</h3>
-                <p class="text-xs text-slate-400 leading-relaxed">
-                  We check incoming queues continuously. Standard response time is less than <strong>24 hours</strong>. Registered Organizer requests are prioritized.
-                </p>
-              </div>
-            </div>
-
-            <div class="bg-gradient-to-b from-slate-900 to-slate-950/60 border border-slate-900 rounded-2xl p-6 shadow-xl flex items-start gap-4">
-              <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-lg flex-shrink-0">
-                <i class="bi bi-geo-alt-fill"></i>
-              </div>
-              <div>
-                <h3 class="text-xs font-black text-white uppercase tracking-wider mb-1">Global Headquarters</h3>
-                <p class="text-xs text-slate-400 leading-relaxed">
-                  TournaX Labs Ltd.<br />
-                  Digital Esports Arena, Suite 800<br />
-                  Delhi, India
-                </p>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-    </div>
-  </PublicLayout>
-</template>
-
 <script setup>
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import { useForm, usePage } from '@inertiajs/vue3';
-import PublicLayout from '../Layouts/PublicLayout.vue';
+import PublicLayout from '@/Layouts/PublicLayout.vue';
+import EsportsSticker from '@/Components/Public/EsportsSticker.vue';
 
 const page = usePage();
-
 const flashSuccess = computed(() => page.props.flash?.success);
 const flashError = computed(() => page.props.flash?.error);
 
 const form = useForm({
-  name: '',
-  email: '',
-  subject: '',
-  message: '',
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
 });
 
 const submit = () => {
-  form.post('/contact', {
-    onSuccess: () => {
-      form.reset();
-    }
-  });
+    form.post('/contact', {
+        onSuccess: () => {
+            form.reset();
+        },
+    });
 };
 </script>
 
-<style scoped>
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.15; transform: scale(1); }
-  50% { opacity: 0.3; transform: scale(1.04); }
-}
+<template>
+    <Head title="Contact Us - TournaX Esports Platform" />
 
-@keyframes pulse-glow-delayed {
-  0%, 100% { opacity: 0.12; transform: scale(1.02); }
-  50% { opacity: 0.25; transform: scale(0.98); }
-}
+    <PublicLayout>
+        <div class="border-b border-line bg-surface/40">
+            <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+                <div class="flex items-start justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex items-center gap-2 rounded-md border border-line bg-elevated px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
+                            Support & Inquiries
+                        </span>
+                        <h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                            Contact TournaX
+                        </h1>
+                        <p class="mt-3 text-base leading-relaxed text-zinc-400">
+                            Questions about tournament setup, organizer tiers, team registration, or API access? Reach out directly and our support desk will reply within 24 hours.
+                        </p>
+                    </div>
+                    <EsportsSticker variant="headset" size-class="hidden sm:block w-16 h-16 shrink-0" />
+                </div>
+            </div>
+        </div>
 
-.animate-pulse-glow {
-  animation: pulse-glow 7s ease-in-out infinite;
-}
+        <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+            <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                <!-- Left Column: Direct Channels -->
+                <div class="space-y-4 lg:col-span-5">
+                    <div class="rounded-xl border border-line bg-surface p-5 sm:p-6">
+                        <div class="flex items-start gap-4">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-accent">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-base font-semibold text-white">Direct Support Email</h2>
+                                <p class="mt-1 text-sm text-zinc-400">For billing, tournament ops, and technical issues.</p>
+                                <a
+                                    href="mailto:tournaxsupport@gmail.com"
+                                    class="mt-2 inline-block break-all text-sm font-medium text-accent transition-colors hover:text-white"
+                                >
+                                    tournaxsupport@gmail.com
+                                </a>
+                            </div>
+                        </div>
+                    </div>
 
-.animate-pulse-glow-delayed {
-  animation: pulse-glow-delayed 9s ease-in-out infinite;
-}
-</style>
+                    <div class="rounded-xl border border-line bg-surface p-5 sm:p-6">
+                        <div class="flex items-start gap-4">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-accent">
+                                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-semibold text-white">Esports Community</h2>
+                                <p class="mt-1 text-sm text-zinc-400">Connect with fellow players and tournament admins.</p>
+                                <a href="#" class="mt-2 inline-block text-sm font-medium text-accent transition-colors hover:text-white">
+                                    Join Official Discord
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-line bg-surface p-5 sm:p-6">
+                        <div class="flex items-start gap-4">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-zinc-300">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-semibold text-white">Headquarters</h2>
+                                <p class="mt-1 text-sm text-zinc-400">TournaX Operations, Tech Park Sector 12, Delhi, India</p>
+                                <p class="mt-2 text-xs text-zinc-500">Typical response time: under 24 hours</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-line bg-elevated/60 p-5">
+                        <p class="text-sm font-medium text-zinc-200">Looking for quick answers?</p>
+                        <p class="mt-1 text-sm text-zinc-400">
+                            Check our FAQ for common questions on lobbies, point systems, and beta downloads.
+                        </p>
+                        <Link href="/faq" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-white">
+                            Browse FAQ
+                            <span aria-hidden="true">&rarr;</span>
+                        </Link>
+                    </div>
+                </div>
+
+                <!-- Right Column: Contact Form -->
+                <div class="lg:col-span-7">
+                    <div class="rounded-xl border border-line bg-surface p-6 sm:p-8">
+                        <h2 class="text-xl font-semibold text-white">Send a message</h2>
+                        <p class="mt-1 text-sm text-zinc-400">Fill out the details below and we will route it to the right team.</p>
+
+                        <div v-if="flashSuccess" class="mt-5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+                            {{ flashSuccess }}
+                        </div>
+
+                        <div v-if="flashError" class="mt-5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+                            {{ flashError }}
+                        </div>
+
+                        <form @submit.prevent="submit" class="mt-6 space-y-5">
+                            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                <div>
+                                    <label for="contact-name" class="block text-sm font-medium text-zinc-300">Your Name</label>
+                                    <input
+                                        id="contact-name"
+                                        v-model="form.name"
+                                        type="text"
+                                        required
+                                        placeholder="Alex Mercer"
+                                        class="mt-1.5 w-full rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+                                    />
+                                    <p v-if="form.errors.name" class="mt-1 text-xs text-rose-400">{{ form.errors.name }}</p>
+                                </div>
+
+                                <div>
+                                    <label for="contact-email" class="block text-sm font-medium text-zinc-300">Email Address</label>
+                                    <input
+                                        id="contact-email"
+                                        v-model="form.email"
+                                        type="email"
+                                        required
+                                        placeholder="alex@esports.com"
+                                        class="mt-1.5 w-full rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+                                    />
+                                    <p v-if="form.errors.email" class="mt-1 text-xs text-rose-400">{{ form.errors.email }}</p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="contact-subject" class="block text-sm font-medium text-zinc-300">Subject</label>
+                                <input
+                                    id="contact-subject"
+                                    v-model="form.subject"
+                                    type="text"
+                                    required
+                                    placeholder="Organizer onboarding, tournament sponsorship, or bug report"
+                                    class="mt-1.5 w-full rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+                                />
+                                <p v-if="form.errors.subject" class="mt-1 text-xs text-rose-400">{{ form.errors.subject }}</p>
+                            </div>
+
+                            <div>
+                                <label for="contact-message" class="block text-sm font-medium text-zinc-300">Message</label>
+                                <textarea
+                                    id="contact-message"
+                                    v-model="form.message"
+                                    rows="5"
+                                    required
+                                    placeholder="Tell us how we can help..."
+                                    class="mt-1.5 w-full resize-none rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+                                ></textarea>
+                                <p v-if="form.errors.message" class="mt-1 text-xs text-rose-400">{{ form.errors.message }}</p>
+                            </div>
+
+                            <button
+                                type="submit"
+                                :disabled="form.processing"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <span v-if="!form.processing">Send Message</span>
+                                <span v-else>Sending...</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </PublicLayout>
+</template>

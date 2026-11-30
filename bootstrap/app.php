@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RoleEnum;
 use App\Exceptions\AuthException;
 use App\Exceptions\OtpException;
 use App\Exceptions\TeamException;
@@ -30,7 +31,26 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
+            \App\Http\Middleware\UpdateLastActivity::class . ':web_last_activity_date',
         ]);
+
+        $middleware->redirectUsersTo(function (Request $request): string {
+            $user = $request->user();
+
+            if ($user?->hasRole(RoleEnum::Organizer->value)) {
+                return route('organizer.dashboard');
+            }
+
+            if ($user?->hasRole(RoleEnum::Player->value)) {
+                return route('player.dashboard');
+            }
+
+            if ($user?->hasAnyRole([RoleEnum::SuperAdmin->value, RoleEnum::Admin->value])) {
+                return route('dashboard');
+            }
+
+            return '/';
+        });
 
         $middleware->alias([
             'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,

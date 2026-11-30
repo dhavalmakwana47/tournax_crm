@@ -10,15 +10,20 @@ use Symfony\Component\HttpFoundation\Response;
 
 class UpdateLastActivity
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $column = 'last_activity_date'): Response
     {
         $response = $next($request);
 
         $user = $request->user();
 
-        if ($user !== null) {
+        if ($user !== null && $user->exists) {
+            $targetColumn = match ($column) {
+                'web_last_activity_date' => 'web_last_activity_date',
+                default                  => 'last_activity_date',
+            };
+
             $user->timestamps = false;
-            $user->updateQuietly(['last_activity_date' => now()]);
+            $user->updateQuietly([$targetColumn => now()]);
         }
 
         return $response;

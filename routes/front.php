@@ -23,6 +23,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/portal/login', [PortalAuthController::class, 'login']);
     Route::get('/portal/register', [PortalAuthController::class, 'registerForm'])->name('portal.register');
     Route::post('/portal/register', [PortalAuthController::class, 'register']);
+    Route::get('/portal/verify-otp', [PortalAuthController::class, 'verifyOtpForm'])->name('portal.verify-otp');
+
+    Route::middleware('throttle:otp')->group(function () {
+        Route::post('/portal/verify-otp', [PortalAuthController::class, 'verifyOtp'])->name('portal.verify-otp.submit');
+        Route::post('/portal/resend-otp', [PortalAuthController::class, 'resendOtp'])->name('portal.resend-otp');
+    });
 });
 
 // Public pages

@@ -1,158 +1,173 @@
 <template>
-  <div class="min-height-screen flex items-center justify-center bg-slate-950 px-4 py-12 relative overflow-hidden">
-    <!-- Background glows -->
-    <div class="absolute -top-40 -left-40 w-96 h-96 bg-orange-600/10 rounded-full blur-3xl"></div>
-    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl"></div>
+  <Head title="Create Portal Account - TournaX" />
 
-    <div class="w-full max-w-md bg-slate-900 border border-slate-800/80 rounded-2xl p-8 shadow-2xl backdrop-blur-sm z-10">
-      
-      <!-- Brand Logo -->
+  <div class="min-h-screen bg-canvas text-zinc-100 flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 sm:p-8">
       <div class="text-center mb-6">
-        <Link href="/" class="text-3xl font-black tracking-wider text-white">
-          Tourna<span class="text-orange-500">X</span>
+        <Link href="/" class="text-2xl font-bold tracking-tight text-white">
+          Tourna<span class="text-accent">X</span>
         </Link>
-        <p class="text-sm text-slate-400 mt-2 font-medium">Create Portal Account</p>
+        <p class="mt-1.5 text-sm text-zinc-400">Create your portal account</p>
       </div>
 
-      <!-- Registration Form -->
       <form @submit.prevent="submit" class="space-y-4">
-        
-        <!-- Role Selection -->
         <div>
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Join TournaX as a</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+            Account Role
+          </label>
           <div class="grid grid-cols-2 gap-3">
-            <button 
-              type="button" 
+            <button
+              type="button"
               @click="form.role = 'player'"
               :class="[
-                'flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all duration-200 cursor-pointer',
-                form.role === 'player' 
-                  ? 'border-cyan-500 bg-cyan-950/20 text-cyan-400' 
-                  : 'border-slate-800 bg-slate-900/50 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                'flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-colors cursor-pointer',
+                form.role === 'player'
+                  ? 'border-accent bg-accent/15 text-white'
+                  : 'border-line bg-elevated text-zinc-400 hover:text-zinc-200',
               ]"
             >
-              <i class="bi bi-controller text-xl mb-1"></i>
-              <span class="text-xs font-bold">Player</span>
+              <i class="bi bi-controller text-lg mb-1"></i>
+              <span class="text-xs font-semibold">Player</span>
             </button>
 
-            <button 
-              type="button" 
+            <button
+              type="button"
               @click="form.role = 'organizer'"
               :class="[
-                'flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all duration-200 cursor-pointer',
-                form.role === 'organizer' 
-                  ? 'border-orange-500 bg-orange-950/20 text-orange-400' 
-                  : 'border-slate-800 bg-slate-900/50 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                'flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-colors cursor-pointer',
+                form.role === 'organizer'
+                  ? 'border-accent bg-accent/15 text-white'
+                  : 'border-line bg-elevated text-zinc-400 hover:text-zinc-200',
               ]"
             >
-              <i class="bi bi-trophy text-xl mb-1"></i>
-              <span class="text-xs font-bold">Organizer</span>
+              <i class="bi bi-trophy text-lg mb-1"></i>
+              <span class="text-xs font-semibold">Organizer</span>
             </button>
           </div>
-          <div v-if="form.errors.role" class="text-xs text-red-500 mt-1">{{ form.errors.role }}</div>
+          <p v-if="form.errors.role" class="mt-1 text-xs text-rose-400">{{ form.errors.role }}</p>
         </div>
 
         <div>
-          <label for="name" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Full Name</label>
-          <input 
-            type="text" 
-            id="name" 
-            v-model="form.name" 
-            required 
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600 transition-colors"
-            placeholder="John Doe"
+          <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+            Full Name
+          </label>
+          <input
+            id="name"
+            v-model="form.name"
+            type="text"
+            required
+            placeholder="Alex Mercer"
+            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
           />
-          <div v-if="form.errors.name" class="text-xs text-red-500 mt-1">{{ form.errors.name }}</div>
+          <p v-if="form.errors.name" class="mt-1 text-xs text-rose-400">{{ form.errors.name }}</p>
         </div>
 
         <div>
-          <label for="email" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Email Address</label>
-          <input 
-            type="email" 
-            id="email" 
-            v-model="form.email" 
-            required 
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600 transition-colors"
+          <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+            Username
+          </label>
+          <input
+            id="username"
+            v-model="form.username"
+            type="text"
+            required
+            placeholder="alex_esports"
+            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+          />
+          <p class="mt-1 text-[11px] text-zinc-500">Letters, numbers, dashes, or underscores only.</p>
+          <p v-if="form.errors.username" class="mt-1 text-xs text-rose-400">{{ form.errors.username }}</p>
+        </div>
+
+        <div>
+          <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+            Email Address
+          </label>
+          <input
+            id="email"
+            v-model="form.email"
+            type="email"
+            required
             placeholder="you@example.com"
+            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
           />
-          <div v-if="form.errors.email" class="text-xs text-red-500 mt-1">{{ form.errors.email }}</div>
+          <p class="mt-1 text-[11px] text-zinc-500">We will send a 6-digit OTP to verify this address.</p>
+          <p v-if="form.errors.email" class="mt-1 text-xs text-rose-400">{{ form.errors.email }}</p>
         </div>
 
         <div>
-          <label for="password" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Password</label>
-          <input 
-            type="password" 
-            id="password" 
-            v-model="form.password" 
-            required 
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600 transition-colors"
-            placeholder="Min. 8 characters"
+          <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+            Password
+          </label>
+          <input
+            id="password"
+            v-model="form.password"
+            type="password"
+            required
+            placeholder="Strong password"
+            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
           />
-          <div v-if="form.errors.password" class="text-xs text-red-500 mt-1">{{ form.errors.password }}</div>
+          <p class="mt-1 text-[11px] text-zinc-500">Min. 8 chars with uppercase, lowercase, number, and symbol.</p>
+          <p v-if="form.errors.password" class="mt-1 text-xs text-rose-400">{{ form.errors.password }}</p>
         </div>
 
         <div>
-          <label for="password_confirmation" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Confirm Password</label>
-          <input 
-            type="password" 
-            id="password_confirmation" 
-            v-model="form.password_confirmation" 
-            required 
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-slate-600 focus:ring-1 focus:ring-slate-600 transition-colors"
+          <label for="password_confirmation" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+            Confirm Password
+          </label>
+          <input
+            id="password_confirmation"
+            v-model="form.password_confirmation"
+            type="password"
+            required
             placeholder="Repeat password"
+            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
           />
         </div>
 
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           :disabled="form.processing"
-          :class="[
-            'w-full py-3.5 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-lg mt-2',
-            form.role === 'organizer'
-              ? 'bg-orange-500 text-white hover:bg-orange-600 active:scale-[0.99] shadow-orange-500/10'
-              : 'bg-cyan-500 text-white hover:bg-cyan-600 active:scale-[0.99] shadow-cyan-500/10',
-            form.processing ? 'opacity-50 cursor-not-allowed' : ''
-          ]"
+          class="w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
         >
-          <span v-if="form.processing">Creating Account...</span>
-          <span v-else>Register & Launch Portal</span>
+          <span v-if="form.processing">Sending Verification OTP...</span>
+          <span v-else>Register &amp; Send OTP</span>
           <i class="bi bi-arrow-right text-xs"></i>
         </button>
       </form>
 
-      <div class="relative flex py-4 items-center">
-        <div class="flex-grow border-t border-slate-800"></div>
-        <span class="flex-shrink mx-4 text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Already Registered?</span>
-        <div class="flex-grow border-t border-slate-800"></div>
-      </div>
-
-      <div class="text-center">
-        <Link 
-          :href="route('portal.login', { role: form.role })" 
-          class="text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+      <div class="mt-6 border-t border-line pt-4 flex flex-col gap-2 text-center text-xs">
+        <Link
+          :href="`/portal/login?role=${form.role}`"
+          class="font-medium text-zinc-400 hover:text-white transition-colors"
         >
-          Sign in to your account
+          Already verified? Sign in
+        </Link>
+        <Link
+          href="/portal/verify-otp"
+          class="font-medium text-accent hover:text-white transition-colors"
+        >
+          Have an OTP code already? Verify email
         </Link>
       </div>
-
     </div>
   </div>
 </template>
 
 <script setup>
 import { onMounted } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps({
   preselectedRole: {
     type: String,
-    default: 'player'
-  }
+    default: 'player',
+  },
 });
 
 const form = useForm({
   role: 'player',
   name: '',
+  username: '',
   email: '',
   password: '',
   password_confirmation: '',
@@ -169,18 +184,4 @@ const submit = () => {
     onFinish: () => form.reset('password', 'password_confirmation'),
   });
 };
-
-// Mock route helper so Vue compilation doesn't fail if Ziggy is not installed
-const route = (name, params = {}) => {
-  if (name === 'portal.login') {
-    return `/portal/login?role=${params.role || 'player'}`;
-  }
-  return '/portal/login';
-};
 </script>
-
-<style scoped>
-.min-height-screen {
-  min-height: 100vh;
-}
-</style>

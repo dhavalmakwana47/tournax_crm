@@ -35,6 +35,7 @@ class User extends Authenticatable
         'locked_until',
         'last_login_at',
         'last_activity_date',
+        'web_last_activity_date',
         'email_verified_at',
     ];
 
@@ -46,13 +47,14 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at'     => 'datetime',
-            'password'              => 'hashed',
-            'locked_until'          => 'datetime',
-            'last_login_at'         => 'datetime',
-            'last_activity_date'    => 'datetime',
-            'failed_login_attempts' => 'integer',
-            'status'                => 'integer',
+            'email_verified_at'      => 'datetime',
+            'password'               => 'hashed',
+            'locked_until'           => 'datetime',
+            'last_login_at'          => 'datetime',
+            'last_activity_date'     => 'datetime',
+            'web_last_activity_date' => 'datetime',
+            'failed_login_attempts'  => 'integer',
+            'status'                 => 'integer',
         ];
     }
 

@@ -36,6 +36,14 @@ class OtpException extends Exception
         );
     }
 
+    public static function resendCooldown(int $seconds): self
+    {
+        return new self(
+            "Please wait {$seconds} second(s) before requesting a new OTP.",
+            429
+        );
+    }
+
     public static function tooManyResends(): self
     {
         return new self('Too many resend requests. Please wait 15 minutes before trying again.', 429);

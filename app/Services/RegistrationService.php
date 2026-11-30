@@ -66,14 +66,14 @@ class RegistrationService
     {
         $record = $user->emailVerification;
 
-        // Enforce 5-minute cooldown between sends
+        // Enforce cooldown between OTP sends
         if ($record !== null && $record->last_sent_at !== null) {
             $secondsSinceLast = (int) $record->last_sent_at->diffInSeconds(now(), false);
-            $cooldownSeconds  = OtpConfig::RESEND_COOLDOWN_MINUTES * 60;
+            $cooldownSeconds  = OtpConfig::RESEND_COOLDOWN_SECONDS;
 
             if ($secondsSinceLast < $cooldownSeconds) {
-                $waitMinutes = (int) ceil(($cooldownSeconds - $secondsSinceLast) / 60);
-                throw OtpException::lockedWithWait("{$waitMinutes} minute(s)");
+                $waitSeconds = max(1, $cooldownSeconds - $secondsSinceLast);
+                throw OtpException::resendCooldown($waitSeconds);
             }
         }
 

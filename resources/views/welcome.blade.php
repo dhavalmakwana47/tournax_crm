@@ -221,15 +221,15 @@
                 </div>
                 <div class="hero-stats">
                     <div>
-                        <div class="hero-stat-num">10K+</div>
+                        <div class="hero-stat-num">100+</div>
                         <div class="hero-stat-label">Players</div>
                     </div>
                     <div>
-                        <div class="hero-stat-num">500+</div>
+                        <div class="hero-stat-num">10+</div>
                         <div class="hero-stat-label">Tournaments</div>
                     </div>
                     <div>
-                        <div class="hero-stat-num">50+</div>
+                        <div class="hero-stat-num">2+</div>
                         <div class="hero-stat-label">Games</div>
                     </div>
                 </div>
