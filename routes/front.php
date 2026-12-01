@@ -8,6 +8,7 @@ use App\Http\Controllers\OrganizerLiveMatchController;
 use App\Http\Controllers\OrganizerMatchController;
 use App\Http\Controllers\OrganizerMatchResultController;
 use App\Http\Controllers\OrganizerMatchTeamController;
+use App\Http\Controllers\OrganizerOrganizationController;
 use App\Http\Controllers\OrganizerPointSystemController;
 use App\Http\Controllers\OrganizerRoundController;
 use App\Http\Controllers\OrganizerSeedingController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTournamentController;
 use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PricingController;
+use App\Http\Controllers\PublicTournamentController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -35,6 +37,8 @@ Route::middleware('guest')->group(function () {
 
 // Public pages
 Route::get('/', fn () => Inertia::render('Welcome'))->name('home');
+Route::get('/tournaments', [PublicTournamentController::class, 'index'])->name('tournaments.index');
+Route::get('/tournaments/{slug}', [PublicTournamentController::class, 'show'])->name('tournaments.show');
 Route::get('/privacy-policy', fn () => Inertia::render('PrivacyPolicy'))->name('privacy-policy');
 Route::get('/faq', fn () => Inertia::render('FAQ'))->name('faq');
 Route::get('/pricing', PricingController::class)->name('pricing');
@@ -50,6 +54,8 @@ Route::get('/obs/{token}/data', [ObsOverlayController::class, 'data'])->name('ob
 Route::middleware('auth')->group(function () {
     Route::middleware('role:Organizer')->group(function () {
         Route::get('/organizer/dashboard', OrganizerDashboardController::class)->name('organizer.dashboard');
+        Route::get('/organizer/organization', [OrganizerOrganizationController::class, 'edit'])->name('organizer.organization.edit');
+        Route::put('/organizer/organization', [OrganizerOrganizationController::class, 'update'])->name('organizer.organization.update');
         Route::get('/organizer/tournaments', [OrganizerTournamentController::class, 'index'])->name('organizer.tournaments.index');
         Route::get('/organizer/tournaments/create', [OrganizerTournamentController::class, 'create'])->name('organizer.tournaments.create');
         Route::post('/organizer/tournaments', [OrganizerTournamentController::class, 'store'])->name('organizer.tournaments.store');

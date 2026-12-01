@@ -18,6 +18,28 @@ interface TournamentRepositoryInterface
 
     public function paginatePublic(int $perPage, ?string $status = null, ?string $search = null): LengthAwarePaginator;
 
+    /**
+     * @param array<string> $allowedStatuses
+     */
+    public function paginatePublicShowcase(
+        int $perPage,
+        array $allowedStatuses,
+        ?string $status = null,
+        ?string $search = null,
+        ?int $gameId = null,
+    ): LengthAwarePaginator;
+
+    /**
+     * @param array<string> $allowedStatuses
+     * @return array<string, int>
+     */
+    public function countPublicByStatus(array $allowedStatuses): array;
+
+    /**
+     * @param array<string> $allowedStatuses
+     */
+    public function findPublicShowcaseBySlug(string $slug, array $allowedStatuses): Tournament;
+
     public function paginateParticipated(int $userId, int $perPage, ?string $status = null): LengthAwarePaginator;
 
     public function findById(int $id): Tournament;

@@ -70,6 +70,93 @@ class TournamentRepository implements TournamentRepositoryInterface
             ->paginate($perPage);
     }
 
+    /**
+     * @param array<string> $allowedStatuses
+     */
+    public function paginatePublicShowcase(
+        int $perPage,
+        array $allowedStatuses,
+        ?string $status = null,
+        ?string $search = null,
+        ?int $gameId = null,
+    ): LengthAwarePaginator {
+        return Tournament::with(['game', 'settings', 'creator.organization.links'])
+            ->withCount(['tournamentTeams', 'stages'])
+            ->whereIn('status', $allowedStatuses)
+            ->when(
+                $status !== null && in_array($status, $allowedStatuses, true),
+                fn ($q) => $q->where('status', $status),
+            )
+            ->when($gameId !== null, fn ($q) => $q->where('game_id', $gameId))
+            ->when($search !== null, function ($query) use ($search): void {
+                $query->where(function ($subQuery) use ($search): void {
+                    $subQuery->where('name', 'like', "%{$search}%")
+                        ->orWhereHas('creator.organization', fn ($org) => $org->where('name', 'like', "%{$search}%"));
+                });
+            })
+            ->orderByRaw("CASE status WHEN 'live' THEN 1 WHEN 'published' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END")
+            ->orderBy('start_date')
+            ->latest('id')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    /**
+     * @param array<string> $allowedStatuses
+     * @return array<string, int>
+     */
+    public function countPublicByStatus(array $allowedStatuses): array
+    {
+        $rows = Tournament::query()
+            ->whereIn('status', $allowedStatuses)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $counts = [];
+        $total = 0;
+
+        foreach ($allowedStatuses as $status) {
+            $count = (int) ($rows[$status] ?? 0);
+            $counts[$status] = $count;
+            $total += $count;
+        }
+
+        $counts['all'] = $total;
+
+        return $counts;
+    }
+
+    /**
+     * @param array<string> $allowedStatuses
+     */
+    public function findPublicShowcaseBySlug(string $slug, array $allowedStatuses): Tournament
+    {
+        return Tournament::query()
+            ->with([
+                'game',
+                'settings',
+                'creator.organization.links',
+                'tournamentTeams' => fn ($q) => $q->orderBy('seed')->orderBy('id')->with([
+                    'team.players' => fn ($p) => $p->orderBy('id'),
+                ]),
+                'stages' => fn ($q) => $q->orderBy('order')->with([
+                    'qualificationRulesFrom.toStage:id,name',
+                    'rounds' => fn ($r) => $r->orderBy('round_number')->with([
+                        'groups' => fn ($g) => $g->orderBy('display_order')->with([
+                            'teams:id,name,short_name',
+                            'matches' => fn ($m) => $m->orderBy('match_number'),
+                            'pointSystems.rules' => fn ($pr) => $pr->orderBy('placement'),
+                        ]),
+                    ]),
+                ]),
+            ])
+            ->withCount(['tournamentTeams', 'stages'])
+            ->where('slug', $slug)
+            ->whereIn('status', $allowedStatuses)
+            ->firstOrFail();
+    }
+
     public function paginateParticipated(int $userId, int $perPage, ?string $status = null): LengthAwarePaginator
     {
         return Tournament::with(['game', 'settings'])

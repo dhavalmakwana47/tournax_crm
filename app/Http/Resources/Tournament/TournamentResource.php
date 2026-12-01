@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Tournament;
 
+use App\Models\OrganizationLink;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -49,6 +50,29 @@ class TournamentResource extends JsonResource
                 ];
             }),
             'created_by'           => $this->created_by,
+            'organizer'            => $this->whenLoaded('creator', fn () => [
+                'id'                         => $this->creator->id,
+                'name'                       => $this->creator->name,
+                'organization_name'          => $this->creator->relationLoaded('organization')
+                    ? $this->creator->organization?->name
+                    : null,
+                'organization_contact_email' => $this->creator->relationLoaded('organization')
+                    ? $this->creator->organization?->contact_email
+                    : null,
+                'organization_description'   => $this->creator->relationLoaded('organization')
+                    ? $this->creator->organization?->description
+                    : null,
+                'organization_logo_url'      => $this->creator->relationLoaded('organization')
+                    ? $this->creator->organization?->logoPublicUrl()
+                    : null,
+                'organization_links'         => ($this->creator->relationLoaded('organization')
+                    && $this->creator->organization?->relationLoaded('links'))
+                    ? $this->creator->organization->links->map(static fn (OrganizationLink $link): array => [
+                        'title' => $link->title,
+                        'url'   => $link->url,
+                    ])->values()->all()
+                    : [],
+            ]),
             'created_at'           => $this->created_at?->toISOString(),
         ];
     }

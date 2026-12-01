@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-canvas text-zinc-200 font-sans flex flex-col justify-between">
+  <div class="min-h-screen bg-canvas text-zinc-200 font-sans flex flex-col justify-between overflow-x-hidden">
     <!-- Navbar -->
     <nav class="w-full bg-surface/95 border-b border-line sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -133,6 +133,7 @@
         </div>
 
         <div class="flex flex-wrap gap-5 text-zinc-400 justify-center">
+          <Link href="/tournaments" class="hover:text-zinc-100 transition-colors">Tournaments</Link>
           <Link href="/#features" class="hover:text-zinc-100 transition-colors">Features</Link>
           <Link href="/#how-it-works" class="hover:text-zinc-100 transition-colors">How It Works</Link>
           <Link href="/pricing" class="hover:text-zinc-100 transition-colors">Pricing</Link>
@@ -161,6 +162,7 @@ const page = usePage();
 const isMobileMenuOpen = ref(false);
 
 const navLinks = [
+  { href: '/tournaments', label: 'Tournaments', icon: 'bi-trophy' },
   { href: '/pricing', label: 'Pricing', icon: 'bi-tag' },
   { href: '/faq', label: 'FAQ', icon: 'bi-question-circle' },
   { href: '/privacy-policy', label: 'Privacy', icon: 'bi-shield-check' },
@@ -170,7 +172,12 @@ const navLinks = [
 
 const user = computed(() => page.props.auth?.user);
 
-const isActive = (path) => page.url === path;
+const isActive = (path) => {
+  if (path === '/') {
+    return page.url === '/';
+  }
+  return page.url === path || page.url.startsWith(`${path}?`) || page.url.startsWith(`${path}/`);
+};
 
 const dashboardUrl = computed(() => {
   if (!user.value || !user.value.roles) return '/';

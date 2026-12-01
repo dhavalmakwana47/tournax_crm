@@ -1,0 +1,568 @@
+<template>
+  <Head title="Tournaments - TournaX" />
+
+  <PublicLayout>
+    <div class="bg-canvas text-zinc-100 min-h-full">
+      <!-- Tactical Esports Header -->
+      <section class="border-b border-line bg-surface/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-zinc-300 text-[11px] font-semibold uppercase tracking-wider rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Esports Tournament Directory
+              </div>
+
+              <h1 class="text-3xl sm:text-4xl font-bold text-zinc-100 tracking-tight">
+                Active &amp; Upcoming <span class="text-accent">Tournaments</span>
+              </h1>
+
+              <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
+                Explore published lobbies open for squad entry, follow live championship brackets in real time, or review completed circuits across games.
+              </p>
+            </div>
+
+            <!-- Circuit Status Summary Chips -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full lg:w-auto lg:min-w-[340px]">
+              <button
+                type="button"
+                @click="selectStatusAndApply('published')"
+                :class="[
+                  'p-3 rounded-xl border text-left transition-colors cursor-pointer',
+                  activeStatus === 'published'
+                    ? 'bg-accent/15 border-accent/60 text-zinc-100'
+                    : 'bg-surface border-line hover:border-zinc-600 text-zinc-300',
+                ]"
+              >
+                <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-blue-300">
+                  <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+                  <span>Published</span>
+                </div>
+                <div class="text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums">
+                  {{ counts.published ?? 0 }}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                @click="selectStatusAndApply('live')"
+                :class="[
+                  'p-3 rounded-xl border text-left transition-colors cursor-pointer',
+                  activeStatus === 'live'
+                    ? 'bg-emerald-500/15 border-emerald-500/50 text-zinc-100'
+                    : 'bg-surface border-line hover:border-zinc-600 text-zinc-300',
+                ]"
+              >
+                <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>Live</span>
+                </div>
+                <div class="text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums">
+                  {{ counts.live ?? 0 }}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                @click="selectStatusAndApply('completed')"
+                :class="[
+                  'p-3 rounded-xl border text-left transition-colors cursor-pointer',
+                  activeStatus === 'completed'
+                    ? 'bg-elevated border-zinc-500 text-zinc-100'
+                    : 'bg-surface border-line hover:border-zinc-600 text-zinc-300',
+                ]"
+              >
+                <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <i class="bi bi-flag-fill text-[9px]"></i>
+                  <span>Completed</span>
+                </div>
+                <div class="text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums">
+                  {{ counts.completed ?? 0 }}
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Filter Bar & Tournaments Grid -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+        <!-- Filter Toolbar -->
+        <form
+          @submit.prevent="applyFilters"
+          class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4"
+        >
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-line">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                v-for="tab in statusTabs"
+                :key="tab.value"
+                type="button"
+                @click="formFilters.status = tab.value"
+                :class="[
+                  'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                  formFilters.status === tab.value
+                    ? 'bg-accent/15 border-accent text-zinc-100'
+                    : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200 hover:border-zinc-600',
+                ]"
+              >
+                <span :class="['w-1.5 h-1.5 rounded-full', tab.dotClass]"></span>
+                <span>{{ tab.label }}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-elevated text-[10px] font-mono text-zinc-300 tabular-nums">
+                  {{ counts[tab.value] ?? 0 }}
+                </span>
+              </button>
+            </div>
+
+            <span class="text-[11px] text-zinc-500">
+              Showing <span class="text-zinc-200 font-semibold">{{ statusLabel(activeStatus) }}</span>
+              <span v-if="meta.total !== undefined"> · {{ meta.total }} {{ meta.total === 1 ? 'tournament' : 'tournaments' }}</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-5 min-w-0">
+              <label for="filter-search" class="block text-[11px] font-medium text-zinc-400 mb-1.5">
+                Search Tournament or Organisation
+              </label>
+              <div class="relative">
+                <i class="bi bi-search text-zinc-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  id="filter-search"
+                  v-model="formFilters.search"
+                  type="text"
+                  maxlength="100"
+                  placeholder="e.g. BGMI Pro Series or TournaX..."
+                  class="w-full pl-9 pr-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors"
+                />
+              </div>
+            </div>
+
+            <div class="lg:col-span-3 min-w-0">
+              <label for="filter-status" class="block text-[11px] font-medium text-zinc-400 mb-1.5">
+                Status
+              </label>
+              <select
+                id="filter-status"
+                v-model="formFilters.status"
+                class="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent transition-colors"
+              >
+                <option value="published">Published (Default)</option>
+                <option value="live">Live Now</option>
+                <option value="completed">Completed</option>
+                <option value="all">All Statuses</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2 min-w-0">
+              <label for="filter-game" class="block text-[11px] font-medium text-zinc-400 mb-1.5">
+                Game Title
+              </label>
+              <select
+                id="filter-game"
+                v-model="formFilters.game_id"
+                class="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent transition-colors"
+              >
+                <option value="">All Games</option>
+                <option v-for="game in games" :key="game.id" :value="String(game.id)">
+                  {{ game.name }}
+                </option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-2 flex items-center gap-2">
+              <button
+                type="submit"
+                :disabled="isLoading"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+              >
+                <i v-if="isLoading" class="bi bi-arrow-repeat animate-spin"></i>
+                <i v-else class="bi bi-funnel"></i>
+                <span>Apply Filter</span>
+              </button>
+
+              <button
+                v-if="hasNonDefaultFilter"
+                type="button"
+                @click="resetFilters"
+                class="px-3 py-2.5 bg-elevated hover:bg-line border border-line text-zinc-300 text-xs font-medium rounded-xl transition-colors cursor-pointer"
+                title="Reset filters to Published"
+              >
+                <i class="bi bi-arrow-counterclockwise"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Tournaments Grid -->
+        <div
+          v-if="tournamentItems.length > 0"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          <article
+            v-for="tournament in tournamentItems"
+            :key="tournament.id"
+            class="bg-surface border border-line hover:border-accent/50 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors min-w-0"
+          >
+            <div class="space-y-4 min-w-0">
+              <!-- Card Top Status & Game Strip -->
+              <div class="flex items-center justify-between gap-2">
+                <span :class="statusBadgeClass(tournament.status)">
+                  <span :class="statusDotClass(tournament.status)"></span>
+                  <span>{{ statusBadgeText(tournament.status) }}</span>
+                </span>
+
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span
+                    v-if="tournament.game?.name"
+                    class="px-2 py-0.5 rounded-lg bg-elevated border border-line text-[10px] font-semibold text-zinc-300 truncate max-w-[110px]"
+                  >
+                    {{ tournament.game.name }}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-lg bg-canvas border border-line text-[10px] font-mono uppercase text-zinc-400 flex-shrink-0">
+                    {{ tournament.mode }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Organizer Identity -->
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-elevated border border-line flex items-center justify-center overflow-hidden flex-shrink-0">
+                  <img
+                    v-if="tournament.organizer?.organization?.logo_url"
+                    :src="tournament.organizer.organization.logo_url"
+                    :alt="organizerDisplayName(tournament)"
+                    class="w-full h-full object-cover"
+                  />
+                  <span v-else class="text-[11px] font-bold text-zinc-400 uppercase">
+                    {{ organizerInitials(tournament) }}
+                  </span>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <p class="text-[11px] font-medium text-zinc-300 truncate">
+                    {{ organizerDisplayName(tournament) }}
+                  </p>
+                  <p class="text-[10px] text-zinc-500 uppercase tracking-wider truncate">
+                    {{ formatTournamentType(tournament.tournament_type) }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Tournament Title & Summary -->
+              <div class="space-y-1.5 min-w-0">
+                <Link
+                  :href="`/tournaments/${tournament.slug}`"
+                  class="block text-base font-bold text-zinc-100 hover:text-accent leading-snug line-clamp-2 break-words transition-colors"
+                >
+                  {{ tournament.name }}
+                </Link>
+                <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2 break-words">
+                  {{ tournament.description || 'Competitive esports event hosted on TournaX with structured brackets and verified scoring.' }}
+                </p>
+              </div>
+
+              <!-- Telemetry Stats Box -->
+              <div class="p-3 rounded-xl bg-canvas border border-line space-y-2.5">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Teams</p>
+                    <p class="text-xs font-mono font-bold text-zinc-100 mt-0.5">
+                      {{ tournament.registered_teams_count }} / {{ tournament.max_teams || '∞' }}
+                    </p>
+                  </div>
+                  <div class="border-x border-line min-w-0 px-1">
+                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Roster</p>
+                    <p class="text-xs font-mono font-bold text-zinc-100 mt-0.5">
+                      {{ tournament.max_players_per_team }}P
+                    </p>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Starts</p>
+                    <p class="text-xs font-mono font-semibold text-zinc-200 mt-0.5 truncate">
+                      {{ formatShortDate(tournament.start_date) }}
+                    </p>
+                  </div>
+                </div>
+
+                <div v-if="tournament.max_teams > 0" class="w-full h-1 bg-elevated rounded-full overflow-hidden">
+                  <div
+                    class="h-full bg-accent rounded-full transition-all"
+                    :style="{ width: `${slotFillPercent(tournament)}%` }"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer Actions -->
+            <div class="pt-3 border-t border-line flex items-center justify-between gap-2">
+              <Link
+                :href="`/tournaments/${tournament.slug}`"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold rounded-xl transition-colors"
+              >
+                <i class="bi bi-info-circle"></i>
+                <span>Details</span>
+              </Link>
+
+              <Link
+                v-if="tournament.status === 'published'"
+                :href="joinUrl"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
+              >
+                <span>Compete</span>
+                <i class="bi bi-arrow-right"></i>
+              </Link>
+              <span
+                v-else-if="tournament.status === 'live'"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>In Progress</span>
+              </span>
+              <span
+                v-else
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium"
+              >
+                <i class="bi bi-check2-all"></i>
+                <span>Finished</span>
+              </span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Empty State -->
+        <div
+          v-else
+          class="bg-surface border border-line rounded-2xl p-10 sm:p-14 text-center space-y-4"
+        >
+          <div class="w-14 h-14 rounded-2xl bg-elevated border border-line flex items-center justify-center text-accent text-2xl mx-auto">
+            <i class="bi bi-trophy"></i>
+          </div>
+
+          <div class="space-y-1.5 max-w-md mx-auto">
+            <h3 class="text-base font-bold text-zinc-100">
+              No {{ statusLabel(activeStatus).toLowerCase() }} tournaments found
+            </h3>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              Try switching the status filter above or clearing your search to explore other circuits.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <button
+              v-if="activeStatus !== 'all'"
+              type="button"
+              @click="selectStatusAndApply('all')"
+              class="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+            >
+              Show All Public Tournaments
+            </button>
+            <button
+              v-if="hasNonDefaultFilter"
+              type="button"
+              @click="resetFilters"
+              class="px-4 py-2 bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav
+          v-if="paginationLinks.length > 3"
+          aria-label="Tournaments Pagination"
+          class="flex flex-wrap items-center justify-center gap-1.5 pt-4"
+        >
+          <template v-for="(link, index) in paginationLinks" :key="index">
+            <Link
+              v-if="link.url"
+              :href="link.url"
+              preserve-scroll
+              :class="[
+                'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors',
+                link.active
+                  ? 'bg-accent border-accent text-white'
+                  : 'bg-surface border-line text-zinc-300 hover:bg-elevated',
+              ]"
+              v-html="link.label"
+            />
+            <span
+              v-else
+              class="px-3 py-2 rounded-xl text-xs font-semibold border border-line bg-surface/50 text-zinc-600 cursor-not-allowed"
+              v-html="link.label"
+            />
+          </template>
+        </nav>
+      </section>
+    </div>
+  </PublicLayout>
+</template>
+
+<script setup>
+import { computed, reactive, ref, watch } from 'vue';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import PublicLayout from '../../Layouts/PublicLayout.vue';
+
+const props = defineProps({
+  tournaments: {
+    type: Object,
+    default: () => ({ data: [], meta: { links: [], total: 0 } }),
+  },
+  counts: {
+    type: Object,
+    default: () => ({ published: 0, live: 0, completed: 0, all: 0 }),
+  },
+  games: {
+    type: Array,
+    default: () => [],
+  },
+  filters: {
+    type: Object,
+    default: () => ({ status: 'published', search: '', game_id: '' }),
+  },
+});
+
+const page = usePage();
+const isLoading = ref(false);
+
+const formFilters = reactive({
+  status: props.filters?.status || 'published',
+  search: props.filters?.search || '',
+  game_id: props.filters?.game_id || '',
+});
+
+watch(
+  () => props.filters,
+  (next) => {
+    formFilters.status = next?.status || 'published';
+    formFilters.search = next?.search || '';
+    formFilters.game_id = next?.game_id || '';
+  },
+  { deep: true },
+);
+
+const statusTabs = [
+  { value: 'published', label: 'Published', dotClass: 'bg-accent' },
+  { value: 'live', label: 'Live', dotClass: 'bg-emerald-400 animate-pulse' },
+  { value: 'completed', label: 'Completed', dotClass: 'bg-zinc-400' },
+  { value: 'all', label: 'All Events', dotClass: 'bg-zinc-200' },
+];
+
+const activeStatus = computed(() => props.filters?.status || 'published');
+const tournamentItems = computed(() => props.tournaments?.data || []);
+const meta = computed(() => props.tournaments?.meta || {});
+const paginationLinks = computed(() => meta.value?.links || []);
+
+const hasNonDefaultFilter = computed(() =>
+  activeStatus.value !== 'published' ||
+  Boolean(props.filters?.search) ||
+  Boolean(props.filters?.game_id) ||
+  formFilters.status !== 'published' ||
+  Boolean(formFilters.search) ||
+  Boolean(formFilters.game_id),
+);
+
+const joinUrl = computed(() => {
+  const user = page.props.auth?.user;
+  if (!user) return '/portal/register?role=player';
+  if (user.roles?.includes('Organizer')) return '/organizer/dashboard';
+  if (user.roles?.includes('Player')) return '/player/dashboard';
+  return '/dashboard';
+});
+
+const applyFilters = () => {
+  isLoading.value = true;
+  const query = {};
+
+  if (formFilters.status) {
+    query.status = formFilters.status;
+  }
+  if (formFilters.search?.trim()) {
+    query.search = formFilters.search.trim();
+  }
+  if (formFilters.game_id) {
+    query.game_id = formFilters.game_id;
+  }
+
+  router.get('/tournaments', query, {
+    preserveState: true,
+    preserveScroll: true,
+    onFinish: () => {
+      isLoading.value = false;
+    },
+  });
+};
+
+const selectStatusAndApply = (status) => {
+  formFilters.status = status;
+  applyFilters();
+};
+
+const resetFilters = () => {
+  formFilters.status = 'published';
+  formFilters.search = '';
+  formFilters.game_id = '';
+  applyFilters();
+};
+
+const statusLabel = (status) => {
+  if (status === 'live') return 'Live';
+  if (status === 'completed') return 'Completed';
+  if (status === 'all') return 'All Public';
+  return 'Published';
+};
+
+const statusBadgeText = (status) => {
+  if (status === 'live') return 'LIVE NOW';
+  if (status === 'completed') return 'COMPLETED';
+  return 'PUBLISHED';
+};
+
+const statusBadgeClass = (status) => {
+  const base = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border flex-shrink-0';
+  if (status === 'live') {
+    return `${base} bg-emerald-500/15 border-emerald-500/30 text-emerald-300`;
+  }
+  if (status === 'completed') {
+    return `${base} bg-elevated border-line text-zinc-400`;
+  }
+  return `${base} bg-accent/15 border-blue-500/25 text-blue-300`;
+};
+
+const statusDotClass = (status) => {
+  if (status === 'live') return 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+  if (status === 'completed') return 'w-1.5 h-1.5 rounded-full bg-zinc-400';
+  return 'w-1.5 h-1.5 rounded-full bg-accent';
+};
+
+const organizerDisplayName = (tournament) =>
+  tournament?.organizer?.organization?.name || tournament?.organizer?.name || 'TournaX Organizer';
+
+const organizerInitials = (tournament) => {
+  const name = organizerDisplayName(tournament).trim();
+  const words = name.split(/\s+/);
+  if (words.length > 1) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+};
+
+const formatTournamentType = (type) => {
+  if (!type) return 'Competitive Circuit';
+  return String(type).replace(/_/g, ' ');
+};
+
+const formatShortDate = (isoDate) => {
+  if (!isoDate) return 'TBA';
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return 'TBA';
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
+const slotFillPercent = (tournament) => {
+  if (!tournament?.max_teams) return 0;
+  return Math.min(100, Math.round(((tournament.registered_teams_count || 0) / tournament.max_teams) * 100));
+};
+</script>
+

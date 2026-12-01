@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-h-screen lg:h-screen bg-canvas text-zinc-200 font-sans lg:overflow-hidden">
+  <div class="flex min-h-screen lg:h-screen bg-canvas text-zinc-200 font-sans overflow-x-hidden lg:overflow-hidden">
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex w-64 bg-surface border-r border-line flex-col flex-shrink-0 z-20">
       <div class="h-16 flex items-center justify-between px-6 border-b border-line">
@@ -49,6 +49,17 @@
         </Link>
 
         <Link
+          href="/organizer/organization"
+          :class="isCurrent('/organizer/organization')
+            ? 'bg-accent/15 text-blue-400 border border-blue-500/20'
+            : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60'"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors"
+        >
+          <i class="bi bi-building text-base"></i>
+          <span>Organisation Info</span>
+        </Link>
+
+        <Link
           href="/organizer/tournaments"
           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 transition-colors cursor-pointer"
         >
@@ -80,7 +91,7 @@
           </div>
           <div class="overflow-hidden">
             <p class="text-xs font-semibold text-zinc-200 truncate">{{ userName }}</p>
-            <p class="text-[11px] text-zinc-500 truncate">Organizer Portal</p>
+            <p class="text-[11px] text-zinc-500 truncate">{{ organizationName || 'Organizer Portal' }}</p>
           </div>
         </div>
 
@@ -156,6 +167,18 @@
           </Link>
 
           <Link
+            href="/organizer/organization"
+            @click="mobileNavOpen = false"
+            :class="isCurrent('/organizer/organization')
+              ? 'bg-accent/15 text-blue-400 border border-blue-500/20'
+              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60'"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors"
+          >
+            <i class="bi bi-building text-base"></i>
+            <span>Organisation Info</span>
+          </Link>
+
+          <Link
             href="/organizer/tournaments"
             @click="mobileNavOpen = false"
             class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 transition-colors"
@@ -188,7 +211,7 @@
             </div>
             <div class="overflow-hidden">
               <p class="text-xs font-semibold text-zinc-200 truncate">{{ userName }}</p>
-              <p class="text-[11px] text-zinc-500 truncate">Organizer Portal</p>
+              <p class="text-[11px] text-zinc-500 truncate">{{ organizationName || 'Organizer Portal' }}</p>
             </div>
           </div>
 
@@ -242,7 +265,7 @@
       </header>
 
       <!-- Main Body -->
-      <main class="flex-grow overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 relative">
+      <main class="flex-grow min-w-0 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 relative">
         <!-- Flash Alert -->
         <div
           v-if="flashSuccess"
@@ -284,6 +307,7 @@ const page = usePage();
 const mobileNavOpen = ref(false);
 
 const userName = computed(() => page.props.auth?.user?.name || 'Organizer');
+const organizationName = computed(() => page.props.auth?.user?.organization_name || '');
 
 const userInitials = computed(() => {
   const name = userName.value;
