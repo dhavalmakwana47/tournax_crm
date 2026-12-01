@@ -177,6 +177,7 @@ class TournamentRepository implements TournamentRepositoryInterface
             ->whereIn('status', $allowedStatuses)
             ->selectRaw('status, COUNT(*) as aggregate')
             ->groupBy('status')
+            ->toBase()
             ->pluck('aggregate', 'status');
 
         $counts = [];
