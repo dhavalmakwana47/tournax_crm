@@ -145,7 +145,7 @@ class TournamentRepository implements TournamentRepositoryInterface
                     'rounds' => fn ($r) => $r->orderBy('round_number')->with([
                         'groups' => fn ($g) => $g->orderBy('display_order')->with([
                             'teams:id,name,short_name',
-                            'matches' => fn ($m) => $m->orderBy('match_number'),
+                            'matches' => fn ($m) => $m->orderBy('match_number')->with(['results.team']),
                             'pointSystems.rules' => fn ($pr) => $pr->orderBy('placement'),
                         ]),
                     ]),

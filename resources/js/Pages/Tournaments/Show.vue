@@ -139,6 +139,23 @@
 
               <button
                 type="button"
+                @click="activeTab = 'standings'"
+                :class="[
+                  'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                  activeTab === 'standings'
+                    ? 'bg-accent/15 border-accent text-zinc-100'
+                    : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
+                ]"
+              >
+                <i class="bi bi-trophy"></i>
+                <span>Standings</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-elevated text-[10px] font-mono text-zinc-300">
+                  {{ standingsRows.length }}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 @click="activeTab = 'participants'"
                 :class="[
                   'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
@@ -376,7 +393,197 @@
               </div>
             </div>
 
-            <!-- TAB 2: PARTICIPANTS (SQUADS & ROSTERS) -->
+            <!-- TAB 2: OFFICIAL SUBMITTED STANDINGS -->
+            <div v-else-if="activeTab === 'standings'" class="space-y-4 min-w-0">
+              <!-- Scope Selector Bar -->
+              <div class="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-elevated border border-line text-[10px] font-bold uppercase tracking-wider text-zinc-300">
+                      Official Standings
+                    </span>
+                    <h2 class="text-sm font-bold text-zinc-100 truncate">
+                      {{ currentScopeTitle }}
+                    </h2>
+                  </div>
+
+                  <span class="text-[11px] text-zinc-500 font-mono">
+                    {{ standingsRows.length }} {{ standingsRows.length === 1 ? 'Squad' : 'Squads' }} Ranked
+                  </span>
+                </div>
+
+                <!-- Scope Tabs & Target Dropdown -->
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <button
+                    v-for="item in availableScopes"
+                    :key="item.value"
+                    type="button"
+                    @click="selectStandingsScope(item.value)"
+                    :class="[
+                      'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                      standingsScope === item.value
+                        ? 'bg-accent/15 border-accent text-zinc-100'
+                        : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                    ]"
+                  >
+                    {{ item.label }}
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div v-if="standingsScope !== 'tournament'" class="min-w-0">
+                    <label for="standings-target" class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+                      Select {{ standingsScope }}
+                    </label>
+                    <select
+                      id="standings-target"
+                      v-model="standingsTargetId"
+                      class="w-full px-3 py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent"
+                    >
+                      <option v-for="opt in scopeTargetOptions" :key="opt.id" :value="opt.id">
+                        {{ opt.label }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <div :class="standingsScope === 'tournament' ? 'sm:col-span-2' : ''" class="min-w-0">
+                    <label for="standings-search" class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+                      Find Squad
+                    </label>
+                    <div class="relative">
+                      <i class="bi bi-search text-zinc-500 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                      <input
+                        id="standings-search"
+                        v-model="standingsSearch"
+                        type="text"
+                        placeholder="Filter teams in standings..."
+                        class="w-full pl-8 pr-3 py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Top 3 Podium Strip -->
+              <div
+                v-if="podiumRows.length > 0"
+                class="grid grid-cols-1 sm:grid-cols-3 gap-3"
+              >
+                <div
+                  v-for="row in podiumRows"
+                  :key="`podium-${row.team_id}`"
+                  :class="[
+                    'rounded-2xl border p-3.5 flex items-center justify-between gap-2.5 min-w-0',
+                    row.rank === 1
+                      ? 'bg-amber-500/10 border-amber-400/40'
+                      : 'bg-surface border-line',
+                  ]"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span
+                      :class="[
+                        'w-8 h-8 rounded-xl flex items-center justify-center font-mono text-xs font-bold flex-shrink-0',
+                        row.rank === 1
+                          ? 'bg-amber-400 text-slate-950'
+                          : row.rank === 2
+                            ? 'bg-slate-200 text-slate-950'
+                            : 'bg-amber-700 text-white',
+                      ]"
+                    >
+                      #{{ row.rank }}
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-zinc-100 truncate">{{ row.team_name }}</p>
+                      <p class="text-[10px] font-mono text-zinc-400 mt-0.5">
+                        W:{{ row.wins }} · P:{{ row.placement_points }} · K:{{ row.kills }}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="text-right flex-shrink-0">
+                    <p class="text-base font-mono font-black text-zinc-100">{{ row.points }}</p>
+                    <p class="text-[9px] uppercase text-zinc-500">PTS</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Official Standings Table -->
+              <div v-if="filteredStandingsRows.length > 0" class="bg-surface border border-line rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-canvas border-b border-line text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                        <th class="py-3 px-3 sm:px-4 text-center w-12">#</th>
+                        <th class="py-3 px-3 sm:px-4">Squad</th>
+                        <th class="py-3 px-3 text-center">M / W</th>
+                        <th class="hidden sm:table-cell py-3 px-3 text-right">Place</th>
+                        <th class="py-3 px-3 text-right">Kills</th>
+                        <th class="py-3 px-3 sm:px-4 text-right">Pts</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line text-xs">
+                      <tr
+                        v-for="row in filteredStandingsRows"
+                        :key="row.team_id"
+                        :class="[
+                          'transition-colors',
+                          row.rank === 1 ? 'bg-accent/10' : 'hover:bg-elevated/40',
+                        ]"
+                      >
+                        <td
+                          class="py-3 px-3 sm:px-4 text-center font-mono font-bold tabular-nums"
+                          :class="row.rank === 1 ? 'text-amber-300' : 'text-zinc-300'"
+                        >
+                          #{{ row.rank }}
+                        </td>
+                        <td class="py-3 px-3 sm:px-4 min-w-0">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span
+                              v-if="row.team_short_name"
+                              class="px-1.5 py-0.5 rounded bg-elevated border border-line text-[10px] font-mono font-semibold text-blue-300 flex-shrink-0"
+                            >
+                              {{ row.team_short_name }}
+                            </span>
+                            <span class="font-semibold truncate max-w-[140px] sm:max-w-none text-zinc-100">
+                              {{ row.team_name }}
+                            </span>
+                          </div>
+                        </td>
+                        <td class="py-3 px-3 text-center font-mono text-[11px] text-zinc-300 tabular-nums">
+                          {{ row.matches ?? 1 }} / <span class="text-amber-300">{{ row.wins ?? 0 }}</span>
+                        </td>
+                        <td class="hidden sm:table-cell py-3 px-3 text-right font-mono text-zinc-300 tabular-nums">
+                          {{ row.placement_points ?? 0 }}
+                        </td>
+                        <td class="py-3 px-3 text-right font-mono text-zinc-200 tabular-nums">
+                          {{ row.kills ?? 0 }}
+                        </td>
+                        <td
+                          class="py-3 px-3 sm:px-4 text-right font-mono text-sm font-bold tabular-nums"
+                          :class="row.rank === 1 ? 'text-amber-300' : 'text-zinc-100'"
+                        >
+                          {{ row.points ?? 0 }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div
+                v-else
+                class="bg-surface border border-line rounded-2xl p-8 text-center space-y-2"
+              >
+                <i class="bi bi-trophy text-2xl text-zinc-500"></i>
+                <h3 class="text-sm font-bold text-zinc-200">
+                  {{ standingsSearch ? 'No squads match your filter' : 'No official results submitted yet' }}
+                </h3>
+                <p class="text-xs text-zinc-400">
+                  {{ standingsSearch ? 'Try clearing the squad search input above.' : 'Official standings appear here once match results are finalized by the organiser.' }}
+                </p>
+              </div>
+            </div>
+
+            <!-- TAB 3: PARTICIPANTS (SQUADS & ROSTERS) -->
             <div v-else-if="activeTab === 'participants'" class="space-y-4 min-w-0">
               <div class="bg-surface border border-line rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
@@ -613,14 +820,103 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  leaderboards: {
+    type: Object,
+    default: () => ({ tournament: [], stages: {}, rounds: {}, groups: {}, matches: {} }),
+  },
 });
 
 const page = usePage();
 const activeTab = ref('format');
 const participantSearch = ref('');
 
+const standingsScope = ref('tournament');
+const standingsTargetId = ref(String(props.tournament.id));
+const standingsSearch = ref('');
+
 const stagesList = computed(() => props.tournament?.stages || []);
 const participantsList = computed(() => props.tournament?.participants || []);
+
+const scopeOptionsByLevel = computed(() => {
+  const stageOpts = [];
+  const roundOpts = [];
+  const groupOpts = [];
+  const matchOpts = [];
+
+  stagesList.value.forEach((stage) => {
+    stageOpts.push({ id: String(stage.id), label: stage.name });
+    (stage.rounds || []).forEach((round) => {
+      roundOpts.push({ id: String(round.id), label: `${stage.name} → ${round.name || `Round ${round.round_number}`}` });
+      (round.groups || []).forEach((group) => {
+        groupOpts.push({ id: String(group.id), label: `${stage.name} → ${round.name || `R${round.round_number}`} → ${group.name}` });
+        (group.matches || []).forEach((match) => {
+          matchOpts.push({
+            id: String(match.id),
+            label: `${group.name} → M${match.match_number} (${match.map || 'Erangel'})`,
+          });
+        });
+      });
+    });
+  });
+
+  return {
+    tournament: [{ id: String(props.tournament.id), label: 'Overall Standings' }],
+    stage: stageOpts,
+    round: roundOpts,
+    group: groupOpts,
+    match: matchOpts,
+  };
+});
+
+const availableScopes = computed(() => {
+  const scopes = [{ value: 'tournament', label: 'Overall' }];
+  if (scopeOptionsByLevel.value.stage.length) scopes.push({ value: 'stage', label: 'Stage' });
+  if (scopeOptionsByLevel.value.round.length) scopes.push({ value: 'round', label: 'Round' });
+  if (scopeOptionsByLevel.value.group.length) scopes.push({ value: 'group', label: 'Group' });
+  if (scopeOptionsByLevel.value.match.length) scopes.push({ value: 'match', label: 'Match' });
+  return scopes;
+});
+
+const scopeTargetOptions = computed(() => scopeOptionsByLevel.value[standingsScope.value] || []);
+
+const currentScopeTitle = computed(() => {
+  if (standingsScope.value === 'tournament') {
+    return 'Tournament Overall Standings';
+  }
+  const match = scopeTargetOptions.value.find((opt) => opt.id === String(standingsTargetId.value));
+  return match?.label || 'Official Standings';
+});
+
+const selectStandingsScope = (newScope) => {
+  standingsScope.value = newScope;
+  const options = scopeOptionsByLevel.value[newScope] || [];
+  standingsTargetId.value = options[0]?.id || String(props.tournament.id);
+};
+
+const standingsRows = computed(() => {
+  const lb = props.leaderboards || {};
+  const target = String(standingsTargetId.value);
+
+  if (standingsScope.value === 'tournament') return lb.tournament || [];
+  if (standingsScope.value === 'stage') return lb.stages?.[target] || [];
+  if (standingsScope.value === 'round') return lb.rounds?.[target] || [];
+  if (standingsScope.value === 'group') return lb.groups?.[target] || [];
+  if (standingsScope.value === 'match') return lb.matches?.[target] || [];
+  return [];
+});
+
+const podiumRows = computed(() => standingsRows.value.slice(0, 3));
+
+const filteredStandingsRows = computed(() => {
+  const q = standingsSearch.value.trim().toLowerCase();
+  if (!q) return standingsRows.value;
+
+  return standingsRows.value.filter(
+    (r) =>
+      (r.team_name || '').toLowerCase().includes(q) ||
+      (r.team_short_name || '').toLowerCase().includes(q),
+  );
+});
 
 const filteredParticipants = computed(() => {
   const query = participantSearch.value.trim().toLowerCase();

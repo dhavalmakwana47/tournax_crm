@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Actions\Tournament\GetTournamentLeaderboardsAction;
 use App\DTOs\Public\PublicTournamentFilterDTO;
 use App\Enums\MatchStatus;
 use App\Enums\PlayerRole;
@@ -24,6 +25,7 @@ use App\Models\PointSystem;
 use App\Models\PointSystemRule;
 use App\Models\QualificationRule;
 use App\Models\Round;
+use App\Models\Stage;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentSetting;
@@ -32,7 +34,6 @@ use App\Models\User;
 use App\Repositories\Contracts\GameRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use App\Services\PublicTournamentService;
-use App\Models\Stage;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -159,7 +160,7 @@ class PublicTournamentsTest extends TestCase
         );
     }
 
-    public function test_public_tournament_details_page_exposes_configured_format_and_participants(): void
+    public function test_public_tournament_details_page_exposes_official_leaderboards_format_and_participants_without_pusher(): void
     {
         $allowed = ['published', 'live', 'completed'];
 
@@ -240,8 +241,22 @@ class PublicTournamentsTest extends TestCase
             ->once()
             ->with('hidden-draft-cup', $allowed)
             ->andThrow(new ModelNotFoundException());
-
         $this->app->instance(TournamentRepositoryInterface::class, $tournamentRepo);
+
+        $leaderboardsAction = Mockery::mock(GetTournamentLeaderboardsAction::class);
+        $leaderboardsAction->shouldReceive('handle')
+            ->once()
+            ->with($tournament)
+            ->andReturn([
+                'tournament' => [
+                    ['rank' => 1, 'team_id' => 55, 'team_name' => 'Team 4TRO', 'points' => 25, 'kills' => 10, 'placement_points' => 15, 'wins' => 1, 'matches' => 1],
+                ],
+                'stages'  => ['51' => []],
+                'rounds'  => ['151' => []],
+                'groups'  => ['201' => []],
+                'matches' => ['301' => []],
+            ]);
+        $this->app->instance(GetTournamentLeaderboardsAction::class, $leaderboardsAction);
 
         $response = $this->get('/tournaments/tournax-winter-cup');
         $response->assertOk();
@@ -249,14 +264,17 @@ class PublicTournamentsTest extends TestCase
             ->component('Tournaments/Show')
             ->where('tournament.name', 'TournaX Winter Cup')
             ->missing('tournament.obs_token')
+            ->missing('pusherConfig')
+            ->missing('initialStandings')
             ->where('tournament.participants.0.name', 'Team 4TRO')
             ->where('tournament.participants.0.players.0.name', 'ScoutOP')
             ->where('tournament.stages.0.name', 'Group Stage')
             ->where('tournament.stages.0.qualification_rules.0.top_n', 8)
             ->where('tournament.stages.0.rounds.0.groups.0.point_system.name', '10-Point BGMI')
+            ->where('leaderboards.tournament.0.team_name', 'Team 4TRO')
+            ->where('leaderboards.tournament.0.points', 25)
         );
 
         $this->get('/tournaments/hidden-draft-cup')->assertNotFound();
     }
 }
-
