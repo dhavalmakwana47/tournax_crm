@@ -117,7 +117,7 @@
       <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <!-- Left Main Content (Format & Participants Tabs) -->
-          <div class="lg:col-span-8 min-w-0 space-y-6">
+          <div id="tournament-tabs-bar" class="lg:col-span-8 min-w-0 space-y-6">
             <!-- View Selector Tabs -->
             <div class="bg-surface border border-line rounded-2xl p-2 flex flex-wrap gap-2">
               <button
@@ -183,6 +183,20 @@
               >
                 <i class="bi bi-shield-check"></i>
                 <span>Rules &amp; Settings</span>
+              </button>
+
+              <button
+                type="button"
+                @click="activeTab = 'organiser'"
+                :class="[
+                  'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                  activeTab === 'organiser'
+                    ? 'bg-accent/15 border-accent text-zinc-100'
+                    : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
+                ]"
+              >
+                <i class="bi bi-building"></i>
+                <span>Organiser</span>
               </button>
             </div>
 
@@ -679,8 +693,8 @@
               </div>
             </div>
 
-            <!-- TAB 3: RULES & SETTINGS -->
-            <div v-else class="space-y-4 min-w-0">
+            <!-- TAB 4: RULES & SETTINGS -->
+            <div v-else-if="activeTab === 'rules'" class="space-y-4 min-w-0">
               <div class="bg-surface border border-line rounded-2xl p-5 space-y-4">
                 <h2 class="text-sm font-bold text-zinc-100">Configuration &amp; Eligibility</h2>
 
@@ -721,6 +735,63 @@
                     Standard TournaX fair-play guidelines apply. Contact the organiser for specific match room instructions.
                   </p>
                 </div>
+              </div>
+            </div>
+
+            <!-- TAB 5: ORGANISER & FULL DESCRIPTION -->
+            <div v-else-if="activeTab === 'organiser'" class="space-y-4 min-w-0">
+              <div class="bg-surface border border-line rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-12 h-12 rounded-xl bg-elevated border border-line flex items-center justify-center overflow-hidden flex-shrink-0">
+                      <img
+                        v-if="tournament.organizer?.organization?.logo_url"
+                        :src="tournament.organizer.organization.logo_url"
+                        :alt="organizerDisplayName"
+                        class="w-full h-full object-cover"
+                      />
+                      <span v-else class="text-sm font-bold text-blue-300 uppercase">
+                        {{ organizerInitials }}
+                      </span>
+                    </div>
+                    <div class="min-w-0">
+                      <h2 class="text-base sm:text-lg font-bold text-zinc-100 truncate">
+                        {{ organizerDisplayName }}
+                      </h2>
+                      <p class="text-xs text-zinc-400 truncate">
+                        Hosted &amp; Managed by {{ tournament.organizer?.name || 'TournaX Host' }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                    <a
+                      v-if="tournament.organizer?.organization?.contact_email"
+                      :href="`mailto:${tournament.organizer.organization.contact_email}`"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-canvas hover:bg-elevated border border-line text-xs text-zinc-200 transition-colors"
+                    >
+                      <i class="bi bi-envelope text-accent"></i>
+                      <span>{{ tournament.organizer.organization.contact_email }}</span>
+                    </a>
+                    <a
+                      v-for="(link, idx) in (tournament.organizer?.organization?.links || [])"
+                      :key="idx"
+                      :href="link.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-canvas hover:bg-elevated border border-line text-xs font-medium text-zinc-200 transition-colors"
+                    >
+                      <span>{{ link.title }}</span>
+                      <i class="bi bi-box-arrow-up-right text-[10px] text-zinc-400"></i>
+                    </a>
+                  </div>
+                </div>
+
+                <RichTextContent
+                  :content="tournament.organizer?.organization?.description"
+                  show-toc
+                  empty-text="Official tournament organiser on the TournaX esports platform."
+                />
               </div>
             </div>
           </div>
@@ -769,16 +840,57 @@
                 <span class="truncate">{{ tournament.organizer.organization.contact_email }}</span>
               </a>
 
-              <div class="p-3.5 rounded-xl bg-canvas border border-line max-h-60 overflow-y-auto overflow-x-hidden">
-                <p
-                  v-if="tournament.organizer?.organization?.description"
-                  class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]"
+              <div class="rounded-xl bg-canvas border border-line overflow-hidden">
+                <div
+                  :class="[
+                    'p-3.5 overflow-hidden relative transition-all',
+                    !isOrgBioExpanded && hasLongOrgBio ? 'max-h-52' : '',
+                  ]"
                 >
-                  {{ tournament.organizer.organization.description }}
-                </p>
-                <p v-else class="text-xs text-zinc-500 italic">
-                  Official tournament organiser on the TournaX esports platform.
-                </p>
+                  <RichTextContent
+                    :content="tournament.organizer?.organization?.description"
+                    compact
+                    empty-text="Official tournament organiser on the TournaX esports platform."
+                  />
+                  <div
+                    v-if="!isOrgBioExpanded && hasLongOrgBio"
+                    class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-canvas via-canvas/85 to-transparent"
+                  ></div>
+                </div>
+
+                <div
+                  v-if="tournament.organizer?.organization?.description"
+                  class="px-3.5 py-2.5 bg-surface/60 border-t border-line/80 flex flex-wrap items-center justify-between gap-2"
+                >
+                  <button
+                    type="button"
+                    @click="openOrganiserTab"
+                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
+                  >
+                    <span>Read Full Organiser Info</span>
+                    <i class="bi bi-arrow-right text-[10px]"></i>
+                  </button>
+
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      v-if="hasLongOrgBio"
+                      type="button"
+                      @click="isOrgBioExpanded = !isOrgBioExpanded"
+                      class="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 px-2 py-1 rounded-lg hover:bg-elevated transition-colors cursor-pointer"
+                    >
+                      <span>{{ isOrgBioExpanded ? 'Less' : 'Expand' }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      @click="showOrgBioModal = true"
+                      class="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-300 hover:text-zinc-100 px-2 py-1 rounded-lg bg-elevated hover:bg-canvas border border-line transition-colors cursor-pointer"
+                      title="Open comfortable full-screen reader view"
+                    >
+                      <i class="bi bi-arrows-angle-expand text-[10px]"></i>
+                      <span>Reader View</span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <div
@@ -807,6 +919,80 @@
         </div>
       </section>
     </div>
+
+    <!-- Comfortable Organisation Reader Modal -->
+    <div
+      v-if="showOrgBioModal"
+      @click.self="showOrgBioModal = false"
+      class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div class="w-full max-w-3xl max-h-[85vh] bg-surface border border-line rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-5 py-4 border-b border-line flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-elevated border border-line flex items-center justify-center overflow-hidden flex-shrink-0">
+              <img
+                v-if="tournament.organizer?.organization?.logo_url"
+                :src="tournament.organizer.organization.logo_url"
+                :alt="organizerDisplayName"
+                class="w-full h-full object-cover"
+              />
+              <span v-else class="text-xs font-bold text-blue-300 uppercase">
+                {{ organizerInitials }}
+              </span>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold text-zinc-100 truncate">
+                {{ organizerDisplayName }}
+              </h3>
+              <p class="text-[11px] text-zinc-400 truncate">
+                Hosted By Organisation · Managed by {{ tournament.organizer?.name || 'TournaX Host' }}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            @click="showOrgBioModal = false"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-elevated hover:bg-canvas border border-line text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer flex-shrink-0"
+          >
+            <i class="bi bi-x-lg text-xs"></i>
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 overflow-y-auto bg-canvas/50 space-y-5">
+          <RichTextContent
+            :content="tournament.organizer?.organization?.description"
+            show-toc
+          />
+
+          <div
+            v-if="tournament.organizer?.organization?.contact_email || tournament.organizer?.organization?.links?.length"
+            class="pt-4 border-t border-line flex flex-wrap items-center gap-2"
+          >
+            <a
+              v-if="tournament.organizer?.organization?.contact_email"
+              :href="`mailto:${tournament.organizer.organization.contact_email}`"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-elevated hover:bg-canvas border border-line text-xs text-zinc-200 transition-colors"
+            >
+              <i class="bi bi-envelope text-accent"></i>
+              <span>{{ tournament.organizer.organization.contact_email }}</span>
+            </a>
+
+            <a
+              v-for="(link, idx) in (tournament.organizer?.organization?.links || [])"
+              :key="idx"
+              :href="link.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-elevated hover:bg-canvas border border-line text-xs font-medium text-zinc-200 transition-colors"
+            >
+              <span>{{ link.title }}</span>
+              <i class="bi bi-box-arrow-up-right text-[10px] text-zinc-400"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
   </PublicLayout>
 </template>
 
@@ -814,6 +1000,8 @@
 import { computed, ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
+import RichTextContent from '../../Components/Common/RichTextContent.vue';
+import { extractPlainText } from '../../Utils/richText';
 
 const props = defineProps({
   tournament: {
@@ -829,6 +1017,21 @@ const props = defineProps({
 const page = usePage();
 const activeTab = ref('format');
 const participantSearch = ref('');
+const isOrgBioExpanded = ref(false);
+const showOrgBioModal = ref(false);
+
+const openOrganiserTab = () => {
+  activeTab.value = 'organiser';
+  if (typeof document !== 'undefined') {
+    document.getElementById('tournament-tabs-bar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+
+const hasLongOrgBio = computed(() => {
+  const raw = props.tournament?.organizer?.organization?.description || '';
+  if (!raw) return false;
+  return extractPlainText(raw).length > 260 || /<(h[1-4]|ul|ol|blockquote|hr)/i.test(raw) || raw.includes('\n\n');
+});
 
 const standingsScope = ref('tournament');
 const standingsTargetId = ref(String(props.tournament.id));

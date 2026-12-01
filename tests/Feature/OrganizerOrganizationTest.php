@@ -66,6 +66,76 @@ class OrganizerOrganizationTest extends TestCase
         $this->assertFalse($nullableDescriptionValidator->fails());
     }
 
+    public function test_update_organization_request_normalizes_crlf_newlines_before_10000_char_validation(): void
+    {
+        // 9,849 text chars + 100 LF newlines = 9,949 browser chars, serialized as 10,049 CRLF chars in FormData
+        $crlfDescription = str_repeat("Paragraph\r\n", 100) . str_repeat('X', 8949);
+        $this->assertSame(10049, mb_strlen($crlfDescription));
+
+        $request = UpdateOrganizationRequest::create('/organizer/organization', 'POST', [
+            'organization_name'        => 'TournaX Esports',
+            'organization_description' => $crlfDescription,
+        ]);
+        $request->setContainer($this->app);
+
+        $reflection = new \ReflectionMethod($request, 'prepareForValidation');
+        $reflection->setAccessible(true);
+        $reflection->invoke($request);
+
+        $validator = Validator::make($request->all(), $request->rules());
+        $this->assertFalse($validator->fails());
+        $this->assertSame(9949, mb_strlen((string) $request->input('organization_description')));
+    }
+
+    public function test_update_organization_request_validates_visible_length_for_rich_text_html(): void
+    {
+        $request = new UpdateOrganizationRequest();
+        $rules = $request->rules();
+
+        // 9,949 visible characters formatted with HTML tags (>10,000 raw bytes, <=10,000 visible chars)
+        $richHtmlUnderLimit = '<h2>Leaderboard</h2>' . str_repeat('<p><strong>Team</strong> ' . str_repeat('X', 88) . '</p>', 100) . '<p>' . str_repeat('Z', 538) . '</p>';
+        $this->assertGreaterThan(10000, mb_strlen($richHtmlUnderLimit));
+
+        $validRichValidator = Validator::make([
+            'organization_name'        => 'TournaX Esports',
+            'organization_description' => $richHtmlUnderLimit,
+        ], $rules);
+        $this->assertFalse($validRichValidator->fails());
+
+        $richHtmlOverLimit = '<h2>Title</h2><p>' . str_repeat('A', 9996) . '</p>';
+        $overRichValidator = Validator::make([
+            'organization_name'        => 'TournaX Esports',
+            'organization_description' => $richHtmlOverLimit,
+        ], $rules);
+        $this->assertTrue($overRichValidator->fails());
+        $this->assertArrayHasKey('organization_description', $overRichValidator->errors()->toArray());
+    }
+
+    public function test_update_organization_dto_sanitizes_rich_html_and_preserves_safe_formatting(): void
+    {
+        $dirtyHtml = '<h2>About Us</h2><script>alert(1)</script><p onclick="steal()">Welcome <strong>Players</strong> &amp; <a href="javascript:alert(1)">Bad</a> <a href="https://tournax.gg">Good</a></p><ul><li><p>Fair play</p></li></ul>';
+
+        $dto = UpdateOrganizationDTO::fromArray([
+            'organization_name'        => 'TournaX Federation',
+            'organization_description' => $dirtyHtml,
+        ]);
+
+        $this->assertNotNull($dto->organizationDescription);
+        $this->assertStringContainsString('<h2>About Us</h2>', $dto->organizationDescription);
+        $this->assertStringContainsString('<strong>Players</strong>', $dto->organizationDescription);
+        $this->assertStringContainsString('<ul><li><p>Fair play</p></li></ul>', $dto->organizationDescription);
+        $this->assertStringContainsString('href="https://tournax.gg"', $dto->organizationDescription);
+        $this->assertStringNotContainsString('<script>', $dto->organizationDescription);
+        $this->assertStringNotContainsString('onclick', $dto->organizationDescription);
+        $this->assertStringNotContainsString('javascript:', $dto->organizationDescription);
+
+        $emptyEditorDto = UpdateOrganizationDTO::fromArray([
+            'organization_name'        => 'TournaX Federation',
+            'organization_description' => '<p></p>',
+        ]);
+        $this->assertNull($emptyEditorDto->organizationDescription);
+    }
+
     public function test_update_organization_request_enforces_contact_email_and_100kb_logo_limit(): void
     {
         $request = new UpdateOrganizationRequest();

@@ -150,7 +150,7 @@
           <!-- Organisation Description -->
           <div class="min-w-0">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <label for="organization_description" class="block text-xs font-medium text-zinc-300">
+              <label class="block text-xs font-medium text-zinc-300">
                 Organisation Description
               </label>
               <span
@@ -167,14 +167,13 @@
               </span>
             </div>
 
-            <textarea
-              id="organization_description"
+            <RichTextEditor
+              ref="descriptionEditorRef"
               v-model="form.organization_description"
-              :maxlength="maxDescriptionLength"
-              rows="8"
+              :has-error="Boolean(form.errors.organization_description) || isOverLimit"
               placeholder="Write about your esports organisation, past events, mission, tournament rules overview, partners, and community highlights (up to 10,000 characters)..."
-              class="w-full min-w-0 min-h-[180px] sm:min-h-[240px] px-3.5 py-3 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors resize-y leading-relaxed"
-            ></textarea>
+              @update:text-length="editorTextLength = $event"
+            />
 
             <div class="mt-2 space-y-2">
               <div class="w-full h-1.5 bg-elevated rounded-full overflow-hidden">
@@ -195,7 +194,7 @@
                 <button
                   v-if="descriptionLength > 0"
                   type="button"
-                  @click="form.organization_description = ''"
+                  @click="clearDescription"
                   class="text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
                 >
                   Clear description
@@ -352,9 +351,21 @@
             <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Live Preview
             </span>
-            <span class="text-[11px] px-2 py-0.5 rounded-lg bg-elevated border border-line text-zinc-400 flex-shrink-0">
-              Public Bio
-            </span>
+            <div class="flex items-center gap-1.5">
+              <button
+                v-if="descriptionLength > 0"
+                type="button"
+                @click="showPreviewModal = true"
+                class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-lg bg-elevated hover:bg-canvas border border-line text-zinc-300 transition-colors cursor-pointer"
+                title="Open full reader preview"
+              >
+                <i class="bi bi-arrows-angle-expand text-[10px]"></i>
+                <span>Reader View</span>
+              </button>
+              <span class="text-[11px] px-2 py-0.5 rounded-lg bg-elevated border border-line text-zinc-400 flex-shrink-0">
+                Public Bio
+              </span>
+            </div>
           </div>
 
           <div class="flex items-center gap-3 pt-1 min-w-0">
@@ -383,16 +394,12 @@
             <span class="truncate">{{ form.contact_email.trim() }}</span>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-canvas border border-line min-h-[120px] sm:min-h-[140px] max-h-64 sm:max-h-80 overflow-y-auto overflow-x-hidden">
-            <p
-              v-if="form.organization_description?.trim()"
-              class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]"
-            >
-              {{ form.organization_description }}
-            </p>
-            <p v-else class="text-xs text-zinc-600 italic">
-              Your organisation description will appear here for tournaments and organizer showcases.
-            </p>
+          <div class="p-3.5 rounded-xl bg-canvas border border-line min-h-[120px] sm:min-h-[140px] max-h-72 sm:max-h-96 overflow-y-auto overflow-x-hidden">
+            <RichTextContent
+              :content="form.organization_description"
+              compact
+              empty-text="Your organisation description will appear here for tournaments and organizer showcases."
+            />
           </div>
 
           <div v-if="previewLinks.length > 0" class="space-y-2 pt-1 min-w-0">
@@ -416,6 +423,35 @@
         </aside>
       </div>
     </div>
+
+    <!-- Full Reader Preview Modal -->
+    <div
+      v-if="showPreviewModal"
+      @click.self="showPreviewModal = false"
+      class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div class="w-full max-w-3xl max-h-[85vh] bg-surface border border-line rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-5 py-4 border-b border-line flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-zinc-100 truncate">
+              {{ form.organization_name?.trim() || 'Your Organisation Name' }}
+            </h3>
+            <p class="text-[11px] text-zinc-400">Public Organisation Bio Preview</p>
+          </div>
+          <button
+            type="button"
+            @click="showPreviewModal = false"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-elevated hover:bg-canvas border border-line text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
+          >
+            <i class="bi bi-x-lg text-xs"></i>
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 overflow-y-auto bg-canvas/50">
+          <RichTextContent :content="form.organization_description" show-toc />
+        </div>
+      </div>
+    </div>
   </OrganizerLayout>
 </template>
 
@@ -423,6 +459,9 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import OrganizerLayout from '../../../Layouts/OrganizerLayout.vue';
+import RichTextEditor from '../../../Components/Common/RichTextEditor.vue';
+import RichTextContent from '../../../Components/Common/RichTextContent.vue';
+import { extractPlainText } from '../../../Utils/richText';
 
 const props = defineProps({
   organization: {
@@ -478,6 +517,9 @@ const form = useForm({
   links: initialLinks,
 });
 
+const descriptionEditorRef = ref(null);
+const editorTextLength = ref(extractPlainText(form.organization_description).length);
+const showPreviewModal = ref(false);
 const logoInputRef = ref(null);
 const localLogoPreviewUrl = ref(null);
 const selectedFileInfo = ref('');
@@ -538,7 +580,7 @@ const clearLogo = () => {
 };
 
 const organizationNameLength = computed(() => (form.organization_name || '').length);
-const descriptionLength = computed(() => (form.organization_description || '').length);
+const descriptionLength = computed(() => editorTextLength.value);
 const remainingCharacters = computed(() => props.maxDescriptionLength - descriptionLength.value);
 const isOverLimit = computed(() => remainingCharacters.value < 0);
 const isNearLimit = computed(() => remainingCharacters.value <= 500 && remainingCharacters.value >= 0);
@@ -572,6 +614,12 @@ const previewInitials = computed(() => {
   }
   return name.slice(0, 2).toUpperCase();
 });
+
+const clearDescription = () => {
+  descriptionEditorRef.value?.clear();
+  form.organization_description = '';
+  editorTextLength.value = 0;
+};
 
 const addLink = () => {
   if (form.links.length >= props.maxLinks) return;

@@ -18,6 +18,10 @@
         "vue": "^3.4.0"
     },
     "dependencies": {
+        "@tiptap/extensions": "^3.35.1",
+        "@tiptap/pm": "^3.35.1",
+        "@tiptap/starter-kit": "^3.35.1",
+        "@tiptap/vue-3": "^3.35.1",
         "laravel-echo": "^2.6.3",
         "pusher-js": "^8.6.0"
     }

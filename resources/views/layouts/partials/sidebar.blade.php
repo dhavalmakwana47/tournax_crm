@@ -65,6 +65,13 @@
         </a>
         @endcan
         @endcanany
+
+        @hasanyrole([\App\Enums\RoleEnum::SuperAdmin->value, \App\Enums\RoleEnum::Admin->value])
+        <div class="nav-section">System</div>
+        <a href="{{ route('commands.index') }}" class="{{ request()->is('commands*') ? 'active' : '' }}">
+            <i class="bi bi-terminal"></i> Commands
+        </a>
+        @endhasanyrole
     </nav>
 
     <div class="sidebar-footer">

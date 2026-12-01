@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Organizer;
 
+use App\Services\RichTextSanitizer;
 use Illuminate\Http\UploadedFile;
 
 final readonly class UpdateOrganizationDTO
@@ -22,9 +23,10 @@ final readonly class UpdateOrganizationDTO
 
     public static function fromArray(array $data, ?UploadedFile $logo = null): self
     {
+        $sanitizer = new RichTextSanitizer();
         $description = isset($data['organization_description'])
-            ? trim((string) $data['organization_description'])
-            : '';
+            ? $sanitizer->sanitize((string) $data['organization_description'])
+            : null;
 
         $contactEmail = isset($data['contact_email'])
             ? trim((string) $data['contact_email'])
@@ -45,7 +47,7 @@ final readonly class UpdateOrganizationDTO
 
         return new self(
             organizationName:        trim((string) $data['organization_name']),
-            organizationDescription: $description !== '' ? $description : null,
+            organizationDescription: $description,
             links:                   $links,
             contactEmail:            $contactEmail !== '' ? $contactEmail : null,
             logo:                    $logo ?? (($data['logo'] ?? null) instanceof UploadedFile ? $data['logo'] : null),
