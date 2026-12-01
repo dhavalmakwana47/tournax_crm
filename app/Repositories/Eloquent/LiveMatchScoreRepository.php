@@ -127,6 +127,25 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
         });
     }
 
+    public function upsertRowsForMatch(array $rows): void
+    {
+        if ($rows === []) {
+            return;
+        }
+
+        DB::transaction(function () use ($rows): void {
+            foreach ($rows as $row) {
+                LiveMatchScore::updateOrCreate(
+                    [
+                        'match_id' => $row['match_id'],
+                        'team_id'  => $row['team_id'],
+                    ],
+                    $row
+                );
+            }
+        });
+    }
+
     public function saveTeamScore(LiveMatchScore $score, array $attributes): LiveMatchScore
     {
         $score->update($attributes);
@@ -178,6 +197,7 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
                 DB::raw('COUNT(match_results.match_id) as matches'),
                 DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
                 DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.kill_points) as kill_points'),
                 DB::raw('SUM(match_results.placement_points) as placement_points'),
                 DB::raw('SUM(match_results.total_points) as points')
             );

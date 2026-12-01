@@ -4,17 +4,23 @@
   <div
     :class="[
       'min-h-screen w-full bg-transparent p-4 sm:p-6 flex items-start',
-      layout === 'table'
+      layout === 'table' || layout === 'table_pro'
         ? 'justify-center items-center'
         : side === 'left'
           ? 'justify-start'
           : 'justify-end'
     ]"
   >
-    <!-- Official BGMI Broadcast Side Live Standings HUD -->
+    <!-- Official BGMI Broadcast Side Live Standings HUD (Classic) -->
     <BgmiSideStandings v-if="layout === 'side'" :data="standingsData" :limit="20" />
 
-    <!-- Full Broadcast Overall Standings Table Mode (?layout=table) -->
+    <!-- Official BGMI Broadcast Side Live Standings HUD (LAN Pro Design) -->
+    <BgmiSideProStandings v-else-if="layout === 'side_pro'" :data="standingsData" :limit="20" />
+
+    <!-- Pro Dual-Column Championship Standings Board (?layout=table_pro) -->
+    <BgmiProBoard v-else-if="layout === 'table_pro'" :data="standingsData" />
+
+    <!-- Classic Full Broadcast Standings Table Mode (?layout=table) -->
     <div
       v-else
       class="w-full max-w-4xl rounded-xl border border-white/15 bg-[#0d1118]/94 shadow-2xl overflow-hidden text-zinc-100"
@@ -118,6 +124,8 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import BgmiSideStandings from '@/Components/Obs/BgmiSideStandings.vue';
+import BgmiSideProStandings from '@/Components/Obs/BgmiSideProStandings.vue';
+import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
 import { usePusherLiveOverlay } from '@/Composables/usePusherLiveOverlay';
 
 const props = defineProps({
@@ -125,6 +133,7 @@ const props = defineProps({
   initialData: { type: Object, required: true },
   scope: { type: String, default: 'tournament' },
   targetId: { type: Number, required: true },
+  matchId: { type: Number, default: null },
   layout: { type: String, default: 'side' },
   side: { type: String, default: 'right' },
   pusherConfig: { type: Object, default: () => ({ enabled: false }) },
@@ -141,12 +150,14 @@ let fallbackInterval = null;
 
 const refreshStandings = async () => {
   try {
-    const response = await axios.get(`/obs/${props.obsToken}/data`, {
-      params: {
-        scope: props.scope,
-        target_id: props.targetId,
-      },
-    });
+    const params = {
+      scope: props.scope,
+      target_id: props.targetId,
+    };
+    if (props.matchId) {
+      params.match_id = props.matchId;
+    }
+    const response = await axios.get(`/obs/${props.obsToken}/data`, { params });
     standingsData.value = response.data;
   } catch (err) {
     console.error('Failed to refresh OBS overlay standings', err);

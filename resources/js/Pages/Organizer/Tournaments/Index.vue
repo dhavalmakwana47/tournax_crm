@@ -57,21 +57,37 @@
           class="bg-surface border border-line rounded-2xl p-5 hover:border-zinc-700 transition-colors flex flex-col justify-between group"
         >
           <div>
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center justify-between gap-2 mb-4">
               <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-elevated border border-line text-zinc-300 flex items-center gap-1.5">
                 <i class="bi bi-controller"></i>
                 {{ formatMode(t.mode) }}
               </span>
 
-              <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-elevated border border-line text-zinc-300 flex items-center gap-1.5">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-elevated border border-line">
                 <span
+                  v-if="updatingId === t.id"
+                  class="w-2.5 h-2.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin shrink-0"
+                ></span>
+                <span
+                  v-else
                   :class="[
-                    'w-1.5 h-1.5 rounded-full',
-                    t.status === 'live' ? 'bg-emerald-400' : t.status === 'published' ? 'bg-accent' : 'bg-zinc-500'
+                    'w-1.5 h-1.5 rounded-full shrink-0',
+                    t.status === 'live' ? 'bg-emerald-400' : t.status === 'published' ? 'bg-accent' : t.status === 'completed' ? 'bg-amber-400' : 'bg-zinc-500'
                   ]"
                 ></span>
-                {{ t.status }}
-              </span>
+                <select
+                  :value="t.status"
+                  :disabled="updatingId === t.id"
+                  @change="updateStatus(t.id, $event.target.value)"
+                  aria-label="Update tournament status"
+                  class="bg-transparent text-[10px] font-bold uppercase tracking-wider text-zinc-200 focus:outline-none cursor-pointer disabled:opacity-50"
+                >
+                  <option value="draft" class="bg-surface text-zinc-100">Draft</option>
+                  <option value="published" class="bg-surface text-zinc-100">Published</option>
+                  <option value="live" class="bg-surface text-zinc-100">Live</option>
+                  <option value="completed" class="bg-surface text-zinc-100">Completed</option>
+                </select>
+              </div>
             </div>
 
             <h3 class="text-base font-bold text-zinc-100 mb-1 line-clamp-1">
@@ -190,6 +206,7 @@ const props = defineProps({
 
 const searchQuery = ref('');
 const activeFilter = ref(props.currentStatus || 'all');
+const updatingId = ref(null);
 
 const statusFilters = [
   { label: 'All', value: 'all' },
@@ -228,6 +245,21 @@ const applyStatusFilter = (val) => {
     preserveState: true,
     replace: true,
   });
+};
+
+const updateStatus = (tournamentId, nextStatus) => {
+  updatingId.value = tournamentId;
+  router.patch(
+    `/organizer/tournaments/${tournamentId}/status`,
+    { status: nextStatus },
+    {
+      preserveScroll: true,
+      preserveState: true,
+      onFinish: () => {
+        updatingId.value = null;
+      },
+    }
+  );
 };
 
 const formatMode = (mode) => {

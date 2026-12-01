@@ -28,17 +28,19 @@ class ObsOverlayController extends Controller
         $scope    = ObsLeaderboardScope::tryFrom((string) $request->query('scope', 'tournament'))
             ?? ObsLeaderboardScope::Tournament;
         $targetId = (int) $request->query('target_id', $tournament->id);
+        $matchId  = $request->filled('match_id') ? (int) $request->query('match_id') : null;
         $layout   = ObsLayoutMode::tryFrom((string) $request->query('layout', 'side'))
             ?? ObsLayoutMode::Side;
         $side     = $request->query('side') === 'left' ? 'left' : 'right';
 
-        $standings = $this->liveLeaderboardService->getScopeStandings($tournament, $scope, $targetId);
+        $standings = $this->liveLeaderboardService->getScopeStandings($tournament, $scope, $targetId, $matchId);
 
         return Inertia::render('Obs/Overlay', [
             'obsToken'     => $token,
             'initialData'  => $standings,
             'scope'        => $scope->value,
             'targetId'     => $targetId,
+            'matchId'      => $matchId,
             'layout'       => $layout->value,
             'side'         => $side,
             'pusherConfig' => [
@@ -58,9 +60,10 @@ class ObsOverlayController extends Controller
         $scope    = ObsLeaderboardScope::tryFrom((string) $request->query('scope', 'tournament'))
             ?? ObsLeaderboardScope::Tournament;
         $targetId = (int) $request->query('target_id', $tournament->id);
+        $matchId  = $request->filled('match_id') ? (int) $request->query('match_id') : null;
 
         return response()->json(
-            $this->liveLeaderboardService->getScopeStandings($tournament, $scope, $targetId)
+            $this->liveLeaderboardService->getScopeStandings($tournament, $scope, $targetId, $matchId)
         );
     }
 }

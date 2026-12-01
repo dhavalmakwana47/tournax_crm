@@ -1,5 +1,5 @@
 <template>
-  <div class="w-[340px] sm:w-[365px] select-none rounded-xl border border-white/15 bg-[#0d1118]/92 shadow-2xl overflow-hidden text-zinc-100 font-sans">
+  <div class="w-full max-w-[365px] select-none rounded-xl border border-white/15 bg-[#0d1118]/92 shadow-2xl overflow-hidden text-zinc-100 font-sans">
     <!-- Broadcast Top Header -->
     <div class="bg-[#151b26] border-b border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-2">
       <div class="min-w-0">
@@ -133,14 +133,14 @@
           </div>
         </div>
 
-        <!-- Kills -->
+        <!-- Kills (Shows chosen/active match kills when viewing Stage/Round/Group/Tournament) -->
         <div
           :class="[
             'col-span-1 text-right font-mono text-[11px] font-semibold tabular-nums',
             row.is_eliminated ? 'text-zinc-500' : 'text-zinc-300'
           ]"
         >
-          {{ row.kills }}
+          {{ data.has_match_kills ? (row.match_kills ?? 0) : row.kills }}
         </div>
 
         <!-- Live Total Points -->

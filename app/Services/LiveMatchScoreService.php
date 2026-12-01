@@ -54,14 +54,50 @@ class LiveMatchScoreService
         );
 
         return [
-            'match'            => $match,
-            'tournament'       => $tournament,
-            'obs_token'        => $obsToken,
-            'max_players'      => $maxPlayers,
-            'kill_multiplier'  => $killMultiplier,
-            'placement_rules'  => $placementRules,
-            'live_scores'      => $liveScores->values(),
-            'preview'          => $standingsPayload,
+            'match'                 => $match,
+            'tournament'            => $tournament,
+            'obs_token'             => $obsToken,
+            'max_players'           => $maxPlayers,
+            'kill_multiplier'       => $killMultiplier,
+            'placement_rules'       => $placementRules,
+            'live_scores'           => $liveScores->values(),
+            'preview'               => $standingsPayload,
+            'has_submitted_results' => $match->results->isNotEmpty(),
+        ];
+    }
+
+    /**
+     * Load official submitted match results into `live_match_scores` without altering official standings.
+     *
+     * @return array<string, mixed>
+     * @throws LiveScoreException
+     */
+    public function loadSubmittedResults(int $matchId, int $userId): array
+    {
+        $match      = $this->repository->findMatchWithContext($matchId);
+        $maxPlayers = $this->resolveMaxPlayers($match);
+        $submitted  = $this->repository->getCompletedMatchResults($matchId);
+
+        if ($submitted->isEmpty()) {
+            throw LiveScoreException::noSubmittedResults();
+        }
+
+        $rows = $this->mapSubmittedResultsToLiveRows($match->id, $submitted, $userId, $maxPlayers);
+        $this->repository->upsertRowsForMatch($rows);
+
+        $freshScores = $this->repository->getByMatch($match->id);
+        $tournament  = $match->group->round->stage->tournament;
+        $preview     = $this->liveLeaderboardService->getScopeStandings(
+            $tournament,
+            ObsLeaderboardScope::Match,
+            $match->id
+        );
+
+        $this->broadcast($match, 'loaded_submitted', $preview);
+
+        return [
+            'live_scores' => $freshScores->values(),
+            'preview'     => $preview,
         ];
     }
 
@@ -74,7 +110,11 @@ class LiveMatchScoreService
     {
         $match      = $this->repository->findMatchWithContext($matchId);
         $maxPlayers = $this->resolveMaxPlayers($match);
-        $scores     = $this->seedMissingTeams($match, $userId, $maxPlayers);
+        $scores     = $this->repository->getByMatch($matchId);
+
+        if ($scores->isEmpty()) {
+            $scores = $this->seedFromSubmittedOrRoster($match, $userId, $maxPlayers);
+        }
 
         $this->repository->markMatchLive($match);
         $match->status = MatchStatus::Live;
@@ -98,7 +138,7 @@ class LiveMatchScoreService
         $allScores  = $this->repository->getByMatch($dto->matchId);
 
         if ($allScores->isEmpty()) {
-            $allScores = $this->seedMissingTeams($match, $dto->updatedBy, $maxPlayers);
+            $allScores = $this->seedFromSubmittedOrRoster($match, $dto->updatedBy, $maxPlayers);
         }
 
         /** @var LiveMatchScore|null $targetScore */
@@ -212,6 +252,55 @@ class LiveMatchScoreService
         );
 
         $this->broadcast($match, 'finalized', $preview);
+    }
+
+    /**
+     * @throws LiveScoreException
+     */
+    private function seedFromSubmittedOrRoster(GameMatch $match, int $userId, int $maxPlayers): Collection
+    {
+        $submitted = $match->relationLoaded('results') && $match->results->isNotEmpty()
+            ? $match->results
+            : $this->repository->getCompletedMatchResults($match->id);
+
+        if ($submitted->isNotEmpty()) {
+            $rows = $this->mapSubmittedResultsToLiveRows($match->id, $submitted, $userId, $maxPlayers);
+            $this->repository->upsertRowsForMatch($rows);
+
+            return $this->repository->getByMatch($match->id);
+        }
+
+        return $this->seedMissingTeams($match, $userId, $maxPlayers);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function mapSubmittedResultsToLiveRows(
+        int $matchId,
+        Collection $submittedResults,
+        int $userId,
+        int $maxPlayers
+    ): array {
+        $rows = [];
+        foreach ($submittedResults as $res) {
+            $rank         = (int) $res->rank;
+            $isEliminated = $rank !== 1;
+
+            $rows[] = [
+                'match_id'        => $matchId,
+                'team_id'         => (int) $res->team_id,
+                'alive_players'   => $isEliminated ? 0 : $maxPlayers,
+                'is_eliminated'   => $isEliminated,
+                'eliminated_rank' => $isEliminated ? $rank : null,
+                'kills'           => (int) $res->kills,
+                'bonus_points'    => (int) ($res->bonus_points ?? 0),
+                'penalty_points'  => (int) ($res->penalty_points ?? 0),
+                'updated_by'      => $userId,
+            ];
+        }
+
+        return $rows;
     }
 
     /**

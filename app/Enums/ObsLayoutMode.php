@@ -6,8 +6,10 @@ namespace App\Enums;
 
 enum ObsLayoutMode: string
 {
-    case Side  = 'side';
-    case Table = 'table';
+    case Side     = 'side';
+    case SidePro  = 'side_pro';
+    case Table    = 'table';
+    case TablePro = 'table_pro';
 
     /** @return list<string> */
     public static function values(): array
@@ -15,4 +17,3 @@ enum ObsLayoutMode: string
         return array_column(self::cases(), 'value');
     }
 }
-

@@ -23,6 +23,7 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
                 DB::raw('COUNT(match_results.match_id) as matches'),
                 DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
                 DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.kill_points) as kill_points'),
                 DB::raw('SUM(match_results.placement_points) as placement_points'),
                 DB::raw('SUM(match_results.total_points) as points')
             )
@@ -59,6 +60,7 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
                 DB::raw('COUNT(match_results.match_id) as matches'),
                 DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
                 DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.kill_points) as kill_points'),
                 DB::raw('SUM(match_results.placement_points) as placement_points'),
                 DB::raw('SUM(match_results.total_points) as points')
             )
@@ -96,6 +98,7 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
                 DB::raw('COUNT(match_results.match_id) as matches'),
                 DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
                 DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.kill_points) as kill_points'),
                 DB::raw('SUM(match_results.placement_points) as placement_points'),
                 DB::raw('SUM(match_results.total_points) as points')
             )
@@ -134,6 +137,7 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
                 DB::raw('COUNT(match_results.match_id) as matches'),
                 DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
                 DB::raw('SUM(match_results.kills) as kills'),
+                DB::raw('SUM(match_results.kill_points) as kill_points'),
                 DB::raw('SUM(match_results.placement_points) as placement_points'),
                 DB::raw('SUM(match_results.total_points) as points')
             )
@@ -232,23 +236,36 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
     {
         return \App\Models\MatchResult::with('team')
             ->where('match_id', $matchId)
+            ->orderByDesc('total_points')
+            ->orderByDesc('placement_points')
+            ->orderByDesc('kill_points')
+            ->orderByDesc('kills')
             ->orderBy('rank', 'asc')
             ->get();
     }
 
     /**
-     * Sort helper based on Tie-breaker rules: Points > Kills > Wins
+     * Sort helper based on Tie-breaker rules: Total Points > Placement Points > Kill Points > Kills > Wins
      */
     private function sortResults(\Illuminate\Support\Collection $results): \Illuminate\Support\Collection
     {
         return $results->sort(function ($a, $b) {
-            if ($a->points != $b->points) {
-                return $b->points <=> $a->points;
+            if ((int) $a->points !== (int) $b->points) {
+                return (int) $b->points <=> (int) $a->points;
             }
-            if ($a->kills != $b->kills) {
-                return $b->kills <=> $a->kills;
+            if ((int) $a->placement_points !== (int) $b->placement_points) {
+                return (int) $b->placement_points <=> (int) $a->placement_points;
             }
-            return $b->wins <=> $a->wins;
+            $aKillPts = (int) ($a->kill_points ?? $a->kills ?? 0);
+            $bKillPts = (int) ($b->kill_points ?? $b->kills ?? 0);
+            if ($aKillPts !== $bKillPts) {
+                return $bKillPts <=> $aKillPts;
+            }
+            if ((int) $a->kills !== (int) $b->kills) {
+                return (int) $b->kills <=> (int) $a->kills;
+            }
+
+            return (int) $b->wins <=> (int) $a->wins;
         })->values();
     }
 }

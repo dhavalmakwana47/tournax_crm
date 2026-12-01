@@ -41,6 +41,11 @@ class LiveScoreException extends Exception
         return new self('The last remaining squad cannot be wiped because they are the #1 WWCD winner.', 422);
     }
 
+    public static function noSubmittedResults(): self
+    {
+        return new self('No submitted official results were found for this match.', 422);
+    }
+
     public function getStatusCode(): int
     {
         return $this->statusCode;

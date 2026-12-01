@@ -24,8 +24,12 @@ class LiveLeaderboardService
      *
      * @return array<string, mixed>
      */
-    public function getScopeStandings(Tournament $tournament, ObsLeaderboardScope $scope, int $targetId): array
-    {
+    public function getScopeStandings(
+        Tournament $tournament,
+        ObsLeaderboardScope $scope,
+        int $targetId,
+        ?int $activeMatchId = null
+    ): array {
         $maxPlayers = min(4, max(1, (int) ($tournament->max_players_per_team ?: 4)));
         $meta       = $this->resolveScopeMeta($tournament, $scope, $targetId);
 
@@ -33,7 +37,7 @@ class LiveLeaderboardService
             return $this->buildMatchScopePayload($tournament, $meta, $targetId, $maxPlayers);
         }
 
-        return $this->buildAggregateScopePayload($tournament, $scope, $targetId, $meta, $maxPlayers);
+        return $this->buildAggregateScopePayload($tournament, $scope, $targetId, $meta, $maxPlayers, $activeMatchId);
     }
 
     /**
@@ -67,6 +71,7 @@ class LiveLeaderboardService
                 'matches'          => 1,
                 'wins'             => $provisionalRank === 1 ? 1 : 0,
                 'kills'            => (int) $score->kills,
+                'match_kills'      => (int) $score->kills,
                 'kill_points'      => $killPts,
                 'placement_points' => $placementPts,
                 'bonus_points'     => (int) $score->bonus_points,
@@ -141,6 +146,7 @@ class LiveLeaderboardService
                 'matches'          => 1,
                 'wins'             => (int) $res->rank === 1 ? 1 : 0,
                 'kills'            => (int) $res->kills,
+                'match_kills'      => (int) $res->kills,
                 'kill_points'      => (int) $res->kill_points,
                 'placement_points' => (int) $res->placement_points,
                 'bonus_points'     => (int) $res->bonus_points,
@@ -189,7 +195,8 @@ class LiveLeaderboardService
         ObsLeaderboardScope $scope,
         int $targetId,
         array $meta,
-        int $maxPlayers
+        int $maxPlayers,
+        ?int $activeMatchId = null
     ): array {
         $rowsByTeam = [];
 
@@ -207,7 +214,8 @@ class LiveLeaderboardService
                 'matches'          => (int) $agg->matches,
                 'wins'             => (int) $agg->wins,
                 'kills'            => (int) $agg->kills,
-                'kill_points'      => 0,
+                'match_kills'      => null,
+                'kill_points'      => (int) ($agg->kill_points ?? 0),
                 'placement_points' => (int) $agg->placement_points,
                 'bonus_points'     => 0,
                 'penalty_points'   => 0,
@@ -221,26 +229,63 @@ class LiveLeaderboardService
             ];
         }
 
-        $liveMatches = $this->repository->getLiveMatchesForScope($tournament->id, $scope, $targetId);
+        $hasMatchKills = false;
+        $liveMatches   = $this->repository->getLiveMatchesForScope($tournament->id, $scope, $targetId);
+
         foreach ($liveMatches as $liveMatch) {
-            $liveRows = $this->buildMatchLiveRows($liveMatch, $liveMatch->liveScores, $maxPlayers);
+            $liveRows         = $this->buildMatchLiveRows($liveMatch, $liveMatch->liveScores, $maxPlayers);
+            $isChosenOrFirst  = $activeMatchId === null || (int) $liveMatch->id === $activeMatchId;
+
             foreach ($liveRows as $liveRow) {
                 $tid = (int) $liveRow['team_id'];
                 if (! isset($rowsByTeam[$tid])) {
                     $rowsByTeam[$tid] = $liveRow;
+                    if (! $isChosenOrFirst) {
+                        $rowsByTeam[$tid]['match_kills'] = null;
+                    }
                     continue;
                 }
 
                 $rowsByTeam[$tid]['matches']          += 1;
                 $rowsByTeam[$tid]['wins']             += $liveRow['wins'];
                 $rowsByTeam[$tid]['kills']            += $liveRow['kills'];
+                $rowsByTeam[$tid]['kill_points']      += $liveRow['kill_points'];
                 $rowsByTeam[$tid]['placement_points'] += $liveRow['placement_points'];
                 $rowsByTeam[$tid]['points']           += $liveRow['points'];
-                $rowsByTeam[$tid]['alive_players']     = $liveRow['alive_players'];
-                $rowsByTeam[$tid]['is_eliminated']     = $liveRow['is_eliminated'];
-                $rowsByTeam[$tid]['eliminated_rank']   = $liveRow['eliminated_rank'];
-                $rowsByTeam[$tid]['in_live_match']     = true;
-                $rowsByTeam[$tid]['wwcd']              = $rowsByTeam[$tid]['wins'] > 0;
+
+                if ($isChosenOrFirst) {
+                    $rowsByTeam[$tid]['match_kills']     = (int) $liveRow['kills'];
+                    $rowsByTeam[$tid]['alive_players']   = $liveRow['alive_players'];
+                    $rowsByTeam[$tid]['is_eliminated']   = $liveRow['is_eliminated'];
+                    $rowsByTeam[$tid]['eliminated_rank'] = $liveRow['eliminated_rank'];
+                    $rowsByTeam[$tid]['in_live_match']   = true;
+                    $hasMatchKills = true;
+                }
+
+                $rowsByTeam[$tid]['wwcd'] = $rowsByTeam[$tid]['wins'] > 0;
+            }
+        }
+
+        // If an explicit completed match_id was requested (e.g. inspecting a finished match with Stage/Tournament overall HUD)
+        if ($activeMatchId !== null && ! $hasMatchKills) {
+            $chosenCompleted = $this->repository->getCompletedMatchResults($activeMatchId);
+            if ($chosenCompleted->isNotEmpty()) {
+                $hasMatchKills = true;
+                foreach ($rowsByTeam as $tid => $row) {
+                    $rowsByTeam[$tid]['match_kills']   = 0;
+                    $rowsByTeam[$tid]['alive_players'] = 0;
+                    $rowsByTeam[$tid]['is_eliminated'] = false;
+                }
+                foreach ($chosenCompleted as $res) {
+                    $tid = (int) $res->team_id;
+                    if (! isset($rowsByTeam[$tid])) {
+                        continue;
+                    }
+                    $isWinner = (int) $res->rank === 1;
+                    $rowsByTeam[$tid]['match_kills']   = (int) $res->kills;
+                    $rowsByTeam[$tid]['alive_players'] = $isWinner ? $maxPlayers : 0;
+                    $rowsByTeam[$tid]['is_eliminated'] = ! $isWinner;
+                }
             }
         }
 
@@ -251,12 +296,13 @@ class LiveLeaderboardService
             $meta,
             $this->sortAndRank(array_values($rowsByTeam)),
             $liveMatches->isNotEmpty(),
-            $maxPlayers
+            $maxPlayers,
+            $hasMatchKills
         );
     }
 
     /**
-     * Sort strictly by official BGMI rules: Points > Kills > Wins > Active Squads First > Team Name.
+     * Sort strictly by official BGMI rules: Total Points > Placement Points > Kill Points > Kills > Wins > Active Squads First > Team Name.
      *
      * @param list<array<string, mixed>> $rows
      * @return list<array<string, mixed>>
@@ -266,6 +312,12 @@ class LiveLeaderboardService
         usort($rows, function (array $a, array $b): int {
             if ($a['points'] !== $b['points']) {
                 return $b['points'] <=> $a['points'];
+            }
+            if (($a['placement_points'] ?? 0) !== ($b['placement_points'] ?? 0)) {
+                return ($b['placement_points'] ?? 0) <=> ($a['placement_points'] ?? 0);
+            }
+            if (($a['kill_points'] ?? 0) !== ($b['kill_points'] ?? 0)) {
+                return ($b['kill_points'] ?? 0) <=> ($a['kill_points'] ?? 0);
             }
             if ($a['kills'] !== $b['kills']) {
                 return $b['kills'] <=> $a['kills'];
@@ -299,6 +351,7 @@ class LiveLeaderboardService
             'matches'          => 0,
             'wins'             => 0,
             'kills'            => 0,
+            'match_kills'      => null,
             'kill_points'      => 0,
             'placement_points' => 0,
             'bonus_points'     => 0,
@@ -325,7 +378,8 @@ class LiveLeaderboardService
         array $meta,
         array $rows,
         bool $isLive,
-        int $maxPlayers
+        int $maxPlayers,
+        ?bool $hasMatchKills = null
     ): array {
         $aliveSquads = count(array_filter($rows, static fn (array $r): bool => ! $r['is_eliminated']));
         $alivePlayers = array_sum(array_map(static fn (array $r): int => (int) $r['alive_players'], $rows));
@@ -340,6 +394,7 @@ class LiveLeaderboardService
             'target_id'       => $targetId,
             'scope_ids'       => $meta['scope_ids'],
             'is_live'         => $isLive,
+            'has_match_kills' => $hasMatchKills ?? ($scope === ObsLeaderboardScope::Match),
             'alive_squads'    => $aliveSquads,
             'total_squads'    => count($rows),
             'alive_players'   => $alivePlayers,

@@ -37,6 +37,8 @@ interface LiveMatchScoreRepositoryInterface
 
     public function seedMissingTeams(int $matchId, array $rows): void;
 
+    public function upsertRowsForMatch(array $rows): void;
+
     public function saveTeamScore(LiveMatchScore $score, array $attributes): LiveMatchScore;
 
     public function markMatchLive(GameMatch $match): void;

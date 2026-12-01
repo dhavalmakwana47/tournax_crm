@@ -47,24 +47,43 @@ class OrganizerLiveMatchController extends Controller
                 'max_players'     => min(4, max(1, (int) ($tournament->max_players_per_team ?: 4))),
                 'kill_multiplier' => 1.0,
                 'placement_rules' => [],
-                'live_scores'     => [],
-                'preview'         => ['standings' => []],
+                'live_scores'           => [],
+                'preview'               => ['standings' => []],
+                'has_submitted_results' => $matchModel->results->isNotEmpty(),
             ];
             $setupError = $e->getMessage();
         }
 
         return Inertia::render('Organizer/Matches/LiveScorer', [
-            'match'          => $panel['match'],
-            'tournament'     => $tournament,
-            'obsToken'       => $panel['obs_token'],
-            'maxPlayers'     => $panel['max_players'],
-            'killMultiplier' => $panel['kill_multiplier'],
-            'placementRules' => $panel['placement_rules'],
-            'liveScores'     => $panel['live_scores'],
-            'preview'        => $panel['preview'],
-            'setupError'     => $setupError,
-            'pusherConfig'   => $this->pusherPublicConfig(),
+            'match'               => $panel['match'],
+            'tournament'          => $tournament,
+            'obsToken'            => $panel['obs_token'],
+            'maxPlayers'          => $panel['max_players'],
+            'killMultiplier'      => $panel['kill_multiplier'],
+            'placementRules'      => $panel['placement_rules'],
+            'liveScores'          => $panel['live_scores'],
+            'preview'             => $panel['preview'],
+            'hasSubmittedResults' => $panel['has_submitted_results'],
+            'setupError'          => $setupError,
+            'pusherConfig'        => $this->pusherPublicConfig(),
         ]);
+    }
+
+    public function loadSubmitted(Request $request, int $match): JsonResponse
+    {
+        $matchModel = $this->authorizeMatchOwner($request, $match);
+
+        try {
+            $result = $this->liveService->loadSubmittedResults($matchModel->id, (int) $request->user()->id);
+
+            return response()->json([
+                'success'     => true,
+                'live_scores' => $result['live_scores'],
+                'preview'     => $result['preview'],
+            ]);
+        } catch (LiveScoreException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+        }
     }
 
     public function start(Request $request, int $match): JsonResponse

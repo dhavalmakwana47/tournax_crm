@@ -180,8 +180,7 @@ class OrganizerTournamentController extends Controller
 
         $updated = $this->repository->updateStatus($item, $status);
 
-        return redirect()
-            ->route('organizer.tournaments.show', $updated->id)
-            ->with('success', "Tournament status changed to " . ucfirst($status->value) . '.');
+        return back()
+            ->with('success', "Tournament '{$updated->name}' status changed to " . ucfirst($status->value) . '.');
     }
 }

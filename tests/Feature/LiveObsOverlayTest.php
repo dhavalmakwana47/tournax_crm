@@ -89,7 +89,7 @@ class LiveObsOverlayTest extends TestCase
         $leaderboardService = Mockery::mock(LiveLeaderboardService::class);
         $leaderboardService->shouldReceive('getScopeStandings')
             ->twice()
-            ->with($tournament, ObsLeaderboardScope::Group, 11)
+            ->with($tournament, ObsLeaderboardScope::Group, 11, null)
             ->andReturn($standingsPayload);
         $this->app->instance(LiveLeaderboardService::class, $leaderboardService);
 

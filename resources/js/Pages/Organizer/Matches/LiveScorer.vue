@@ -69,9 +69,21 @@
             </button>
 
             <button
+              v-if="hasSubmittedResults"
+              type="button"
+              @click="loadSubmitted"
+              :disabled="Boolean(busyAction) || finalizeForm.processing"
+              class="px-3.5 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-100 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+            >
+              <span v-if="busyAction === 'load_submitted'" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <i v-else class="bi bi-cloud-download"></i>
+              <span>{{ busyAction === 'load_submitted' ? 'Loading Submitted...' : 'Load Submitted Results' }}</span>
+            </button>
+
+            <button
               type="button"
               @click="resetLive"
-              :disabled="Boolean(busyAction) || finalizeForm.processing || liveRows.length === 0"
+              :disabled="Boolean(busyAction) || finalizeForm.processing || !hasOperatorTeams"
               class="px-3.5 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               <span v-if="busyAction === 'reset'" class="w-3 h-3 border-2 border-zinc-400/30 border-t-zinc-100 rounded-full animate-spin"></span>
@@ -102,11 +114,13 @@
             {{
               finalizeForm.processing
                 ? 'Saving official match results, recalculating 5-level leaderboards, and syncing OBS...'
-                : busyAction === 'start'
-                  ? 'Initializing live match board and broadcasting to OBS...'
-                  : busyAction === 'reset'
-                    ? 'Resetting live match scoreboard and syncing OBS...'
-                    : 'Updating live score & syncing OBS via Pusher...'
+                : busyAction === 'load_submitted'
+                  ? 'Loading submitted official match results into live scorer...'
+                  : busyAction === 'start'
+                    ? 'Initializing live match board and broadcasting to OBS...'
+                    : busyAction === 'reset'
+                      ? 'Resetting live match scoreboard and syncing OBS...'
+                      : 'Updating live score & syncing OBS via Pusher...'
             }}
           </span>
         </div>
@@ -182,12 +196,14 @@
             v-model="obsLayout"
             class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
           >
-            <option value="side">Side HUD (Stream)</option>
-            <option value="table">Full Table</option>
+            <option value="side">Side HUD · Classic</option>
+            <option value="side_pro">Side HUD · LAN Pro</option>
+            <option value="table_pro">Pro Board (2-Col)</option>
+            <option value="table">Full Table · Classic</option>
           </select>
 
           <select
-            v-if="obsLayout === 'side'"
+            v-if="obsLayout === 'side' || obsLayout === 'side_pro'"
             v-model="obsSide"
             class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
           >
@@ -195,7 +211,7 @@
             <option value="left">Dock Left</option>
           </select>
 
-          <div :class="[obsScope === 'tournament' && obsLayout === 'table' ? 'lg:col-span-8' : obsScope === 'tournament' || obsLayout === 'table' ? 'lg:col-span-6' : 'lg:col-span-3', 'flex items-center gap-2']">
+          <div :class="[obsScope === 'tournament' && (obsLayout === 'table' || obsLayout === 'table_pro') ? 'lg:col-span-8' : obsScope === 'tournament' || (obsLayout === 'table' || obsLayout === 'table_pro') ? 'lg:col-span-6' : 'lg:col-span-3', 'flex items-center gap-2']">
             <button
               type="button"
               @click="copyObsUrl"
@@ -222,7 +238,7 @@
       </div>
 
       <!-- Setup Error State -->
-      <div v-if="setupError && liveRows.length === 0" class="bg-surface border border-line rounded-2xl p-8 text-center space-y-3">
+      <div v-if="setupError && !hasOperatorTeams" class="bg-surface border border-line rounded-2xl p-8 text-center space-y-3">
         <i class="bi bi-people text-3xl text-zinc-500 block"></i>
         <p class="text-sm font-semibold text-white">{{ setupError }}</p>
         <Link
@@ -378,15 +394,37 @@
         <div class="xl:col-span-4 xl:sticky xl:top-20 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">
-              OBS Side HUD Live Mirror
+              OBS Live Mirror
             </h3>
             <span class="text-[11px] text-accent font-semibold flex items-center gap-1.5">
               <span v-if="mirrorLoading" class="w-2.5 h-2.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin"></span>
-              <span>{{ obsScopeLabel }}</span>
+              <span>{{ obsScopeLabel }} &middot; {{ obsLayoutLabel }}</span>
             </span>
           </div>
           <div class="flex justify-center xl:justify-end">
-            <BgmiSideStandings :data="mirrorData" :limit="20" />
+            <BgmiSideStandings v-if="obsLayout === 'side'" :data="mirrorData" :limit="20" />
+            <BgmiSideProStandings v-else-if="obsLayout === 'side_pro'" :data="mirrorData" :limit="20" />
+            <div v-else class="w-full space-y-2">
+              <BgmiProBoard v-if="obsLayout === 'table_pro'" :data="mirrorData" />
+              <div v-else class="rounded-xl border border-white/15 bg-[#0d1118]/95 overflow-hidden text-zinc-100">
+                <div class="bg-[#151b26] border-b border-white/10 px-4 py-2.5 flex items-center justify-between">
+                  <span class="text-xs font-black uppercase tracking-wider text-white">{{ mirrorData.scope_label }}</span>
+                  <span class="text-[10px] font-mono text-emerald-400">{{ mirrorData.alive_squads }}/{{ mirrorData.total_squads }} ALIVE</span>
+                </div>
+                <div class="divide-y divide-white/[0.06] text-[11px]">
+                  <div
+                    v-for="r in (mirrorData.standings || [])"
+                    :key="r.team_id"
+                    :class="['grid grid-cols-12 items-center px-3 py-1.5', r.is_eliminated ? 'opacity-40' : '']"
+                  >
+                    <span class="col-span-2 font-mono font-bold">#{{ r.rank }}</span>
+                    <span class="col-span-6 font-bold truncate">{{ r.team_name }}</span>
+                    <span class="col-span-2 text-right font-mono text-zinc-400">{{ r.kills }}K</span>
+                    <span class="col-span-2 text-right font-mono font-black text-white">{{ r.points }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -400,6 +438,8 @@ import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import OrganizerLayout from '@/Layouts/OrganizerLayout.vue';
 import BgmiSideStandings from '@/Components/Obs/BgmiSideStandings.vue';
+import BgmiSideProStandings from '@/Components/Obs/BgmiSideProStandings.vue';
+import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
 
 const props = defineProps({
   match: { type: Object, required: true },
@@ -410,6 +450,7 @@ const props = defineProps({
   placementRules: { type: Object, default: () => ({}) },
   liveScores: { type: Array, default: () => [] },
   preview: { type: Object, default: () => ({ standings: [] }) },
+  hasSubmittedResults: { type: Boolean, default: false },
   setupError: { type: String, default: null },
   pusherConfig: { type: Object, default: () => ({ enabled: false }) },
 });
@@ -427,6 +468,7 @@ const busyAction = ref('');
 const pendingTeams = ref({});
 const isTeamPending = (teamId) => Boolean(pendingTeams.value[teamId]);
 const isAnyTeamPending = computed(() => Object.values(pendingTeams.value).some(Boolean));
+const hasOperatorTeams = computed(() => (previewState.value?.standings || []).length > 0);
 const aliveTeamsCount = computed(() => (previewState.value?.standings || []).filter((r) => !r.is_eliminated).length);
 const isLastSurvivor = (row) => !row.is_eliminated && aliveTeamsCount.value <= 1;
 const statusNotice = ref('');
@@ -516,6 +558,13 @@ const obsScopeLabel = computed(() => {
   return 'Tournament Overall';
 });
 
+const obsLayoutLabel = computed(() => {
+  if (obsLayout.value === 'side_pro') return 'LAN Pro Side';
+  if (obsLayout.value === 'table_pro') return 'Pro Board';
+  if (obsLayout.value === 'table') return 'Classic Table';
+  return 'Classic Side';
+});
+
 const refreshObsMirror = async () => {
   if (obsScope.value === 'match' && resolvedTargetId.value === String(props.match.id)) {
     mirrorData.value = previewState.value;
@@ -528,6 +577,7 @@ const refreshObsMirror = async () => {
       params: {
         scope: obsScope.value,
         target_id: resolvedTargetId.value,
+        match_id: props.match.id,
       },
     });
     mirrorData.value = response.data;
@@ -567,7 +617,10 @@ const generatedObsUrl = computed(() => {
     target_id: resolvedTargetId.value,
     layout: obsLayout.value,
   });
-  if (obsLayout.value === 'side') {
+  if (obsScope.value !== 'match') {
+    params.set('match_id', String(props.match.id));
+  }
+  if (obsLayout.value === 'side' || obsLayout.value === 'side_pro') {
     params.set('side', obsSide.value);
   }
   return `${origin}/obs/${props.obsToken}?${params.toString()}`;
@@ -619,6 +672,22 @@ const startLive = async () => {
     await refreshObsMirror();
   } catch (err) {
     errorNotice.value = err.response?.data?.message || 'Unable to start live scoring.';
+  } finally {
+    busyAction.value = '';
+  }
+};
+
+const loadSubmitted = async () => {
+  busyAction.value = 'load_submitted';
+  errorNotice.value = '';
+  try {
+    const response = await axios.post(`/organizer/matches/${props.match.id}/live/load-submitted`);
+    liveRows.value = response.data.live_scores;
+    previewState.value = response.data.preview;
+    statusNotice.value = 'Loaded submitted official results into live scorer.';
+    await refreshObsMirror();
+  } catch (err) {
+    errorNotice.value = err.response?.data?.message || 'Unable to load submitted match results.';
   } finally {
     busyAction.value = '';
   }
