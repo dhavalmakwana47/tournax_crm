@@ -1,0 +1,651 @@
+<template>
+  <Head :title="`Live Scorer - ${match.name || `Match ${match.match_number}`}`" />
+
+  <OrganizerLayout>
+    <template #title>
+      <div class="flex items-center gap-2 min-w-0">
+        <Link
+          :href="`/organizer/tournaments/${tournament.id}?tab=matches`"
+          class="text-zinc-400 hover:text-white transition-colors"
+        >
+          <i class="bi bi-arrow-left"></i>
+        </Link>
+        <span class="truncate">Live Scorer &middot; {{ match.name || `Match ${match.match_number}` }}</span>
+      </div>
+    </template>
+
+    <div class="max-w-7xl mx-auto space-y-5 relative">
+      <!-- Blocking Submission Loader Overlay during Official Finalization -->
+      <div
+        v-if="finalizeForm.processing"
+        class="fixed inset-0 z-50 bg-canvas/75 flex items-center justify-center p-4"
+      >
+        <div class="bg-surface border border-line rounded-2xl px-6 py-5 max-w-sm w-full text-center space-y-3 shadow-2xl">
+          <div class="w-9 h-9 border-2 border-accent/30 border-t-accent rounded-full animate-spin mx-auto"></div>
+          <h4 class="text-sm font-bold text-white">Finalizing Match Results</h4>
+          <p class="text-xs text-zinc-400">
+            Saving official scoreboard, recalculating 5-level leaderboards, and syncing OBS... Please wait.
+          </p>
+        </div>
+      </div>
+      <!-- Top Control & Safety Banner -->
+      <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                :class="[
+                  'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider border',
+                  isMatchLive
+                    ? 'bg-rose-500/15 border-rose-500/40 text-rose-400'
+                    : match.status === 'completed'
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                      : 'bg-elevated border-line text-zinc-300'
+                ]"
+              >
+                <span v-if="isMatchLive" class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                {{ matchStatus }}
+              </span>
+              <span class="text-xs font-semibold text-zinc-300">
+                {{ tournament.name }} &middot; {{ match.group?.name }} &middot; {{ match.map || 'Erangel' }}
+              </span>
+            </div>
+            <p class="text-xs text-zinc-400">
+              Official leaderboards stay untouched during live play. Pusher pushes live updates to OBS; official results only lock in when you click <strong class="text-zinc-200">Finalize Official Result</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              v-if="matchStatus === 'scheduled' || liveRows.length === 0"
+              type="button"
+              @click="startLive"
+              :disabled="busyAction || finalizeForm.processing"
+              class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+            >
+              <span v-if="busyAction === 'start'" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <i v-else class="bi bi-broadcast"></i>
+              <span>{{ busyAction === 'start' ? 'Starting...' : (matchStatus === 'completed' ? 'Re-open Live Scoring' : 'Go Live Now') }}</span>
+            </button>
+
+            <button
+              type="button"
+              @click="resetLive"
+              :disabled="Boolean(busyAction) || finalizeForm.processing || liveRows.length === 0"
+              class="px-3.5 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+            >
+              <span v-if="busyAction === 'reset'" class="w-3 h-3 border-2 border-zinc-400/30 border-t-zinc-100 rounded-full animate-spin"></span>
+              <i v-else class="bi bi-arrow-counterclockwise"></i>
+              <span>{{ busyAction === 'reset' ? 'Resetting...' : 'Reset Live' }}</span>
+            </button>
+
+            <button
+              type="button"
+              @click="finalizeOfficial"
+              :disabled="Boolean(busyAction) || finalizeForm.processing || liveRows.length === 0"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+            >
+              <span v-if="finalizeForm.processing" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <i v-else class="bi bi-check2-circle"></i>
+              <span>{{ finalizeForm.processing ? 'Finalizing & Syncing...' : 'Finalize Official Result' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Operation Loader Strip -->
+        <div
+          v-if="busyAction || finalizeForm.processing || isAnyTeamPending"
+          class="rounded-xl border border-accent/40 bg-accent/10 px-3.5 py-2.5 text-xs text-zinc-100 flex items-center gap-2.5"
+        >
+          <span class="w-3.5 h-3.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin shrink-0"></span>
+          <span>
+            {{
+              finalizeForm.processing
+                ? 'Saving official match results, recalculating 5-level leaderboards, and syncing OBS...'
+                : busyAction === 'start'
+                  ? 'Initializing live match board and broadcasting to OBS...'
+                  : busyAction === 'reset'
+                    ? 'Resetting live match scoreboard and syncing OBS...'
+                    : 'Updating live score & syncing OBS via Pusher...'
+            }}
+          </span>
+        </div>
+
+        <!-- Alerts -->
+        <div v-if="statusNotice" class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
+          {{ statusNotice }}
+        </div>
+        <div v-if="errorNotice || pageFlashError" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+          {{ errorNotice || pageFlashError }}
+        </div>
+
+        <!-- Scoring Rule & Pusher Indicator -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line text-xs">
+          <div class="flex flex-wrap items-center gap-3 text-zinc-400">
+            <span>Kill Point: <strong class="text-zinc-200">{{ killMultiplier }} pt</strong></span>
+            <span class="text-zinc-600">&middot;</span>
+            <span>Top Placements: <strong class="text-zinc-200">{{ placementSummary }}</strong></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span
+              :class="[
+                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold',
+                pusherConfig.enabled
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                  : 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+              ]"
+            >
+              <span :class="['w-1.5 h-1.5 rounded-full', pusherConfig.enabled ? 'bg-emerald-400' : 'bg-amber-400']"></span>
+              {{ pusherConfig.enabled ? `Pusher Active (${pusherConfig.cluster})` : 'Pusher Not Configured (Polling Fallback Active)' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- OBS Browser Source Link Builder (5 Levels + Layout) -->
+      <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="bi bi-display text-accent"></i>
+              OBS Browser Source Overlay Link
+            </h3>
+            <p class="text-[11px] text-zinc-400">
+              Choose which ranking level to broadcast in OBS (`1920x1080` transparent browser source).
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+          <select
+            v-model="obsScope"
+            class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+          >
+            <option value="match">Match Live</option>
+            <option value="group">Group Standings</option>
+            <option value="round">Round Standings</option>
+            <option value="stage">Stage Standings</option>
+            <option value="tournament">Tournament Overall</option>
+          </select>
+
+          <select
+            v-if="obsScope !== 'tournament'"
+            v-model="obsTargetId"
+            class="lg:col-span-3 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+          >
+            <option v-for="opt in obsTargetOptions" :key="opt.id" :value="opt.id">
+              {{ opt.label }}
+            </option>
+          </select>
+
+          <select
+            v-model="obsLayout"
+            class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+          >
+            <option value="side">Side HUD (Stream)</option>
+            <option value="table">Full Table</option>
+          </select>
+
+          <select
+            v-if="obsLayout === 'side'"
+            v-model="obsSide"
+            class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+          >
+            <option value="right">Dock Right</option>
+            <option value="left">Dock Left</option>
+          </select>
+
+          <div :class="[obsScope === 'tournament' && obsLayout === 'table' ? 'lg:col-span-8' : obsScope === 'tournament' || obsLayout === 'table' ? 'lg:col-span-6' : 'lg:col-span-3', 'flex items-center gap-2']">
+            <button
+              type="button"
+              @click="copyObsUrl"
+              class="flex-1 px-3 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <i :class="['bi', copied ? 'bi-check2' : 'bi-clipboard']"></i>
+              <span>{{ copied ? 'Copied OBS URL' : 'Copy OBS URL' }}</span>
+            </button>
+            <a
+              :href="generatedObsUrl"
+              target="_blank"
+              rel="noopener"
+              class="px-3 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold transition-colors flex items-center gap-1"
+            >
+              <i class="bi bi-box-arrow-up-right"></i>
+              <span>Preview</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-canvas border border-line px-3 py-2 font-mono text-[11px] text-zinc-400 break-all">
+          {{ generatedObsUrl }}
+        </div>
+      </div>
+
+      <!-- Setup Error State -->
+      <div v-if="setupError && liveRows.length === 0" class="bg-surface border border-line rounded-2xl p-8 text-center space-y-3">
+        <i class="bi bi-people text-3xl text-zinc-500 block"></i>
+        <p class="text-sm font-semibold text-white">{{ setupError }}</p>
+        <Link
+          :href="`/organizer/tournaments/${tournament.id}?tab=matches`"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold"
+        >
+          Assign Squads in Lineup &amp; Slots
+        </Link>
+      </div>
+
+      <!-- Main Split Workspace: Operator Controls + Real-Time OBS Mirror -->
+      <div v-else class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Left: Rapid Score Operator Grid -->
+        <div class="xl:col-span-8 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs font-semibold text-zinc-300">
+              Active Squads: <span class="text-emerald-400">{{ previewState.alive_squads }}</span> / {{ previewState.total_squads }}
+              &middot; Alive Players: <span class="text-white">{{ previewState.alive_players }}</span>
+            </div>
+            <input
+              v-model="searchTeam"
+              type="search"
+              placeholder="Search team name..."
+              class="w-full sm:w-56 bg-surface border border-line rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-accent"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div
+              v-for="row in filteredOperatorTeams"
+              :key="row.team_id"
+              :class="[
+                'rounded-2xl border p-4 space-y-3 transition-colors',
+                row.is_eliminated
+                  ? 'border-line bg-canvas/70 opacity-70'
+                  : 'border-line bg-surface'
+              ]"
+            >
+              <!-- Team Header -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span
+                      :class="[
+                        'px-2 py-0.5 rounded text-[10px] font-mono font-bold',
+                        row.is_eliminated
+                          ? 'bg-zinc-800 text-zinc-400'
+                          : row.rank === 1
+                            ? 'bg-amber-500/20 text-amber-300'
+                            : 'bg-accent/20 text-zinc-100'
+                      ]"
+                    >
+                      {{ row.is_eliminated ? `OUT #${row.eliminated_rank}` : `RANK #${row.rank}` }}
+                    </span>
+                    <span class="text-xs font-mono text-zinc-400">{{ row.team_short_name }}</span>
+                    <span v-if="isTeamPending(row.team_id)" class="inline-flex items-center gap-1 text-[10px] text-accent font-semibold">
+                      <span class="w-2.5 h-2.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin"></span>
+                      Saving...
+                    </span>
+                  </div>
+                  <h4 class="mt-1 text-sm font-bold text-white truncate">
+                    {{ row.team_name }}
+                  </h4>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <div class="text-base font-mono font-black text-white">{{ row.points }} pts</div>
+                  <div class="text-[10px] font-mono text-zinc-400">
+                    Place {{ row.placement_points }} + Kill {{ row.kill_points }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Controls: Kills + Alive Pips + Wipe/Revive -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
+                <!-- Kills +/- -->
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold uppercase text-zinc-500 mr-1">Kills</span>
+                  <button
+                    type="button"
+                    @click="sendAction(row.team_id, 'kill_minus')"
+                    :disabled="row.kills <= 0 || isTeamPending(row.team_id) || finalizeForm.processing"
+                    class="w-7 h-7 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-bold disabled:opacity-40 cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <span class="w-7 text-center font-mono text-sm font-bold text-white">{{ row.kills }}</span>
+                  <button
+                    type="button"
+                    @click="sendAction(row.team_id, 'kill_plus')"
+                    :disabled="isTeamPending(row.team_id) || finalizeForm.processing"
+                    class="w-7 h-7 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold disabled:opacity-40 cursor-pointer"
+                  >
+                    +1
+                  </button>
+                </div>
+
+                <!-- Alive Squad Pips -->
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold uppercase text-zinc-500">Alive</span>
+                  <div class="flex items-center gap-1">
+                    <button
+                      v-for="count in maxPlayers"
+                      :key="count"
+                      type="button"
+                      @click="sendAction(row.team_id, 'set_values', { alive_players: count, is_eliminated: false })"
+                      :disabled="isTeamPending(row.team_id) || finalizeForm.processing"
+                      :class="[
+                        'w-5 h-6 rounded border text-[10px] font-mono font-bold transition-colors disabled:opacity-40 cursor-pointer',
+                        !row.is_eliminated && count <= row.alive_players
+                          ? 'bg-emerald-500 border-emerald-400 text-slate-950'
+                          : 'bg-elevated border-line text-zinc-500 hover:text-zinc-200'
+                      ]"
+                    >
+                      {{ count }}
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Wipe / WWCD Winner / Revive -->
+                <span
+                  v-if="isLastSurvivor(row)"
+                  class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold flex items-center gap-1"
+                  title="Last surviving squad cannot be wiped"
+                >
+                  <i class="bi bi-trophy-fill text-[10px]"></i>
+                  <span>#1 WWCD Winner</span>
+                </span>
+                <button
+                  v-else-if="!row.is_eliminated"
+                  type="button"
+                  @click="sendAction(row.team_id, 'wipe')"
+                  :disabled="isTeamPending(row.team_id) || finalizeForm.processing"
+                  class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-300 text-[11px] font-bold disabled:opacity-40 cursor-pointer"
+                >
+                  Wipe Team
+                </button>
+                <button
+                  v-else
+                  type="button"
+                  @click="sendAction(row.team_id, 'revive')"
+                  :disabled="isTeamPending(row.team_id) || finalizeForm.processing"
+                  class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold disabled:opacity-40 cursor-pointer"
+                >
+                  Revive
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Real-Time OBS Broadcast Mirror -->
+        <div class="xl:col-span-4 xl:sticky xl:top-20 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">
+              OBS Side HUD Live Mirror
+            </h3>
+            <span class="text-[11px] text-accent font-semibold flex items-center gap-1.5">
+              <span v-if="mirrorLoading" class="w-2.5 h-2.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin"></span>
+              <span>{{ obsScopeLabel }}</span>
+            </span>
+          </div>
+          <div class="flex justify-center xl:justify-end">
+            <BgmiSideStandings :data="mirrorData" :limit="20" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </OrganizerLayout>
+</template>
+
+<script setup>
+import { computed, ref, watch } from 'vue';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import axios from 'axios';
+import OrganizerLayout from '@/Layouts/OrganizerLayout.vue';
+import BgmiSideStandings from '@/Components/Obs/BgmiSideStandings.vue';
+
+const props = defineProps({
+  match: { type: Object, required: true },
+  tournament: { type: Object, required: true },
+  obsToken: { type: String, required: true },
+  maxPlayers: { type: Number, default: 4 },
+  killMultiplier: { type: Number, default: 1 },
+  placementRules: { type: Object, default: () => ({}) },
+  liveScores: { type: Array, default: () => [] },
+  preview: { type: Object, default: () => ({ standings: [] }) },
+  setupError: { type: String, default: null },
+  pusherConfig: { type: Object, default: () => ({ enabled: false }) },
+});
+
+const page = usePage();
+const pageFlashError = computed(() => page.props.flash?.error);
+
+const liveRows = ref(props.liveScores);
+const previewState = ref(props.preview);
+const mirrorData = ref(props.preview);
+const mirrorLoading = ref(false);
+const matchStatus = ref(props.match.status);
+const isMatchLive = computed(() => matchStatus.value === 'live');
+const busyAction = ref('');
+const pendingTeams = ref({});
+const isTeamPending = (teamId) => Boolean(pendingTeams.value[teamId]);
+const isAnyTeamPending = computed(() => Object.values(pendingTeams.value).some(Boolean));
+const aliveTeamsCount = computed(() => (previewState.value?.standings || []).filter((r) => !r.is_eliminated).length);
+const isLastSurvivor = (row) => !row.is_eliminated && aliveTeamsCount.value <= 1;
+const statusNotice = ref('');
+const errorNotice = ref('');
+const searchTeam = ref('');
+const copied = ref(false);
+
+const obsScope = ref('match');
+const obsTargetId = ref(String(props.match.id));
+const obsLayout = ref('side');
+const obsSide = ref('right');
+
+const finalizeForm = useForm({});
+
+const placementSummary = computed(() => {
+  const entries = Object.entries(props.placementRules || {}).slice(0, 4);
+  if (entries.length === 0) return 'Default Rules';
+  return entries.map(([pos, pts]) => `#${pos}=${pts}`).join(', ');
+});
+
+const filteredOperatorTeams = computed(() => {
+  const rows = previewState.value?.standings || [];
+  const q = searchTeam.value.trim().toLowerCase();
+  const base = !q
+    ? rows
+    : rows.filter(
+        (r) =>
+          (r.team_name || '').toLowerCase().includes(q) ||
+          (r.team_short_name || '').toLowerCase().includes(q)
+      );
+
+  // Keep alive squads accessible at top while still sorted cleanly
+  return [...base].sort((a, b) => {
+    if (a.is_eliminated !== b.is_eliminated) {
+      return a.is_eliminated ? 1 : -1;
+    }
+    return a.rank - b.rank;
+  });
+});
+
+const obsTargetOptions = computed(() => {
+  const stages = props.tournament?.stages || [];
+  if (obsScope.value === 'stage') {
+    return stages.map((s) => ({ id: String(s.id), label: s.name }));
+  }
+  if (obsScope.value === 'round') {
+    const out = [];
+    stages.forEach((s) => (s.rounds || []).forEach((r) => out.push({ id: String(r.id), label: `${s.name} → ${r.name}` })));
+    return out;
+  }
+  if (obsScope.value === 'group') {
+    const out = [];
+    stages.forEach((s) =>
+      (s.rounds || []).forEach((r) =>
+        (r.groups || []).forEach((g) => out.push({ id: String(g.id), label: `${s.name} → ${r.name} → ${g.name}` }))
+      )
+    );
+    return out;
+  }
+  if (obsScope.value === 'match') {
+    const out = [];
+    stages.forEach((s) =>
+      (s.rounds || []).forEach((r) =>
+        (r.groups || []).forEach((g) =>
+          (g.matches || []).forEach((m) =>
+            out.push({ id: String(m.id), label: `${g.name} → M${m.match_number} (${m.map || 'Erangel'})` })
+          )
+        )
+      )
+    );
+    return out;
+  }
+  return [{ id: String(props.tournament.id), label: props.tournament.name }];
+});
+
+const resolvedTargetId = computed(() => {
+  if (obsScope.value === 'tournament') return String(props.tournament.id);
+  const exists = obsTargetOptions.value.some((o) => o.id === obsTargetId.value);
+  return exists ? obsTargetId.value : (obsTargetOptions.value[0]?.id || String(props.tournament.id));
+});
+
+const obsScopeLabel = computed(() => {
+  if (obsScope.value === 'match') return 'Match Live';
+  if (obsScope.value === 'group') return 'Group Standings';
+  if (obsScope.value === 'round') return 'Round Standings';
+  if (obsScope.value === 'stage') return 'Stage Standings';
+  return 'Tournament Overall';
+});
+
+const refreshObsMirror = async () => {
+  if (obsScope.value === 'match' && resolvedTargetId.value === String(props.match.id)) {
+    mirrorData.value = previewState.value;
+    return;
+  }
+
+  mirrorLoading.value = true;
+  try {
+    const response = await axios.get(`/obs/${props.obsToken}/data`, {
+      params: {
+        scope: obsScope.value,
+        target_id: resolvedTargetId.value,
+      },
+    });
+    mirrorData.value = response.data;
+  } catch (err) {
+    console.error('Failed to load OBS mirror standings', err);
+  } finally {
+    mirrorLoading.value = false;
+  }
+};
+
+watch(obsScope, (newScope) => {
+  if (newScope === 'match') {
+    obsTargetId.value = String(props.match.id);
+  } else if (newScope === 'group' && props.match.group_id) {
+    obsTargetId.value = String(props.match.group_id);
+  } else if (newScope === 'round' && props.match.group?.round_id) {
+    obsTargetId.value = String(props.match.group.round_id);
+  } else if (newScope === 'stage' && props.match.group?.round?.stage_id) {
+    obsTargetId.value = String(props.match.group.round.stage_id);
+  } else if (newScope === 'tournament') {
+    obsTargetId.value = String(props.tournament.id);
+  }
+
+  if (!obsTargetOptions.value.some((o) => o.id === obsTargetId.value)) {
+    obsTargetId.value = obsTargetOptions.value[0]?.id || String(props.tournament.id);
+  }
+});
+
+watch([obsScope, resolvedTargetId], () => {
+  refreshObsMirror();
+});
+
+const generatedObsUrl = computed(() => {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const params = new URLSearchParams({
+    scope: obsScope.value,
+    target_id: resolvedTargetId.value,
+    layout: obsLayout.value,
+  });
+  if (obsLayout.value === 'side') {
+    params.set('side', obsSide.value);
+  }
+  return `${origin}/obs/${props.obsToken}?${params.toString()}`;
+});
+
+const copyObsUrl = async () => {
+  try {
+    await navigator.clipboard.writeText(generatedObsUrl.value);
+    copied.value = true;
+    setTimeout(() => {
+      copied.value = false;
+    }, 2000);
+  } catch {
+    errorNotice.value = 'Clipboard copy failed; copy the URL shown below directly.';
+  }
+};
+
+const sendAction = async (teamId, action, extra = {}) => {
+  errorNotice.value = '';
+  pendingTeams.value = { ...pendingTeams.value, [teamId]: true };
+  try {
+    const response = await axios.post(`/organizer/matches/${props.match.id}/live/update`, {
+      team_id: teamId,
+      action,
+      ...extra,
+    });
+    liveRows.value = response.data.live_scores;
+    previewState.value = response.data.preview;
+    matchStatus.value = 'live';
+    await refreshObsMirror();
+  } catch (err) {
+    errorNotice.value = err.response?.data?.message || 'Could not update live score.';
+  } finally {
+    const next = { ...pendingTeams.value };
+    delete next[teamId];
+    pendingTeams.value = next;
+  }
+};
+
+const startLive = async () => {
+  busyAction.value = 'start';
+  errorNotice.value = '';
+  try {
+    const response = await axios.post(`/organizer/matches/${props.match.id}/live/start`);
+    liveRows.value = response.data.live_scores;
+    previewState.value = response.data.preview;
+    matchStatus.value = 'live';
+    statusNotice.value = 'Match is now LIVE and broadcasting to OBS.';
+    await refreshObsMirror();
+  } catch (err) {
+    errorNotice.value = err.response?.data?.message || 'Unable to start live scoring.';
+  } finally {
+    busyAction.value = '';
+  }
+};
+
+const resetLive = async () => {
+  if (!window.confirm('Reset all live kills and eliminations for this match? Official results remain untouched.')) return;
+  busyAction.value = 'reset';
+  errorNotice.value = '';
+  try {
+    const response = await axios.post(`/organizer/matches/${props.match.id}/live/reset`);
+    liveRows.value = response.data.live_scores;
+    previewState.value = response.data.preview;
+    statusNotice.value = 'Live match scores reset cleanly.';
+    await refreshObsMirror();
+  } catch (err) {
+    errorNotice.value = err.response?.data?.message || 'Unable to reset live scores.';
+  } finally {
+    busyAction.value = '';
+  }
+};
+
+const finalizeOfficial = () => {
+  if (!window.confirm('Commit these live scores as the FINAL official match results and recalculate all 5-level leaderboards?')) {
+    return;
+  }
+  errorNotice.value = '';
+  finalizeForm.post(`/organizer/matches/${props.match.id}/live/finalize`);
+};
+</script>

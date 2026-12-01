@@ -20,6 +20,7 @@ use App\Http\Resources\Tournament\PointSystemResource;
 use App\Http\Resources\Tournament\StageResource;
 use App\Http\Resources\Tournament\TeamResource;
 use App\Http\Resources\Tournament\TournamentResource;
+use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
 use App\Repositories\Contracts\PointSystemRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
@@ -40,6 +41,7 @@ class OrganizerTournamentController extends Controller
         private readonly TournamentRepositoryInterface $repository,
         private readonly TeamRepositoryInterface       $teamRepository,
         private readonly PointSystemRepositoryInterface $pointSystemRepository,
+        private readonly LiveMatchScoreRepositoryInterface $liveMatchScoreRepository,
     ) {}
 
     /**
@@ -93,6 +95,8 @@ class OrganizerTournamentController extends Controller
         $item = $this->repository->findById($tournament);
 
         abort_if((int) $item->created_by !== (int) $request->user()->id, 403, 'Unauthorized access to this tournament.');
+
+        $this->liveMatchScoreRepository->ensureTournamentObsToken($item);
 
         $item->load([
             'settings',

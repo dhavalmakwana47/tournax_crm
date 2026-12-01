@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\SubmitMatchResultsDTO;
+use App\Events\LiveScoreUpdated;
 use App\Exceptions\MatchException;
 use App\Models\GameMatch;
 use App\Models\Player;
 use App\Models\PointSystem;
 use App\Repositories\Contracts\MatchResultRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class MatchResultService
 {
@@ -120,6 +123,8 @@ class MatchResultService
             (int) $match->group->round->stage_id,
             (int) $match->group->round->stage->tournament_id
         );
+
+        $this->broadcastOfficialLeaderboardChange($match);
     }
 
     /**
@@ -138,6 +143,8 @@ class MatchResultService
             (int) $match->group->round->stage_id,
             (int) $match->group->round->stage->tournament_id
         );
+
+        $this->broadcastOfficialLeaderboardChange($match);
     }
 
     /**
@@ -146,5 +153,35 @@ class MatchResultService
     public function getResults(int $matchId): Collection
     {
         return $this->repository->getResultsByMatch($matchId);
+    }
+
+    private function broadcastOfficialLeaderboardChange(GameMatch $match): void
+    {
+        $event = new LiveScoreUpdated(
+            tournamentId: (int) $match->group->round->stage->tournament_id,
+            stageId:      (int) $match->group->round->stage_id,
+            roundId:      (int) $match->group->round_id,
+            groupId:      (int) $match->group_id,
+            matchId:      (int) $match->id,
+            action:       'official_updated',
+        );
+
+        $dispatch = static function () use ($event, $match): void {
+            try {
+                broadcast($event);
+            } catch (Throwable $e) {
+                Log::warning('Failed to broadcast official leaderboard update', [
+                    'match_id' => $match->id,
+                    'error'    => $e->getMessage(),
+                ]);
+            }
+        };
+
+        if (app()->runningUnitTests()) {
+            $dispatch();
+            return;
+        }
+
+        app()->terminating($dispatch);
     }
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if(request()->routeIs('obs.*')) style="background: transparent !important;" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,7 +17,13 @@
     @vite(['resources/js/app.js', 'resources/css/app.css'])
     @inertiaHead
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-orange-500 selection:text-white">
+<body
+    @if(request()->routeIs('obs.*'))
+        class="bg-transparent text-slate-100 font-sans antialiased" style="background: transparent !important;"
+    @else
+        class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-orange-500 selection:text-white"
+    @endif
+>
     @inertia
 </body>
 </html>

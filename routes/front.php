@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ObsOverlayController;
 use App\Http\Controllers\OrganizerDashboardController;
 use App\Http\Controllers\OrganizerGroupController;
+use App\Http\Controllers\OrganizerLiveMatchController;
 use App\Http\Controllers\OrganizerMatchController;
 use App\Http\Controllers\OrganizerMatchResultController;
 use App\Http\Controllers\OrganizerMatchTeamController;
@@ -39,6 +41,10 @@ Route::get('/pricing', PricingController::class)->name('pricing');
 Route::get('/download-beta', fn () => Inertia::render('DownloadBeta'))->name('download-beta');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+
+// Public OBS Live Broadcast Overlay routes (token-gated, no auth required for OBS Browser Source)
+Route::get('/obs/{token}', [ObsOverlayController::class, 'show'])->name('obs.overlay');
+Route::get('/obs/{token}/data', [ObsOverlayController::class, 'data'])->name('obs.overlay.data');
 
 // Authenticated portal dashboards
 Route::middleware('auth')->group(function () {
@@ -79,6 +85,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/organizer/matches/import-group-teams', [OrganizerMatchTeamController::class, 'importGroupTeams'])->name('organizer.matches.import-group-teams');
         Route::post('/organizer/matches/results', [OrganizerMatchResultController::class, 'store'])->name('organizer.matches.results.store');
         Route::delete('/organizer/matches/results', [OrganizerMatchResultController::class, 'destroy'])->name('organizer.matches.results.destroy');
+
+        // Live match scoring & OBS broadcast control
+        Route::get('/organizer/matches/{match}/live', [OrganizerLiveMatchController::class, 'show'])->name('organizer.matches.live');
+        Route::post('/organizer/matches/{match}/live/start', [OrganizerLiveMatchController::class, 'start'])->name('organizer.matches.live.start');
+        Route::post('/organizer/matches/{match}/live/update', [OrganizerLiveMatchController::class, 'update'])->name('organizer.matches.live.update');
+        Route::post('/organizer/matches/{match}/live/reset', [OrganizerLiveMatchController::class, 'reset'])->name('organizer.matches.live.reset');
+        Route::post('/organizer/matches/{match}/live/finalize', [OrganizerLiveMatchController::class, 'finalize'])->name('organizer.matches.live.finalize');
 
         // Team & Player Roster management
         Route::post('/organizer/teams', [OrganizerTeamController::class, 'storeTeam'])->name('organizer.teams.store');

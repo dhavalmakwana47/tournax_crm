@@ -1,0 +1,455 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\DTOs\LiveMatch\LiveScoreActionDTO;
+use App\DTOs\SubmitMatchResultsDTO;
+use App\Enums\MatchStatus;
+use App\Enums\ObsLeaderboardScope;
+use App\Events\LiveScoreUpdated;
+use App\Exceptions\LiveScoreException;
+use App\Models\GameMatch;
+use App\Models\LiveMatchScore;
+use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+class LiveMatchScoreService
+{
+    public function __construct(
+        private readonly LiveMatchScoreRepositoryInterface $repository,
+        private readonly LiveLeaderboardService $liveLeaderboardService,
+        private readonly MatchResultService $matchResultService,
+    ) {}
+
+    /**
+     * Return panel data for the Organizer Live Scorer without altering official match results.
+     *
+     * @return array<string, mixed>
+     */
+    public function getPanelState(int $matchId, int $userId): array
+    {
+        $match      = $this->repository->findMatchWithContext($matchId);
+        $tournament = $match->group->round->stage->tournament;
+        $obsToken   = $this->repository->ensureTournamentObsToken($tournament);
+        $maxPlayers = $this->resolveMaxPlayers($match);
+
+        $liveScores = $this->repository->getByMatch($matchId);
+
+        // If match already has completed results and no active staging rows, mirror into preview without overwriting official results
+        if ($liveScores->isEmpty() && $match->status !== MatchStatus::Completed) {
+            $liveScores = $this->seedMissingTeams($match, $userId, $maxPlayers);
+        }
+
+        [$killMultiplier, $placementRules] = $this->liveLeaderboardService->resolveScoringRules($match);
+
+        $standingsPayload = $this->liveLeaderboardService->getScopeStandings(
+            $tournament,
+            ObsLeaderboardScope::Match,
+            $match->id
+        );
+
+        return [
+            'match'            => $match,
+            'tournament'       => $tournament,
+            'obs_token'        => $obsToken,
+            'max_players'      => $maxPlayers,
+            'kill_multiplier'  => $killMultiplier,
+            'placement_rules'  => $placementRules,
+            'live_scores'      => $liveScores->values(),
+            'preview'          => $standingsPayload,
+        ];
+    }
+
+    /**
+     * Start or re-open live scoring for a match.
+     *
+     * @throws LiveScoreException
+     */
+    public function startLiveScoring(int $matchId, int $userId): Collection
+    {
+        $match      = $this->repository->findMatchWithContext($matchId);
+        $maxPlayers = $this->resolveMaxPlayers($match);
+        $scores     = $this->seedMissingTeams($match, $userId, $maxPlayers);
+
+        $this->repository->markMatchLive($match);
+        $match->status = MatchStatus::Live;
+
+        $tournament = $match->group->round->stage->tournament;
+        $preview    = $this->liveLeaderboardService->getScopeStandings($tournament, ObsLeaderboardScope::Match, $match->id);
+        $this->broadcast($match, 'initialized', $preview);
+
+        return $scores;
+    }
+
+    /**
+     * Execute a live scoring update (kill +/-, alive +/-, wipe, revive, or direct edit).
+     *
+     * @throws LiveScoreException
+     */
+    public function applyAction(LiveScoreActionDTO $dto): array
+    {
+        $match      = $this->repository->findMatchWithContext($dto->matchId);
+        $maxPlayers = $this->resolveMaxPlayers($match);
+        $allScores  = $this->repository->getByMatch($dto->matchId);
+
+        if ($allScores->isEmpty()) {
+            $allScores = $this->seedMissingTeams($match, $dto->updatedBy, $maxPlayers);
+        }
+
+        /** @var LiveMatchScore|null $targetScore */
+        $targetScore = $allScores->firstWhere('team_id', $dto->teamId);
+        if (! $targetScore) {
+            throw LiveScoreException::teamNotAssigned();
+        }
+
+        if ($match->status === MatchStatus::Scheduled) {
+            $this->repository->markMatchLive($match);
+            $match->status = MatchStatus::Live;
+        }
+
+        $attributes = $this->computeActionAttributes($targetScore, $allScores, $dto, $maxPlayers);
+        $attributes['updated_by'] = $dto->updatedBy;
+
+        $this->repository->saveTeamScore($targetScore, $attributes);
+
+        $freshScores = $this->repository->getByMatch($match->id);
+        $tournament  = $match->group->round->stage->tournament;
+        $preview     = $this->liveLeaderboardService->getScopeStandings(
+            $tournament,
+            ObsLeaderboardScope::Match,
+            $match->id
+        );
+
+        $this->broadcast($match, $dto->action, $preview);
+
+        return [
+            'live_scores' => $freshScores->values(),
+            'preview'     => $preview,
+        ];
+    }
+
+    /**
+     * Reset all live match scores back to starting state without touching official results.
+     */
+    public function resetLiveScores(int $matchId, int $userId): array
+    {
+        $match      = $this->repository->findMatchWithContext($matchId);
+        $maxPlayers = $this->resolveMaxPlayers($match);
+
+        $scores = $this->repository->getByMatch($matchId);
+        if ($scores->isEmpty()) {
+            $this->seedMissingTeams($match, $userId, $maxPlayers);
+        } else {
+            $this->repository->resetMatchScores($matchId, $maxPlayers);
+        }
+
+        $tournament = $match->group->round->stage->tournament;
+        $preview    = $this->liveLeaderboardService->getScopeStandings(
+            $tournament,
+            ObsLeaderboardScope::Match,
+            $match->id
+        );
+
+        $this->broadcast($match, 'reset', $preview);
+
+        return [
+            'live_scores' => $this->repository->getByMatch($matchId)->values(),
+            'preview'     => $preview,
+        ];
+    }
+
+    /**
+     * Commit live staging scores into official match_results and recalculate official 5-level leaderboards.
+     *
+     * @throws LiveScoreException
+     */
+    public function finalizeOfficialResult(int $matchId, int $userId): void
+    {
+        $match      = $this->repository->findMatchWithContext($matchId);
+        $liveScores = $this->repository->getByMatch($matchId);
+
+        if ($liveScores->isEmpty()) {
+            throw LiveScoreException::noTeamsAssigned();
+        }
+
+        $aliveTeams = $liveScores->where('is_eliminated', false);
+        if ($aliveTeams->count() > 1) {
+            throw LiveScoreException::unresolvedPlacements($aliveTeams->count());
+        }
+
+        $assignedRanks = $this->resolveFinalRanks($liveScores);
+
+        $resultsPayload = [];
+        foreach ($liveScores as $score) {
+            $resultsPayload[] = [
+                'team_id'        => (int) $score->team_id,
+                'rank'           => $assignedRanks[(int) $score->team_id],
+                'kills'          => (int) $score->kills,
+                'bonus_points'   => (int) $score->bonus_points,
+                'penalty_points' => (int) $score->penalty_points,
+                'survival_time'  => 0,
+                'players'        => [],
+            ];
+        }
+
+        $dto = SubmitMatchResultsDTO::fromArray(['results' => $resultsPayload], $matchId);
+
+        DB::transaction(function () use ($dto, $matchId): void {
+            $this->matchResultService->submitResults($dto);
+            $this->repository->clearByMatch($matchId);
+        });
+
+        $tournament = $match->group->round->stage->tournament;
+        $preview    = $this->liveLeaderboardService->getScopeStandings(
+            $tournament,
+            ObsLeaderboardScope::Match,
+            $match->id
+        );
+
+        $this->broadcast($match, 'finalized', $preview);
+    }
+
+    /**
+     * @throws LiveScoreException
+     */
+    private function seedMissingTeams(GameMatch $match, int $userId, int $maxPlayers): Collection
+    {
+        $groupTeamIds = $match->group->teams->pluck('id')->all();
+        $roster       = $match->teams->isNotEmpty()
+            ? $match->teams->whereIn('id', $groupTeamIds)
+            : $match->group->teams;
+
+        if ($roster->isEmpty()) {
+            throw LiveScoreException::noTeamsAssigned();
+        }
+
+        $rows = [];
+        foreach ($roster as $team) {
+            $rows[] = [
+                'match_id'        => $match->id,
+                'team_id'         => $team->id,
+                'alive_players'   => $maxPlayers,
+                'is_eliminated'   => false,
+                'eliminated_rank' => null,
+                'kills'           => 0,
+                'bonus_points'    => 0,
+                'penalty_points'  => 0,
+                'updated_by'      => $userId,
+            ];
+        }
+
+        $this->repository->seedMissingTeams($match->id, $rows);
+
+        return $this->repository->getByMatch($match->id);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function computeActionAttributes(
+        LiveMatchScore $score,
+        Collection $allScores,
+        LiveScoreActionDTO $dto,
+        int $maxPlayers
+    ): array {
+        return match ($dto->action) {
+            'kill_plus' => [
+                'kills' => $score->kills + 1,
+            ],
+            'kill_minus' => [
+                'kills' => max(0, $score->kills - 1),
+            ],
+            'alive_minus' => $this->handleAliveDecrease($score, $allScores),
+            'alive_plus' => [
+                'alive_players'   => min($maxPlayers, $score->alive_players + 1),
+                'is_eliminated'   => false,
+                'eliminated_rank' => null,
+            ],
+            'wipe' => $this->handleWipe($score, $allScores),
+            'revive' => [
+                'alive_players'   => max(1, $score->alive_players),
+                'is_eliminated'   => false,
+                'eliminated_rank' => null,
+            ],
+            'set_values' => $this->handleExplicitValues($score, $allScores, $dto, $maxPlayers),
+            default => [],
+        };
+    }
+
+    /** @return array<string, mixed> */
+    private function handleWipe(LiveMatchScore $score, Collection $allScores): array
+    {
+        $this->assertNotLastSurvivor($score, $allScores);
+
+        return [
+            'alive_players'   => 0,
+            'is_eliminated'   => true,
+            'eliminated_rank' => $score->eliminated_rank ?? $this->nextEliminatedRank($allScores),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function handleAliveDecrease(LiveMatchScore $score, Collection $allScores): array
+    {
+        $newAlive = max(0, $score->alive_players - 1);
+        if ($newAlive === 0) {
+            $this->assertNotLastSurvivor($score, $allScores);
+
+            return [
+                'alive_players'   => 0,
+                'is_eliminated'   => true,
+                'eliminated_rank' => $score->eliminated_rank ?? $this->nextEliminatedRank($allScores),
+            ];
+        }
+
+        return [
+            'alive_players' => $newAlive,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function handleExplicitValues(
+        LiveMatchScore $score,
+        Collection $allScores,
+        LiveScoreActionDTO $dto,
+        int $maxPlayers
+    ): array {
+        $alive        = $dto->alivePlayers !== null ? max(0, min($maxPlayers, $dto->alivePlayers)) : $score->alive_players;
+        $isEliminated = $dto->isEliminated ?? ($alive === 0);
+        $elimRank     = $score->eliminated_rank;
+
+        if (! $isEliminated) {
+            $elimRank = null;
+            $alive    = max(1, $alive);
+        } else {
+            $this->assertNotLastSurvivor($score, $allScores);
+
+            if ($dto->eliminatedRank !== null) {
+                $elimRank = max(1, $dto->eliminatedRank);
+            } elseif ($elimRank === null) {
+                $elimRank = $this->nextEliminatedRank($allScores);
+            }
+        }
+
+        return [
+            'kills'           => $dto->kills !== null ? max(0, $dto->kills) : $score->kills,
+            'alive_players'   => $isEliminated ? 0 : $alive,
+            'is_eliminated'   => $isEliminated,
+            'eliminated_rank' => $elimRank,
+            'bonus_points'    => $dto->bonusPoints ?? $score->bonus_points,
+            'penalty_points'  => $dto->penaltyPoints ?? $score->penalty_points,
+        ];
+    }
+
+    /**
+     * Prevent eliminating the last remaining alive squad (#1 WWCD winner).
+     *
+     * @throws LiveScoreException
+     */
+    private function assertNotLastSurvivor(LiveMatchScore $score, Collection $allScores): void
+    {
+        if ($score->is_eliminated) {
+            return;
+        }
+
+        $aliveCount = $allScores->where('is_eliminated', false)->count();
+        if ($aliveCount <= 1) {
+            throw LiveScoreException::cannotWipeLastSurvivor();
+        }
+    }
+
+    private function nextEliminatedRank(Collection $allScores): int
+    {
+        $totalTeams = $allScores->count();
+        $usedRanks  = $allScores
+            ->where('is_eliminated', true)
+            ->pluck('eliminated_rank')
+            ->filter()
+            ->map(static fn ($r): int => (int) $r)
+            ->all();
+
+        for ($rank = $totalTeams; $rank >= 1; $rank--) {
+            if (! in_array($rank, $usedRanks, true)) {
+                return $rank;
+            }
+        }
+
+        return 1;
+    }
+
+    /** @return array<int, int> */
+    private function resolveFinalRanks(Collection $liveScores): array
+    {
+        $total     = $liveScores->count();
+        $assigned  = [];
+        $usedRanks = [];
+
+        foreach ($liveScores as $score) {
+            if ($score->is_eliminated && $score->eliminated_rank !== null) {
+                $assigned[(int) $score->team_id] = (int) $score->eliminated_rank;
+                $usedRanks[] = (int) $score->eliminated_rank;
+            }
+        }
+
+        $nextAvailable = 1;
+        foreach ($liveScores as $score) {
+            $tid = (int) $score->team_id;
+            if (isset($assigned[$tid])) {
+                continue;
+            }
+
+            while (in_array($nextAvailable, $usedRanks, true) && $nextAvailable <= $total) {
+                $nextAvailable++;
+            }
+
+            $assigned[$tid] = $nextAvailable;
+            $usedRanks[]    = $nextAvailable;
+        }
+
+        return $assigned;
+    }
+
+    private function resolveMaxPlayers(GameMatch $match): int
+    {
+        return min(4, max(1, (int) ($match->group->round->stage->tournament->max_players_per_team ?: 4)));
+    }
+
+    /** @param array<string, mixed>|null $preview */
+    private function broadcast(GameMatch $match, string $action, ?array $preview = null): void
+    {
+        $event = new LiveScoreUpdated(
+            tournamentId: (int) $match->group->round->stage->tournament_id,
+            stageId:      (int) $match->group->round->stage_id,
+            roundId:      (int) $match->group->round_id,
+            groupId:      (int) $match->group_id,
+            matchId:      (int) $match->id,
+            action:       $action,
+            matchPayload: $preview,
+        );
+
+        $dispatch = static function () use ($event, $match, $action): void {
+            try {
+                broadcast($event);
+            } catch (Throwable $e) {
+                Log::warning('Failed to broadcast live score update to Pusher', [
+                    'match_id' => $match->id,
+                    'action'   => $action,
+                    'error'    => $e->getMessage(),
+                ]);
+            }
+        };
+
+        if (app()->runningUnitTests()) {
+            $dispatch();
+            return;
+        }
+
+        app()->terminating($dispatch);
+    }
+}
+

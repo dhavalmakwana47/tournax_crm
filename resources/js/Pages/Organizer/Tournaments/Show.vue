@@ -167,6 +167,8 @@
       <!-- TAB 7: LEADERBOARDS (5 SCOPES) -->
       <LeaderboardsTab
         v-else-if="activeTab === 'leaderboards'"
+        :tournament-id="tournamentData.id"
+        :obs-token="tournamentData.obs_token || ''"
         :stages="stageList"
         :leaderboards="leaderboards"
         @navigate-tab="switchTab"

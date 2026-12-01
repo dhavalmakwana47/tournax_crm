@@ -11,14 +11,24 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 class Tournament extends Model
 {
     protected $fillable = [
-        'game_id', 'name', 'slug', 'description', 'mode', 'tournament_type',
+        'game_id', 'name', 'slug', 'obs_token', 'description', 'mode', 'tournament_type',
         'status', 'max_teams', 'max_players_per_team', 'start_date', 'end_date',
         'points_system_id', 'created_by',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Tournament $tournament): void {
+            if (empty($tournament->obs_token)) {
+                $tournament->obs_token = Str::random(32);
+            }
+        });
+    }
 
     protected function casts(): array
     {

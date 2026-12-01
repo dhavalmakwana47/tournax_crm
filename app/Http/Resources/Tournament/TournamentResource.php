@@ -20,6 +20,7 @@ class TournamentResource extends JsonResource
             ]),
             'name'                 => $this->name,
             'slug'                 => $this->slug,
+            'obs_token'            => $this->obs_token,
             'description'          => $this->description,
             'mode'                 => $this->mode?->value ?? $this->mode,
             'tournament_type'      => $this->tournament_type?->value ?? $this->tournament_type,

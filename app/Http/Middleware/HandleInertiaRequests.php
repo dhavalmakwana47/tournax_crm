@@ -49,6 +49,12 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error'   => fn () => $request->session()->get('error'),
             ],
+            'pusher' => [
+                'enabled' => config('broadcasting.default') === 'pusher'
+                    && ! empty(config('broadcasting.connections.pusher.key')),
+                'key'     => config('broadcasting.connections.pusher.key'),
+                'cluster' => config('broadcasting.connections.pusher.options.cluster', 'ap2'),
+            ],
         ]);
     }
 }
