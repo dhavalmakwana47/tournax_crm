@@ -12,6 +12,8 @@ class TournamentParticipationRequest extends Model
 {
     protected $fillable = [
         'tournament_id',
+        'user_id',
+        'reference_code',
         'team_name',
         'short_name',
         'country',
@@ -38,6 +40,11 @@ class TournamentParticipationRequest extends Model
     public function tournament(): BelongsTo
     {
         return $this->belongsTo(Tournament::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function reviewer(): BelongsTo

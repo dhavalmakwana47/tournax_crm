@@ -17,9 +17,10 @@ final readonly class SubmitParticipationRequestDTO
         public string $captainEmail,
         public ?string $captainPhone,
         public array $players,
+        public ?int $userId = null,
     ) {}
 
-    public static function fromArray(array $data): self
+    public static function fromArray(array $data, ?int $userId = null): self
     {
         $shortName = isset($data['short_name']) ? strtoupper(trim((string) $data['short_name'])) : '';
         $country = isset($data['country']) ? strtoupper(trim((string) $data['country'])) : '';
@@ -41,6 +42,7 @@ final readonly class SubmitParticipationRequestDTO
             captainEmail: strtolower(trim((string) $data['captain_email'])),
             captainPhone: $phone !== '' ? $phone : null,
             players:      $players,
+            userId:       $userId,
         );
     }
 }

@@ -16,6 +16,8 @@ class TournamentParticipationRequestResource extends JsonResource
         return [
             'id'               => $this->id,
             'tournament_id'    => $this->tournament_id,
+            'user_id'          => $this->user_id,
+            'reference_code'   => $this->reference_code,
             'team_name'        => $this->team_name,
             'short_name'       => $this->short_name,
             'country'          => $this->country,

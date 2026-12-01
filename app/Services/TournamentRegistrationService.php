@@ -16,12 +16,14 @@ use App\Models\Tournament;
 use App\Models\TournamentParticipationRequest;
 use App\Models\TournamentSetting;
 use App\Models\User;
+use App\Notifications\ParticipationRequestReviewedNotification;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 final readonly class TournamentRegistrationService
@@ -177,25 +179,59 @@ final readonly class TournamentRegistrationService
             $this->assertNoDuplicatePlayers($lockedTournament->id, $dto);
 
             return $this->participationRepository->create([
-                'tournament_id' => $lockedTournament->id,
-                'team_name'     => $dto->teamName,
-                'short_name'    => $dto->shortName,
-                'country'       => $dto->country,
-                'captain_name'  => $dto->captainName,
-                'captain_email' => $dto->captainEmail,
-                'captain_phone' => $dto->captainPhone,
-                'players'       => array_map(
+                'tournament_id'  => $lockedTournament->id,
+                'user_id'        => $dto->userId,
+                'reference_code' => $this->generateReferenceCode(),
+                'team_name'      => $dto->teamName,
+                'short_name'     => $dto->shortName,
+                'country'        => $dto->country,
+                'captain_name'   => $dto->captainName,
+                'captain_email'  => $dto->captainEmail,
+                'captain_phone'  => $dto->captainPhone,
+                'players'        => array_map(
                     static fn ($player): array => $player->toArray(),
                     $dto->players,
                 ),
-                'status'        => ParticipationRequestStatusEnum::Pending->value,
+                'status'         => ParticipationRequestStatusEnum::Pending->value,
             ]);
         });
     }
 
+    /**
+     * @return array{found: bool, query: string, request: ?array<string, mixed>}
+     */
+    public function lookupStatus(Tournament $tournament, string $referenceCode): array
+    {
+        $normalizedCode = strtoupper(trim($referenceCode));
+        $record = $this->participationRepository->findByReferenceInTournament($tournament->id, $normalizedCode);
+
+        if (! $record) {
+            return [
+                'found'   => false,
+                'query'   => $normalizedCode,
+                'request' => null,
+            ];
+        }
+
+        return [
+            'found'   => true,
+            'query'   => $normalizedCode,
+            'request' => [
+                'reference_code'   => $record->reference_code ?? $normalizedCode,
+                'team_name'        => $record->team_name,
+                'short_name'       => $record->short_name,
+                'player_count'     => count((array) $record->players),
+                'status'           => $record->status?->value ?? $record->status,
+                'rejection_reason' => $record->rejection_reason,
+                'submitted_at'     => $record->created_at?->toISOString(),
+                'reviewed_at'      => $record->reviewed_at?->toISOString(),
+            ],
+        ];
+    }
+
     public function approveRequest(TournamentParticipationRequest $participationRequest, User $organizer): Team
     {
-        return DB::transaction(function () use ($participationRequest, $organizer): Team {
+        $result = DB::transaction(function () use ($participationRequest, $organizer): array {
             $lockedTournament = $this->tournamentRepository->lockForRegistration($participationRequest->tournament_id);
 
             if ((int) $lockedTournament->created_by !== (int) $organizer->id) {
@@ -252,15 +288,27 @@ final readonly class TournamentRegistrationService
                 $this->teamRepository->addPlayer($playerDto);
             }
 
-            $this->participationRepository->markReviewed(
+            $reviewed = $this->participationRepository->markReviewed(
                 request:        $freshRequest,
                 status:         ParticipationRequestStatusEnum::Approved,
                 reviewerId:     (int) $organizer->id,
                 approvedTeamId: $team->id,
             );
 
-            return $this->teamRepository->findWithPlayers($team->id);
+            return [
+                'team'       => $this->teamRepository->findWithPlayers($team->id),
+                'request'    => $reviewed,
+                'tournament' => $lockedTournament,
+            ];
         });
+
+        $this->notifyCaptainReview(
+            request:    $result['request'],
+            tournament: $result['tournament'],
+            status:     ParticipationRequestStatusEnum::Approved,
+        );
+
+        return $result['team'];
     }
 
     public function rejectRequest(
@@ -279,13 +327,25 @@ final readonly class TournamentRegistrationService
         }
 
         $trimmedReason = $reason !== null ? trim($reason) : null;
+        $normalizedReason = $trimmedReason !== '' ? $trimmedReason : null;
 
-        return $this->participationRepository->markReviewed(
+        $reviewed = $this->participationRepository->markReviewed(
             request:         $participationRequest,
             status:          ParticipationRequestStatusEnum::Rejected,
             reviewerId:      (int) $organizer->id,
-            rejectionReason: $trimmedReason !== '' ? $trimmedReason : null,
+            rejectionReason: $normalizedReason,
         );
+
+        if ($participationRequest->tournament instanceof Tournament) {
+            $this->notifyCaptainReview(
+                request:         $reviewed,
+                tournament:      $participationRequest->tournament,
+                status:          ParticipationRequestStatusEnum::Rejected,
+                rejectionReason: $normalizedReason,
+            );
+        }
+
+        return $reviewed;
     }
 
     private function resolvedJoinedCount(Tournament $tournament): int
@@ -335,6 +395,48 @@ final readonly class TournamentRegistrationService
                 'players' => 'Player Game UID (' . implode(', ', $conflicts) . ') is already registered or pending in this tournament.',
             ]);
         }
+    }
+
+    private function generateReferenceCode(): string
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $maxIndex = strlen($alphabet) - 1;
+
+        do {
+            $suffix = '';
+            for ($i = 0; $i < 6; $i++) {
+                $suffix .= $alphabet[random_int(0, $maxIndex)];
+            }
+            $code = 'TX-' . $suffix;
+        } while ($this->participationRepository->existsByReferenceCode($code));
+
+        return $code;
+    }
+
+    private function notifyCaptainReview(
+        TournamentParticipationRequest $request,
+        Tournament $tournament,
+        ParticipationRequestStatusEnum $status,
+        ?string $rejectionReason = null,
+    ): void {
+        $email = trim((string) $request->captain_email);
+        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+
+        Notification::route('mail', $email)->notify(
+            new ParticipationRequestReviewedNotification(
+                tournamentName:  $tournament->name,
+                tournamentSlug:  $tournament->slug,
+                teamName:        $request->team_name,
+                shortName:       $request->short_name,
+                referenceCode:   $request->reference_code ?: ('REQ-' . $request->id),
+                captainName:     $request->captain_name ?: 'Team Captain',
+                playerCount:     count((array) $request->players),
+                status:          $status,
+                rejectionReason: $rejectionReason,
+            ),
+        );
     }
 }
 

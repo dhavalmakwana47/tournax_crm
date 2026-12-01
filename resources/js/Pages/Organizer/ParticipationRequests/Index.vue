@@ -163,6 +163,12 @@
             <!-- Team & Captain Info -->
             <div class="space-y-1.5 min-w-0">
               <div class="flex flex-wrap items-center gap-2">
+                <span
+                  v-if="req.reference_code"
+                  class="px-2 py-0.5 rounded bg-canvas border border-line text-[10px] font-mono font-bold text-zinc-300 flex-shrink-0"
+                >
+                  {{ req.reference_code }}
+                </span>
                 <h3 class="text-base font-bold text-white break-words">{{ req.team_name }}</h3>
                 <span
                   v-if="req.short_name"
@@ -345,6 +351,7 @@ const filteredRequests = computed(() => {
     if (!q) return true;
 
     const matchTeam =
+      (req.reference_code || '').toLowerCase().includes(q) ||
       (req.team_name || '').toLowerCase().includes(q) ||
       (req.short_name || '').toLowerCase().includes(q) ||
       (req.captain_name || '').toLowerCase().includes(q) ||

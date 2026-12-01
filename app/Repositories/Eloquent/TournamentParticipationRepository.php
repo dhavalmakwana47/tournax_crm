@@ -17,6 +17,19 @@ class TournamentParticipationRepository implements TournamentParticipationReposi
         return TournamentParticipationRequest::with('tournament.settings')->findOrFail($id);
     }
 
+    public function findByReferenceInTournament(int $tournamentId, string $referenceCode): ?TournamentParticipationRequest
+    {
+        return TournamentParticipationRequest::where('tournament_id', $tournamentId)
+            ->whereRaw('UPPER(reference_code) = ?', [strtoupper(trim($referenceCode))])
+            ->first();
+    }
+
+    public function existsByReferenceCode(string $referenceCode): bool
+    {
+        return TournamentParticipationRequest::where('reference_code', strtoupper(trim($referenceCode)))
+            ->exists();
+    }
+
     public function getByTournament(int $tournamentId): Collection
     {
         return TournamentParticipationRequest::with(['tournament.settings', 'approvedTeam', 'reviewer:id,name'])
@@ -35,6 +48,18 @@ class TournamentParticipationRepository implements TournamentParticipationReposi
         ])
             ->whereHas('tournament', fn ($q) => $q->where('created_by', $organizerId))
             ->when($tournamentId !== null, fn ($q) => $q->where('tournament_id', $tournamentId))
+            ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END")
+            ->latest('id')
+            ->get();
+    }
+
+    public function getByUser(int $userId): Collection
+    {
+        return TournamentParticipationRequest::with([
+            'tournament:id,name,slug,status,mode',
+            'approvedTeam:id,name,short_name',
+        ])
+            ->where('user_id', $userId)
             ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END")
             ->latest('id')
             ->get();

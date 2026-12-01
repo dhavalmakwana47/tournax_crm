@@ -6,10 +6,12 @@ namespace App\Http\Controllers;
 
 use App\DTOs\Tournament\SubmitParticipationRequestDTO;
 use App\Enums\PlayerRole;
+use App\Enums\RoleEnum;
 use App\Http\Requests\Tournament\SubmitPublicParticipationRequest;
 use App\Http\Resources\Tournament\PublicTournamentDetailResource;
 use App\Services\TournamentRegistrationService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
@@ -19,9 +21,13 @@ class PublicTournamentParticipationController extends Controller
         private readonly TournamentRegistrationService $registrationService,
     ) {}
 
-    public function show(string $slug): InertiaResponse
+    public function show(Request $request, string $slug): InertiaResponse
     {
         $tournament = $this->registrationService->getPublicTournamentForForm($slug);
+        $lookupCode = trim((string) $request->query('ref', ''));
+        $lookupResult = $lookupCode !== ''
+            ? $this->registrationService->lookupStatus($tournament, $lookupCode)
+            : null;
 
         return Inertia::render('Tournaments/Register', [
             'tournament'          => (new PublicTournamentDetailResource($tournament))->resolve(),
@@ -37,25 +43,32 @@ class PublicTournamentParticipationController extends Controller
                 PlayerRole::cases(),
             ),
             'submittedRequest' => session('submitted_participation_request'),
+            'lookupResult'     => $lookupResult,
         ]);
     }
 
     public function store(SubmitPublicParticipationRequest $request, string $slug): RedirectResponse
     {
         $tournament = $this->registrationService->getPublicTournamentForForm($slug);
-        $dto = SubmitParticipationRequestDTO::fromArray($request->validated());
+        $user = $request->user();
+        $playerUserId = ($user !== null && $user->hasRole(RoleEnum::Player->value))
+            ? (int) $user->id
+            : null;
+
+        $dto = SubmitParticipationRequestDTO::fromArray($request->validated(), $playerUserId);
         $created = $this->registrationService->submitPublicRequest($tournament, $dto);
 
         return redirect()
             ->route('tournaments.register', $tournament->slug)
-            ->with('success', "Participation request for '{$created->team_name}' submitted! Wait for the organiser to review and approve your team.")
+            ->with('success', "Participation request for '{$created->team_name}' submitted! Save reference code {$created->reference_code} to track your status.")
             ->with('submitted_participation_request', [
-                'id'           => $created->id,
-                'team_name'    => $created->team_name,
-                'short_name'   => $created->short_name,
-                'player_count' => count((array) $created->players),
-                'status'       => $created->status?->value ?? $created->status,
-                'submitted_at' => $created->created_at?->toISOString(),
+                'id'             => $created->id,
+                'reference_code' => $created->reference_code,
+                'team_name'      => $created->team_name,
+                'short_name'     => $created->short_name,
+                'player_count'   => count((array) $created->players),
+                'status'         => $created->status?->value ?? $created->status,
+                'submitted_at'   => $created->created_at?->toISOString(),
             ]);
     }
 }

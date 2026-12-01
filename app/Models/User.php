@@ -78,6 +78,11 @@ class User extends Authenticatable
         return $this->hasOne(Organization::class);
     }
 
+    public function participationRequests(): HasMany
+    {
+        return $this->hasMany(TournamentParticipationRequest::class, 'user_id');
+    }
+
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;

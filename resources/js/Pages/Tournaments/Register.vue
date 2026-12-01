@@ -149,14 +149,14 @@
 
         <!-- Submission Receipt -->
         <section
-          v-if="submittedRequest"
-          class="bg-surface border border-emerald-500/35 rounded-2xl p-6 space-y-4"
+          v-if="showingReceipt"
+          class="bg-surface border border-emerald-500/35 rounded-2xl p-4 sm:p-6 space-y-4 min-w-0"
         >
           <div class="flex items-start gap-3">
             <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center flex-shrink-0">
               <i class="bi bi-check2-circle text-lg"></i>
             </div>
-            <div class="space-y-1 min-w-0">
+            <div class="space-y-1.5 min-w-0 flex-1">
               <h2 class="text-base font-bold text-zinc-100">
                 Participation Request Submitted!
               </h2>
@@ -164,28 +164,139 @@
                 Your squad <strong class="text-white">{{ submittedRequest.team_name }}</strong>
                 <span v-if="submittedRequest.short_name" class="font-mono text-blue-300">[{{ submittedRequest.short_name }}]</span>
                 with {{ submittedRequest.player_count }} player(s) has been sent to the organiser for review.
-                Once accepted, your team and roster will be officially added to the tournament.
+                Save your reference code below to check your approval status anytime.
               </p>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3 pt-2">
+          <!-- Reference Code Box -->
+          <div
+            v-if="submittedRequest.reference_code"
+            class="p-3.5 rounded-xl bg-canvas border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 block">
+                Tracking Reference Code
+              </span>
+              <span class="text-base sm:text-lg font-mono font-extrabold text-blue-300 tracking-wider">
+                {{ submittedRequest.reference_code }}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              @click="copyReferenceCode(submittedRequest.reference_code)"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors cursor-pointer w-full sm:w-auto"
+            >
+              <i :class="['bi', refCopied ? 'bi-check2 text-emerald-400' : 'bi-clipboard']"></i>
+              <span>{{ refCopied ? 'Copied!' : 'Copy Reference Code' }}</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
             <Link
               :href="`/tournaments/${tournament.slug}`"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
+              class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
             >
               <span>View Tournament Page</span>
               <i class="bi bi-arrow-right"></i>
             </Link>
+            <button
+              v-if="isRegistrationOpen"
+              type="button"
+              @click="showNewSubmissionForm = true"
+              class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <i class="bi bi-plus-circle"></i>
+              <span>Submit Another Team</span>
+            </button>
             <span class="px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
               Status: Pending Organiser Approval
             </span>
           </div>
         </section>
 
+        <!-- Check Request Status Lookup (Always available even when form is closed) -->
+        <section class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-sm font-bold text-zinc-100 flex items-center gap-2">
+                <i class="bi bi-search text-accent"></i>
+                <span>Check Team Request Status</span>
+              </h2>
+              <p class="text-xs text-zinc-400 mt-0.5">
+                Already submitted your squad? Enter your reference code (e.g. TX-A7K2P9) to track approval anytime.
+              </p>
+            </div>
+          </div>
+
+          <form @submit.prevent="submitLookup" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <input
+              v-model="lookupCodeInput"
+              type="text"
+              maxlength="20"
+              placeholder="Enter reference code (e.g. TX-XXXXXX)"
+              class="flex-1 min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs font-mono uppercase text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+            />
+            <button
+              type="submit"
+              :disabled="!lookupCodeInput.trim() || lookupLoading"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-elevated hover:bg-line disabled:opacity-50 border border-line text-xs font-semibold text-zinc-100 transition-colors cursor-pointer flex-shrink-0"
+            >
+              <i v-if="lookupLoading" class="bi bi-arrow-repeat animate-spin"></i>
+              <i v-else class="bi bi-check2-square"></i>
+              <span>{{ lookupLoading ? 'Checking...' : 'Check Status' }}</span>
+            </button>
+          </form>
+
+          <!-- Lookup Result -->
+          <div
+            v-if="lookupResult"
+            class="p-4 rounded-xl bg-canvas border border-line space-y-2.5"
+          >
+            <template v-if="lookupResult.found && lookupResult.request">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 rounded bg-elevated border border-line font-mono text-[11px] font-bold text-blue-300">
+                    {{ lookupResult.request.reference_code }}
+                  </span>
+                  <h3 class="text-sm font-bold text-zinc-100 break-words">
+                    {{ lookupResult.request.team_name }}
+                    <span v-if="lookupResult.request.short_name" class="font-mono text-xs text-blue-300">
+                      [{{ lookupResult.request.short_name }}]
+                    </span>
+                  </h3>
+                </div>
+
+                <span :class="lookupStatusBadgeClass(lookupResult.request.status)">
+                  {{ lookupStatusLabel(lookupResult.request.status) }}
+                </span>
+              </div>
+
+              <p class="text-xs text-zinc-400">
+                {{ lookupResult.request.player_count }} player(s) submitted
+                <span v-if="lookupResult.request.submitted_at"> · Submitted {{ formatDate(lookupResult.request.submitted_at) }}</span>
+                <span v-if="lookupResult.request.reviewed_at"> · Reviewed {{ formatDate(lookupResult.request.reviewed_at) }}</span>
+              </p>
+
+              <p
+                v-if="lookupResult.request.status === 'rejected' && lookupResult.request.rejection_reason"
+                class="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 break-words"
+              >
+                Organiser Note: {{ lookupResult.request.rejection_reason }}
+              </p>
+            </template>
+
+            <p v-else class="text-xs text-amber-300 flex items-center gap-2">
+              <i class="bi bi-exclamation-circle"></i>
+              <span>No participation request found with code <strong class="font-mono">{{ lookupResult.query }}</strong> for this tournament.</span>
+            </p>
+          </div>
+        </section>
+
         <!-- Registration Closed / Upcoming / Full State -->
         <section
-          v-if="!isRegistrationOpen"
+          v-if="!showingReceipt && !isRegistrationOpen"
           class="bg-surface border border-line rounded-2xl p-6 sm:p-8 text-center space-y-4"
         >
           <div class="w-12 h-12 rounded-2xl bg-elevated border border-line mx-auto flex items-center justify-center text-zinc-300">
@@ -212,7 +323,7 @@
 
         <!-- Open Team Participation Form -->
         <form
-          v-else
+          v-else-if="!showingReceipt"
           @submit.prevent="submit"
           class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5 sm:space-y-6 min-w-0"
         >
@@ -470,7 +581,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
 
 const props = defineProps({
@@ -478,7 +589,58 @@ const props = defineProps({
   registrationSummary: { type: Object, required: true },
   playerRoles: { type: Array, default: () => [] },
   submittedRequest: { type: Object, default: null },
+  lookupResult: { type: Object, default: null },
 });
+
+const refCopied = ref(false);
+const showNewSubmissionForm = ref(false);
+const lookupCodeInput = ref(props.lookupResult?.query || '');
+const lookupLoading = ref(false);
+
+const showingReceipt = computed(() => Boolean(props.submittedRequest) && !showNewSubmissionForm.value);
+
+const copyReferenceCode = async (code) => {
+  if (!code || typeof navigator === 'undefined') return;
+  try {
+    await navigator.clipboard.writeText(code);
+    refCopied.value = true;
+    setTimeout(() => {
+      refCopied.value = false;
+    }, 2000);
+  } catch {
+    refCopied.value = false;
+  }
+};
+
+const submitLookup = () => {
+  const code = lookupCodeInput.value.trim().toUpperCase();
+  if (!code) return;
+  lookupLoading.value = true;
+  router.get(
+    `/tournaments/${props.tournament.slug}/register`,
+    { ref: code },
+    {
+      preserveState: true,
+      preserveScroll: true,
+      onFinish: () => {
+        lookupLoading.value = false;
+      },
+    },
+  );
+};
+
+const lookupStatusLabel = (status) => {
+  if (status === 'approved') return 'Accepted — Confirmed in Tournament';
+  if (status === 'rejected') return 'Declined';
+  return 'Pending Organiser Approval';
+};
+
+const lookupStatusBadgeClass = (status) => {
+  const base = 'px-2.5 py-1 rounded-lg border text-[11px] font-bold flex-shrink-0';
+  if (status === 'approved') return `${base} bg-emerald-500/15 border-emerald-500/35 text-emerald-300`;
+  if (status === 'rejected') return `${base} bg-red-500/15 border-red-500/35 text-red-300`;
+  return `${base} bg-amber-500/15 border-amber-500/35 text-amber-300`;
+};
 
 const nowMs = ref(Date.now());
 let timerInterval = null;
@@ -559,6 +721,10 @@ const createEmptyPlayer = (index) => ({
   country: '',
 });
 
+const page = usePage();
+const authUser = computed(() => page.props.auth?.user || null);
+const isLoggedInPlayer = computed(() => Boolean(authUser.value?.roles?.includes('Player')));
+
 const initialPlayers = Array.from({ length: maxPlayers.value }, (_, index) => createEmptyPlayer(index));
 
 const form = useForm({
@@ -566,8 +732,8 @@ const form = useForm({
   team_name: '',
   short_name: '',
   country: '',
-  captain_name: '',
-  captain_email: '',
+  captain_name: isLoggedInPlayer.value ? (authUser.value?.name || '') : '',
+  captain_email: isLoggedInPlayer.value ? (authUser.value?.email || '') : '',
   captain_phone: '',
   players: initialPlayers,
 });
@@ -584,8 +750,9 @@ const removePlayer = (index) => {
 
 const submit = () => {
   form.post(`/tournaments/${props.tournament.slug}/register`, {
-    preserveScroll: true,
+    preserveScroll: false,
     onSuccess: () => {
+      showNewSubmissionForm.value = false;
       form.reset();
       form.players = Array.from({ length: maxPlayers.value }, (_, index) => createEmptyPlayer(index));
     },

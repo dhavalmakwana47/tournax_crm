@@ -12,9 +12,15 @@ interface TournamentParticipationRepositoryInterface
 {
     public function findByIdOrFail(int $id): TournamentParticipationRequest;
 
+    public function findByReferenceInTournament(int $tournamentId, string $referenceCode): ?TournamentParticipationRequest;
+
+    public function existsByReferenceCode(string $referenceCode): bool;
+
     public function getByTournament(int $tournamentId): Collection;
 
     public function getByOrganizer(int $organizerId, ?int $tournamentId = null): Collection;
+
+    public function getByUser(int $userId): Collection;
 
     public function countPendingByOrganizer(int $organizerId): int;
 
