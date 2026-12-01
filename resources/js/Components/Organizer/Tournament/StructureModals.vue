@@ -149,12 +149,37 @@
             <i class="bi bi-controller text-zinc-200"></i>
             {{ mode === 'create' ? 'Schedule Match' : 'Edit Match' }}
           </h3>
-          <p class="text-[11px] text-zinc-400">Lobby: <strong class="text-zinc-200">{{ context?.group?.name }}</strong></p>
+          <p class="text-[11px] text-zinc-400">
+            Lobby: <strong class="text-zinc-200">{{ selectedGroupOption?.label || context?.group?.name }}</strong>
+          </p>
         </div>
         <button type="button" @click="emit('close')" class="text-zinc-400 hover:text-white"><i class="bi bi-x-lg"></i></button>
       </div>
 
       <form @submit.prevent="submitMatch" class="space-y-4 text-xs">
+        <div class="space-y-1.5">
+          <label class="block font-bold text-zinc-300">
+            Lobby Group <span v-if="mode === 'create'" class="text-red-400">*</span>
+          </label>
+          <select
+            v-if="mode === 'create'"
+            v-model.number="matchForm.group_id"
+            required
+            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent"
+          >
+            <option v-for="opt in allGroupOptions" :key="opt.id" :value="opt.id">
+              {{ opt.label }}
+            </option>
+          </select>
+          <div
+            v-else
+            class="w-full bg-canvas/70 border border-line rounded-xl px-3.5 py-2.5 text-zinc-400 cursor-not-allowed"
+          >
+            {{ selectedGroupOption?.label || context?.group?.name }}
+          </div>
+          <p v-if="matchForm.errors.group_id" class="text-red-400 text-[11px]">{{ matchForm.errors.group_id }}</p>
+        </div>
+
         <div class="grid grid-cols-3 gap-3">
           <div class="space-y-1.5 col-span-1">
             <label class="block font-bold text-zinc-300">Match # <span class="text-red-400">*</span></label>
@@ -246,6 +271,47 @@ const roundForm = useForm({ stage_id: null, round_id: null, name: '', round_numb
 const groupForm = useForm({ round_id: null, group_id: null, name: '', display_order: 1, status: 'pending' });
 const matchForm = useForm({ group_id: null, match_id: null, match_number: 1, name: '', map: 'Erangel', scheduled_at: '', status: 'scheduled' });
 
+const allGroupOptions = computed(() => {
+  const options = [];
+  for (const s of props.stages || []) {
+    for (const r of getRounds(s)) {
+      for (const g of getGroups(r)) {
+        options.push({
+          id: Number(g.id),
+          label: `${s.name} → ${r.name} → ${g.name}`,
+          group: g,
+        });
+      }
+    }
+  }
+  return options;
+});
+
+const selectedGroupOption = computed(() =>
+  allGroupOptions.value.find((opt) => opt.id === Number(matchForm.group_id)) || null,
+);
+
+const nextMatchNumberForGroup = (group) => {
+  const matches = getMatches(group);
+  return matches.length ? Math.max(...matches.map((m) => Number(m.match_number) || 0)) + 1 : 1;
+};
+
+watch(
+  () => matchForm.group_id,
+  (newGroupId, oldGroupId) => {
+    if (props.modalType !== 'match' || props.mode !== 'create' || !newGroupId || newGroupId === oldGroupId) {
+      return;
+    }
+    const targetOption = allGroupOptions.value.find((opt) => opt.id === Number(newGroupId));
+    if (!targetOption) return;
+    const nextNum = nextMatchNumberForGroup(targetOption.group);
+    matchForm.match_number = nextNum;
+    if (!matchForm.name || /^Match \d+$/.test(matchForm.name.trim())) {
+      matchForm.name = `Match ${nextNum}`;
+    }
+  },
+);
+
 watch(
   () => [props.modalType, props.mode, props.context],
   ([type, mode, ctx]) => {
@@ -322,10 +388,11 @@ watch(
       }
     } else if (type === 'match') {
       matchForm.clearErrors();
-      const group = ctx?.group;
+      const fallbackGroup = allGroupOptions.value[0]?.group || null;
+      const group = ctx?.group || fallbackGroup;
       if (mode === 'edit' && ctx?.match) {
         Object.assign(matchForm, {
-          group_id: group?.id,
+          group_id: group?.id ? Number(group.id) : null,
           match_id: ctx.match.id,
           match_number: ctx.match.match_number,
           name: ctx.match.name || '',
@@ -334,10 +401,9 @@ watch(
           status: ctx.match.status,
         });
       } else {
-        const matches = getMatches(group);
-        const nextNum = matches.length ? Math.max(...matches.map((m) => Number(m.match_number) || 0)) + 1 : 1;
+        const nextNum = nextMatchNumberForGroup(group);
         Object.assign(matchForm, {
-          group_id: group?.id,
+          group_id: group?.id ? Number(group.id) : null,
           match_id: null,
           match_number: nextNum,
           name: `Match ${nextNum}`,

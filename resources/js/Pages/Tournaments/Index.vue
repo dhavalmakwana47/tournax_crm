@@ -98,10 +98,10 @@
                 v-for="tab in statusTabs"
                 :key="tab.value"
                 type="button"
-                @click="formFilters.status = tab.value"
+                @click="selectStatusAndApply(tab.value)"
                 :class="[
                   'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
-                  formFilters.status === tab.value
+                  activeStatus === tab.value
                     ? 'bg-accent/15 border-accent text-zinc-100'
                     : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200 hover:border-zinc-600',
                 ]"
@@ -145,6 +145,7 @@
               <select
                 id="filter-status"
                 v-model="formFilters.status"
+                @change="applyFilters"
                 class="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent transition-colors"
               >
                 <option value="published">Published (Default)</option>
@@ -161,6 +162,7 @@
               <select
                 id="filter-game"
                 v-model="formFilters.game_id"
+                @change="applyFilters"
                 class="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent transition-colors"
               >
                 <option value="">All Games</option>

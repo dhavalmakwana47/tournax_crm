@@ -26,7 +26,7 @@
         <button
           v-if="allGroups.length > 0"
           type="button"
-          @click="emit('create-match', { round: selectedRoundObject || firstRound, group: selectedGroupObject || allGroups[0].group })"
+          @click="emit('create-match', { round: selectedRoundObject || firstRound, group: selectedGroupObject || availableGroups[0]?.group || allGroups[0].group })"
           class="bg-elevated hover:bg-line text-zinc-200 border border-line text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
         >
           <i class="bi bi-plus-lg"></i>
