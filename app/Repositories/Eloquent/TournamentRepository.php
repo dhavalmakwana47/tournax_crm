@@ -9,6 +9,7 @@ use App\DTOs\UpdateTournamentDTO;
 use App\Enums\TournamentStatus;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
@@ -58,6 +59,27 @@ class TournamentRepository implements TournamentRepositoryInterface
     public function findById(int $id): Tournament
     {
         return Tournament::with(['game', 'settings'])->findOrFail($id);
+    }
+
+    public function findPublicRegistrationBySlug(string $slug): Tournament
+    {
+        return Tournament::with(['game', 'settings', 'creator.organization.links'])
+            ->withCount('tournamentTeams')
+            ->where('slug', $slug)
+            ->firstOrFail();
+    }
+
+    public function lockForRegistration(int $tournamentId): Tournament
+    {
+        return Tournament::with('settings')
+            ->whereKey($tournamentId)
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+
+    public function countRegisteredTeams(int $tournamentId): int
+    {
+        return Tournament::findOrFail($tournamentId)->tournamentTeams()->count();
     }
 
     public function paginatePublic(int $perPage, ?string $status = null, ?string $search = null): LengthAwarePaginator
@@ -207,5 +229,14 @@ class TournamentRepository implements TournamentRepositoryInterface
         return Tournament::where('created_by', $userId)
             ->when($statuses !== null, fn ($q) => $q->whereIn('status', $statuses))
             ->count();
+    }
+
+    public function getByUserWithRegistrationMeta(int $userId): Collection
+    {
+        return Tournament::with('settings')
+            ->withCount('tournamentTeams')
+            ->where('created_by', $userId)
+            ->latest()
+            ->get();
     }
 }

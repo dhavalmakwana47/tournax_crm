@@ -19,11 +19,13 @@ use App\Http\Requests\Tournament\UpdateWebTournamentRequest;
 use App\Http\Resources\Tournament\PointSystemResource;
 use App\Http\Resources\Tournament\StageResource;
 use App\Http\Resources\Tournament\TeamResource;
+use App\Http\Resources\Tournament\TournamentParticipationRequestResource;
 use App\Http\Resources\Tournament\TournamentResource;
 use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
 use App\Repositories\Contracts\PointSystemRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\TournamentRegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -42,6 +44,7 @@ class OrganizerTournamentController extends Controller
         private readonly TeamRepositoryInterface       $teamRepository,
         private readonly PointSystemRepositoryInterface $pointSystemRepository,
         private readonly LiveMatchScoreRepositoryInterface $liveMatchScoreRepository,
+        private readonly TournamentRegistrationService $registrationService,
     ) {}
 
     /**
@@ -127,14 +130,20 @@ class OrganizerTournamentController extends Controller
             }
         }
 
+        $teams = $this->teamRepository->getByTournament($item->id);
+        $item->setAttribute('tournament_teams_count', $teams->count());
+
         return Inertia::render('Organizer/Tournaments/Show', [
-            'tournament'          => new TournamentResource($item),
-            'stages'              => StageResource::collection($item->stages),
-            'teams'               => TeamResource::collection($this->teamRepository->getByTournament($item->id)),
-            'defaultPointSystems' => PointSystemResource::collection($this->pointSystemRepository->getGlobalDefaults()),
-            'leaderboards'        => $this->leaderboardsAction->handle($item),
-            'metadata'            => $this->metaAction->handle(),
-            'initialTab'          => $request->query('tab', 'overview'),
+            'tournament'            => new TournamentResource($item),
+            'stages'                => StageResource::collection($item->stages),
+            'teams'                 => TeamResource::collection($teams),
+            'participationRequests' => TournamentParticipationRequestResource::collection(
+                $this->registrationService->listParticipationRequests($item->id),
+            ),
+            'defaultPointSystems'   => PointSystemResource::collection($this->pointSystemRepository->getGlobalDefaults()),
+            'leaderboards'          => $this->leaderboardsAction->handle($item),
+            'metadata'              => $this->metaAction->handle(),
+            'initialTab'            => $request->query('tab', 'overview'),
         ]);
     }
 

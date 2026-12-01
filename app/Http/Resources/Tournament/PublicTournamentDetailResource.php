@@ -15,6 +15,7 @@ use App\Models\Stage;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentTeam;
+use App\Services\TournamentRegistrationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -46,14 +47,16 @@ class PublicTournamentDetailResource extends JsonResource
                 'name' => $this->game->name,
             ]),
             'settings'               => $this->whenLoaded('settings', fn () => [
-                'registration_start' => $this->settings->registration_start?->toISOString(),
-                'registration_end'   => $this->settings->registration_end?->toISOString(),
-                'check_in_enabled'   => (bool) $this->settings->check_in_enabled,
-                'allow_substitute'   => (bool) $this->settings->allow_substitute,
-                'auto_qualify'       => (bool) $this->settings->auto_qualify,
-                'leaderboard_type'   => $this->settings->leaderboard_type?->value ?? $this->settings->leaderboard_type,
-                'rules'              => $this->settings->rules,
+                'registration_start'        => $this->settings->registration_start?->toISOString(),
+                'registration_end'          => $this->settings->registration_end?->toISOString(),
+                'registration_form_enabled' => (bool) $this->settings->registration_form_enabled,
+                'check_in_enabled'          => (bool) $this->settings->check_in_enabled,
+                'allow_substitute'          => (bool) $this->settings->allow_substitute,
+                'auto_qualify'              => (bool) $this->settings->auto_qualify,
+                'leaderboard_type'          => $this->settings->leaderboard_type?->value ?? $this->settings->leaderboard_type,
+                'rules'                     => $this->settings->rules,
             ]),
+            'registration'           => $this->whenLoaded('settings', fn () => app(TournamentRegistrationService::class)->registrationSummary($this->resource)),
             'organizer'              => [
                 'name'         => $this->creator?->name,
                 'organization' => $organization ? [

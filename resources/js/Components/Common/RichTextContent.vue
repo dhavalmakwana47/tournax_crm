@@ -1,21 +1,21 @@
 <template>
-  <div v-if="renderedHtml" class="space-y-4">
+  <div v-if="renderedHtml" class="space-y-4 min-w-0">
     <!-- Optional Quick-Jump Section Pills for Long Structured Documents -->
     <div
       v-if="showToc && headings.length >= 2"
-      class="p-3.5 rounded-xl bg-canvas border border-line space-y-2"
+      class="p-3 sm:p-3.5 rounded-xl bg-canvas border border-line space-y-2 min-w-0"
     >
       <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
         <i class="bi bi-list-nested text-accent"></i>
         <span>Quick Sections</span>
       </p>
-      <div class="flex flex-wrap gap-1.5">
+      <div class="flex flex-wrap gap-1.5 min-w-0">
         <button
           v-for="item in headings"
           :key="item.id"
           type="button"
           @click="scrollToSection(item.id)"
-          class="px-2.5 py-1 rounded-lg bg-surface hover:bg-elevated border border-line hover:border-accent/60 text-[11px] font-medium text-zinc-300 hover:text-zinc-100 transition-colors cursor-pointer text-left"
+          class="px-2.5 py-1 rounded-lg bg-surface hover:bg-elevated border border-line hover:border-accent/60 text-[11px] font-medium text-zinc-300 hover:text-zinc-100 transition-colors cursor-pointer text-left max-w-full break-words [overflow-wrap:anywhere]"
         >
           {{ item.text }}
         </button>
@@ -23,7 +23,7 @@
     </div>
 
     <div
-      :class="['tournax-prose', compact ? 'tournax-prose-compact' : '']"
+      :class="['tournax-prose min-w-0', compact ? 'tournax-prose-compact' : '']"
       v-html="renderedHtml"
     ></div>
   </div>

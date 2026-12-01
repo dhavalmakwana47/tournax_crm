@@ -16,9 +16,11 @@ use App\Http\Controllers\OrganizerSeedingController;
 use App\Http\Controllers\OrganizerStageController;
 use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTournamentController;
+use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\PublicTournamentController;
+use App\Http\Controllers\PublicTournamentParticipationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -40,6 +42,10 @@ Route::middleware('guest')->group(function () {
 Route::get('/', fn () => Inertia::render('Welcome'))->name('home');
 Route::get('/tournaments', [PublicTournamentController::class, 'index'])->name('tournaments.index');
 Route::get('/tournaments/{slug}', [PublicTournamentController::class, 'show'])->name('tournaments.show');
+Route::get('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'show'])->name('tournaments.register');
+Route::post('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'store'])
+    ->middleware('throttle:15,1')
+    ->name('tournaments.register.store');
 Route::get('/privacy-policy', fn () => Inertia::render('PrivacyPolicy'))->name('privacy-policy');
 Route::get('/faq', fn () => Inertia::render('FAQ'))->name('faq');
 Route::get('/pricing', PricingController::class)->name('pricing');
@@ -64,6 +70,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/organizer/tournaments/{tournament}/edit', [OrganizerTournamentController::class, 'edit'])->name('organizer.tournaments.edit');
         Route::put('/organizer/tournaments/{tournament}', [OrganizerTournamentController::class, 'update'])->name('organizer.tournaments.update');
         Route::patch('/organizer/tournaments/{tournament}/status', [OrganizerTournamentController::class, 'updateStatus'])->name('organizer.tournaments.status');
+        Route::patch('/organizer/tournaments/{tournament}/registration-toggle', [OrganizerTournamentParticipationController::class, 'toggle'])
+            ->name('organizer.tournaments.registration-toggle');
+        Route::get('/organizer/participation-requests', [OrganizerTournamentParticipationController::class, 'index'])
+            ->name('organizer.participation-requests.index');
+        Route::post('/organizer/participation-requests/approve', [OrganizerTournamentParticipationController::class, 'approve'])
+            ->name('organizer.participation-requests.approve');
+        Route::post('/organizer/participation-requests/reject', [OrganizerTournamentParticipationController::class, 'reject'])
+            ->name('organizer.participation-requests.reject');
 
         // Stage management
         Route::post('/organizer/stages', [OrganizerStageController::class, 'store'])->name('organizer.stages.store');

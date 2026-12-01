@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\RoleEnum;
 use App\Models\User;
+use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,11 +44,12 @@ class HandleInertiaRequests extends Middleware
         return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $user ? [
-                    'id'                => $user->id,
-                    'name'              => $user->name,
-                    'email'             => $user->email,
-                    'organization_name' => fn (): ?string => $this->resolveOrganizationName($user),
-                    'roles'             => $user->getRoleNames(),
+                    'id'                                   => $user->id,
+                    'name'                                 => $user->name,
+                    'email'                                => $user->email,
+                    'organization_name'                    => fn (): ?string => $this->resolveOrganizationName($user),
+                    'pending_participation_requests_count' => fn (): int => $this->resolvePendingParticipationRequestsCount($user),
+                    'roles'                                => $user->getRoleNames(),
                 ] : null,
             ],
             'flash' => [
@@ -74,5 +76,15 @@ class HandleInertiaRequests extends Middleware
         }
 
         return $user->organization?->name;
+    }
+
+    private function resolvePendingParticipationRequestsCount(User $user): int
+    {
+        if (! $user->exists || ! $user->hasRole(RoleEnum::Organizer->value)) {
+            return 0;
+        }
+
+        return app(TournamentParticipationRepositoryInterface::class)
+            ->countPendingByOrganizer((int) $user->id);
     }
 }

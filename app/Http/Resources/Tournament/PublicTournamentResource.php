@@ -6,6 +6,7 @@ namespace App\Http\Resources\Tournament;
 
 use App\Models\OrganizationLink;
 use App\Models\Tournament;
+use App\Services\TournamentRegistrationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -37,11 +38,13 @@ class PublicTournamentResource extends JsonResource
                 'name' => $this->game->name,
             ]),
             'settings'               => $this->whenLoaded('settings', fn () => [
-                'registration_start' => $this->settings->registration_start?->toISOString(),
-                'registration_end'   => $this->settings->registration_end?->toISOString(),
-                'check_in_enabled'   => (bool) $this->settings->check_in_enabled,
-                'leaderboard_type'   => $this->settings->leaderboard_type?->value ?? $this->settings->leaderboard_type,
+                'registration_start'        => $this->settings->registration_start?->toISOString(),
+                'registration_end'          => $this->settings->registration_end?->toISOString(),
+                'registration_form_enabled' => (bool) $this->settings->registration_form_enabled,
+                'check_in_enabled'          => (bool) $this->settings->check_in_enabled,
+                'leaderboard_type'          => $this->settings->leaderboard_type?->value ?? $this->settings->leaderboard_type,
             ]),
+            'registration'           => $this->whenLoaded('settings', fn () => app(TournamentRegistrationService::class)->registrationSummary($this->resource)),
             'organizer'              => [
                 'name'          => $this->creator?->name,
                 'organization'  => $organization ? [

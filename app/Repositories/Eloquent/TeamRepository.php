@@ -6,6 +6,7 @@ namespace App\Repositories\Eloquent;
 
 use App\DTOs\CreatePlayerDTO;
 use App\DTOs\CreateTeamDTO;
+use App\Enums\TournamentTeamStatus;
 use App\Models\Player;
 use App\Models\Team;
 use App\Models\TournamentTeam;
@@ -50,12 +51,15 @@ class TeamRepository implements TeamRepositoryInterface
             ->get();
     }
 
-    public function registerToTournament(int $teamId, int $tournamentId): void
-    {
+    public function registerToTournament(
+        int $teamId,
+        int $tournamentId,
+        TournamentTeamStatus $status = TournamentTeamStatus::Pending,
+    ): void {
         TournamentTeam::create([
             'tournament_id' => $tournamentId,
-            'team_id' => $teamId,
-            'status' => 'pending',
+            'team_id'       => $teamId,
+            'status'        => $status->value,
             'registered_at' => now(),
         ]);
     }

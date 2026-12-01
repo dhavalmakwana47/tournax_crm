@@ -8,6 +8,7 @@ use App\DTOs\CreateTournamentDTO;
 use App\DTOs\UpdateTournamentDTO;
 use App\Enums\TournamentStatus;
 use App\Models\Tournament;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface TournamentRepositoryInterface
@@ -44,6 +45,12 @@ interface TournamentRepositoryInterface
 
     public function findById(int $id): Tournament;
 
+    public function findPublicRegistrationBySlug(string $slug): Tournament;
+
+    public function lockForRegistration(int $tournamentId): Tournament;
+
+    public function countRegisteredTeams(int $tournamentId): int;
+
     public function update(Tournament $tournament, UpdateTournamentDTO $dto): Tournament;
 
     public function updateStatus(Tournament $tournament, TournamentStatus $status): Tournament;
@@ -52,4 +59,6 @@ interface TournamentRepositoryInterface
      * @param array<string>|null $statuses
      */
     public function countByUser(int $userId, ?array $statuses = null): int;
+
+    public function getByUserWithRegistrationMeta(int $userId): Collection;
 }

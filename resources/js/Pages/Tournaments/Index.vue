@@ -305,13 +305,20 @@
               </Link>
 
               <Link
-                v-if="tournament.status === 'published'"
-                :href="joinUrl"
+                v-if="tournament.registration?.is_open && tournament.registration?.public_register_url"
+                :href="tournament.registration.public_register_url"
                 class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
               >
-                <span>Compete</span>
+                <span>Register</span>
                 <i class="bi bi-arrow-right"></i>
               </Link>
+              <span
+                v-else-if="tournament.status === 'published'"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium"
+              >
+                <i :class="['bi', tournament.registration?.state === 'upcoming' ? 'bi-clock-history text-amber-300' : 'bi-lock-fill']"></i>
+                <span>{{ tournament.registration?.public_label || 'Registration Closed' }}</span>
+              </span>
               <span
                 v-else-if="tournament.status === 'live'"
                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold"

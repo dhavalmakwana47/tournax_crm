@@ -1,5 +1,43 @@
 <template>
-  <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
+  <div class="space-y-6">
+    <!-- Open Registration Link & Toggle Bar -->
+    <OpenRegistrationCard v-if="tournament" :tournament="tournament" />
+
+    <!-- Shortcut to Separate Requests Page -->
+    <div
+      v-if="tournament"
+      class="bg-surface border border-line rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-canvas border border-line flex items-center justify-center text-accent flex-shrink-0">
+          <i class="bi bi-inbox-fill"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-xs sm:text-sm font-bold text-white">Team Participation Requests</h3>
+            <span
+              v-if="pendingCount > 0"
+              class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300"
+            >
+              {{ pendingCount }} Pending
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-400">
+            Review, accept, or reject open-link team applications on the dedicated Requests page.
+          </p>
+        </div>
+      </div>
+
+      <Link
+        :href="`/organizer/participation-requests?tournament_id=${tournament.id}`"
+        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-bold text-zinc-100 transition-colors flex-shrink-0"
+      >
+        <span>Open Requests Page</span>
+        <i class="bi bi-arrow-right"></i>
+      </Link>
+    </div>
+
+    <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
       <div>
@@ -195,15 +233,20 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
+import OpenRegistrationCard from './OpenRegistrationCard.vue';
 import { getGroups, getGroupTeams, getRounds, getTeamPlayers } from './tournamentHelpers';
 
 const props = defineProps({
+  tournament: { type: Object, default: null },
   teams: { type: Array, default: () => [] },
+  participationRequests: { type: Array, default: () => [] },
   stages: { type: Array, default: () => [] },
   maxTeams: { type: Number, default: 16 },
   maxPlayers: { type: Number, default: 4 },
@@ -219,6 +262,8 @@ const emit = defineEmits([
 
 const searchQuery = ref('');
 const statusFilter = ref('all');
+
+const pendingCount = computed(() => props.participationRequests.filter((r) => r.status === 'pending').length);
 
 const filterTabs = [
   { value: 'all', label: 'All Squads' },

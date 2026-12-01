@@ -49,6 +49,27 @@
         </Link>
 
         <Link
+          href="/organizer/participation-requests"
+          :class="[
+            'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
+            isCurrent('/organizer/participation-requests')
+              ? 'bg-elevated text-zinc-100 border-line'
+              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+          ]"
+        >
+          <div class="flex items-center gap-3">
+            <i class="bi bi-inbox text-base"></i>
+            <span>Requests</span>
+          </div>
+          <span
+            v-if="pendingRequestsCount > 0"
+            class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300"
+          >
+            {{ pendingRequestsCount }}
+          </span>
+        </Link>
+
+        <Link
           href="/organizer/organization"
           :class="isCurrent('/organizer/organization')
             ? 'bg-accent/15 text-blue-400 border border-blue-500/20'
@@ -164,6 +185,28 @@
           >
             <i class="bi bi-trophy text-base"></i>
             <span>My Tournaments</span>
+          </Link>
+
+          <Link
+            href="/organizer/participation-requests"
+            @click="mobileNavOpen = false"
+            :class="[
+              'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border',
+              isCurrent('/organizer/participation-requests')
+                ? 'bg-elevated text-zinc-100 border-line'
+                : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+            ]"
+          >
+            <div class="flex items-center gap-3">
+              <i class="bi bi-inbox text-base"></i>
+              <span>Requests</span>
+            </div>
+            <span
+              v-if="pendingRequestsCount > 0"
+              class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300"
+            >
+              {{ pendingRequestsCount }}
+            </span>
           </Link>
 
           <Link
@@ -308,6 +351,7 @@ const mobileNavOpen = ref(false);
 
 const userName = computed(() => page.props.auth?.user?.name || 'Organizer');
 const organizationName = computed(() => page.props.auth?.user?.organization_name || '');
+const pendingRequestsCount = computed(() => Number(page.props.auth?.user?.pending_participation_requests_count || 0));
 
 const userInitials = computed(() => {
   const name = userName.value;

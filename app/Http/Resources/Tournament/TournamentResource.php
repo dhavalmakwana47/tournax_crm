@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Tournament;
 
 use App\Models\OrganizationLink;
+use App\Services\TournamentRegistrationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -31,14 +32,16 @@ class TournamentResource extends JsonResource
             'start_date'           => $this->start_date?->toISOString(),
             'end_date'             => $this->end_date?->toISOString(),
             'settings'             => $this->whenLoaded('settings', fn () => [
-                'registration_start' => $this->settings->registration_start?->toISOString(),
-                'registration_end'   => $this->settings->registration_end?->toISOString(),
-                'check_in_enabled'   => $this->settings->check_in_enabled,
-                'allow_substitute'   => $this->settings->allow_substitute,
-                'auto_qualify'       => $this->settings->auto_qualify,
-                'leaderboard_type'   => $this->settings->leaderboard_type?->value ?? $this->settings->leaderboard_type,
-                'rules'              => $this->settings->rules,
+                'registration_start'        => $this->settings->registration_start?->toISOString(),
+                'registration_end'          => $this->settings->registration_end?->toISOString(),
+                'registration_form_enabled' => (bool) $this->settings->registration_form_enabled,
+                'check_in_enabled'          => $this->settings->check_in_enabled,
+                'allow_substitute'          => $this->settings->allow_substitute,
+                'auto_qualify'              => $this->settings->auto_qualify,
+                'leaderboard_type'          => $this->settings->leaderboard_type?->value ?? $this->settings->leaderboard_type,
+                'rules'                     => $this->settings->rules,
             ]),
+            'registration'         => $this->whenLoaded('settings', fn () => app(TournamentRegistrationService::class)->registrationSummary($this->resource)),
             'stages'               => $this->whenLoaded('stages', function () {
                 $total     = $this->stages->count();
                 $completed = $this->stages->where('status', \App\Enums\StageStatus::Completed)->count();

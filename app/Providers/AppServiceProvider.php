@@ -41,8 +41,10 @@ use App\Repositories\Contracts\ContactSubmissionRepositoryInterface;
 use App\Repositories\Eloquent\ContactSubmissionRepository;
 use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
 use App\Repositories\Contracts\OrganizationRepositoryInterface;
+use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Eloquent\LiveMatchScoreRepository;
 use App\Repositories\Eloquent\OrganizationRepository;
+use App\Repositories\Eloquent\TournamentParticipationRepository;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -69,6 +71,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ContactSubmissionRepositoryInterface::class, ContactSubmissionRepository::class);
         $this->app->bind(LiveMatchScoreRepositoryInterface::class, LiveMatchScoreRepository::class);
         $this->app->bind(OrganizationRepositoryInterface::class, OrganizationRepository::class);
+        $this->app->bind(TournamentParticipationRepositoryInterface::class, TournamentParticipationRepository::class);
         $this->app->bind(\App\Services\Player\PlayerTournamentService::class, \App\Services\Player\PlayerTournamentService::class);
     }
 

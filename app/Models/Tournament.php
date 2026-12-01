@@ -66,6 +66,11 @@ class Tournament extends Model
         return $this->hasMany(TournamentTeam::class);
     }
 
+    public function participationRequests(): HasMany
+    {
+        return $this->hasMany(TournamentParticipationRequest::class);
+    }
+
     public function leaderboard(): HasMany
     {
         return $this->hasMany(TournamentLeaderboard::class);

@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Tournament;
+
+use App\Enums\PlayerRole;
+use App\Services\TournamentRegistrationService;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class SubmitPublicParticipationRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        $slug = (string) $this->route('slug');
+        $maxPlayers = 4;
+
+        if ($slug !== '') {
+            $tournament = app(TournamentRegistrationService::class)->getPublicTournamentForForm($slug);
+            $maxPlayers = max(1, (int) $tournament->max_players_per_team);
+        }
+
+        return [
+            'website'            => ['nullable', 'max:0'], // Honeypot anti-bot guard
+            'team_name'          => ['required', 'string', 'min:2', 'max:100'],
+            'short_name'         => ['nullable', 'string', 'max:10'],
+            'country'            => ['nullable', 'string', 'max:3'],
+            'captain_name'       => ['required', 'string', 'min:2', 'max:100'],
+            'captain_email'      => ['required', 'string', 'email:rfc', 'max:150'],
+            'captain_phone'      => ['nullable', 'string', 'max:40'],
+            'players'            => ['required', 'array', 'min:1', 'max:' . $maxPlayers],
+            'players.*.name'     => ['required', 'string', 'min:1', 'max:100'],
+            'players.*.game_uid' => ['required', 'string', 'min:2', 'max:50'],
+            'players.*.role'     => ['required', Rule::enum(PlayerRole::class)],
+            'players.*.country'  => ['nullable', 'string', 'max:3'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'website.max'                 => 'Invalid form submission.',
+            'team_name.required'          => 'Please enter your team or squad name.',
+            'captain_name.required'       => 'Please enter the captain or manager name.',
+            'captain_email.required'      => 'Please enter a valid contact email.',
+            'captain_email.email'         => 'Please provide a valid email address.',
+            'players.required'            => 'Please add at least one player to your roster.',
+            'players.max'                 => 'Roster exceeds the maximum players allowed per team for this tournament.',
+            'players.*.name.required'     => 'Each player must have an in-game name (IGN).',
+            'players.*.game_uid.required' => 'Each player must have a valid in-game UID.',
+            'players.*.role.required'     => 'Please choose a role for each player.',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'team_name'          => 'team name',
+            'short_name'         => 'short tag',
+            'captain_name'       => 'captain name',
+            'captain_email'      => 'captain email',
+            'captain_phone'      => 'contact phone',
+            'players.*.name'     => 'player IGN',
+            'players.*.game_uid' => 'player Game UID',
+            'players.*.role'     => 'player role',
+        ];
+    }
+}

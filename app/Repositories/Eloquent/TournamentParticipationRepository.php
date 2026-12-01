@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories\Eloquent;
+
+use App\Enums\ParticipationRequestStatusEnum;
+use App\Models\Player;
+use App\Models\TournamentParticipationRequest;
+use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
+
+class TournamentParticipationRepository implements TournamentParticipationRepositoryInterface
+{
+    public function findByIdOrFail(int $id): TournamentParticipationRequest
+    {
+        return TournamentParticipationRequest::with('tournament.settings')->findOrFail($id);
+    }
+
+    public function getByTournament(int $tournamentId): Collection
+    {
+        return TournamentParticipationRequest::with(['tournament.settings', 'approvedTeam', 'reviewer:id,name'])
+            ->where('tournament_id', $tournamentId)
+            ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END")
+            ->latest('id')
+            ->get();
+    }
+
+    public function getByOrganizer(int $organizerId, ?int $tournamentId = null): Collection
+    {
+        return TournamentParticipationRequest::with([
+            'tournament' => fn ($q) => $q->with('settings')->withCount('tournamentTeams'),
+            'approvedTeam',
+            'reviewer:id,name',
+        ])
+            ->whereHas('tournament', fn ($q) => $q->where('created_by', $organizerId))
+            ->when($tournamentId !== null, fn ($q) => $q->where('tournament_id', $tournamentId))
+            ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END")
+            ->latest('id')
+            ->get();
+    }
+
+    public function countPendingByOrganizer(int $organizerId): int
+    {
+        return TournamentParticipationRequest::where('status', ParticipationRequestStatusEnum::Pending->value)
+            ->whereHas('tournament', fn ($q) => $q->where('created_by', $organizerId))
+            ->count();
+    }
+
+    public function existsPendingTeamName(int $tournamentId, string $teamName): bool
+    {
+        return TournamentParticipationRequest::where('tournament_id', $tournamentId)
+            ->where('status', ParticipationRequestStatusEnum::Pending->value)
+            ->whereRaw('LOWER(team_name) = ?', [strtolower($teamName)])
+            ->exists();
+    }
+
+    public function findConflictingGameUids(int $tournamentId, array $gameUids): array
+    {
+        $normalized = array_values(array_unique(array_filter(array_map(
+            static fn (mixed $uid): string => strtolower(trim((string) $uid)),
+            $gameUids,
+        ), static fn (string $uid): bool => $uid !== '')));
+
+        if ($normalized === []) {
+            return [];
+        }
+
+        $conflicts = [];
+
+        $existingPlayers = Player::whereNotNull('game_uid')
+            ->where('game_uid', '!=', '')
+            ->whereHas('team.tournamentTeams', fn ($q) => $q->where('tournament_id', $tournamentId))
+            ->pluck('game_uid');
+
+        foreach ($existingPlayers as $uid) {
+            $lower = strtolower(trim((string) $uid));
+            if (in_array($lower, $normalized, true)) {
+                $conflicts[] = $uid;
+            }
+        }
+
+        $pendingRequests = TournamentParticipationRequest::where('tournament_id', $tournamentId)
+            ->where('status', ParticipationRequestStatusEnum::Pending->value)
+            ->get(['players']);
+
+        foreach ($pendingRequests as $request) {
+            foreach ((array) $request->players as $player) {
+                $rawUid = trim((string) ($player['game_uid'] ?? ''));
+                if ($rawUid !== '' && in_array(strtolower($rawUid), $normalized, true)) {
+                    $conflicts[] = $rawUid;
+                }
+            }
+        }
+
+        return array_values(array_unique($conflicts));
+    }
+
+    public function create(array $attributes): TournamentParticipationRequest
+    {
+        return TournamentParticipationRequest::create($attributes);
+    }
+
+    public function markReviewed(
+        TournamentParticipationRequest $request,
+        ParticipationRequestStatusEnum $status,
+        int $reviewerId,
+        ?int $approvedTeamId = null,
+        ?string $rejectionReason = null,
+    ): TournamentParticipationRequest {
+        $request->update([
+            'status'           => $status->value,
+            'reviewed_by'      => $reviewerId,
+            'reviewed_at'      => now(),
+            'approved_team_id' => $approvedTeamId,
+            'rejection_reason' => $rejectionReason,
+        ]);
+
+        return $request->fresh(['approvedTeam', 'reviewer:id,name']);
+    }
+}
+

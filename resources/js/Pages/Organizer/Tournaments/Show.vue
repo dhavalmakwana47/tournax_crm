@@ -51,6 +51,20 @@
             </div>
 
             <Link
+              :href="`/organizer/participation-requests?tournament_id=${tournamentData.id}`"
+              class="bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
+            >
+              <i class="bi bi-inbox"></i>
+              <span>Requests</span>
+              <span
+                v-if="pendingRequestsCount > 0"
+                class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-black"
+              >
+                {{ pendingRequestsCount }}
+              </span>
+            </Link>
+
+            <Link
               :href="`/organizer/tournaments/${tournamentData.id}/edit`"
               class="bg-accent hover:bg-accent-hover text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
             >
@@ -92,6 +106,7 @@
         :tournament="tournamentData"
         :stages="stageList"
         :teams="teamList"
+        :pending-requests-count="pendingRequestsCount"
         @navigate-tab="switchTab"
       />
 
@@ -120,7 +135,9 @@
       <!-- TAB 3: SQUADS & PLAYER ROSTERS -->
       <TeamsTab
         v-else-if="activeTab === 'teams'"
+        :tournament="tournamentData"
         :teams="teamList"
+        :participation-requests="participationRequestList"
         :stages="stageList"
         :max-teams="tournamentData.max_teams || 16"
         :max-players="tournamentData.max_players_per_team || 4"
@@ -318,6 +335,7 @@ const props = defineProps({
   tournament: { type: Object, required: true },
   stages: { type: [Array, Object], default: () => [] },
   teams: { type: [Array, Object], default: () => [] },
+  participationRequests: { type: [Array, Object], default: () => [] },
   defaultPointSystems: { type: [Array, Object], default: () => [] },
   leaderboards: { type: Object, default: () => ({ tournament: [], stages: {}, rounds: {}, groups: {}, matches: {} }) },
   metadata: { type: Object, default: () => ({}) },
@@ -331,6 +349,10 @@ const seedingRoundId = ref(null);
 const tournamentData = computed(() => props.tournament?.data || props.tournament);
 const stageList = computed(() => unwrapList(props.stages));
 const teamList = computed(() => unwrapList(props.teams));
+const participationRequestList = computed(() => unwrapList(props.participationRequests));
+const pendingRequestsCount = computed(
+  () => participationRequestList.value.filter((req) => req.status === 'pending').length,
+);
 const defaultPointSystemList = computed(() => unwrapList(props.defaultPointSystems));
 
 const totalMatchesCount = computed(() =>
@@ -359,7 +381,14 @@ const totalPointSystemsCount = computed(() =>
 
 const tabs = computed(() => [
   { id: 'overview', label: 'Overview', icon: 'bi-compass' },
-  { id: 'teams', label: 'Squads & Rosters', icon: 'bi-people-fill', badge: teamList.value.length },
+  {
+    id: 'teams',
+    label: 'Squads & Rosters',
+    icon: 'bi-people-fill',
+    badge: pendingRequestsCount.value > 0
+      ? `${teamList.value.length} (+${pendingRequestsCount.value})`
+      : teamList.value.length,
+  },
   { id: 'structure', label: 'Structure & Lobbies', icon: 'bi-diagram-3-fill', badge: stageList.value.length },
   { id: 'seeding', label: 'Lobby Seeding', icon: 'bi-grid-1x2-fill' },
   { id: 'matches', label: 'Match Schedule', icon: 'bi-calendar2-week', badge: totalMatchesCount.value },
