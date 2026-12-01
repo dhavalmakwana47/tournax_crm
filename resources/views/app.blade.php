@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $seo['title'] ?? 'TournaX' }}</title>
+    @include('layouts.partials.favicon')
 
     @if(!empty($seo['description']))
         <meta name="description" content="{{ $seo['description'] }}">
