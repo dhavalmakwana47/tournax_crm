@@ -25,4 +25,11 @@ interface MatchRepositoryInterface
     public function addTeam(GameMatch $match, int $teamId, ?int $slot, ?string $lane): void;
 
     public function removeTeam(GameMatch $match, int $teamId): void;
+
+    /**
+     * @return array{scheduled: int, live: int, completed: int, cancelled: int}
+     */
+    public function countByOrganizerGroupedByStatus(int $organizerId): array;
+
+    public function getActionableByOrganizer(int $organizerId, int $limit = 5): Collection;
 }

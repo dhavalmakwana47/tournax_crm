@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories\Contracts;
 
 use App\DTOs\CreateTournamentDTO;
+use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
 use App\Enums\TournamentStatus;
 use App\Models\Tournament;
@@ -16,6 +17,16 @@ interface TournamentRepositoryInterface
     public function create(CreateTournamentDTO $dto): Tournament;
 
     public function paginateByUser(int $userId, int $perPage, ?string $status = null, array $with = []): LengthAwarePaginator;
+
+    /**
+     * @param array<string> $with
+     */
+    public function paginateOrganizerFiltered(
+        int $userId,
+        int $perPage,
+        OrganizerTournamentFilterDTO $filters,
+        array $with = [],
+    ): LengthAwarePaginator;
 
     public function paginatePublic(int $perPage, ?string $status = null, ?string $search = null): LengthAwarePaginator;
 
@@ -59,6 +70,11 @@ interface TournamentRepositoryInterface
      * @param array<string>|null $statuses
      */
     public function countByUser(int $userId, ?array $statuses = null): int;
+
+    /**
+     * @return array{draft: int, published: int, live: int, completed: int}
+     */
+    public function countByUserGroupedByStatus(int $userId): array;
 
     public function getByUserWithRegistrationMeta(int $userId): Collection;
 }

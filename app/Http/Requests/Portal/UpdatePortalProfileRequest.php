@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Portal;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdatePortalProfileRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user() !== null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $username = $this->input('username');
+
+        $this->merge([
+            'name'     => is_string($this->input('name')) ? trim($this->input('name')) : $this->input('name'),
+            'username' => is_string($username) && trim($username) !== '' ? trim($username) : null,
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        $userId = (int) ($this->user()?->id ?? 0);
+
+        return [
+            'name'     => ['required', 'string', 'min:2', 'max:100'],
+            'username' => [
+                'nullable',
+                'string',
+                'min:3',
+                'max:50',
+                'regex:/^[a-zA-Z0-9_.-]+$/',
+                Rule::unique('users', 'username')->ignore($userId),
+            ],
+            'email'    => ['prohibited'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required'     => 'Full name is required.',
+            'name.min'          => 'Full name must be at least 2 characters.',
+            'username.min'      => 'Username must be at least 3 characters.',
+            'username.regex'    => 'Username may only contain letters, numbers, dots, underscores, and hyphens.',
+            'username.unique'   => 'This username is already taken.',
+            'email.prohibited'  => 'Email address cannot be changed.',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'name'     => 'full name',
+            'username' => 'username',
+            'email'    => 'email address',
+        ];
+    }
+}
+

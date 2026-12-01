@@ -6,21 +6,29 @@ namespace Tests\Feature;
 
 use App\DTOs\Organizer\OrganizationLinkDTO;
 use App\DTOs\Organizer\UpdateOrganizationDTO;
+use App\DTOs\RegisterDTO;
 use App\Enums\RoleEnum;
 use App\Http\Requests\Organizer\UpdateOrganizationRequest;
 use App\Models\Organization;
 use App\Models\OrganizationLink;
 use App\Models\User;
 use App\Repositories\Contracts\OrganizationRepositoryInterface;
+use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Services\OrganizerOrganizationService;
+use App\Services\OtpService;
+use App\Services\RegistrationService;
 use Illuminate\Contracts\Filesystem\Factory as FilesystemFactory;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Inertia\Testing\AssertableInertia as Assert;
 use Mockery;
+use Spatie\Permission\Middleware\RoleMiddleware;
 use Tests\TestCase;
 
 class OrganizerOrganizationTest extends TestCase
@@ -386,5 +394,95 @@ class OrganizerOrganizationTest extends TestCase
         $removedResult = $service->updateOrganization($user, $removeDto);
         $this->assertNull($removedResult->logo_path);
         Storage::disk('public')->assertMissing($result->logo_path);
+    }
+
+    public function test_registration_service_creates_default_organization_only_for_organizer_role(): void
+    {
+        $organizerDto = RegisterDTO::fromRequest([
+            'role'     => 'organizer',
+            'name'     => 'Chennai Esports',
+            'username' => 'chennai_esports',
+            'email'    => 'ops@chennaiesports.gg',
+            'password' => 'StrongPass1!',
+        ]);
+
+        $organizerUser = new User([
+            'name'  => 'Chennai Esports',
+            'email' => 'ops@chennaiesports.gg',
+        ]);
+        $organizerUser->id = 101;
+
+        $playerDto = RegisterDTO::fromRequest([
+            'role'     => 'player',
+            'name'     => 'Rogue Player',
+            'username' => 'rogue_gg',
+            'email'    => 'rogue@player.gg',
+            'password' => 'StrongPass1!',
+        ]);
+
+        $playerUser = new User([
+            'name'  => 'Rogue Player',
+            'email' => 'rogue@player.gg',
+        ]);
+        $playerUser->id = 102;
+
+        $otpService = Mockery::mock(OtpService::class);
+        $otpService->shouldReceive('generateAndSend')->once()->with($organizerUser);
+        $otpService->shouldReceive('generateAndSend')->once()->with($playerUser);
+
+        $userRepo = Mockery::mock(UserRepositoryInterface::class);
+        $userRepo->shouldReceive('findUnverifiedByEmail')->once()->with('ops@chennaiesports.gg')->andReturn(null);
+        $userRepo->shouldReceive('createUserWithRole')->once()->with($organizerDto, RoleEnum::Organizer)->andReturn($organizerUser);
+        $userRepo->shouldReceive('findUnverifiedByEmail')->once()->with('rogue@player.gg')->andReturn(null);
+        $userRepo->shouldReceive('createUserWithRole')->once()->with($playerDto, RoleEnum::Player)->andReturn($playerUser);
+
+        $orgRepo = Mockery::mock(OrganizationRepositoryInterface::class);
+        $orgRepo->shouldReceive('createDefaultForOrganizer')
+            ->once()
+            ->with($organizerUser)
+            ->andReturn(new Organization([
+                'user_id'       => 101,
+                'name'          => 'Chennai Esports',
+                'contact_email' => 'ops@chennaiesports.gg',
+            ]));
+
+        DB::shouldReceive('transaction')->andReturnUsing(static fn (callable $cb) => $cb());
+
+        $service = new RegistrationService($otpService, $userRepo, $orgRepo);
+
+        $createdOrganizer = $service->register($organizerDto);
+        $createdPlayer = $service->register($playerDto);
+
+        $this->assertSame(101, $createdOrganizer->id);
+        $this->assertSame(102, $createdPlayer->id);
+    }
+
+    public function test_organizer_organization_edit_defaults_to_user_name_and_email_when_organization_is_missing(): void
+    {
+        $organizer = new User([
+            'name'  => 'Chennai Esports Lead',
+            'email' => 'lead@chennaiesports.gg',
+        ]);
+        $organizer->id = 88;
+        $organizer->setRelation('roles', new EloquentCollection());
+        $organizer->setRelation('organization', null);
+
+        $this->withoutMiddleware(RoleMiddleware::class);
+
+        $orgRepo = Mockery::mock(OrganizationRepositoryInterface::class);
+        $orgRepo->shouldReceive('findByUserId')
+            ->once()
+            ->with(88)
+            ->andReturn(null);
+        $this->app->instance(OrganizationRepositoryInterface::class, $orgRepo);
+
+        $this->actingAs($organizer)
+            ->get('/organizer/organization')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Organizer/Organization/Edit')
+                ->where('organization.organization_name', 'Chennai Esports Lead')
+                ->where('organization.contact_email', 'lead@chennaiesports.gg')
+            );
     }
 }

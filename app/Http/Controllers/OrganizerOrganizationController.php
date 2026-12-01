@@ -21,12 +21,13 @@ class OrganizerOrganizationController extends Controller
 
     public function edit(Request $request): InertiaResponse
     {
-        $organization = $this->organizationService->getForUser($request->user());
+        $user = $request->user();
+        $organization = $this->organizationService->getForUser($user);
 
         return Inertia::render('Organizer/Organization/Edit', [
             'organization' => [
-                'organization_name'        => $organization?->name ?? '',
-                'contact_email'            => $organization?->contact_email ?? '',
+                'organization_name'        => $organization ? $organization->name : ($user->name ?? ''),
+                'contact_email'            => $organization ? ($organization->contact_email ?? '') : ($user->email ?? ''),
                 'organization_description' => $organization?->description ?? '',
                 'logo_url'                 => $organization?->logoPublicUrl(),
                 'links'                    => $organization?->links->map(

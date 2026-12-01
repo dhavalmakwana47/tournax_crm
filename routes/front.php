@@ -18,6 +18,7 @@ use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTournamentController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\PortalAuthController;
+use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\PublicTournamentController;
 use App\Http\Controllers\PublicTournamentParticipationController;
@@ -61,6 +62,9 @@ Route::get('/obs/{token}/data', [ObsOverlayController::class, 'data'])->name('ob
 Route::middleware('auth')->group(function () {
     Route::middleware('role:Organizer')->group(function () {
         Route::get('/organizer/dashboard', OrganizerDashboardController::class)->name('organizer.dashboard');
+        Route::get('/organizer/profile', [PortalProfileController::class, 'editOrganizer'])->name('organizer.profile.edit');
+        Route::put('/organizer/profile', [PortalProfileController::class, 'update'])->name('organizer.profile.update');
+        Route::put('/organizer/profile/password', [PortalProfileController::class, 'updatePassword'])->name('organizer.profile.password');
         Route::get('/organizer/organization', [OrganizerOrganizationController::class, 'edit'])->name('organizer.organization.edit');
         Route::put('/organizer/organization', [OrganizerOrganizationController::class, 'update'])->name('organizer.organization.update');
         Route::get('/organizer/tournaments', [OrganizerTournamentController::class, 'index'])->name('organizer.tournaments.index');
@@ -136,7 +140,12 @@ Route::middleware('auth')->group(function () {
         Route::delete('/organizer/point-systems', [OrganizerPointSystemController::class, 'destroy'])->name('organizer.point-systems.destroy');
     });
 
-    Route::middleware('role:Player')->get('/player/dashboard', function () {
-        return Inertia::render('Player/Dashboard');
-    })->name('player.dashboard');
+    Route::middleware('role:Player')->group(function () {
+        Route::get('/player/dashboard', function () {
+            return Inertia::render('Player/Dashboard');
+        })->name('player.dashboard');
+        Route::get('/player/profile', [PortalProfileController::class, 'editPlayer'])->name('player.profile.edit');
+        Route::put('/player/profile', [PortalProfileController::class, 'update'])->name('player.profile.update');
+        Route::put('/player/profile/password', [PortalProfileController::class, 'updatePassword'])->name('player.profile.password');
+    });
 });

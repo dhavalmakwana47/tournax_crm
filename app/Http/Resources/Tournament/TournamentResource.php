@@ -42,6 +42,10 @@ class TournamentResource extends JsonResource
                 'rules'                     => $this->settings->rules,
             ]),
             'registration'         => $this->whenLoaded('settings', fn () => app(TournamentRegistrationService::class)->registrationSummary($this->resource)),
+            'pending_requests_count' => $this->when(
+                array_key_exists('pending_requests_count', $this->resource->getAttributes()),
+                fn (): int => (int) $this->pending_requests_count,
+            ),
             'stages'               => $this->whenLoaded('stages', function () {
                 $total     = $this->stages->count();
                 $completed = $this->stages->where('status', \App\Enums\StageStatus::Completed)->count();

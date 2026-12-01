@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories\Eloquent;
 
 use App\DTOs\CreateMatchDTO;
+use App\Enums\MatchStatus;
 use App\Models\GameMatch;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -75,5 +76,43 @@ class MatchRepository implements MatchRepositoryInterface
     public function removeTeam(GameMatch $match, int $teamId): void
     {
         $match->teams()->detach($teamId);
+    }
+
+    public function countByOrganizerGroupedByStatus(int $organizerId): array
+    {
+        $counts = GameMatch::whereHas(
+            'group.round.stage.tournament',
+            fn ($q) => $q->where('created_by', $organizerId),
+        )
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->toBase()
+            ->pluck('aggregate', 'status');
+
+        return [
+            MatchStatus::Scheduled->value => (int) ($counts[MatchStatus::Scheduled->value] ?? 0),
+            MatchStatus::Live->value      => (int) ($counts[MatchStatus::Live->value] ?? 0),
+            MatchStatus::Completed->value => (int) ($counts[MatchStatus::Completed->value] ?? 0),
+            MatchStatus::Cancelled->value => (int) ($counts[MatchStatus::Cancelled->value] ?? 0),
+        ];
+    }
+
+    public function getActionableByOrganizer(int $organizerId, int $limit = 5): Collection
+    {
+        return GameMatch::with([
+            'group.round.stage.tournament:id,name,slug,status,mode',
+        ])
+            ->withCount('teams')
+            ->whereIn('status', [MatchStatus::Live->value, MatchStatus::Scheduled->value])
+            ->whereHas(
+                'group.round.stage.tournament',
+                fn ($q) => $q->where('created_by', $organizerId),
+            )
+            ->orderByRaw("CASE status WHEN 'live' THEN 0 ELSE 1 END")
+            ->orderByRaw('CASE WHEN scheduled_at IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('scheduled_at')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
     }
 }

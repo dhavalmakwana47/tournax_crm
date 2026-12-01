@@ -9,12 +9,18 @@ use App\Enums\RoleEnum;
 use App\Exceptions\OtpException;
 use App\Models\OtpConfig;
 use App\Models\User;
+use App\Repositories\Contracts\OrganizationRepositoryInterface;
+use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class RegistrationService
 {
-    public function __construct(private readonly OtpService $otpService) {}
+    public function __construct(
+        private readonly OtpService $otpService,
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly OrganizationRepositoryInterface $organizationRepository,
+    ) {}
 
     /**
      * Register a new user or resend OTP if the user exists but is unverified.
@@ -23,27 +29,19 @@ class RegistrationService
      */
     public function register(RegisterDTO $dto): User
     {
-        // Check if user already exists but hasn't verified email yet
-        $existing = User::where('email', $dto->email)
-            ->whereNull('email_verified_at')
-            ->first();
+        $existing = $this->userRepository->findUnverifiedByEmail($dto->email);
 
         if ($existing !== null) {
             return $this->resendForUnverified($existing);
         }
 
-        // Brand new registration
         $user = DB::transaction(function () use ($dto): User {
-            $user = User::create([
-                'name'     => $dto->name,
-                'username' => $dto->username,
-                'email'    => $dto->email,
-                'password' => $dto->password,
-                'status'   => User::STATUS_ACTIVE,
-            ]);
-
             $role = $dto->role === 'organizer' ? RoleEnum::Organizer : RoleEnum::Player;
-            $user->assignRole($role->value);
+            $user = $this->userRepository->createUserWithRole($dto, $role);
+
+            if ($role === RoleEnum::Organizer) {
+                $this->organizationRepository->createDefaultForOrganizer($user);
+            }
 
             Log::info('User registered', ['user_id' => $user->id, 'role' => $role->value]);
 

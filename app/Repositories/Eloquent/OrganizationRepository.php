@@ -18,6 +18,21 @@ class OrganizationRepository implements OrganizationRepositoryInterface
         return Organization::with('links')->where('user_id', $userId)->first();
     }
 
+    public function createDefaultForOrganizer(User $user): Organization
+    {
+        $trimmedName = trim((string) $user->name);
+        $defaultName = mb_substr($trimmedName !== '' ? $trimmedName : (string) $user->email, 0, 150);
+        $defaultEmail = mb_substr(trim((string) $user->email), 0, 255);
+
+        return Organization::firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'name'          => $defaultName,
+                'contact_email' => $defaultEmail !== '' ? $defaultEmail : null,
+            ],
+        );
+    }
+
     public function upsertForUser(User $user, UpdateOrganizationDTO $dto, ?string $logoPath = null): Organization
     {
         return DB::transaction(function () use ($user, $dto, $logoPath): Organization {

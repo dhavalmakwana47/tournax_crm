@@ -79,42 +79,27 @@
           <i class="bi bi-building text-base"></i>
           <span>Organisation Info</span>
         </Link>
-
-        <Link
-          href="/organizer/tournaments"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 transition-colors cursor-pointer"
-        >
-          <div class="flex items-center gap-3">
-            <i class="bi bi-people text-base"></i>
-            <span>Squads & Rosters</span>
-          </div>
-          <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated border border-line text-zinc-400">
-            Manage
-          </span>
-        </Link>
-
-        <a
-          href="#"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-500 hover:text-zinc-400 hover:bg-elevated/30 transition-colors cursor-pointer"
-        >
-          <div class="flex items-center gap-3">
-            <i class="bi bi-wallet2 text-base"></i>
-            <span>Earnings</span>
-          </div>
-          <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated text-zinc-500">Soon</span>
-        </a>
       </nav>
 
-      <div class="p-4 border-t border-line flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 overflow-hidden">
-          <div class="w-9 h-9 rounded-xl bg-elevated border border-line flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0">
+      <div class="p-4 border-t border-line flex items-center justify-between gap-2">
+        <Link
+          href="/organizer/profile"
+          :class="[
+            'flex items-center gap-2.5 overflow-hidden flex-grow p-1.5 -m-1.5 rounded-xl transition-colors group border',
+            isCurrent('/organizer/profile')
+              ? 'bg-elevated border-line'
+              : 'border-transparent hover:bg-elevated/70'
+          ]"
+          title="Edit Profile"
+        >
+          <div class="w-9 h-9 rounded-xl bg-elevated border border-line flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0 group-hover:border-zinc-600 transition-colors">
             {{ userInitials }}
           </div>
-          <div class="overflow-hidden">
-            <p class="text-xs font-semibold text-zinc-200 truncate">{{ userName }}</p>
+          <div class="overflow-hidden min-w-0">
+            <p class="text-xs font-semibold text-zinc-200 truncate group-hover:text-white">{{ userName }}</p>
             <p class="text-[11px] text-zinc-500 truncate">{{ organizationName || 'Organizer Portal' }}</p>
           </div>
-        </div>
+        </Link>
 
         <Link
           href="/logout"
@@ -220,43 +205,28 @@
             <i class="bi bi-building text-base"></i>
             <span>Organisation Info</span>
           </Link>
-
-          <Link
-            href="/organizer/tournaments"
-            @click="mobileNavOpen = false"
-            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 transition-colors"
-          >
-            <div class="flex items-center gap-3">
-              <i class="bi bi-people text-base"></i>
-              <span>Squads & Rosters</span>
-            </div>
-            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated border border-line text-zinc-400">
-              Manage
-            </span>
-          </Link>
-
-          <a
-            href="#"
-            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-500"
-          >
-            <div class="flex items-center gap-3">
-              <i class="bi bi-wallet2 text-base"></i>
-              <span>Earnings</span>
-            </div>
-            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated text-zinc-500">Soon</span>
-          </a>
         </nav>
 
-        <div class="p-4 border-t border-line flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 overflow-hidden">
+        <div class="p-4 border-t border-line flex items-center justify-between gap-2">
+          <Link
+            href="/organizer/profile"
+            @click="mobileNavOpen = false"
+            :class="[
+              'flex items-center gap-2.5 overflow-hidden flex-grow p-1.5 -m-1.5 rounded-xl transition-colors border',
+              isCurrent('/organizer/profile')
+                ? 'bg-elevated border-line'
+                : 'border-transparent hover:bg-elevated/70'
+            ]"
+            title="Edit Profile"
+          >
             <div class="w-9 h-9 rounded-xl bg-elevated border border-line flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0">
               {{ userInitials }}
             </div>
-            <div class="overflow-hidden">
+            <div class="overflow-hidden min-w-0">
               <p class="text-xs font-semibold text-zinc-200 truncate">{{ userName }}</p>
               <p class="text-[11px] text-zinc-500 truncate">{{ organizationName || 'Organizer Portal' }}</p>
             </div>
-          </div>
+          </Link>
 
           <Link
             href="/logout"

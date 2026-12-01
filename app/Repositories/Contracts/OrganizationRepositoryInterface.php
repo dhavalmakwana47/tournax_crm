@@ -12,5 +12,7 @@ interface OrganizationRepositoryInterface
 {
     public function findByUserId(int $userId): ?Organization;
 
+    public function createDefaultForOrganizer(User $user): Organization;
+
     public function upsertForUser(User $user, UpdateOrganizationDTO $dto, ?string $logoPath = null): Organization;
 }

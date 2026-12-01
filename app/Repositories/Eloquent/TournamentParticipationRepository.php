@@ -53,6 +53,20 @@ class TournamentParticipationRepository implements TournamentParticipationReposi
             ->get();
     }
 
+    public function getPendingByOrganizer(int $organizerId, int $limit = 5): Collection
+    {
+        return TournamentParticipationRequest::with([
+            'tournament' => fn ($q) => $q->with('settings')->withCount('tournamentTeams'),
+            'approvedTeam',
+            'reviewer:id,name',
+        ])
+            ->where('status', ParticipationRequestStatusEnum::Pending->value)
+            ->whereHas('tournament', fn ($q) => $q->where('created_by', $organizerId))
+            ->latest('id')
+            ->limit($limit)
+            ->get();
+    }
+
     public function getByUser(int $userId): Collection
     {
         return TournamentParticipationRequest::with([

@@ -20,6 +20,8 @@ interface TournamentParticipationRepositoryInterface
 
     public function getByOrganizer(int $organizerId, ?int $tournamentId = null): Collection;
 
+    public function getPendingByOrganizer(int $organizerId, int $limit = 5): Collection;
+
     public function getByUser(int $userId): Collection;
 
     public function countPendingByOrganizer(int $organizerId): int;

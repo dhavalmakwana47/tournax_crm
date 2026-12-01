@@ -7,6 +7,7 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends FormRequest
 {
@@ -17,12 +18,20 @@ class UpdateProfileRequest extends FormRequest
 
     public function rules(): array
     {
-        $userId = $this->user()?->id ?? 0;
+        $userId = (int) ($this->user()?->id ?? 0);
 
         return [
-            'name'     => ['sometimes', 'string', 'max:100'],
-            'email'    => ['sometimes', 'email', 'max:255', "unique:users,email,{$userId}"],
-            'username' => ['sometimes', 'nullable', 'string', 'max:50', "unique:users,username,{$userId}"],
+            'name'     => ['sometimes', 'string', 'min:2', 'max:100'],
+            'email'    => [
+                'sometimes',
+                'email',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($this->user() && strcasecmp((string) $value, (string) $this->user()->email) !== 0) {
+                        $fail('Email address cannot be changed.');
+                    }
+                },
+            ],
+            'username' => ['sometimes', 'nullable', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z0-9_.-]+$/', Rule::unique('users', 'username')->ignore($userId)],
         ];
     }
 

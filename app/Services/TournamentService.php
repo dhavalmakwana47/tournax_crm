@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\CreateTournamentDTO;
+use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
@@ -29,6 +30,31 @@ class TournamentService
     public function listByUser(int $userId, int $perPage = 15, ?string $status = null, array $with = []): LengthAwarePaginator
     {
         return $this->repository->paginateByUser($userId, $perPage, $status, $with);
+    }
+
+    /**
+     * @param array<string> $with
+     */
+    public function listOrganizerFiltered(
+        int $userId,
+        OrganizerTournamentFilterDTO $filters,
+        int $perPage = 12,
+        array $with = ['settings', 'game', 'stages'],
+    ): LengthAwarePaginator {
+        return $this->repository->paginateOrganizerFiltered($userId, $perPage, $filters, $with);
+    }
+
+    /**
+     * @return array{all: int, draft: int, published: int, live: int, completed: int}
+     */
+    public function organizerStatusCounts(int $userId): array
+    {
+        $counts = $this->repository->countByUserGroupedByStatus($userId);
+
+        return array_merge(
+            ['all' => array_sum($counts)],
+            $counts,
+        );
     }
 
     /**

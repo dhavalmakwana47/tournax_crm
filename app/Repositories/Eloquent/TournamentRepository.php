@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Repositories\Eloquent;
 
 use App\DTOs\CreateTournamentDTO;
+use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
+use App\Enums\ParticipationRequestStatusEnum;
 use App\Enums\TournamentStatus;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
@@ -50,10 +52,52 @@ class TournamentRepository implements TournamentRepositoryInterface
     public function paginateByUser(int $userId, int $perPage, ?string $status = null, array $with = []): LengthAwarePaginator
     {
         return Tournament::with($with)
+            ->withCount('tournamentTeams')
             ->where('created_by', $userId)
             ->when($status, fn ($q) => $q->where('status', $status))
             ->latest()
             ->paginate($perPage);
+    }
+
+    public function paginateOrganizerFiltered(
+        int $userId,
+        int $perPage,
+        OrganizerTournamentFilterDTO $filters,
+        array $with = [],
+    ): LengthAwarePaginator {
+        $query = Tournament::with($with)
+            ->withCount([
+                'tournamentTeams',
+                'participationRequests as pending_requests_count' => fn ($q) => $q->where(
+                    'status',
+                    ParticipationRequestStatusEnum::Pending->value,
+                ),
+            ])
+            ->where('created_by', $userId)
+            ->when($filters->status !== null, fn ($q) => $q->where('status', $filters->status))
+            ->when($filters->gameId !== null, fn ($q) => $q->where('game_id', $filters->gameId))
+            ->when($filters->search !== null, function ($q) use ($filters): void {
+                $term = '%' . $filters->search . '%';
+                $q->where(function ($inner) use ($term): void {
+                    $inner->where('name', 'like', $term)
+                        ->orWhere('slug', 'like', $term)
+                        ->orWhere('description', 'like', $term)
+                        ->orWhereHas('game', fn ($g) => $g->where('name', 'like', $term));
+                });
+            });
+
+        match ($filters->sort) {
+            'start_date' => $query->orderByRaw('CASE WHEN start_date IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('start_date')
+                ->latest('id'),
+            'capacity'   => $query->orderByDesc('tournament_teams_count')
+                ->orderByDesc('max_teams')
+                ->latest('id'),
+            'name'       => $query->orderBy('name')->latest('id'),
+            default      => $query->latest('id'),
+        };
+
+        return $query->paginate($perPage)->withQueryString();
     }
 
     public function findById(int $id): Tournament
@@ -229,6 +273,22 @@ class TournamentRepository implements TournamentRepositoryInterface
         return Tournament::where('created_by', $userId)
             ->when($statuses !== null, fn ($q) => $q->whereIn('status', $statuses))
             ->count();
+    }
+
+    public function countByUserGroupedByStatus(int $userId): array
+    {
+        $counts = Tournament::where('created_by', $userId)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->toBase()
+            ->pluck('aggregate', 'status');
+
+        return [
+            TournamentStatus::Draft->value     => (int) ($counts[TournamentStatus::Draft->value] ?? 0),
+            TournamentStatus::Published->value => (int) ($counts[TournamentStatus::Published->value] ?? 0),
+            TournamentStatus::Live->value      => (int) ($counts[TournamentStatus::Live->value] ?? 0),
+            TournamentStatus::Completed->value => (int) ($counts[TournamentStatus::Completed->value] ?? 0),
+        ];
     }
 
     public function getByUserWithRegistrationMeta(int $userId): Collection

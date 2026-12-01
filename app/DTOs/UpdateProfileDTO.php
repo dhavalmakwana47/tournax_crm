@@ -4,29 +4,47 @@ declare(strict_types=1);
 
 namespace App\DTOs;
 
-final class UpdateProfileDTO
+final readonly class UpdateProfileDTO
 {
     public function __construct(
-        public readonly ?string $name,
-        public readonly ?string $email,
-        public readonly ?string $username,
+        public ?string $name,
+        public ?string $username,
+        public bool $hasUsername = false,
     ) {}
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function fromRequest(array $data): self
     {
+        $hasUsername = array_key_exists('username', $data);
+        $rawUsername = $hasUsername ? $data['username'] : null;
+        $trimmedUsername = is_string($rawUsername) ? trim($rawUsername) : null;
+
         return new self(
-            name:     $data['name']     ?? null,
-            email:    $data['email']    ?? null,
-            username: $data['username'] ?? null,
+            name:        isset($data['name']) ? trim((string) $data['name']) : null,
+            username:    $trimmedUsername === '' ? null : $trimmedUsername,
+            hasUsername: $hasUsername,
         );
     }
 
+    /**
+     * Return only safe profile fields; email is intentionally excluded and non-editable.
+     *
+     * @return array<string, mixed>
+     */
     public function toArray(): array
     {
-        return array_filter([
-            'name'     => $this->name,
-            'email'    => $this->email,
-            'username' => $this->username,
-        ], fn ($v) => $v !== null);
+        $payload = [];
+
+        if ($this->name !== null) {
+            $payload['name'] = $this->name;
+        }
+
+        if ($this->hasUsername) {
+            $payload['username'] = $this->username;
+        }
+
+        return $payload;
     }
 }

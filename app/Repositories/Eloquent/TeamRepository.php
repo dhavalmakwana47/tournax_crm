@@ -122,4 +122,12 @@ class TeamRepository implements TeamRepositoryInterface
             ->whereHas('team.tournamentTeams', fn ($q) => $q->where('tournament_id', $tournamentId))
             ->exists();
     }
+
+    public function countTournamentTeamsByOrganizer(int $organizerId): int
+    {
+        return TournamentTeam::whereHas(
+            'tournament',
+            fn ($q) => $q->where('created_by', $organizerId),
+        )->count();
+    }
 }

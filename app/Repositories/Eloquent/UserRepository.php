@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\Eloquent;
 
+use App\DTOs\RegisterDTO;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
@@ -29,6 +30,28 @@ class UserRepository implements UserRepositoryInterface
     public function findByEmail(string $email): ?User
     {
         return User::where('email', trim(strtolower($email)))->first();
+    }
+
+    public function findUnverifiedByEmail(string $email): ?User
+    {
+        return User::where('email', trim(strtolower($email)))
+            ->whereNull('email_verified_at')
+            ->first();
+    }
+
+    public function createUserWithRole(RegisterDTO $dto, RoleEnum $role): User
+    {
+        $user = User::create([
+            'name'     => $dto->name,
+            'username' => $dto->username,
+            'email'    => $dto->email,
+            'password' => $dto->password,
+            'status'   => User::STATUS_ACTIVE,
+        ]);
+
+        $user->assignRole($role->value);
+
+        return $user;
     }
 
     public function hasUnverifiedAccount(string $email, string $username): bool
