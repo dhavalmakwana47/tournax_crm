@@ -169,6 +169,7 @@
 
         <div class="flex flex-wrap gap-5 text-zinc-400 justify-center">
           <Link href="/tournaments" class="hover:text-zinc-100 transition-colors">Tournaments</Link>
+          <Link href="/blog" class="hover:text-zinc-100 transition-colors">News &amp; Guides</Link>
           <Link href="/#features" class="hover:text-zinc-100 transition-colors">Features</Link>
           <Link href="/#how-it-works" class="hover:text-zinc-100 transition-colors">How It Works</Link>
           <Link href="/pricing" class="hover:text-zinc-100 transition-colors">Pricing</Link>
@@ -237,6 +238,7 @@ const dismissToast = () => {
 
 const navLinks = [
   { href: '/tournaments', label: 'Tournaments', icon: 'bi-trophy' },
+  { href: '/blog', label: 'News & Guides', icon: 'bi-newspaper' },
   { href: '/pricing', label: 'Pricing', icon: 'bi-tag' },
   { href: '/faq', label: 'FAQ', icon: 'bi-question-circle' },
   { href: '/privacy-policy', label: 'Privacy', icon: 'bi-shield-check' },

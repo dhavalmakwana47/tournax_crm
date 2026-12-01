@@ -3,7 +3,37 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TournaX</title>
+    <title>{{ $seo['title'] ?? 'TournaX' }}</title>
+
+    @if(!empty($seo['description']))
+        <meta name="description" content="{{ $seo['description'] }}">
+    @endif
+    @if(!empty($seo['canonical']))
+        <link rel="canonical" href="{{ $seo['canonical'] }}">
+    @endif
+    @if(!empty($seo))
+        <meta property="og:site_name" content="TournaX">
+        <meta property="og:type" content="{{ $seo['ogType'] ?? 'website' }}">
+        <meta property="og:title" content="{{ $seo['title'] ?? 'TournaX' }}">
+        @if(!empty($seo['description']))
+            <meta property="og:description" content="{{ $seo['description'] }}">
+            <meta name="twitter:description" content="{{ $seo['description'] }}">
+        @endif
+        @if(!empty($seo['canonical']))
+            <meta property="og:url" content="{{ $seo['canonical'] }}">
+        @endif
+        @if(!empty($seo['image']))
+            <meta property="og:image" content="{{ $seo['image'] }}">
+            <meta name="twitter:card" content="summary_large_image">
+            <meta name="twitter:image" content="{{ $seo['image'] }}">
+        @else
+            <meta name="twitter:card" content="summary">
+        @endif
+        <meta name="twitter:title" content="{{ $seo['title'] ?? 'TournaX' }}">
+        @if(!empty($seo['schema']))
+            <script type="application/ld+json">{!! json_encode($seo['schema'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @endif
+    @endif
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
