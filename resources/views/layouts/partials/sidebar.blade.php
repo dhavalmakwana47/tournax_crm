@@ -67,6 +67,14 @@
         @endcanany
 
         @hasanyrole([\App\Enums\RoleEnum::SuperAdmin->value, \App\Enums\RoleEnum::Admin->value])
+        <div class="nav-section">Editorial</div>
+        <a href="{{ route('admin.blog.index') }}" class="{{ request()->is('admin/blog*') && !request()->is('admin/blog/categories*') ? 'active' : '' }}">
+            <i class="bi bi-newspaper"></i> Blog &amp; News
+        </a>
+        <a href="{{ route('admin.blog.categories') }}" class="{{ request()->is('admin/blog/categories*') ? 'active' : '' }}">
+            <i class="bi bi-folder2-open"></i> Blog Categories
+        </a>
+
         <div class="nav-section">System</div>
         <a href="{{ route('commands.index') }}" class="{{ request()->is('commands*') ? 'active' : '' }}">
             <i class="bi bi-terminal"></i> Commands

@@ -2,6 +2,7 @@
 
 use App\Enums\PermissionEnum;
 use App\Enums\RoleEnum;
+use App\Http\Controllers\AdminBlogController;
 use App\Http\Controllers\AdminCommandController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
@@ -131,8 +132,20 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::middleware('permission:' . PermissionEnum::SubscriptionsDelete->value)
         ->group(fn() => Route::resource('subscription-features', SubscriptionFeatureController::class)->only(['destroy']));
 
-    // System Commands (Admin & Super Admin)
+    // Editorial Blog & News Management (Admin & Super Admin)
     Route::middleware('role:' . RoleEnum::SuperAdmin->value . '|' . RoleEnum::Admin->value)->group(function () {
+        Route::get('/admin/blog', [AdminBlogController::class, 'index'])->name('admin.blog.index');
+        Route::get('/admin/blog/datatable', [AdminBlogController::class, 'datatable'])->name('admin.blog.datatable');
+        Route::get('/admin/blog/create', [AdminBlogController::class, 'create'])->name('admin.blog.create');
+        Route::post('/admin/blog', [AdminBlogController::class, 'store'])->name('admin.blog.store');
+        Route::get('/admin/blog/categories', [AdminBlogController::class, 'categories'])->name('admin.blog.categories');
+        Route::post('/admin/blog/categories', [AdminBlogController::class, 'storeCategory'])->name('admin.blog.categories.store');
+        Route::put('/admin/blog/categories/{category}', [AdminBlogController::class, 'updateCategory'])->name('admin.blog.categories.update');
+        Route::delete('/admin/blog/categories/{category}', [AdminBlogController::class, 'destroyCategory'])->name('admin.blog.categories.destroy');
+        Route::get('/admin/blog/{blog}/edit', [AdminBlogController::class, 'edit'])->name('admin.blog.edit');
+        Route::put('/admin/blog/{blog}', [AdminBlogController::class, 'update'])->name('admin.blog.update');
+        Route::delete('/admin/blog/{blog}', [AdminBlogController::class, 'destroy'])->name('admin.blog.destroy');
+
         Route::get('/commands', [AdminCommandController::class, 'index'])->name('commands.index');
         Route::post('/commands/run', [AdminCommandController::class, 'execute'])->name('commands.execute');
     });

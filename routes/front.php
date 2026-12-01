@@ -20,6 +20,7 @@ use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\PricingController;
+use App\Http\Controllers\PublicBlogController;
 use App\Http\Controllers\PublicTournamentController;
 use App\Http\Controllers\PublicTournamentParticipationController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,14 @@ Route::get('/tournaments/{slug}/register', [PublicTournamentParticipationControl
 Route::post('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'store'])
     ->middleware('throttle:15,1')
     ->name('tournaments.register.store');
+
+// Public Esports Editorial / Blog & News Hub
+Route::get('/blog', [PublicBlogController::class, 'index'])->name('blog.index');
+Route::get('/news', [PublicBlogController::class, 'index'])->name('news.index');
+Route::get('/blog/category/{slug}', [PublicBlogController::class, 'category'])->name('blog.category');
+Route::get('/blog/tag/{slug}', [PublicBlogController::class, 'tag'])->name('blog.tag');
+Route::get('/blog/{slug}', [PublicBlogController::class, 'show'])->name('blog.show');
+Route::get('/news/{slug}', [PublicBlogController::class, 'redirectNewsShow'])->name('news.show');
 Route::get('/privacy-policy', fn () => Inertia::render('PrivacyPolicy'))->name('privacy-policy');
 Route::get('/faq', fn () => Inertia::render('FAQ'))->name('faq');
 Route::get('/pricing', PricingController::class)->name('pricing');

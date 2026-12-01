@@ -1,6 +1,10 @@
 {
+  "_index-CxrlAAn8.js": {
+    "file": "assets/index-CxrlAAn8.js",
+    "name": "index"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-MQ2nQ5oc.css",
+    "file": "assets/app-CoXNlWmg.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -8,13 +12,25 @@
       "app.css"
     ]
   },
+  "resources/js/admin-blog-editor.js": {
+    "file": "assets/admin-blog-editor-A2x0Vir4.js",
+    "name": "admin-blog-editor",
+    "src": "resources/js/admin-blog-editor.js",
+    "isEntry": true,
+    "imports": [
+      "_index-CxrlAAn8.js"
+    ]
+  },
   "resources/js/app.js": {
-    "file": "assets/app-T8g810lo.js",
+    "file": "assets/app-Dy1AvKIA.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
+    "imports": [
+      "_index-CxrlAAn8.js"
+    ],
     "css": [
-      "assets/app-CZYQIyyy.css"
+      "assets/app-DGwxOvWc.css"
     ]
   }
 }
