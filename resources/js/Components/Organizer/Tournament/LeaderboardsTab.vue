@@ -9,37 +9,85 @@
             Leaderboards & Standings
           </h3>
           <p class="text-xs text-zinc-400 mt-0.5">
-            View live standings by Tournament, Stage, Round, Lobby Group, or individual Match (tie-breaker: Points &gt; Kills &gt; Wins).
+            View live standings by Tournament, Stage, Round, Lobby Group, or individual Match (tie-breaker: Points &gt; Placement Pts &gt; Kill Pts).
           </p>
         </div>
 
-        <button
-          type="button"
-          @click="emit('navigate-tab', 'matches')"
-          class="bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer self-start md:self-auto flex items-center gap-1.5"
-        >
-          <i class="bi bi-trophy"></i>
-          <span>Submit Match Results</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+          <span
+            v-if="liveMatchInProgress"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[11px] font-semibold text-rose-300"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>
+            Live Match Active (Official Pending Finalize)
+          </span>
+          <span
+            v-else-if="pusherConfig?.enabled"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-300"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            Pusher Auto-Sync
+          </span>
+          <button
+            type="button"
+            @click="emit('navigate-tab', 'matches')"
+            class="bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+          >
+            <i class="bi bi-trophy"></i>
+            <span>Submit Match Results</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Scope Pills -->
-      <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-line">
-        <button
-          v-for="s in scopes"
-          :key="s.id"
-          type="button"
-          @click="activeScope = s.id"
-          :class="[
-            'px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border flex items-center gap-1.5',
-            activeScope === s.id
-              ? 'bg-accent border-accent text-white'
-              : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200'
-          ]"
-        >
-          <i :class="['bi', s.icon]"></i>
-          <span>{{ s.label }}</span>
-        </button>
+      <!-- Scope Pills & Design Switcher -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-line">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            v-for="s in scopes"
+            :key="s.id"
+            type="button"
+            @click="activeScope = s.id"
+            :class="[
+              'px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border flex items-center gap-1.5',
+              activeScope === s.id
+                ? 'bg-accent border-accent text-white'
+                : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200'
+            ]"
+          >
+            <i :class="['bi', s.icon]"></i>
+            <span>{{ s.label }}</span>
+          </button>
+        </div>
+
+        <!-- Leaderboard Design Toggle -->
+        <div class="inline-flex items-center gap-1 rounded-xl border border-line bg-canvas p-1 self-start lg:self-auto">
+          <button
+            type="button"
+            @click="boardDesign = 'classic'"
+            :class="[
+              'px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5',
+              boardDesign === 'classic'
+                ? 'bg-elevated text-white border border-line'
+                : 'text-zinc-400 hover:text-zinc-200'
+            ]"
+          >
+            <i class="bi bi-table"></i>
+            <span>Classic Table</span>
+          </button>
+          <button
+            type="button"
+            @click="boardDesign = 'pro'"
+            :class="[
+              'px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5',
+              boardDesign === 'pro'
+                ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                : 'text-zinc-400 hover:text-zinc-200'
+            ]"
+          >
+            <i class="bi bi-stars"></i>
+            <span>Pro Board</span>
+          </button>
+        </div>
       </div>
 
       <!-- Target Selector + Search -->
@@ -100,6 +148,46 @@
           />
         </div>
       </div>
+
+      <!-- Direct OBS Broadcast Overlay Strip for Active Scope -->
+      <div
+        v-if="obsToken"
+        class="pt-3 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
+      >
+        <div class="flex items-center gap-2 text-zinc-400 min-w-0">
+          <i class="bi bi-display text-accent shrink-0"></i>
+          <span class="font-semibold text-zinc-200 shrink-0">OBS Overlay ({{ activeScope }}):</span>
+          <span class="truncate font-mono text-[11px] text-zinc-400">{{ obsOverlayUrl }}</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <select
+            v-model="obsLayout"
+            class="bg-canvas border border-line rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-100 focus:outline-none focus:border-accent"
+          >
+            <option value="side">OBS: Side Classic</option>
+            <option value="side_pro">OBS: Side LAN Pro</option>
+            <option value="table_pro">OBS: Pro Board</option>
+            <option value="table">OBS: Classic Table</option>
+          </select>
+          <button
+            type="button"
+            @click="copyObsUrl"
+            class="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
+          >
+            <i :class="['bi', copiedObs ? 'bi-check2' : 'bi-clipboard']"></i>
+            <span>{{ copiedObs ? 'Copied' : 'Copy OBS URL' }}</span>
+          </button>
+          <a
+            :href="obsOverlayUrl"
+            target="_blank"
+            rel="noopener"
+            class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold flex items-center gap-1"
+          >
+            <i class="bi bi-box-arrow-up-right"></i>
+            <span>Preview</span>
+          </a>
+        </div>
+      </div>
     </div>
 
     <!-- Summary KPI Strip (when standings exist) -->
@@ -153,7 +241,10 @@
       </div>
     </div>
 
-    <!-- Standings View -->
+    <!-- New Pro Championship Dual-Column Board Design -->
+    <BgmiProBoard v-else-if="boardDesign === 'pro'" :data="proBoardPayload" />
+
+    <!-- Classic Standings View -->
     <div v-else class="bg-surface border border-line rounded-2xl overflow-hidden">
       <!-- Desktop Table -->
       <div class="hidden md:block overflow-x-auto">
@@ -266,9 +357,14 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
 import { getGroups, getMatches, getRounds, unwrapList } from './tournamentHelpers';
+import { usePusherLiveOverlay } from '@/Composables/usePusherLiveOverlay';
+import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
 
 const props = defineProps({
+  tournamentId: { type: [Number, String], default: null },
+  obsToken: { type: String, default: '' },
   stages: { type: Array, default: () => [] },
   leaderboards: {
     type: Object,
@@ -293,7 +389,29 @@ const scopes = [
 ];
 
 const activeScope = ref('tournament');
+const boardDesign = ref('pro');
+const obsLayout = ref('side_pro');
 const searchQuery = ref('');
+const liveMatchInProgress = ref(false);
+
+const page = usePage();
+const pusherConfig = computed(() => page.props.pusher || { enabled: false });
+
+usePusherLiveOverlay({
+  tournamentId: props.tournamentId,
+  pusherConfig: pusherConfig.value,
+  onScoreEvent: (payload) => {
+    const action = payload?.action || '';
+    if (action === 'finalized' || action === 'official_updated') {
+      liveMatchInProgress.value = false;
+      router.reload({ only: ['leaderboards'], preserveScroll: true, preserveState: true });
+      return;
+    }
+
+    // Live mid-match updates only affect OBS live overlay, leaving official leaderboards untouched.
+    liveMatchInProgress.value = true;
+  },
+});
 
 const selectedStageId = ref(null);
 const selectedRoundId = ref(null);
@@ -396,5 +514,62 @@ const activeScopeLabel = computed(() => {
   }
   return allMatches.value.find((m) => String(m.id) === selectedMatchId.value)?.label || 'Match';
 });
+
+const copiedObs = ref(false);
+
+const activeTargetId = computed(() => {
+  if (activeScope.value === 'tournament') return props.tournamentId;
+  if (activeScope.value === 'stage') return selectedStageId.value;
+  if (activeScope.value === 'round') return selectedRoundId.value;
+  if (activeScope.value === 'group') return selectedGroupId.value;
+  return selectedMatchId.value;
+});
+
+const proBoardPayload = computed(() => ({
+  tournament_id: props.tournamentId,
+  tournament_name: 'Tournament Standings',
+  game_name: 'BGMI',
+  scope: activeScope.value,
+  scope_label: activeScopeLabel.value,
+  subtitle: `${filteredRows.value.length} Ranked Squads`,
+  is_live: liveMatchInProgress.value,
+  alive_squads: filteredRows.value.length,
+  total_squads: filteredRows.value.length,
+  standings: filteredRows.value.map((r) => ({
+    ...r,
+    matches: r.matches ?? 1,
+    wins: r.wins ?? (Number(r.rank) === 1 ? 1 : 0),
+    placement_points: r.placement_points ?? 0,
+    kills: r.kills ?? 0,
+    points: r.points ?? 0,
+  })),
+}));
+
+const obsOverlayUrl = computed(() => {
+  if (!props.obsToken) return '';
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const params = new URLSearchParams({
+    scope: activeScope.value,
+    target_id: String(activeTargetId.value || props.tournamentId || 0),
+    layout: obsLayout.value,
+  });
+  if (obsLayout.value === 'side' || obsLayout.value === 'side_pro') {
+    params.set('side', 'right');
+  }
+  return `${origin}/obs/${props.obsToken}?${params.toString()}`;
+});
+
+const copyObsUrl = async () => {
+  if (!obsOverlayUrl.value) return;
+  try {
+    await navigator.clipboard.writeText(obsOverlayUrl.value);
+    copiedObs.value = true;
+    setTimeout(() => {
+      copiedObs.value = false;
+    }, 2000);
+  } catch {
+    copiedObs.value = false;
+  }
+};
 </script>
 

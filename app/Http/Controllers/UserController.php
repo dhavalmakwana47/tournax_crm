@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\RoleEnum;
 use App\Http\Requests\User\StoreUserRequest;
 use App\Models\User;
+use App\Repositories\Contracts\OrganizationRepositoryInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +19,10 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    public function __construct(
+        private readonly OrganizationRepositoryInterface $organizationRepository,
+    ) {}
+
     public function index(): View
     {
         return view('users.index', [
@@ -68,6 +74,10 @@ class UserController extends Controller
 
             if ($request->filled('role')) {
                 $user->assignRole($request->role);
+
+                if ($request->role === RoleEnum::Organizer->value) {
+                    $this->organizationRepository->createDefaultForOrganizer($user);
+                }
             }
 
             Log::info('User created', ['user' => $user->id, 'email' => $user->email]);

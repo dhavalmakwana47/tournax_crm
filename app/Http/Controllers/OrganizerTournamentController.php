@@ -8,21 +8,27 @@ use App\Actions\Tournament\CreateTournamentAction;
 use App\Actions\Tournament\EnsureGroupPointSystemAction;
 use App\Actions\Tournament\GetTournamentLeaderboardsAction;
 use App\Actions\Tournament\GetTournamentMetadataAction;
-use App\Actions\Tournament\ListMyTournamentsAction;
 use App\Actions\Tournament\UpdateTournamentAction;
 use App\DTOs\CreateTournamentDTO;
+use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
 use App\Enums\TournamentStatus;
 use App\Http\Requests\Tournament\CreateTournamentRequest;
+use App\Http\Requests\Tournament\ListOrganizerTournamentsRequest;
 use App\Http\Requests\Tournament\UpdateTournamentStatusRequest;
 use App\Http\Requests\Tournament\UpdateWebTournamentRequest;
 use App\Http\Resources\Tournament\PointSystemResource;
 use App\Http\Resources\Tournament\StageResource;
 use App\Http\Resources\Tournament\TeamResource;
+use App\Http\Resources\Tournament\TournamentParticipationRequestResource;
 use App\Http\Resources\Tournament\TournamentResource;
+use App\Repositories\Contracts\GameRepositoryInterface;
+use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
 use App\Repositories\Contracts\PointSystemRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\TournamentRegistrationService;
+use App\Services\TournamentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,32 +39,45 @@ class OrganizerTournamentController extends Controller
     public function __construct(
         private readonly CreateTournamentAction     $createAction,
         private readonly UpdateTournamentAction     $updateAction,
-        private readonly ListMyTournamentsAction     $listAction,
         private readonly GetTournamentMetadataAction $metaAction,
         private readonly EnsureGroupPointSystemAction $ensurePointSystemAction,
         private readonly GetTournamentLeaderboardsAction $leaderboardsAction,
         private readonly TournamentRepositoryInterface $repository,
         private readonly TeamRepositoryInterface       $teamRepository,
         private readonly PointSystemRepositoryInterface $pointSystemRepository,
+        private readonly LiveMatchScoreRepositoryInterface $liveMatchScoreRepository,
+        private readonly TournamentRegistrationService $registrationService,
+        private readonly TournamentService $tournamentService,
+        private readonly GameRepositoryInterface $gameRepository,
     ) {}
 
     /**
      * Display a listing of tournaments created by the organizer.
      */
-    public function index(Request $request): InertiaResponse
+    public function index(ListOrganizerTournamentsRequest $request): InertiaResponse
     {
-        $status = $request->query('status');
-        $tournaments = $this->listAction->handle(
-            (int) $request->user()->id,
-            12,
-            $status,
-            ['settings', 'game', 'stages']
-        );
+        $userId = (int) $request->user()->id;
+        $filters = OrganizerTournamentFilterDTO::fromArray($request->validated());
+
+        $tournaments = $this->tournamentService->listOrganizerFiltered($userId, $filters, 12);
+        $statusCounts = $this->tournamentService->organizerStatusCounts($userId);
+        $games = $this->gameRepository->allActive()
+            ->map(static fn ($game): array => ['id' => $game->id, 'name' => $game->name])
+            ->values()
+            ->all();
 
         return Inertia::render('Organizer/Tournaments/Index', [
-            'tournaments' => TournamentResource::collection($tournaments),
-            'currentStatus' => $status,
-            'metadata' => $this->metaAction->handle(),
+            'tournaments'   => TournamentResource::collection($tournaments),
+            'filters'       => [
+                'status'  => $filters->status ?? 'all',
+                'search'  => $filters->search ?? '',
+                'game_id' => $filters->gameId !== null ? (string) $filters->gameId : '',
+                'sort'    => $filters->sort,
+            ],
+            'statusCounts'  => $statusCounts,
+            'games'         => $games,
+            'currentStatus' => $filters->status,
+            'metadata'      => $this->metaAction->handle(),
         ]);
     }
 
@@ -94,6 +113,8 @@ class OrganizerTournamentController extends Controller
 
         abort_if((int) $item->created_by !== (int) $request->user()->id, 403, 'Unauthorized access to this tournament.');
 
+        $this->liveMatchScoreRepository->ensureTournamentObsToken($item);
+
         $item->load([
             'settings',
             'game',
@@ -123,14 +144,20 @@ class OrganizerTournamentController extends Controller
             }
         }
 
+        $teams = $this->teamRepository->getByTournament($item->id);
+        $item->setAttribute('tournament_teams_count', $teams->count());
+
         return Inertia::render('Organizer/Tournaments/Show', [
-            'tournament'          => new TournamentResource($item),
-            'stages'              => StageResource::collection($item->stages),
-            'teams'               => TeamResource::collection($this->teamRepository->getByTournament($item->id)),
-            'defaultPointSystems' => PointSystemResource::collection($this->pointSystemRepository->getGlobalDefaults()),
-            'leaderboards'        => $this->leaderboardsAction->handle($item),
-            'metadata'            => $this->metaAction->handle(),
-            'initialTab'          => $request->query('tab', 'overview'),
+            'tournament'            => new TournamentResource($item),
+            'stages'                => StageResource::collection($item->stages),
+            'teams'                 => TeamResource::collection($teams),
+            'participationRequests' => TournamentParticipationRequestResource::collection(
+                $this->registrationService->listParticipationRequests($item->id),
+            ),
+            'defaultPointSystems'   => PointSystemResource::collection($this->pointSystemRepository->getGlobalDefaults()),
+            'leaderboards'          => $this->leaderboardsAction->handle($item),
+            'metadata'              => $this->metaAction->handle(),
+            'initialTab'            => $request->query('tab', 'overview'),
         ]);
     }
 
@@ -176,8 +203,7 @@ class OrganizerTournamentController extends Controller
 
         $updated = $this->repository->updateStatus($item, $status);
 
-        return redirect()
-            ->route('organizer.tournaments.show', $updated->id)
-            ->with('success', "Tournament status changed to " . ucfirst($status->value) . '.');
+        return back()
+            ->with('success', "Tournament '{$updated->name}' status changed to " . ucfirst($status->value) . '.');
     }
 }

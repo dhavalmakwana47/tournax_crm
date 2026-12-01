@@ -56,6 +56,11 @@ class GameMatch extends Model
         return $this->hasMany(PlayerResult::class, 'match_id');
     }
 
+    public function liveScores(): HasMany
+    {
+        return $this->hasMany(LiveMatchScore::class, 'match_id');
+    }
+
     public function logs(): HasMany
     {
         return $this->hasMany(MatchLog::class, 'match_id');

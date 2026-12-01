@@ -1,6 +1,8 @@
 <?php
 
 use App\Enums\PermissionEnum;
+use App\Enums\RoleEnum;
+use App\Http\Controllers\AdminCommandController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\PermissionController;
@@ -128,4 +130,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
         ->group(fn() => Route::resource('subscription-features', SubscriptionFeatureController::class)->only(['edit', 'update']));
     Route::middleware('permission:' . PermissionEnum::SubscriptionsDelete->value)
         ->group(fn() => Route::resource('subscription-features', SubscriptionFeatureController::class)->only(['destroy']));
+
+    // System Commands (Admin & Super Admin)
+    Route::middleware('role:' . RoleEnum::SuperAdmin->value . '|' . RoleEnum::Admin->value)->group(function () {
+        Route::get('/commands', [AdminCommandController::class, 'index'])->name('commands.index');
+        Route::post('/commands/run', [AdminCommandController::class, 'execute'])->name('commands.execute');
+    });
 });

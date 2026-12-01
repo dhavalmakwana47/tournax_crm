@@ -1,0 +1,226 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\DTOs\UpdatePasswordDTO;
+use App\DTOs\UpdateProfileDTO;
+use App\Http\Requests\Auth\UpdateProfileRequest;
+use App\Http\Requests\Portal\UpdatePortalPasswordRequest;
+use App\Http\Requests\Portal\UpdatePortalProfileRequest;
+use App\Models\Organization;
+use App\Models\User;
+use App\Repositories\Contracts\ProfileRepositoryInterface;
+use App\Services\ProfileService;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Facades\Validator;
+use Inertia\Testing\AssertableInertia as Assert;
+use Mockery;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Tests\TestCase;
+
+class PortalProfileTest extends TestCase
+{
+    public function test_guests_are_redirected_from_profile_routes(): void
+    {
+        $this->get('/organizer/profile')->assertRedirect('/login');
+        $this->put('/organizer/profile', ['name' => 'Test User'])->assertRedirect('/login');
+        $this->put('/organizer/profile/password', [])->assertRedirect('/login');
+
+        $this->get('/player/profile')->assertRedirect('/login');
+        $this->put('/player/profile', ['name' => 'Test Player'])->assertRedirect('/login');
+        $this->put('/player/profile/password', [])->assertRedirect('/login');
+    }
+
+    public function test_update_profile_dto_never_includes_email_and_allows_clearing_username(): void
+    {
+        $dto = UpdateProfileDTO::fromRequest([
+            'name'     => '  Aarav Mehta  ',
+            'username' => '   ',
+            'email'    => 'attacker@example.com',
+        ]);
+
+        $payload = $dto->toArray();
+
+        $this->assertArrayNotHasKey('email', $payload);
+        $this->assertSame('Aarav Mehta', $payload['name']);
+        $this->assertArrayHasKey('username', $payload);
+        $this->assertNull($payload['username']);
+    }
+
+    public function test_portal_profile_request_prohibits_email_and_validates_username_format(): void
+    {
+        $user = new User(['name' => 'Org Owner', 'email' => 'owner@example.com']);
+        $user->id = 12;
+
+        $emailTamperRequest = UpdatePortalProfileRequest::create('/organizer/profile', 'PUT', [
+            'name'  => 'Org Owner Updated',
+            'email' => 'new-email@example.com',
+        ]);
+        $emailTamperRequest->setUserResolver(static fn () => $user);
+
+        $tamperValidator = Validator::make(
+            $emailTamperRequest->all(),
+            [
+                'name'     => ['required', 'string', 'min:2', 'max:100'],
+                'username' => ['nullable', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z0-9_.-]+$/'],
+                'email'    => ['prohibited'],
+            ],
+            $emailTamperRequest->messages(),
+        );
+
+        $this->assertTrue($tamperValidator->fails());
+        $this->assertArrayHasKey('email', $tamperValidator->errors()->toArray());
+        $this->assertSame('Email address cannot be changed.', $tamperValidator->errors()->first('email'));
+
+        $badUsernameValidator = Validator::make([
+            'name'     => 'Valid Name',
+            'username' => 'invalid space!',
+        ], [
+            'name'     => ['required', 'string', 'min:2', 'max:100'],
+            'username' => ['nullable', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z0-9_.-]+$/'],
+            'email'    => ['prohibited'],
+        ]);
+
+        $this->assertTrue($badUsernameValidator->fails());
+        $this->assertArrayHasKey('username', $badUsernameValidator->errors()->toArray());
+    }
+
+    public function test_api_update_profile_request_blocks_changing_email_address(): void
+    {
+        $user = new User(['name' => 'Player One', 'email' => 'player1@example.com']);
+        $user->id = 5;
+
+        $request = UpdateProfileRequest::create('/api/v1/profile', 'PUT', [
+            'name'  => 'Player One',
+            'email' => 'changed@example.com',
+        ]);
+        $request->setUserResolver(static fn () => $user);
+
+        $rules = $request->rules();
+        unset($rules['username']);
+
+        $validator = Validator::make($request->all(), $rules);
+        $this->assertTrue($validator->fails());
+        $this->assertArrayHasKey('email', $validator->errors()->toArray());
+    }
+
+    public function test_profile_service_updates_name_and_password_via_repository(): void
+    {
+        $updatedUser = new User([
+            'name'     => 'Updated Organizer',
+            'username' => 'org_pro',
+            'email'    => 'org@example.com',
+        ]);
+        $updatedUser->id = 15;
+
+        $repo = Mockery::mock(ProfileRepositoryInterface::class);
+        $repo->shouldReceive('update')
+            ->once()
+            ->with(15, ['name' => 'Updated Organizer', 'username' => 'org_pro'])
+            ->andReturn($updatedUser);
+        $repo->shouldReceive('update')
+            ->once()
+            ->with(15, ['password' => 'StrongPass!123'])
+            ->andReturn($updatedUser);
+
+        $this->app->instance(ProfileRepositoryInterface::class, $repo);
+
+        $service = $this->app->make(ProfileService::class);
+        $result = $service->updateProfile(15, UpdateProfileDTO::fromRequest([
+            'name'     => 'Updated Organizer',
+            'username' => 'org_pro',
+            'email'    => 'should-be-ignored@example.com',
+        ]));
+
+        $this->assertSame('Updated Organizer', $result->name);
+
+        $service->updatePassword(15, UpdatePasswordDTO::fromRequest([
+            'password' => 'StrongPass!123',
+        ]));
+    }
+
+    public function test_portal_password_request_requires_strong_confirmed_password(): void
+    {
+        $rules = (new UpdatePortalPasswordRequest())->rules();
+        $rules['current_password'] = ['required', 'string'];
+
+        $weakValidator = Validator::make([
+            'current_password'      => 'OldPass!123',
+            'password'              => 'weakpass',
+            'password_confirmation' => 'weakpass',
+        ], $rules);
+        $this->assertTrue($weakValidator->fails());
+        $this->assertArrayHasKey('password', $weakValidator->errors()->toArray());
+
+        $validValidator = Validator::make([
+            'current_password'      => 'OldPass!123',
+            'password'              => 'NewStrong!123',
+            'password_confirmation' => 'NewStrong!123',
+        ], $rules);
+        $this->assertFalse($validValidator->fails());
+    }
+
+    public function test_organizer_can_view_profile_edit_page_with_immutable_email(): void
+    {
+        $organizer = new User([
+            'name'     => 'Dhaval Admin',
+            'username' => 'dhaval_org',
+            'email'    => 'dhaval@example.com',
+        ]);
+        $organizer->id = 21;
+        $organizer->email_verified_at = now();
+        $organizer->setRelation('roles', new EloquentCollection());
+        $organizer->setRelation('organization', new Organization(['name' => 'Apex GG']));
+
+        $this->withoutMiddleware(RoleMiddleware::class);
+
+        $repo = Mockery::mock(ProfileRepositoryInterface::class);
+        $repo->shouldReceive('findWithRolesAndPermissions')
+            ->once()
+            ->with(21)
+            ->andReturn($organizer);
+        $this->app->instance(ProfileRepositoryInterface::class, $repo);
+
+        $this->actingAs($organizer)
+            ->get('/organizer/profile')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Organizer/Profile/Edit')
+                ->where('profile.name', 'Dhaval Admin')
+                ->where('profile.username', 'dhaval_org')
+                ->where('profile.email', 'dhaval@example.com')
+            );
+    }
+
+    public function test_player_can_view_profile_edit_page(): void
+    {
+        $player = new User([
+            'name'     => 'Scout Gamer',
+            'username' => 'scout_gg',
+            'email'    => 'scout@example.com',
+        ]);
+        $player->id = 31;
+        $player->setRelation('roles', new EloquentCollection());
+
+        $this->withoutMiddleware(RoleMiddleware::class);
+
+        $repo = Mockery::mock(ProfileRepositoryInterface::class);
+        $repo->shouldReceive('findWithRolesAndPermissions')
+            ->once()
+            ->with(31)
+            ->andReturn($player);
+        $this->app->instance(ProfileRepositoryInterface::class, $repo);
+
+        $this->actingAs($player)
+            ->get('/player/profile')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Player/Profile/Edit')
+                ->where('profile.name', 'Scout Gamer')
+                ->where('profile.email', 'scout@example.com')
+            );
+    }
+}
+

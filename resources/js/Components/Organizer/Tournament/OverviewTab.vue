@@ -74,6 +74,9 @@
       </div>
     </div>
 
+    <!-- Open Participation Link Control -->
+    <OpenRegistrationCard :tournament="tournament" />
+
     <!-- KPI Summary Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <div class="bg-surface border border-line rounded-2xl p-3.5 sm:p-4">
@@ -166,6 +169,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import OpenRegistrationCard from './OpenRegistrationCard.vue';
 import {
   formatDate,
   getGroups,
@@ -179,6 +183,7 @@ const props = defineProps({
   tournament: { type: Object, required: true },
   stages: { type: Array, default: () => [] },
   teams: { type: Array, default: () => [] },
+  pendingRequestsCount: { type: Number, default: 0 },
 });
 
 const emit = defineEmits(['navigate-tab']);

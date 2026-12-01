@@ -12,7 +12,7 @@ class ProfileRepository implements ProfileRepositoryInterface
     public function findWithRolesAndPermissions(int $id): User
     {
         /** @var User */
-        return User::with(['roles'])->findOrFail($id);
+        return User::with(['roles', 'organization.links'])->findOrFail($id);
     }
 
     public function update(int $id, array $data): User
@@ -21,6 +21,6 @@ class ProfileRepository implements ProfileRepositoryInterface
         $user = User::findOrFail($id);
         $user->update($data);
 
-        return $user->load(['roles']);
+        return $user->load(['roles', 'organization.links']);
     }
 }

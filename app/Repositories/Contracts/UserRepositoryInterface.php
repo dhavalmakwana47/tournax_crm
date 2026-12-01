@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repositories\Contracts;
 
+use App\DTOs\RegisterDTO;
+use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -12,6 +14,10 @@ interface UserRepositoryInterface
     public function searchPlayers(string $q): Collection;
 
     public function findByEmail(string $email): ?User;
+
+    public function findUnverifiedByEmail(string $email): ?User;
+
+    public function createUserWithRole(RegisterDTO $dto, RoleEnum $role): User;
 
     public function hasUnverifiedAccount(string $email, string $username): bool;
 

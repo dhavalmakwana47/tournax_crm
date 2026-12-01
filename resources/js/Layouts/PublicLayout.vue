@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-canvas text-zinc-200 font-sans flex flex-col justify-between">
+  <div class="min-h-screen bg-canvas text-zinc-200 font-sans flex flex-col justify-between overflow-x-hidden">
     <!-- Navbar -->
     <nav class="w-full bg-surface/95 border-b border-line sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -116,6 +116,41 @@
       </div>
     </nav>
 
+    <!-- Global Floating Toaster -->
+    <div
+      v-if="toastMessage"
+      class="fixed top-20 right-4 left-4 sm:left-auto sm:max-w-md z-50"
+      role="status"
+      aria-live="polite"
+    >
+      <div
+        :class="[
+          'p-3.5 rounded-2xl border shadow-2xl backdrop-blur-md flex items-start justify-between gap-3 text-xs',
+          toastType === 'error'
+            ? 'bg-surface/95 border-red-500/40 text-red-200'
+            : 'bg-surface/95 border-emerald-500/40 text-emerald-200',
+        ]"
+      >
+        <div class="flex items-start gap-2.5 min-w-0">
+          <i
+            :class="[
+              'bi text-base flex-shrink-0',
+              toastType === 'error' ? 'bi-exclamation-octagon-fill text-red-400' : 'bi-check-circle-fill text-emerald-400',
+            ]"
+          ></i>
+          <span class="leading-relaxed break-words">{{ toastMessage }}</span>
+        </div>
+        <button
+          type="button"
+          @click="dismissToast"
+          class="text-zinc-400 hover:text-zinc-100 cursor-pointer flex-shrink-0 p-0.5"
+          aria-label="Close notification"
+        >
+          <i class="bi bi-x-lg text-xs"></i>
+        </button>
+      </div>
+    </div>
+
     <!-- Main Content Slot -->
     <main class="flex-grow">
       <slot />
@@ -133,6 +168,7 @@
         </div>
 
         <div class="flex flex-wrap gap-5 text-zinc-400 justify-center">
+          <Link href="/tournaments" class="hover:text-zinc-100 transition-colors">Tournaments</Link>
           <Link href="/#features" class="hover:text-zinc-100 transition-colors">Features</Link>
           <Link href="/#how-it-works" class="hover:text-zinc-100 transition-colors">How It Works</Link>
           <Link href="/pricing" class="hover:text-zinc-100 transition-colors">Pricing</Link>
@@ -154,13 +190,53 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 
 const page = usePage();
 const isMobileMenuOpen = ref(false);
+const toastDismissed = ref(false);
+let toastTimer = null;
+
+const toastType = computed(() => {
+  if (toastDismissed.value) return null;
+  if (page.props.flash?.error) return 'error';
+  if (page.props.flash?.success) return 'success';
+  return null;
+});
+
+const toastMessage = computed(() => {
+  if (toastDismissed.value) return null;
+  return page.props.flash?.error || page.props.flash?.success || null;
+});
+
+const resetToastTimer = () => {
+  if (toastTimer) {
+    clearTimeout(toastTimer);
+    toastTimer = null;
+  }
+  if (page.props.flash?.success || page.props.flash?.error) {
+    toastDismissed.value = false;
+    toastTimer = setTimeout(() => {
+      toastDismissed.value = true;
+    }, 6500);
+  }
+};
+
+watch(() => [page.props.flash?.success, page.props.flash?.error], resetToastTimer, { immediate: true });
+
+onBeforeUnmount(() => {
+  if (toastTimer) {
+    clearTimeout(toastTimer);
+  }
+});
+
+const dismissToast = () => {
+  toastDismissed.value = true;
+};
 
 const navLinks = [
+  { href: '/tournaments', label: 'Tournaments', icon: 'bi-trophy' },
   { href: '/pricing', label: 'Pricing', icon: 'bi-tag' },
   { href: '/faq', label: 'FAQ', icon: 'bi-question-circle' },
   { href: '/privacy-policy', label: 'Privacy', icon: 'bi-shield-check' },
@@ -170,7 +246,12 @@ const navLinks = [
 
 const user = computed(() => page.props.auth?.user);
 
-const isActive = (path) => page.url === path;
+const isActive = (path) => {
+  if (path === '/') {
+    return page.url === '/';
+  }
+  return page.url === path || page.url.startsWith(`${path}?`) || page.url.startsWith(`${path}/`);
+};
 
 const dashboardUrl = computed(() => {
   if (!user.value || !user.value.roles) return '/';

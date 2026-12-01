@@ -140,6 +140,13 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end flex-shrink-0">
+          <Link
+            :href="`/organizer/matches/${item.match.id}/live`"
+            class="px-3 py-1.5 rounded-lg bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+          >
+            <i class="bi bi-broadcast text-[11px]"></i>
+            <span>Live Scorer</span>
+          </Link>
           <button
             type="button"
             @click="emit('manage-results', { group: item.group, match: item.match })"
@@ -180,6 +187,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import {
   formatDate,
   getGroups,

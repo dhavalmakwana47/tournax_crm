@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\SubmitMatchResultsDTO;
+use App\Events\LiveScoreUpdated;
 use App\Exceptions\MatchException;
 use App\Models\GameMatch;
 use App\Models\Player;
 use App\Models\PointSystem;
 use App\Repositories\Contracts\MatchResultRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class MatchResultService
 {
@@ -27,11 +30,26 @@ class MatchResultService
         $match = GameMatch::with('group.round.stage')->findOrFail($dto->matchId);
         $group = $match->group;
 
-        // 1. Validate team assignments in the group
-        $groupTeamIds = $group->teams()->pluck('teams.id')->toArray();
+        // 1. Validate team assignments in the match slots and parent group
+        $slottedTeamIds = $match->teams()
+            ->wherePivotNotNull('slot')
+            ->wherePivot('slot', '>', 0)
+            ->pluck('teams.id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+
+        if ($slottedTeamIds === []) {
+            throw new MatchException('No squads have a slot assigned in this match yet. Assign slots first.', 400);
+        }
+
+        $groupTeamIds = $group->teams()->pluck('teams.id')->map(static fn ($id): int => (int) $id)->all();
         foreach ($dto->results as $teamResultDto) {
-            if (! in_array($teamResultDto->teamId, $groupTeamIds)) {
-                throw new MatchException("This team is not assigned to the parent group of this match.", 400);
+            if (! in_array($teamResultDto->teamId, $slottedTeamIds, true)) {
+                throw new MatchException('Only squads with an assigned slot in this match can have results submitted.', 400);
+            }
+
+            if (! in_array($teamResultDto->teamId, $groupTeamIds, true)) {
+                throw new MatchException('This team is not assigned to the parent group of this match.', 400);
             }
 
             // 2. Validate player assignments to teams
@@ -120,6 +138,8 @@ class MatchResultService
             (int) $match->group->round->stage_id,
             (int) $match->group->round->stage->tournament_id
         );
+
+        $this->broadcastOfficialLeaderboardChange($match);
     }
 
     /**
@@ -138,6 +158,8 @@ class MatchResultService
             (int) $match->group->round->stage_id,
             (int) $match->group->round->stage->tournament_id
         );
+
+        $this->broadcastOfficialLeaderboardChange($match);
     }
 
     /**
@@ -146,5 +168,35 @@ class MatchResultService
     public function getResults(int $matchId): Collection
     {
         return $this->repository->getResultsByMatch($matchId);
+    }
+
+    private function broadcastOfficialLeaderboardChange(GameMatch $match): void
+    {
+        $event = new LiveScoreUpdated(
+            tournamentId: (int) $match->group->round->stage->tournament_id,
+            stageId:      (int) $match->group->round->stage_id,
+            roundId:      (int) $match->group->round_id,
+            groupId:      (int) $match->group_id,
+            matchId:      (int) $match->id,
+            action:       'official_updated',
+        );
+
+        $dispatch = static function () use ($event, $match): void {
+            try {
+                broadcast($event);
+            } catch (Throwable $e) {
+                Log::warning('Failed to broadcast official leaderboard update', [
+                    'match_id' => $match->id,
+                    'error'    => $e->getMessage(),
+                ]);
+            }
+        };
+
+        if (app()->runningUnitTests()) {
+            $dispatch();
+            return;
+        }
+
+        app()->terminating($dispatch);
     }
 }

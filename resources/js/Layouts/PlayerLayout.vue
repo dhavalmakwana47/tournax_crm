@@ -21,37 +21,36 @@
         <nav class="hidden md:flex items-center gap-1">
           <Link 
             href="/player/dashboard" 
-            class="px-4 py-2 rounded-lg text-sm font-bold transition-all text-cyan-400 bg-cyan-950/20 border border-cyan-500/10"
+            :class="[
+              'px-4 py-2 rounded-lg text-sm font-bold transition-all',
+              page.url === '/player/dashboard'
+                ? 'text-cyan-400 bg-cyan-950/20 border border-cyan-500/10'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/30'
+            ]"
           >
             Dashboard
           </Link>
           <Link 
-            href="#" 
+            href="/tournaments" 
             class="px-4 py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white hover:bg-slate-800/30 transition-all"
           >
             Find Tournaments
-          </Link>
-          <Link 
-            href="#" 
-            class="px-4 py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white hover:bg-slate-800/30 transition-all"
-          >
-            My Squad
-          </Link>
-          <Link 
-            href="#" 
-            class="px-4 py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white hover:bg-slate-800/30 transition-all"
-          >
-            Rankings
           </Link>
         </nav>
 
         <!-- User Actions / Profile Dropdown -->
         <div class="flex items-center gap-4">
-          <div class="flex items-center gap-3 bg-slate-950/50 border border-slate-800/80 py-1.5 pl-3 pr-2.5 rounded-full">
-            <span class="text-xs font-bold text-slate-300 hidden sm:inline">{{ userName }}</span>
-            <div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center font-bold text-slate-950 uppercase text-xs">
-              {{ userInitials }}
-            </div>
+          <div class="flex items-center gap-2 bg-slate-950/50 border border-slate-800/80 py-1.5 pl-3 pr-2.5 rounded-full">
+            <Link
+              href="/player/profile"
+              class="flex items-center gap-2.5 hover:opacity-90 transition-opacity"
+              title="Edit Profile"
+            >
+              <span class="text-xs font-bold text-slate-300 hidden sm:inline">{{ userName }}</span>
+              <div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center font-bold text-slate-950 uppercase text-xs">
+                {{ userInitials }}
+              </div>
+            </Link>
             
             <Link 
               href="/logout" 
@@ -81,6 +80,21 @@
           </p>
         </div>
         <slot name="actions" />
+      </div>
+
+      <div
+        v-if="page.props.flash?.success"
+        class="mb-6 p-3.5 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2.5"
+      >
+        <i class="bi bi-check-circle-fill text-emerald-400 text-sm flex-shrink-0"></i>
+        <span>{{ page.props.flash.success }}</span>
+      </div>
+      <div
+        v-if="page.props.flash?.error"
+        class="mb-6 p-3.5 rounded-xl bg-slate-900/90 border border-red-500/40 text-red-300 text-xs flex items-center gap-2.5"
+      >
+        <i class="bi bi-exclamation-octagon-fill text-red-400 text-sm flex-shrink-0"></i>
+        <span>{{ page.props.flash.error }}</span>
       </div>
 
       <slot />

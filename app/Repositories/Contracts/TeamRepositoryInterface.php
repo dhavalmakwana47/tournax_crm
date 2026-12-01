@@ -6,6 +6,7 @@ namespace App\Repositories\Contracts;
 
 use App\DTOs\CreatePlayerDTO;
 use App\DTOs\CreateTeamDTO;
+use App\Enums\TournamentTeamStatus;
 use App\Models\Player;
 use App\Models\Team;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,7 +21,11 @@ interface TeamRepositoryInterface
 
     public function getByTournament(int $tournamentId): Collection;
 
-    public function registerToTournament(int $teamId, int $tournamentId): void;
+    public function registerToTournament(
+        int $teamId,
+        int $tournamentId,
+        TournamentTeamStatus $status = TournamentTeamStatus::Pending,
+    ): void;
 
     public function isRegistered(int $teamId, int $tournamentId): bool;
 
@@ -37,4 +42,8 @@ interface TeamRepositoryInterface
     public function findPlayer(int $playerId): Player;
 
     public function deletePlayer(Player $player): void;
+
+    public function isUserRegisteredInTournament(int $userId, int $tournamentId): bool;
+
+    public function countTournamentTeamsByOrganizer(int $organizerId): int;
 }

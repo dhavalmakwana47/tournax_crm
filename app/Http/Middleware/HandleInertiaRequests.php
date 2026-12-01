@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Enums\RoleEnum;
+use App\Models\User;
+use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -36,19 +39,52 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return array_merge(parent::share($request), [
             'auth' => [
-                'user' => $request->user() ? [
-                    'id'    => $request->user()->id,
-                    'name'  => $request->user()->name,
-                    'email' => $request->user()->email,
-                    'roles' => $request->user()->getRoleNames(),
+                'user' => $user ? [
+                    'id'                                   => $user->id,
+                    'name'                                 => $user->name,
+                    'email'                                => $user->email,
+                    'organization_name'                    => fn (): ?string => $this->resolveOrganizationName($user),
+                    'pending_participation_requests_count' => fn (): int => $this->resolvePendingParticipationRequestsCount($user),
+                    'roles'                                => $user->getRoleNames(),
                 ] : null,
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error'   => fn () => $request->session()->get('error'),
             ],
+            'pusher' => [
+                'enabled' => config('broadcasting.default') === 'pusher'
+                    && ! empty(config('broadcasting.connections.pusher.key')),
+                'key'     => config('broadcasting.connections.pusher.key'),
+                'cluster' => config('broadcasting.connections.pusher.options.cluster', 'ap2'),
+            ],
         ]);
+    }
+
+    private function resolveOrganizationName(User $user): ?string
+    {
+        if ($user->relationLoaded('organization')) {
+            return $user->organization?->name;
+        }
+
+        if (! $user->exists || ! $user->hasRole(RoleEnum::Organizer->value)) {
+            return null;
+        }
+
+        return $user->organization?->name;
+    }
+
+    private function resolvePendingParticipationRequestsCount(User $user): int
+    {
+        if (! $user->exists || ! $user->hasRole(RoleEnum::Organizer->value)) {
+            return 0;
+        }
+
+        return app(TournamentParticipationRepositoryInterface::class)
+            ->countPendingByOrganizer((int) $user->id);
     }
 }

@@ -36,8 +36,30 @@ class GetTournamentLeaderboardsAction
                     $groupIds[] = (int) $group->id;
 
                     foreach ($group->matches as $match) {
-                        $sortedResults = $match->results->sortBy('rank')->values();
-                        $matchesById[(string) $match->id] = LeaderboardResource::collection($sortedResults)->resolve();
+                        $sortedResults = $match->results->sort(function ($a, $b) {
+                            if ((int) $a->total_points !== (int) $b->total_points) {
+                                return (int) $b->total_points <=> (int) $a->total_points;
+                            }
+                            if ((int) $a->placement_points !== (int) $b->placement_points) {
+                                return (int) $b->placement_points <=> (int) $a->placement_points;
+                            }
+                            if ((int) $a->kill_points !== (int) $b->kill_points) {
+                                return (int) $b->kill_points <=> (int) $a->kill_points;
+                            }
+                            if ((int) $a->kills !== (int) $b->kills) {
+                                return (int) $b->kills <=> (int) $a->kills;
+                            }
+
+                            return (int) $a->rank <=> (int) $b->rank;
+                        })->values();
+
+                        $rows = LeaderboardResource::collection($sortedResults)->resolve();
+                        foreach ($rows as $idx => &$row) {
+                            $row['rank'] = $idx + 1;
+                        }
+                        unset($row);
+
+                        $matchesById[(string) $match->id] = $rows;
                     }
                 }
             }

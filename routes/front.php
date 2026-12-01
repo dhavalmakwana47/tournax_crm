@@ -1,19 +1,27 @@
 <?php
 
+use App\Http\Controllers\Api\PlayerSearchController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ObsOverlayController;
 use App\Http\Controllers\OrganizerDashboardController;
 use App\Http\Controllers\OrganizerGroupController;
+use App\Http\Controllers\OrganizerLiveMatchController;
 use App\Http\Controllers\OrganizerMatchController;
 use App\Http\Controllers\OrganizerMatchResultController;
 use App\Http\Controllers\OrganizerMatchTeamController;
+use App\Http\Controllers\OrganizerOrganizationController;
 use App\Http\Controllers\OrganizerPointSystemController;
 use App\Http\Controllers\OrganizerRoundController;
 use App\Http\Controllers\OrganizerSeedingController;
 use App\Http\Controllers\OrganizerStageController;
 use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTournamentController;
+use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\PortalAuthController;
+use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\PricingController;
+use App\Http\Controllers\PublicTournamentController;
+use App\Http\Controllers\PublicTournamentParticipationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -33,6 +41,12 @@ Route::middleware('guest')->group(function () {
 
 // Public pages
 Route::get('/', fn () => Inertia::render('Welcome'))->name('home');
+Route::get('/tournaments', [PublicTournamentController::class, 'index'])->name('tournaments.index');
+Route::get('/tournaments/{slug}', [PublicTournamentController::class, 'show'])->name('tournaments.show');
+Route::get('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'show'])->name('tournaments.register');
+Route::post('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'store'])
+    ->middleware('throttle:15,1')
+    ->name('tournaments.register.store');
 Route::get('/privacy-policy', fn () => Inertia::render('PrivacyPolicy'))->name('privacy-policy');
 Route::get('/faq', fn () => Inertia::render('FAQ'))->name('faq');
 Route::get('/pricing', PricingController::class)->name('pricing');
@@ -40,10 +54,19 @@ Route::get('/download-beta', fn () => Inertia::render('DownloadBeta'))->name('do
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
+// Public OBS Live Broadcast Overlay routes (token-gated, no auth required for OBS Browser Source)
+Route::get('/obs/{token}', [ObsOverlayController::class, 'show'])->name('obs.overlay');
+Route::get('/obs/{token}/data', [ObsOverlayController::class, 'data'])->name('obs.overlay.data');
+
 // Authenticated portal dashboards
 Route::middleware('auth')->group(function () {
     Route::middleware('role:Organizer')->group(function () {
         Route::get('/organizer/dashboard', OrganizerDashboardController::class)->name('organizer.dashboard');
+        Route::get('/organizer/profile', [PortalProfileController::class, 'editOrganizer'])->name('organizer.profile.edit');
+        Route::put('/organizer/profile', [PortalProfileController::class, 'update'])->name('organizer.profile.update');
+        Route::put('/organizer/profile/password', [PortalProfileController::class, 'updatePassword'])->name('organizer.profile.password');
+        Route::get('/organizer/organization', [OrganizerOrganizationController::class, 'edit'])->name('organizer.organization.edit');
+        Route::put('/organizer/organization', [OrganizerOrganizationController::class, 'update'])->name('organizer.organization.update');
         Route::get('/organizer/tournaments', [OrganizerTournamentController::class, 'index'])->name('organizer.tournaments.index');
         Route::get('/organizer/tournaments/create', [OrganizerTournamentController::class, 'create'])->name('organizer.tournaments.create');
         Route::post('/organizer/tournaments', [OrganizerTournamentController::class, 'store'])->name('organizer.tournaments.store');
@@ -51,6 +74,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/organizer/tournaments/{tournament}/edit', [OrganizerTournamentController::class, 'edit'])->name('organizer.tournaments.edit');
         Route::put('/organizer/tournaments/{tournament}', [OrganizerTournamentController::class, 'update'])->name('organizer.tournaments.update');
         Route::patch('/organizer/tournaments/{tournament}/status', [OrganizerTournamentController::class, 'updateStatus'])->name('organizer.tournaments.status');
+        Route::patch('/organizer/tournaments/{tournament}/registration-toggle', [OrganizerTournamentParticipationController::class, 'toggle'])
+            ->name('organizer.tournaments.registration-toggle');
+        Route::get('/organizer/participation-requests', [OrganizerTournamentParticipationController::class, 'index'])
+            ->name('organizer.participation-requests.index');
+        Route::post('/organizer/participation-requests/approve', [OrganizerTournamentParticipationController::class, 'approve'])
+            ->name('organizer.participation-requests.approve');
+        Route::post('/organizer/participation-requests/reject', [OrganizerTournamentParticipationController::class, 'reject'])
+            ->name('organizer.participation-requests.reject');
 
         // Stage management
         Route::post('/organizer/stages', [OrganizerStageController::class, 'store'])->name('organizer.stages.store');
@@ -80,11 +111,20 @@ Route::middleware('auth')->group(function () {
         Route::post('/organizer/matches/results', [OrganizerMatchResultController::class, 'store'])->name('organizer.matches.results.store');
         Route::delete('/organizer/matches/results', [OrganizerMatchResultController::class, 'destroy'])->name('organizer.matches.results.destroy');
 
+        // Live match scoring & OBS broadcast control
+        Route::get('/organizer/matches/{match}/live', [OrganizerLiveMatchController::class, 'show'])->name('organizer.matches.live');
+        Route::post('/organizer/matches/{match}/live/start', [OrganizerLiveMatchController::class, 'start'])->name('organizer.matches.live.start');
+        Route::post('/organizer/matches/{match}/live/load-submitted', [OrganizerLiveMatchController::class, 'loadSubmitted'])->name('organizer.matches.live.load-submitted');
+        Route::post('/organizer/matches/{match}/live/update', [OrganizerLiveMatchController::class, 'update'])->name('organizer.matches.live.update');
+        Route::post('/organizer/matches/{match}/live/reset', [OrganizerLiveMatchController::class, 'reset'])->name('organizer.matches.live.reset');
+        Route::post('/organizer/matches/{match}/live/finalize', [OrganizerLiveMatchController::class, 'finalize'])->name('organizer.matches.live.finalize');
+
         // Team & Player Roster management
         Route::post('/organizer/teams', [OrganizerTeamController::class, 'storeTeam'])->name('organizer.teams.store');
         Route::put('/organizer/teams', [OrganizerTeamController::class, 'updateTeam'])->name('organizer.teams.update');
         Route::delete('/organizer/teams', [OrganizerTeamController::class, 'destroyTeam'])->name('organizer.teams.destroy');
 
+        Route::get('/organizer/players/search', PlayerSearchController::class)->name('organizer.players.search');
         Route::post('/organizer/players', [OrganizerTeamController::class, 'storePlayer'])->name('organizer.players.store');
         Route::put('/organizer/players', [OrganizerTeamController::class, 'updatePlayer'])->name('organizer.players.update');
         Route::delete('/organizer/players', [OrganizerTeamController::class, 'destroyPlayer'])->name('organizer.players.destroy');
@@ -100,7 +140,12 @@ Route::middleware('auth')->group(function () {
         Route::delete('/organizer/point-systems', [OrganizerPointSystemController::class, 'destroy'])->name('organizer.point-systems.destroy');
     });
 
-    Route::middleware('role:Player')->get('/player/dashboard', function () {
-        return Inertia::render('Player/Dashboard');
-    })->name('player.dashboard');
+    Route::middleware('role:Player')->group(function () {
+        Route::get('/player/dashboard', function () {
+            return Inertia::render('Player/Dashboard');
+        })->name('player.dashboard');
+        Route::get('/player/profile', [PortalProfileController::class, 'editPlayer'])->name('player.profile.edit');
+        Route::put('/player/profile', [PortalProfileController::class, 'update'])->name('player.profile.update');
+        Route::put('/player/profile/password', [PortalProfileController::class, 'updatePassword'])->name('player.profile.password');
+    });
 });

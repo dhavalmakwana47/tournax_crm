@@ -12,6 +12,7 @@ class TournamentSetting extends Model
 {
     protected $fillable = [
         'tournament_id', 'registration_start', 'registration_end',
+        'registration_form_enabled',
         'check_in_enabled', 'allow_substitute', 'auto_qualify',
         'leaderboard_type', 'rules',
     ];
@@ -19,9 +20,10 @@ class TournamentSetting extends Model
     protected function casts(): array
     {
         return [
-            'registration_start' => 'datetime',
-            'registration_end'   => 'datetime',
-            'check_in_enabled'   => 'boolean',
+            'registration_start'        => 'datetime',
+            'registration_end'          => 'datetime',
+            'registration_form_enabled' => 'boolean',
+            'check_in_enabled'          => 'boolean',
             'allow_substitute'   => 'boolean',
             'auto_qualify'       => 'boolean',
             'leaderboard_type'   => LeaderboardType::class,

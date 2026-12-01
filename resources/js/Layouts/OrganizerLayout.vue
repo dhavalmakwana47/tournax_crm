@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-h-screen lg:h-screen bg-canvas text-zinc-200 font-sans lg:overflow-hidden">
+  <div class="flex min-h-screen lg:h-screen bg-canvas text-zinc-200 font-sans overflow-x-hidden lg:overflow-hidden">
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex w-64 bg-surface border-r border-line flex-col flex-shrink-0 z-20">
       <div class="h-16 flex items-center justify-between px-6 border-b border-line">
@@ -49,40 +49,57 @@
         </Link>
 
         <Link
-          href="/organizer/tournaments"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 transition-colors cursor-pointer"
+          href="/organizer/participation-requests"
+          :class="[
+            'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
+            isCurrent('/organizer/participation-requests')
+              ? 'bg-elevated text-zinc-100 border-line'
+              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+          ]"
         >
           <div class="flex items-center gap-3">
-            <i class="bi bi-people text-base"></i>
-            <span>Squads & Rosters</span>
+            <i class="bi bi-inbox text-base"></i>
+            <span>Requests</span>
           </div>
-          <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated border border-line text-zinc-400">
-            Manage
+          <span
+            v-if="pendingRequestsCount > 0"
+            class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300"
+          >
+            {{ pendingRequestsCount }}
           </span>
         </Link>
 
-        <a
-          href="#"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-500 hover:text-zinc-400 hover:bg-elevated/30 transition-colors cursor-pointer"
+        <Link
+          href="/organizer/organization"
+          :class="isCurrent('/organizer/organization')
+            ? 'bg-accent/15 text-blue-400 border border-blue-500/20'
+            : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60'"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors"
         >
-          <div class="flex items-center gap-3">
-            <i class="bi bi-wallet2 text-base"></i>
-            <span>Earnings</span>
-          </div>
-          <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated text-zinc-500">Soon</span>
-        </a>
+          <i class="bi bi-building text-base"></i>
+          <span>Organisation Info</span>
+        </Link>
       </nav>
 
-      <div class="p-4 border-t border-line flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 overflow-hidden">
-          <div class="w-9 h-9 rounded-xl bg-elevated border border-line flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0">
+      <div class="p-4 border-t border-line flex items-center justify-between gap-2">
+        <Link
+          href="/organizer/profile"
+          :class="[
+            'flex items-center gap-2.5 overflow-hidden flex-grow p-1.5 -m-1.5 rounded-xl transition-colors group border',
+            isCurrent('/organizer/profile')
+              ? 'bg-elevated border-line'
+              : 'border-transparent hover:bg-elevated/70'
+          ]"
+          title="Edit Profile"
+        >
+          <div class="w-9 h-9 rounded-xl bg-elevated border border-line flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0 group-hover:border-zinc-600 transition-colors">
             {{ userInitials }}
           </div>
-          <div class="overflow-hidden">
-            <p class="text-xs font-semibold text-zinc-200 truncate">{{ userName }}</p>
-            <p class="text-[11px] text-zinc-500 truncate">Organizer Portal</p>
+          <div class="overflow-hidden min-w-0">
+            <p class="text-xs font-semibold text-zinc-200 truncate group-hover:text-white">{{ userName }}</p>
+            <p class="text-[11px] text-zinc-500 truncate">{{ organizationName || 'Organizer Portal' }}</p>
           </div>
-        </div>
+        </Link>
 
         <Link
           href="/logout"
@@ -156,41 +173,60 @@
           </Link>
 
           <Link
-            href="/organizer/tournaments"
+            href="/organizer/participation-requests"
             @click="mobileNavOpen = false"
-            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 transition-colors"
+            :class="[
+              'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border',
+              isCurrent('/organizer/participation-requests')
+                ? 'bg-elevated text-zinc-100 border-line'
+                : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+            ]"
           >
             <div class="flex items-center gap-3">
-              <i class="bi bi-people text-base"></i>
-              <span>Squads & Rosters</span>
+              <i class="bi bi-inbox text-base"></i>
+              <span>Requests</span>
             </div>
-            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated border border-line text-zinc-400">
-              Manage
+            <span
+              v-if="pendingRequestsCount > 0"
+              class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300"
+            >
+              {{ pendingRequestsCount }}
             </span>
           </Link>
 
-          <a
-            href="#"
-            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-500"
+          <Link
+            href="/organizer/organization"
+            @click="mobileNavOpen = false"
+            :class="isCurrent('/organizer/organization')
+              ? 'bg-accent/15 text-blue-400 border border-blue-500/20'
+              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60'"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors"
           >
-            <div class="flex items-center gap-3">
-              <i class="bi bi-wallet2 text-base"></i>
-              <span>Earnings</span>
-            </div>
-            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-elevated text-zinc-500">Soon</span>
-          </a>
+            <i class="bi bi-building text-base"></i>
+            <span>Organisation Info</span>
+          </Link>
         </nav>
 
-        <div class="p-4 border-t border-line flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 overflow-hidden">
+        <div class="p-4 border-t border-line flex items-center justify-between gap-2">
+          <Link
+            href="/organizer/profile"
+            @click="mobileNavOpen = false"
+            :class="[
+              'flex items-center gap-2.5 overflow-hidden flex-grow p-1.5 -m-1.5 rounded-xl transition-colors border',
+              isCurrent('/organizer/profile')
+                ? 'bg-elevated border-line'
+                : 'border-transparent hover:bg-elevated/70'
+            ]"
+            title="Edit Profile"
+          >
             <div class="w-9 h-9 rounded-xl bg-elevated border border-line flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0">
               {{ userInitials }}
             </div>
-            <div class="overflow-hidden">
+            <div class="overflow-hidden min-w-0">
               <p class="text-xs font-semibold text-zinc-200 truncate">{{ userName }}</p>
-              <p class="text-[11px] text-zinc-500 truncate">Organizer Portal</p>
+              <p class="text-[11px] text-zinc-500 truncate">{{ organizationName || 'Organizer Portal' }}</p>
             </div>
-          </div>
+          </Link>
 
           <Link
             href="/logout"
@@ -242,7 +278,7 @@
       </header>
 
       <!-- Main Body -->
-      <main class="flex-grow overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 relative">
+      <main class="flex-grow min-w-0 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 relative">
         <!-- Flash Alert -->
         <div
           v-if="flashSuccess"
@@ -284,6 +320,8 @@ const page = usePage();
 const mobileNavOpen = ref(false);
 
 const userName = computed(() => page.props.auth?.user?.name || 'Organizer');
+const organizationName = computed(() => page.props.auth?.user?.organization_name || '');
+const pendingRequestsCount = computed(() => Number(page.props.auth?.user?.pending_participation_requests_count || 0));
 
 const userInitials = computed(() => {
   const name = userName.value;

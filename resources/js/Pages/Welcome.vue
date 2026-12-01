@@ -29,6 +29,13 @@
                 <i class="bi bi-arrow-right"></i>
               </Link>
               <Link
+                href="/tournaments"
+                class="bg-elevated hover:bg-line border border-line text-zinc-100 font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors flex items-center gap-2"
+              >
+                <i class="bi bi-trophy text-accent"></i>
+                <span>Browse Tournaments</span>
+              </Link>
+              <Link
                 href="/download-beta"
                 class="bg-elevated hover:bg-line border border-line text-zinc-200 font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors flex items-center gap-2"
               >
