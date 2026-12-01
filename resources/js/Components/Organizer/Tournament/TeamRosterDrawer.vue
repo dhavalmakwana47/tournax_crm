@@ -8,13 +8,13 @@
       <!-- Header -->
       <div class="p-4 sm:p-5 border-b border-line flex flex-wrap items-center justify-between gap-3 bg-surface">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-xl bg-elevated border border-line flex items-center justify-center text-sm font-black text-zinc-200 uppercase flex-shrink-0">
-            {{ team.short_name || team.name.slice(0, 3) }}
+          <div class="w-11 h-11 rounded-xl bg-elevated border border-line flex items-center justify-center text-sm font-black text-zinc-200 uppercase flex-shrink-0 overflow-hidden">
+            {{ (team.short_name || team.name).slice(0, 3) }}
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h3 class="text-base font-black text-white truncate">{{ team.name }}</h3>
-              <span v-if="team.short_name" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-elevated text-zinc-300">
+              <span v-if="team.short_name" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-elevated text-zinc-300 flex-shrink-0">
                 [{{ team.short_name }}]
               </span>
             </div>
@@ -63,6 +63,112 @@
           </div>
 
           <form @submit.prevent="submitPlayer" class="space-y-3 text-xs">
+            <!-- Registered Player Search (Add Mode) -->
+            <div v-if="!editingPlayerId" class="space-y-2 pb-2 border-b border-line">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-[10px] font-bold uppercase text-zinc-400">
+                  Search Registered Player (Optional)
+                </label>
+                <span class="text-[10px] text-zinc-500">
+                  Link existing TournaX player or enter manually below
+                </span>
+              </div>
+
+              <!-- Selected Linked Player Pill -->
+              <div
+                v-if="selectedUser"
+                class="p-2.5 rounded-xl bg-accent/15 border border-blue-500/30 flex items-center justify-between gap-2"
+              >
+                <div class="flex items-center gap-2 min-w-0">
+                  <i class="bi bi-patch-check-fill text-blue-400 text-sm flex-shrink-0"></i>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-zinc-100 truncate">
+                      {{ selectedUser.name }}
+                      <span class="font-mono text-blue-300">@{{ selectedUser.username }}</span>
+                    </p>
+                    <p class="text-[10px] text-zinc-400 truncate">{{ selectedUser.email }}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  @click="clearSelectedUser"
+                  class="px-2 py-1 rounded-lg bg-surface hover:bg-elevated border border-line text-[10px] text-zinc-300 cursor-pointer flex-shrink-0"
+                >
+                  Unlink
+                </button>
+              </div>
+
+              <!-- Search Input & Dropdown -->
+              <div v-else class="relative">
+                <div class="relative">
+                  <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none"></i>
+                  <input
+                    v-model="playerSearchQuery"
+                    type="text"
+                    placeholder="Type name, @username, or email (min 2 chars)..."
+                    class="w-full bg-surface border border-line rounded-xl pl-8 pr-8 py-2 text-white placeholder-zinc-500 focus:outline-none focus:border-accent"
+                  />
+                  <span
+                    v-if="isSearching"
+                    class="w-3.5 h-3.5 border-2 border-zinc-500 border-t-zinc-200 rounded-full animate-spin absolute right-3 top-1/2 -translate-y-1/2"
+                  ></span>
+                  <button
+                    v-else-if="playerSearchQuery"
+                    type="button"
+                    @click="clearSearch"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 cursor-pointer"
+                  >
+                    <i class="bi bi-x-lg text-[10px]"></i>
+                  </button>
+                </div>
+
+                <!-- Search Results List -->
+                <div
+                  v-if="showSearchDropdown"
+                  class="mt-1.5 rounded-xl bg-surface border border-line max-h-48 overflow-y-auto divide-y divide-line"
+                >
+                  <p v-if="searchError" class="p-2.5 text-[11px] text-red-400">
+                    {{ searchError }}
+                  </p>
+                  <p v-else-if="!isSearching && searchResults.length === 0" class="p-2.5 text-[11px] text-zinc-500">
+                    No active verified players found matching "{{ playerSearchQuery.trim() }}".
+                  </p>
+                  <button
+                    v-for="user in searchResults"
+                    :key="user.id"
+                    type="button"
+                    :disabled="existingUserIds.has(user.id)"
+                    @click="selectRegisteredPlayer(user)"
+                    class="w-full p-2.5 text-left flex items-center justify-between gap-2 hover:bg-elevated disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  >
+                    <div class="min-w-0">
+                      <p class="text-xs font-semibold text-zinc-100 truncate">
+                        {{ user.name }}
+                        <span class="text-blue-300 font-mono text-[11px]">@{{ user.username }}</span>
+                      </p>
+                      <p class="text-[10px] text-zinc-500 truncate">{{ user.email }}</p>
+                    </div>
+                    <span
+                      v-if="existingUserIds.has(user.id)"
+                      class="text-[10px] px-2 py-0.5 rounded bg-elevated text-zinc-400 flex-shrink-0"
+                    >
+                      In Squad
+                    </span>
+                    <span
+                      v-else
+                      class="text-[10px] font-semibold px-2 py-0.5 rounded bg-accent/15 border border-blue-500/25 text-blue-300 flex-shrink-0"
+                    >
+                      Select
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <p v-if="playerForm.errors.user_id" class="text-red-400 text-[10px] mt-1">
+                {{ playerForm.errors.user_id }}
+              </p>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">In-Game Name (IGN) *</label>
@@ -104,7 +210,7 @@
                 <input
                   v-model="playerForm.country"
                   type="text"
-                  maxlength="4"
+                  maxlength="3"
                   placeholder="IN"
                   class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-white uppercase focus:outline-none focus:border-accent"
                 />
@@ -142,7 +248,7 @@
           </div>
 
           <div v-if="players.length === 0" class="py-8 text-center rounded-xl border border-dashed border-line text-xs text-zinc-500">
-            No players added yet. Use the quick form above to add players one after another.
+            No players added yet. Search a registered player or enter one manually above.
           </div>
 
           <div v-else class="space-y-2">
@@ -153,10 +259,10 @@
             >
               <div class="flex items-center gap-3 min-w-0">
                 <span class="w-8 h-8 rounded-lg bg-elevated border border-line text-zinc-300 flex items-center justify-center text-xs flex-shrink-0">
-                  <i class="bi bi-person-fill"></i>
+                  <i :class="['bi', player.user_id ? 'bi-person-check-fill text-blue-400' : 'bi-person-fill']"></i>
                 </span>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-xs font-bold text-white truncate">{{ player.name }}</span>
                     <span
                       :class="[
@@ -166,6 +272,13 @@
                     >
                       <i :class="['bi', getPlayerRoleBadge(player.role).icon]"></i>
                       {{ getPlayerRoleBadge(player.role).label }}
+                    </span>
+                    <span
+                      v-if="player.user_id"
+                      class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-accent/15 border border-blue-500/25 text-blue-300 flex items-center gap-1"
+                    >
+                      <i class="bi bi-patch-check-fill"></i>
+                      <span>{{ player.user?.username ? `@${player.user.username}` : 'Registered' }}</span>
                     </span>
                   </div>
                   <div class="text-[11px] text-zinc-400 mt-0.5">
@@ -202,7 +315,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import {
   defaultPlayerRoles,
@@ -224,24 +337,141 @@ const playerRoleOptions = computed(() =>
   props.metadata?.player_roles?.length ? props.metadata.player_roles : defaultPlayerRoles
 );
 
+const existingUserIds = computed(
+  () => new Set(players.value.map((p) => p.user_id).filter(Boolean)),
+);
+
 const editingPlayerId = ref(null);
+const selectedUser = ref(null);
+const playerSearchQuery = ref('');
+const searchResults = ref([]);
+const isSearching = ref(false);
+const searchError = ref('');
+const hasSearched = ref(false);
+
+let searchTimer = null;
+let searchAbortController = null;
+
+const showSearchDropdown = computed(
+  () => playerSearchQuery.value.trim().length >= 2 && (isSearching.value || hasSearched.value || Boolean(searchError.value)),
+);
 
 const playerForm = useForm({
   tournament_id: props.tournamentId,
   team_id: null,
   player_id: null,
+  user_id: null,
   name: '',
   game_uid: '',
   role: 'fragger',
   country: 'US',
 });
 
+const clearSearch = () => {
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+    searchTimer = null;
+  }
+  if (searchAbortController) {
+    searchAbortController.abort();
+    searchAbortController = null;
+  }
+  playerSearchQuery.value = '';
+  searchResults.value = [];
+  searchError.value = '';
+  hasSearched.value = false;
+  isSearching.value = false;
+};
+
+onBeforeUnmount(clearSearch);
+
+const fetchRegisteredPlayers = async (query) => {
+  if (searchAbortController) {
+    searchAbortController.abort();
+  }
+  searchAbortController = new AbortController();
+  isSearching.value = true;
+  searchError.value = '';
+
+  try {
+    const response = await fetch(
+      `/organizer/players/search?q=${encodeURIComponent(query)}`,
+      {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+        signal: searchAbortController.signal,
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to search registered players.');
+    }
+
+    const payload = await response.json();
+    searchResults.value = Array.isArray(payload?.data) ? payload.data : [];
+    hasSearched.value = true;
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      searchError.value = 'Unable to search players right now.';
+      searchResults.value = [];
+    }
+  } finally {
+    isSearching.value = false;
+  }
+};
+
+watch(playerSearchQuery, (raw) => {
+  const trimmed = raw.trim();
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+    searchTimer = null;
+  }
+
+  if (trimmed.length < 2) {
+    searchResults.value = [];
+    searchError.value = '';
+    hasSearched.value = false;
+    isSearching.value = false;
+    return;
+  }
+
+  searchTimer = setTimeout(() => {
+    fetchRegisteredPlayers(trimmed);
+  }, 280);
+});
+
+const selectRegisteredPlayer = (user) => {
+  if (existingUserIds.value.has(user.id)) return;
+  selectedUser.value = user;
+  playerForm.user_id = user.id;
+  playerForm.clearErrors('user_id');
+
+  if (!playerForm.name.trim()) {
+    playerForm.name = user.name || user.username || '';
+  }
+
+  clearSearch();
+};
+
+const clearSelectedUser = () => {
+  const prevName = selectedUser.value?.name || selectedUser.value?.username || '';
+  if (playerForm.name === prevName) {
+    playerForm.name = '';
+  }
+  selectedUser.value = null;
+  playerForm.user_id = null;
+  playerForm.clearErrors('user_id');
+};
+
 const resetPlayerForm = () => {
   editingPlayerId.value = null;
+  selectedUser.value = null;
+  clearSearch();
   playerForm.clearErrors();
   playerForm.reset();
   playerForm.tournament_id = props.tournamentId;
   playerForm.team_id = props.team?.id || null;
+  playerForm.user_id = null;
   playerForm.role = 'fragger';
   playerForm.country = props.team?.country || 'US';
 };
@@ -253,11 +483,14 @@ watch(
 );
 
 const startEditPlayer = (player) => {
+  clearSearch();
+  selectedUser.value = null;
   editingPlayerId.value = player.id;
   playerForm.clearErrors();
   playerForm.tournament_id = props.tournamentId;
   playerForm.team_id = props.team.id;
   playerForm.player_id = player.id;
+  playerForm.user_id = player.user_id || null;
   playerForm.name = player.name;
   playerForm.game_uid = player.game_uid || '';
   playerForm.role = player.role || 'fragger';
@@ -278,4 +511,3 @@ const submitPlayer = () => {
   }
 };
 </script>
-

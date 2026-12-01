@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\PlayerSearchController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ObsOverlayController;
 use App\Http\Controllers\OrganizerDashboardController;
@@ -105,6 +106,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/organizer/teams', [OrganizerTeamController::class, 'updateTeam'])->name('organizer.teams.update');
         Route::delete('/organizer/teams', [OrganizerTeamController::class, 'destroyTeam'])->name('organizer.teams.destroy');
 
+        Route::get('/organizer/players/search', PlayerSearchController::class)->name('organizer.players.search');
         Route::post('/organizer/players', [OrganizerTeamController::class, 'storePlayer'])->name('organizer.players.store');
         Route::put('/organizer/players', [OrganizerTeamController::class, 'updatePlayer'])->name('organizer.players.update');
         Route::delete('/organizer/players', [OrganizerTeamController::class, 'destroyPlayer'])->name('organizer.players.destroy');

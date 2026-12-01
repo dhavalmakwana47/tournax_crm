@@ -37,4 +37,6 @@ interface TeamRepositoryInterface
     public function findPlayer(int $playerId): Player;
 
     public function deletePlayer(Player $player): void;
+
+    public function isUserRegisteredInTournament(int $userId, int $tournamentId): bool;
 }

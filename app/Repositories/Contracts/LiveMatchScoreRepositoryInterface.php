@@ -47,6 +47,9 @@ interface LiveMatchScoreRepositoryInterface
 
     public function clearByMatch(int $matchId): void;
 
+    /** @param list<int> $allowedTeamIds */
+    public function pruneUnassignedTeams(int $matchId, array $allowedTeamIds): void;
+
     public function getCompletedResultsForScope(int $tournamentId, ObsLeaderboardScope $scope, int $targetId): SupportCollection;
 
     public function getCompletedMatchResults(int $matchId): Collection;

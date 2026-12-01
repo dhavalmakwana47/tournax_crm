@@ -293,6 +293,12 @@
                     >
                       {{ row.is_eliminated ? `OUT #${row.eliminated_rank}` : `RANK #${row.rank}` }}
                     </span>
+                    <span
+                      v-if="row.slot"
+                      class="px-1.5 py-0.5 rounded bg-elevated border border-line text-[10px] font-mono text-blue-300"
+                    >
+                      Slot #{{ row.slot }}
+                    </span>
                     <span class="text-xs font-mono text-zinc-400">{{ row.team_short_name }}</span>
                     <span v-if="isTeamPending(row.team_id)" class="inline-flex items-center gap-1 text-[10px] text-accent font-semibold">
                       <span class="w-2.5 h-2.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin"></span>
@@ -348,14 +354,47 @@
                       :disabled="isTeamPending(row.team_id) || finalizeForm.processing"
                       :class="[
                         'w-5 h-6 rounded border text-[10px] font-mono font-bold transition-colors disabled:opacity-40 cursor-pointer',
-                        !row.is_eliminated && count <= row.alive_players
+                        !row.is_eliminated && count <= Math.max(0, row.alive_players - (row.knocked_players || 0))
                           ? 'bg-emerald-500 border-emerald-400 text-slate-950'
-                          : 'bg-elevated border-line text-zinc-500 hover:text-zinc-200'
+                          : !row.is_eliminated && count <= row.alive_players
+                            ? 'bg-rose-500 border-rose-400 text-white'
+                            : 'bg-elevated border-line text-zinc-500 hover:text-zinc-200'
                       ]"
                     >
                       {{ count }}
                     </button>
                   </div>
+                </div>
+
+                <!-- Knock / Revive Bar Control -->
+                <div class="flex items-center gap-1">
+                  <span class="text-[10px] font-bold uppercase text-zinc-500 mr-0.5">Knock</span>
+                  <button
+                    type="button"
+                    @click="sendAction(row.team_id, 'knock_minus')"
+                    :disabled="row.is_eliminated || (row.knocked_players || 0) <= 0 || isTeamPending(row.team_id) || finalizeForm.processing"
+                    class="w-6 h-7 rounded-lg bg-elevated hover:bg-line border border-line text-emerald-300 text-xs font-bold disabled:opacity-40 cursor-pointer"
+                    title="Revive 1 knocked player back to standing"
+                  >
+                    -
+                  </button>
+                  <span
+                    :class="[
+                      'w-6 text-center font-mono text-xs font-bold',
+                      !row.is_eliminated && (row.knocked_players || 0) > 0 ? 'text-rose-400' : 'text-zinc-400'
+                    ]"
+                  >
+                    {{ row.is_eliminated ? 0 : (row.knocked_players || 0) }}
+                  </span>
+                  <button
+                    type="button"
+                    @click="sendAction(row.team_id, 'knock_plus')"
+                    :disabled="row.is_eliminated || (row.knocked_players || 0) >= Math.max(0, row.alive_players - 1) || isTeamPending(row.team_id) || finalizeForm.processing"
+                    class="w-6 h-7 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 text-xs font-bold disabled:opacity-40 cursor-pointer"
+                    title="Knock 1 player (max alive - 1; at least 1 standing player required)"
+                  >
+                    +1
+                  </button>
                 </div>
 
                 <!-- Wipe / WWCD Winner / Revive -->
@@ -497,15 +536,18 @@ const filteredOperatorTeams = computed(() => {
     : rows.filter(
         (r) =>
           (r.team_name || '').toLowerCase().includes(q) ||
-          (r.team_short_name || '').toLowerCase().includes(q)
+          (r.team_short_name || '').toLowerCase().includes(q) ||
+          (r.slot !== null && r.slot !== undefined && String(r.slot).includes(q))
       );
 
-  // Keep alive squads accessible at top while still sorted cleanly
+  // Lock operator cards strictly to assigned match slot order so cards never jump during live score updates
   return [...base].sort((a, b) => {
-    if (a.is_eliminated !== b.is_eliminated) {
-      return a.is_eliminated ? 1 : -1;
+    const slotA = a.slot !== null && a.slot !== undefined ? Number(a.slot) : Number.MAX_SAFE_INTEGER;
+    const slotB = b.slot !== null && b.slot !== undefined ? Number(b.slot) : Number.MAX_SAFE_INTEGER;
+    if (slotA !== slotB) {
+      return slotA - slotB;
     }
-    return a.rank - b.rank;
+    return Number(a.team_id) - Number(b.team_id);
   });
 });
 

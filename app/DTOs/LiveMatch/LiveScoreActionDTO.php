@@ -17,6 +17,7 @@ final readonly class LiveScoreActionDTO
         public ?int $bonusPoints,
         public ?int $penaltyPoints,
         public int $updatedBy,
+        public ?int $knockedPlayers = null,
     ) {}
 
     public static function fromArray(array $data, int $matchId, int $userId): self
@@ -34,7 +35,7 @@ final readonly class LiveScoreActionDTO
             bonusPoints:    isset($data['bonus_points']) ? (int) $data['bonus_points'] : null,
             penaltyPoints:  isset($data['penalty_points']) ? (int) $data['penalty_points'] : null,
             updatedBy:      $userId,
+            knockedPlayers: isset($data['knocked_players']) ? (int) $data['knocked_players'] : null,
         );
     }
 }
-

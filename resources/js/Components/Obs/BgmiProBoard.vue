@@ -178,7 +178,10 @@
                     <span
                       v-for="pip in (row.max_players || 4)"
                       :key="pip"
-                      :class="['h-3 w-1 rounded-[1px]', pip <= row.alive_players ? 'bg-emerald-400' : 'bg-white/15']"
+                      :class="[
+                        'h-3 w-1 rounded-[1px] transition-colors',
+                        resolvePlayerPipClass(row, pip, { standingClass: 'bg-emerald-400' })
+                      ]"
                     ></span>
                   </div>
                 </template>
@@ -209,6 +212,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { resolvePlayerPipClass } from './pipHelpers';
 
 const props = defineProps({
   data: {

@@ -127,7 +127,7 @@
               :key="pip"
               :class="[
                 'h-3 w-[4px] rounded-[1px] transition-colors',
-                pip <= row.alive_players ? 'bg-white' : 'bg-white/15'
+                resolvePlayerPipClass(row, pip, { standingClass: 'bg-white' })
               ]"
             ></span>
           </div>
@@ -165,6 +165,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { resolvePlayerPipClass } from './pipHelpers';
 
 const props = defineProps({
   data: {

@@ -13,6 +13,7 @@ class LiveMatchScore extends Model
         'match_id',
         'team_id',
         'alive_players',
+        'knocked_players',
         'is_eliminated',
         'eliminated_rank',
         'kills',
@@ -25,6 +26,7 @@ class LiveMatchScore extends Model
     {
         return [
             'alive_players'   => 'integer',
+            'knocked_players' => 'integer',
             'is_eliminated'   => 'boolean',
             'eliminated_rank' => 'integer',
             'kills'           => 'integer',

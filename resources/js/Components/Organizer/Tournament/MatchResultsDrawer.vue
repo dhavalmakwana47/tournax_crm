@@ -68,7 +68,7 @@
           class="py-12 px-4 text-center rounded-2xl border border-dashed border-line bg-canvas space-y-3"
         >
           <p class="text-zinc-400">
-            No squads are assigned to this match or lobby group yet. Assign squads first to submit results.
+            No squads have a slot assigned in this match yet. Assign slots in Lineup &amp; Slots first to view or enter results.
           </p>
           <div class="flex justify-center gap-2">
             <button
@@ -142,7 +142,8 @@
                 <!-- Squad Name -->
                 <div class="col-span-1 sm:col-span-3 min-w-0">
                   <div class="font-bold text-zinc-100 truncate">{{ row.name }}</div>
-                  <div class="text-[10px] text-zinc-500 flex items-center gap-2 mt-0.5">
+                  <div class="text-[10px] text-zinc-500 flex flex-wrap items-center gap-2 mt-0.5">
+                    <span v-if="row.slot" class="font-mono text-blue-300">Slot #{{ row.slot }}</span>
                     <span v-if="row.short_name" class="font-mono">[{{ row.short_name }}]</span>
                     <button
                       v-if="row.players.length > 0"
@@ -340,27 +341,17 @@ watch(
     }
 
     const matchTeams = unwrapList(m.teams);
-    const groupTeams = unwrapList(props.group?.teams);
-    const baseTeams = matchTeams.length > 0 ? matchTeams : groupTeams;
+    const slottedTeams = matchTeams
+      .filter((t) => t.slot !== null && Number(t.slot) > 0)
+      .sort((a, b) => Number(a.slot) - Number(b.slot));
     const savedByTeamId = new Map(existingResults.value.map((r) => [Number(r.team_id), r]));
 
-    // Ensure any teams with saved results are also included
-    const mergedTeams = [...baseTeams];
-    existingResults.value.forEach((res) => {
-      if (!mergedTeams.some((t) => Number(t.id) === Number(res.team_id))) {
-        mergedTeams.push({
-          id: res.team_id,
-          name: res.team_name || `Team #${res.team_id}`,
-          short_name: res.team_short_name || '',
-        });
-      }
-    });
-
-    const builtRows = mergedTeams.map((t, idx) => {
+    const builtRows = slottedTeams.map((t, idx) => {
       const saved = savedByTeamId.get(Number(t.id));
       const savedPlayers = unwrapList(saved?.players);
       return {
         team_id: t.id,
+        slot: Number(t.slot),
         name: t.name,
         short_name: t.short_name || '',
         rank: saved ? Number(saved.rank) : idx + 1,

@@ -100,7 +100,10 @@
                   <span
                     v-for="pip in (row.max_players || 4)"
                     :key="pip"
-                    :class="['h-3 w-1 rounded-[1px]', pip <= row.alive_players ? 'bg-white' : 'bg-white/15']"
+                    :class="[
+                      'h-3 w-1 rounded-[1px] transition-colors',
+                      resolvePlayerPipClass(row, pip, { standingClass: 'bg-white' })
+                    ]"
                   ></span>
                 </div>
               </td>
@@ -126,6 +129,7 @@ import axios from 'axios';
 import BgmiSideStandings from '@/Components/Obs/BgmiSideStandings.vue';
 import BgmiSideProStandings from '@/Components/Obs/BgmiSideProStandings.vue';
 import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
+import { resolvePlayerPipClass } from '@/Components/Obs/pipHelpers';
 import { usePusherLiveOverlay } from '@/Composables/usePusherLiveOverlay';
 
 const props = defineProps({
@@ -173,7 +177,7 @@ const eventAppliesToScope = (eventPayload) => {
   return Number(eventPayload.tournament_id) === Number(props.initialData.tournament_id);
 };
 
-usePusherLiveOverlay({
+const { connectionStatus } = usePusherLiveOverlay({
   tournamentId: props.initialData.tournament_id,
   pusherConfig: resolvedPusherConfig.value,
   onScoreEvent: (payload) => {
@@ -198,10 +202,12 @@ onMounted(() => {
   document.documentElement.style.background = 'transparent';
   document.body.style.background = 'transparent';
 
-  // Fallback polling only when Pusher is not configured in .env
-  if (!resolvedPusherConfig.value?.enabled) {
-    fallbackInterval = setInterval(refreshStandings, 8000);
-  }
+  // Poll cleanly when Pusher is disabled or not actively connected (OBS resilience fallback)
+  fallbackInterval = setInterval(() => {
+    if (connectionStatus.value !== 'connected') {
+      refreshStandings();
+    }
+  }, 5000);
 });
 
 onUnmounted(() => {

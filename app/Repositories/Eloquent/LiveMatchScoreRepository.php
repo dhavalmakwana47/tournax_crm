@@ -167,6 +167,7 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
     {
         LiveMatchScore::where('match_id', $matchId)->update([
             'alive_players'   => $defaultAlivePlayers,
+            'knocked_players' => 0,
             'is_eliminated'   => false,
             'eliminated_rank' => null,
             'kills'           => 0,
@@ -180,6 +181,19 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
         LiveMatchScore::where('match_id', $matchId)->delete();
     }
 
+    /** @param list<int> $allowedTeamIds */
+    public function pruneUnassignedTeams(int $matchId, array $allowedTeamIds): void
+    {
+        if ($allowedTeamIds === []) {
+            $this->clearByMatch($matchId);
+            return;
+        }
+
+        LiveMatchScore::where('match_id', $matchId)
+            ->whereNotIn('team_id', $allowedTeamIds)
+            ->delete();
+    }
+
     public function getCompletedResultsForScope(int $tournamentId, ObsLeaderboardScope $scope, int $targetId): SupportCollection
     {
         $query = DB::table('match_results')
@@ -189,6 +203,7 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
             ->join('stages', 'stages.id', '=', 'rounds.stage_id')
             ->join('teams', 'teams.id', '=', 'match_results.team_id')
             ->where('stages.tournament_id', $tournamentId)
+            ->where('matches.status', '!=', MatchStatus::Live->value)
             ->select(
                 'match_results.team_id',
                 'teams.name as team_name',
@@ -254,7 +269,11 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
         return match ($scope) {
             ObsLeaderboardScope::Match => Team::whereHas('tournamentTeams', fn ($q) => $q->where('tournament_id', $tournamentId))
                 ->whereIn('id', function ($sub) use ($targetId): void {
-                    $sub->select('team_id')->from('match_team')->where('match_id', $targetId);
+                    $sub->select('team_id')
+                        ->from('match_team')
+                        ->where('match_id', $targetId)
+                        ->whereNotNull('slot')
+                        ->where('slot', '>', 0);
                 })
                 ->get(),
             ObsLeaderboardScope::Group => Team::whereIn('id', function ($sub) use ($targetId): void {

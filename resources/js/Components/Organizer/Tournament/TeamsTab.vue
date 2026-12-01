@@ -103,17 +103,17 @@
       <div
         v-for="team in filteredTeams"
         :key="team.id"
-        class="p-4 rounded-2xl bg-canvas border border-line hover:border-zinc-700 transition-all flex flex-col justify-between gap-4"
+        class="p-4 rounded-2xl bg-canvas border border-line hover:border-zinc-700 transition-all flex flex-col justify-between gap-4 min-w-0"
       >
-        <div class="space-y-3">
+        <div class="space-y-3 min-w-0">
           <div class="flex items-start justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center text-xs font-black text-zinc-200 uppercase flex-shrink-0">
-                {{ team.short_name || team.name.slice(0, 3) }}
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center text-xs font-black text-zinc-200 uppercase flex-shrink-0 overflow-hidden">
+                {{ (team.short_name || team.name || '').slice(0, 3) }}
               </div>
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <h4 class="text-sm font-bold text-white truncate">{{ team.name }}</h4>
-                <p class="text-[11px] text-zinc-400">
+                <p class="text-[11px] text-zinc-400 truncate">
                   <span v-if="team.short_name" class="font-mono">[{{ team.short_name }}]</span>
                   <span v-if="team.country" class="ml-1 uppercase">• {{ team.country }}</span>
                 </p>

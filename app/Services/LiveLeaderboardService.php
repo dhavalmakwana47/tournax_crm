@@ -50,6 +50,7 @@ class LiveLeaderboardService
         [$killMultiplier, $placementRules] = $this->resolveScoringRules($match);
         $aliveCount = $liveScores->where('is_eliminated', false)->count();
         $totalTeams = $liveScores->count();
+        $slotByTeam = $this->resolveSlotMap($match);
 
         $rows = [];
         foreach ($liveScores as $score) {
@@ -65,6 +66,7 @@ class LiveLeaderboardService
 
             $rows[] = [
                 'team_id'          => (int) $score->team_id,
+                'slot'             => $slotByTeam[(int) $score->team_id] ?? null,
                 'team_name'        => $score->team?->name ?? 'Unknown Squad',
                 'team_short_name'  => $this->shortTag($score->team),
                 'team_logo'        => $score->team?->logo,
@@ -78,6 +80,7 @@ class LiveLeaderboardService
                 'penalty_points'   => (int) $score->penalty_points,
                 'points'           => $totalPts,
                 'alive_players'    => (int) $score->alive_players,
+                'knocked_players'  => (int) ($score->knocked_players ?? 0),
                 'max_players'      => $maxPlayers,
                 'is_eliminated'    => (bool) $score->is_eliminated,
                 'eliminated_rank'  => $provisionalRank,
@@ -127,10 +130,17 @@ class LiveLeaderboardService
             return $this->emptyPayload($tournament, ObsLeaderboardScope::Match, $meta, $maxPlayers);
         }
 
+        $slottedTeams   = $this->resolveSlottedTeams($match);
+        $slottedTeamIds = $slottedTeams->pluck('id')->map(static fn ($id): int => (int) $id)->all();
+
         $liveScores = $this->repository->getByMatch($matchId);
 
         if ($liveScores->isNotEmpty()) {
-            $rows   = $this->buildMatchLiveRows($match, $liveScores, $maxPlayers);
+            $scopedLiveScores = $match->status === MatchStatus::Completed && $slottedTeamIds === []
+                ? $liveScores
+                : $liveScores->whereIn('team_id', $slottedTeamIds)->values();
+
+            $rows   = $this->buildMatchLiveRows($match, $scopedLiveScores, $maxPlayers);
             $isLive = $match->status === MatchStatus::Live;
 
             return $this->formatPayload($tournament, ObsLeaderboardScope::Match, $matchId, $meta, $rows, $isLive, $maxPlayers);
@@ -138,8 +148,10 @@ class LiveLeaderboardService
 
         $completed = $this->repository->getCompletedMatchResults($matchId);
         if ($completed->isNotEmpty()) {
+            $slotByTeam = $this->resolveSlotMap($match);
             $rows = $completed->map(fn ($res) => [
                 'team_id'          => (int) $res->team_id,
+                'slot'             => $slotByTeam[(int) $res->team_id] ?? null,
                 'team_name'        => $res->team?->name ?? 'Unknown Squad',
                 'team_short_name'  => $this->shortTag($res->team),
                 'team_logo'        => $res->team?->logo,
@@ -153,6 +165,7 @@ class LiveLeaderboardService
                 'penalty_points'   => (int) $res->penalty_points,
                 'points'           => (int) $res->total_points,
                 'alive_players'    => (int) $res->rank === 1 ? $maxPlayers : 0,
+                'knocked_players'  => 0,
                 'max_players'      => $maxPlayers,
                 'is_eliminated'    => (int) $res->rank !== 1,
                 'eliminated_rank'  => (int) $res->rank,
@@ -172,7 +185,7 @@ class LiveLeaderboardService
         }
 
         // Scheduled match with lineup assigned but live scorer not yet started
-        $roster = $match->teams->isNotEmpty() ? $match->teams : ($match->group?->teams ?? collect());
+        $roster = $slottedTeams;
         $rows   = $roster->map(fn (Team $team) => $this->zeroTeamRow($team, $maxPlayers))->values()->all();
 
         return $this->formatPayload(
@@ -221,6 +234,7 @@ class LiveLeaderboardService
                 'penalty_points'   => 0,
                 'points'           => (int) $agg->points,
                 'alive_players'    => $maxPlayers,
+                'knocked_players'  => 0,
                 'max_players'      => $maxPlayers,
                 'is_eliminated'    => false,
                 'eliminated_rank'  => null,
@@ -233,14 +247,22 @@ class LiveLeaderboardService
         $liveMatches   = $this->repository->getLiveMatchesForScope($tournament->id, $scope, $targetId);
 
         foreach ($liveMatches as $liveMatch) {
-            $liveRows         = $this->buildMatchLiveRows($liveMatch, $liveMatch->liveScores, $maxPlayers);
+            $slottedIds       = $this->resolveSlottedTeams($liveMatch)->pluck('id')->map(static fn ($id): int => (int) $id)->all();
+            $scopedScores     = $slottedIds !== []
+                ? $liveMatch->liveScores->whereIn('team_id', $slottedIds)->values()
+                : $liveMatch->liveScores;
+            $liveRows         = $this->buildMatchLiveRows($liveMatch, $scopedScores, $maxPlayers);
             $isChosenOrFirst  = $activeMatchId === null || (int) $liveMatch->id === $activeMatchId;
 
             foreach ($liveRows as $liveRow) {
                 $tid = (int) $liveRow['team_id'];
                 if (! isset($rowsByTeam[$tid])) {
                     $rowsByTeam[$tid] = $liveRow;
-                    if (! $isChosenOrFirst) {
+                    if ($isChosenOrFirst) {
+                        $rowsByTeam[$tid]['match_kills']   = (int) $liveRow['kills'];
+                        $rowsByTeam[$tid]['in_live_match'] = true;
+                        $hasMatchKills = true;
+                    } else {
                         $rowsByTeam[$tid]['match_kills'] = null;
                     }
                     continue;
@@ -256,6 +278,7 @@ class LiveLeaderboardService
                 if ($isChosenOrFirst) {
                     $rowsByTeam[$tid]['match_kills']     = (int) $liveRow['kills'];
                     $rowsByTeam[$tid]['alive_players']   = $liveRow['alive_players'];
+                    $rowsByTeam[$tid]['knocked_players'] = (int) ($liveRow['knocked_players'] ?? 0);
                     $rowsByTeam[$tid]['is_eliminated']   = $liveRow['is_eliminated'];
                     $rowsByTeam[$tid]['eliminated_rank'] = $liveRow['eliminated_rank'];
                     $rowsByTeam[$tid]['in_live_match']   = true;
@@ -345,6 +368,7 @@ class LiveLeaderboardService
     {
         return [
             'team_id'          => (int) $team->id,
+            'slot'             => $team->pivot?->slot !== null ? (int) $team->pivot->slot : null,
             'team_name'        => $team->name,
             'team_short_name'  => $this->shortTag($team),
             'team_logo'        => $team->logo,
@@ -358,6 +382,7 @@ class LiveLeaderboardService
             'penalty_points'   => 0,
             'points'           => 0,
             'alive_players'    => $maxPlayers,
+            'knocked_players'  => 0,
             'max_players'      => $maxPlayers,
             'is_eliminated'    => false,
             'eliminated_rank'  => null,
@@ -500,6 +525,26 @@ class LiveLeaderboardService
         $fallback = preg_replace('/[^A-Za-z0-9]/', '', (string) $name) ?: 'TEAM';
 
         return strtoupper(substr($fallback, 0, 4));
+    }
+
+    private function resolveSlottedTeams(GameMatch $match): Collection
+    {
+        if (! $match->relationLoaded('teams')) {
+            return collect();
+        }
+
+        return $match->teams
+            ->filter(static fn (Team $team): bool => $team->pivot?->slot !== null && (int) $team->pivot->slot > 0)
+            ->sortBy(static fn (Team $team): int => (int) ($team->pivot?->slot ?? PHP_INT_MAX))
+            ->values();
+    }
+
+    /** @return array<int, int> */
+    private function resolveSlotMap(GameMatch $match): array
+    {
+        return $this->resolveSlottedTeams($match)
+            ->mapWithKeys(static fn (Team $team): array => [(int) $team->id => (int) $team->pivot->slot])
+            ->all();
     }
 }
 
