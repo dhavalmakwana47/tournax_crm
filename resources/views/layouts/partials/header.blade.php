@@ -10,13 +10,13 @@
             <i class="bi bi-house"></i>
         </a>
         @auth
-            <div class="topbar-user">
+            <a href="{{ route('admin.profile.edit') }}" class="topbar-user text-decoration-none" title="Edit Profile &amp; Password">
                 <div class="topbar-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
                 <div class="d-none d-md-block">
                     <div class="topbar-user-name">{{ auth()->user()->name }}</div>
                     <div class="topbar-user-role">{{ ucfirst(auth()->user()->getRoleNames()->first() ?? 'user') }}</div>
                 </div>
-            </div>
+            </a>
         @endauth
     </div>
 </div>

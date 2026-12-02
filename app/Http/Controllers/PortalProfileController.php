@@ -12,6 +12,7 @@ use App\Http\Resources\ProfileResource;
 use App\Services\ProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
@@ -29,6 +30,19 @@ class PortalProfileController extends Controller
     public function editPlayer(Request $request): InertiaResponse
     {
         return $this->renderProfilePage($request, 'Player/Profile/Edit');
+    }
+
+    public function editAdmin(Request $request): View
+    {
+        $user = $this->profileService->getProfile((int) $request->user()->id);
+
+        return view('profile.edit', [
+            'user'    => $user,
+            'profile' => array_merge(
+                (new ProfileResource($user))->resolve($request),
+                ['created_at' => $user->created_at?->toISOString()],
+            ),
+        ]);
     }
 
     public function update(UpdatePortalProfileRequest $request): RedirectResponse

@@ -17,6 +17,9 @@ use App\Http\Controllers\OrganizerStageController;
 use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTournamentController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
+use App\Http\Controllers\PlayerDashboardController;
+use App\Http\Controllers\PlayerRequestsController;
+use App\Http\Controllers\PlayerSquadController;
 use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\PricingController;
@@ -150,9 +153,14 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:Player')->group(function () {
-        Route::get('/player/dashboard', function () {
-            return Inertia::render('Player/Dashboard');
-        })->name('player.dashboard');
+        Route::get('/player/dashboard', PlayerDashboardController::class)->name('player.dashboard');
+        Route::get('/player/requests', PlayerRequestsController::class)->name('player.requests');
+        Route::get('/player/squads', [PlayerSquadController::class, 'index'])->name('player.squads.index');
+        Route::post('/player/squads/presets', [PlayerSquadController::class, 'storePreset'])->name('player.squads.presets.store');
+        Route::put('/player/squads/presets/{preset}', [PlayerSquadController::class, 'updatePreset'])->name('player.squads.presets.update');
+        Route::delete('/player/squads/presets/{preset}', [PlayerSquadController::class, 'destroyPreset'])->name('player.squads.presets.destroy');
+        Route::post('/player/squads/claim', [PlayerSquadController::class, 'claimSlot'])->name('player.squads.claim');
+        Route::post('/player/squads/teams/{team}/players/{player}/claim-token', [PlayerSquadController::class, 'generateClaimToken'])->name('player.squads.claim-token');
         Route::get('/player/profile', [PortalProfileController::class, 'editPlayer'])->name('player.profile.edit');
         Route::put('/player/profile', [PortalProfileController::class, 'update'])->name('player.profile.update');
         Route::put('/player/profile/password', [PortalProfileController::class, 'updatePassword'])->name('player.profile.password');

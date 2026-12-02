@@ -330,6 +330,50 @@
           <!-- Honeypot field -->
           <input v-model="form.website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
 
+          <!-- 1-Click Autofill Bar for Logged-In Players -->
+          <div
+            v-if="isLoggedInPlayer && savedLineups.length > 0"
+            class="p-3.5 sm:p-4 rounded-xl bg-cyan-950/25 border border-cyan-500/25 flex flex-col md:flex-row md:items-center justify-between gap-3"
+          >
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+                <i class="bi bi-lightning-charge-fill"></i>
+                <span>Autofill from My Saved Squads</span>
+              </p>
+              <p class="text-[11px] text-zinc-400 mt-0.5">
+                Fill your team name, captain contact, and teammate Character UIDs in 1 click.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+              <select
+                v-model="selectedLineupKey"
+                class="px-3 py-2 bg-canvas border border-line rounded-xl text-xs text-zinc-100 focus:outline-none focus:border-accent"
+              >
+                <option value="">Choose a saved squad...</option>
+                <option v-for="lineup in savedLineups" :key="lineup.key" :value="lineup.key">
+                  {{ lineup.label }}
+                </option>
+              </select>
+              <button
+                type="button"
+                @click="applySavedLineup"
+                :disabled="!selectedLineupKey"
+                class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              >
+                Autofill Lineup
+              </button>
+            </div>
+          </div>
+
+          <div
+            v-if="autofillNotice"
+            class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2"
+          >
+            <i class="bi bi-check-circle-fill"></i>
+            <span>{{ autofillNotice }}</span>
+          </div>
+
           <div
             v-if="form.errors.registration"
             class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-center gap-2"
@@ -464,15 +508,28 @@
                 </p>
               </div>
 
-              <button
-                v-if="maxPlayers > 1 && form.players.length < maxPlayers"
-                type="button"
-                @click="addPlayer"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors cursor-pointer flex-shrink-0"
-              >
-                <i class="bi bi-person-plus"></i>
-                <span>Add Player ({{ form.players.length }}/{{ maxPlayers }})</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                <button
+                  v-if="isLoggedInPlayer"
+                  type="button"
+                  @click="saveCurrentLineup"
+                  :disabled="savingLineup"
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-cyan-950/40 hover:bg-cyan-950/70 disabled:opacity-50 border border-cyan-500/30 text-xs font-semibold text-cyan-300 transition-colors cursor-pointer"
+                >
+                  <i class="bi bi-bookmark-plus"></i>
+                  <span>{{ savingLineup ? 'Saving Preset...' : 'Save Current Lineup' }}</span>
+                </button>
+
+                <button
+                  v-if="maxPlayers > 1 && form.players.length < maxPlayers"
+                  type="button"
+                  @click="addPlayer"
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+                >
+                  <i class="bi bi-person-plus"></i>
+                  <span>Add Player ({{ form.players.length }}/{{ maxPlayers }})</span>
+                </button>
+              </div>
             </div>
 
             <p v-if="form.errors.players" class="text-xs text-red-400 break-words">{{ form.errors.players }}</p>
@@ -590,6 +647,7 @@ const props = defineProps({
   playerRoles: { type: Array, default: () => [] },
   submittedRequest: { type: Object, default: null },
   lookupResult: { type: Object, default: null },
+  savedLineups: { type: Array, default: () => [] },
 });
 
 const refCopied = ref(false);
@@ -725,6 +783,11 @@ const page = usePage();
 const authUser = computed(() => page.props.auth?.user || null);
 const isLoggedInPlayer = computed(() => Boolean(authUser.value?.roles?.includes('Player')));
 
+const defaultLineup = props.savedLineups?.find((item) => item.is_default) || props.savedLineups?.[0] || null;
+const selectedLineupKey = ref(defaultLineup?.key || '');
+const autofillNotice = ref('');
+const savingLineup = ref(false);
+
 const initialPlayers = Array.from({ length: maxPlayers.value }, (_, index) => createEmptyPlayer(index));
 
 const form = useForm({
@@ -737,6 +800,76 @@ const form = useForm({
   captain_phone: '',
   players: initialPlayers,
 });
+
+const applySavedLineup = () => {
+  const chosen = props.savedLineups?.find((item) => item.key === selectedLineupKey.value);
+  if (!chosen) return;
+
+  form.team_name = chosen.team_name || form.team_name;
+  form.short_name = chosen.short_name || '';
+  form.country = chosen.country || '';
+  if (chosen.captain_name) form.captain_name = chosen.captain_name;
+  if (chosen.captain_email) form.captain_email = chosen.captain_email;
+  if (chosen.captain_phone) form.captain_phone = chosen.captain_phone;
+
+  const trimmed = (chosen.players || []).slice(0, maxPlayers.value).map((p, index) => ({
+    name: p.name || '',
+    game_uid: p.game_uid || '',
+    role: p.role || (index === 0 ? 'igl' : 'fragger'),
+    country: p.country || '',
+  }));
+
+  form.players = trimmed.length > 0
+    ? trimmed
+    : Array.from({ length: maxPlayers.value }, (_, index) => createEmptyPlayer(index));
+
+  autofillNotice.value = `Lineup filled from "${chosen.team_name}". Review and submit when ready.`;
+  setTimeout(() => {
+    autofillNotice.value = '';
+  }, 4000);
+};
+
+const saveCurrentLineup = () => {
+  const validPlayers = form.players
+    .map((p) => ({
+      name: (p.name || '').trim(),
+      game_uid: (p.game_uid || '').trim(),
+      role: p.role || 'fragger',
+      country: (p.country || '').trim(),
+    }))
+    .filter((p) => p.name !== '' && p.game_uid !== '');
+
+  if (!form.team_name.trim() || validPlayers.length === 0) {
+    autofillNotice.value = 'Enter a Team Name and at least one player with IGN & Game UID before saving a preset.';
+    return;
+  }
+
+  savingLineup.value = true;
+  router.post(
+    '/player/squads/presets',
+    {
+      name: form.team_name.trim(),
+      short_name: form.short_name.trim() || null,
+      country: form.country.trim() || null,
+      captain_name: form.captain_name.trim() || null,
+      captain_email: form.captain_email.trim() || null,
+      captain_phone: form.captain_phone.trim() || null,
+      game_id: props.tournament?.game?.id || null,
+      players: validPlayers,
+      is_default: props.savedLineups.length === 0,
+    },
+    {
+      preserveState: true,
+      preserveScroll: true,
+      onSuccess: () => {
+        autofillNotice.value = `Saved "${form.team_name.trim()}" to My Squads for future 1-click tournament autofill.`;
+      },
+      onFinish: () => {
+        savingLineup.value = false;
+      },
+    },
+  );
+};
 
 const addPlayer = () => {
   if (form.players.length >= maxPlayers.value) return;

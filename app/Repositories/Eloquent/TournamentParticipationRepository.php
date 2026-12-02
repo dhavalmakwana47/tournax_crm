@@ -70,7 +70,10 @@ class TournamentParticipationRepository implements TournamentParticipationReposi
     public function getByUser(int $userId): Collection
     {
         return TournamentParticipationRequest::with([
-            'tournament:id,name,slug,status,mode',
+            'tournament' => fn ($query) => $query
+                ->select('id', 'game_id', 'name', 'slug', 'status', 'mode', 'max_teams', 'max_players_per_team', 'start_date')
+                ->with(['game:id,name,slug', 'settings'])
+                ->withCount('tournamentTeams'),
             'approvedTeam:id,name,short_name',
         ])
             ->where('user_id', $userId)

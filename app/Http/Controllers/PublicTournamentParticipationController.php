@@ -9,6 +9,7 @@ use App\Enums\PlayerRole;
 use App\Enums\RoleEnum;
 use App\Http\Requests\Tournament\SubmitPublicParticipationRequest;
 use App\Http\Resources\Tournament\PublicTournamentDetailResource;
+use App\Services\Player\PlayerSquadService;
 use App\Services\TournamentRegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class PublicTournamentParticipationController extends Controller
 {
     public function __construct(
         private readonly TournamentRegistrationService $registrationService,
+        private readonly PlayerSquadService $playerSquadService,
     ) {}
 
     public function show(Request $request, string $slug): InertiaResponse
@@ -28,6 +30,10 @@ class PublicTournamentParticipationController extends Controller
         $lookupResult = $lookupCode !== ''
             ? $this->registrationService->lookupStatus($tournament, $lookupCode)
             : null;
+        $user = $request->user();
+        $savedLineups = ($user !== null && $user->hasRole(RoleEnum::Player->value))
+            ? $this->playerSquadService->getAutofillOptionsForRegistration((int) $user->id)
+            : [];
 
         return Inertia::render('Tournaments/Register', [
             'tournament'          => (new PublicTournamentDetailResource($tournament))->resolve(),
@@ -44,6 +50,7 @@ class PublicTournamentParticipationController extends Controller
             ),
             'submittedRequest' => session('submitted_participation_request'),
             'lookupResult'     => $lookupResult,
+            'savedLineups'     => $savedLineups,
         ]);
     }
 
