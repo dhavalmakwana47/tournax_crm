@@ -70,6 +70,24 @@ export async function syncWebPushSubscription(vapidPublicKey) {
   return true;
 }
 
+export async function unsubscribeWebPush() {
+  try {
+    const subscription = await getWebPushSubscription();
+    if (!subscription) {
+      return;
+    }
+
+    const endpoint = subscription.endpoint;
+    await Promise.allSettled([
+      axios.delete('/player/push-subscriptions', { data: { endpoint } }),
+      subscription.unsubscribe(),
+    ]);
+    window.dispatchEvent(new CustomEvent('tournax:webpush-synced', { detail: { subscribed: false } }));
+  } catch {
+    // Never block sign-out if Service Worker cleanup fails
+  }
+}
+
 export function triggerBrowserNotification({ title, body, actionUrl, tag }) {
   if (
     typeof window === 'undefined'
