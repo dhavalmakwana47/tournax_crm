@@ -10,6 +10,7 @@ use App\Enums\RoleEnum;
 use App\Http\Requests\Tournament\SubmitPublicParticipationRequest;
 use App\Http\Resources\Tournament\PublicTournamentDetailResource;
 use App\Services\Player\PlayerSquadService;
+use App\Services\Player\PlayerStatsService;
 use App\Services\TournamentRegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class PublicTournamentParticipationController extends Controller
     public function __construct(
         private readonly TournamentRegistrationService $registrationService,
         private readonly PlayerSquadService $playerSquadService,
+        private readonly PlayerStatsService $playerStatsService,
     ) {}
 
     public function show(Request $request, string $slug): InertiaResponse
@@ -31,26 +33,25 @@ class PublicTournamentParticipationController extends Controller
             ? $this->registrationService->lookupStatus($tournament, $lookupCode)
             : null;
         $user = $request->user();
-        $savedLineups = ($user !== null && $user->hasRole(RoleEnum::Player->value))
+        $isPlayer = $user !== null && $user->hasRole(RoleEnum::Player->value);
+        $savedLineups = $isPlayer
             ? $this->playerSquadService->getAutofillOptionsForRegistration((int) $user->id)
             : [];
+        $gameProfiles = $isPlayer
+            ? $this->playerStatsService->getGameProfilesPayload((int) $user->id)
+            : [];
+        $defaultGameProfile = collect($gameProfiles)
+            ->first(fn (array $profile): bool => (int) ($profile['game_id'] ?? 0) === (int) $tournament->game_id)
+            ?? ($gameProfiles[0] ?? null);
 
         return Inertia::render('Tournaments/Register', [
             'tournament'          => (new PublicTournamentDetailResource($tournament))->resolve(),
             'registrationSummary' => $this->registrationService->registrationSummary($tournament),
-            'playerRoles'         => array_map(
-                static fn (PlayerRole $role): array => [
-                    'value' => $role->value,
-                    'label' => match ($role) {
-                        PlayerRole::IGL => 'IGL (In-Game Leader)',
-                        default         => ucfirst($role->value),
-                    },
-                ],
-                PlayerRole::cases(),
-            ),
-            'submittedRequest' => session('submitted_participation_request'),
-            'lookupResult'     => $lookupResult,
-            'savedLineups'     => $savedLineups,
+            'playerRoles'         => PlayerRole::options(),
+            'submittedRequest'    => session('submitted_participation_request'),
+            'lookupResult'        => $lookupResult,
+            'savedLineups'        => $savedLineups,
+            'defaultGameProfile'  => $defaultGameProfile,
         ]);
     }
 

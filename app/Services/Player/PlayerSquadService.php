@@ -41,7 +41,7 @@ final readonly class PlayerSquadService
                 'name' => $game->name,
                 'slug' => $game->slug,
             ])->values()->all(),
-            'playerRoles' => $this->roleOptions(),
+            'playerRoles' => PlayerRole::options(),
         ];
     }
 
@@ -257,20 +257,6 @@ final readonly class PlayerSquadService
         }
 
         return $normalized;
-    }
-
-    /**
-     * @return array<int, array{value: string, label: string}>
-     */
-    private function roleOptions(): array
-    {
-        return array_map(
-            static fn (PlayerRole $role): array => [
-                'value' => $role->value,
-                'label' => $role === PlayerRole::IGL ? 'IGL (Captain)' : ucfirst($role->value),
-            ],
-            PlayerRole::cases(),
-        );
     }
 
     private function enumValue(mixed $value): ?string

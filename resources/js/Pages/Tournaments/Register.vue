@@ -648,6 +648,7 @@ const props = defineProps({
   submittedRequest: { type: Object, default: null },
   lookupResult: { type: Object, default: null },
   savedLineups: { type: Array, default: () => [] },
+  defaultGameProfile: { type: Object, default: null },
 });
 
 const refCopied = ref(false);
@@ -788,7 +789,15 @@ const selectedLineupKey = ref(defaultLineup?.key || '');
 const autofillNotice = ref('');
 const savingLineup = ref(false);
 
-const initialPlayers = Array.from({ length: maxPlayers.value }, (_, index) => createEmptyPlayer(index));
+const initialPlayers = Array.from({ length: maxPlayers.value }, (_, index) => {
+  const row = createEmptyPlayer(index);
+  if (index === 0 && isLoggedInPlayer.value && props.defaultGameProfile) {
+    row.name = props.defaultGameProfile.in_game_name || '';
+    row.game_uid = props.defaultGameProfile.game_uid || '';
+    row.role = props.defaultGameProfile.preferred_role || row.role;
+  }
+  return row;
+});
 
 const form = useForm({
   website: '',

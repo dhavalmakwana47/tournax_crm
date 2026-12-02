@@ -9,6 +9,7 @@ use App\DTOs\UpdateProfileDTO;
 use App\Http\Requests\Portal\UpdatePortalPasswordRequest;
 use App\Http\Requests\Portal\UpdatePortalProfileRequest;
 use App\Http\Resources\ProfileResource;
+use App\Services\Player\PlayerStatsService;
 use App\Services\ProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class PortalProfileController extends Controller
 {
     public function __construct(
         private readonly ProfileService $profileService,
+        private readonly PlayerStatsService $playerStatsService,
     ) {}
 
     public function editOrganizer(Request $request): InertiaResponse
@@ -29,7 +31,17 @@ class PortalProfileController extends Controller
 
     public function editPlayer(Request $request): InertiaResponse
     {
-        return $this->renderProfilePage($request, 'Player/Profile/Edit');
+        $user = $this->profileService->getProfile((int) $request->user()->id);
+
+        return Inertia::render('Player/Profile/Edit', [
+            'profile'      => array_merge(
+                (new ProfileResource($user))->resolve($request),
+                ['created_at' => $user->created_at?->toISOString()],
+            ),
+            'gameProfiles' => $this->playerStatsService->getGameProfilesPayload((int) $user->id),
+            'games'        => $this->playerStatsService->getGamesPayload(),
+            'playerRoles'  => \App\Enums\PlayerRole::options(),
+        ]);
     }
 
     public function editAdmin(Request $request): View

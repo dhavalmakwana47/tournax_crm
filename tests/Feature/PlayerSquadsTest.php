@@ -21,6 +21,7 @@ use App\Models\Tournament;
 use App\Models\TournamentSetting;
 use App\Models\User;
 use App\Repositories\Contracts\PlayerSquadRepositoryInterface;
+use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
@@ -282,6 +283,10 @@ class PlayerSquadsTest extends TestCase
             $participationRepo,
         ));
         $this->app->instance(PlayerSquadRepositoryInterface::class, $squadRepo);
+
+        $statsRepo = Mockery::mock(PlayerStatsRepositoryInterface::class);
+        $statsRepo->shouldReceive('getGameProfilesForUser')->once()->with(60)->andReturn(new EloquentCollection());
+        $this->app->instance(PlayerStatsRepositoryInterface::class, $statsRepo);
 
         $this->actingAs($playerUser)
             ->get('/tournaments/bgmi-scrim-night/register')

@@ -53,6 +53,28 @@
             My Squads
           </Link>
           <Link 
+            href="/player/matches" 
+            :class="[
+              'px-4 py-2 rounded-lg text-sm font-bold transition-all',
+              page.url.startsWith('/player/matches')
+                ? 'text-cyan-400 bg-cyan-950/20 border border-cyan-500/10'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/30'
+            ]"
+          >
+            Matches
+          </Link>
+          <Link 
+            href="/player/stats" 
+            :class="[
+              'px-4 py-2 rounded-lg text-sm font-bold transition-all',
+              page.url.startsWith('/player/stats')
+                ? 'text-cyan-400 bg-cyan-950/20 border border-cyan-500/10'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/30'
+            ]"
+          >
+            Stats &amp; UIDs
+          </Link>
+          <Link 
             href="/tournaments" 
             class="px-4 py-2 rounded-lg text-sm font-bold text-slate-400 hover:text-white hover:bg-slate-800/30 transition-all"
           >
@@ -122,6 +144,28 @@
           ]"
         >
           My Squads
+        </Link>
+        <Link
+          href="/player/matches"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all',
+            page.url.startsWith('/player/matches')
+              ? 'text-cyan-400 bg-cyan-950/30 border border-cyan-500/20'
+              : 'text-slate-400 hover:text-white'
+          ]"
+        >
+          Matches
+        </Link>
+        <Link
+          href="/player/stats"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all',
+            page.url.startsWith('/player/stats')
+              ? 'text-cyan-400 bg-cyan-950/30 border border-cyan-500/20'
+              : 'text-slate-400 hover:text-white'
+          ]"
+        >
+          Stats &amp; UIDs
         </Link>
         <Link
           href="/tournaments"

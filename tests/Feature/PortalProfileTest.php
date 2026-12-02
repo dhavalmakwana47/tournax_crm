@@ -12,6 +12,7 @@ use App\Http\Requests\Portal\UpdatePortalPasswordRequest;
 use App\Http\Requests\Portal\UpdatePortalProfileRequest;
 use App\Models\Organization;
 use App\Models\User;
+use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use App\Repositories\Contracts\ProfileRepositoryInterface;
 use App\Services\ProfileService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -215,6 +216,11 @@ class PortalProfileTest extends TestCase
             ->with(31)
             ->andReturn($player);
         $this->app->instance(ProfileRepositoryInterface::class, $repo);
+
+        $statsRepo = Mockery::mock(PlayerStatsRepositoryInterface::class);
+        $statsRepo->shouldReceive('getGameProfilesForUser')->once()->with(31)->andReturn(new EloquentCollection());
+        $statsRepo->shouldReceive('getActiveGames')->once()->andReturn(new EloquentCollection());
+        $this->app->instance(PlayerStatsRepositoryInterface::class, $statsRepo);
 
         $this->actingAs($player)
             ->get('/player/profile')
