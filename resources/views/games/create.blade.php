@@ -23,14 +23,14 @@
 <div class="row g-3">
     <div class="col-lg-6">
         <form id="gameForm" action="{{ url('/api/v1/games') }}">
-        <div class="card-dark p-4">
+        <div class="card-dark p-3 p-sm-4">
 
             {{-- Icon Preview --}}
             <div class="mb-4 d-flex align-items-center gap-3">
                 <div id="iconPreview" style="width:56px;height:56px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
                     <i class="bi bi-controller" style="font-size:1.5rem;color:var(--text-muted);"></i>
                 </div>
-                <div style="flex:1;">
+                <div style="flex:1;min-width:0;">
                     <label class="form-label">Icon URL</label>
                     <input type="url" name="icon_url" id="iconUrlInput" class="form-control" placeholder="https://…/icon.png">
                 </div>

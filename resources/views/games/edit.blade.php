@@ -23,7 +23,7 @@
 <div class="row g-3">
     <div class="col-lg-6">
         <form id="gameForm" action="{{ url('/api/v1/games/' . $game->id) }}" data-method="PUT">
-        <div class="card-dark p-4">
+        <div class="card-dark p-3 p-sm-4">
 
             {{-- Icon Preview --}}
             <div class="mb-4 d-flex align-items-center gap-3">
@@ -35,7 +35,7 @@
                         <i class="bi bi-controller" style="font-size:1.5rem;color:var(--text-muted);"></i>
                     @endif
                 </div>
-                <div style="flex:1;">
+                <div style="flex:1;min-width:0;">
                     <label class="form-label">Icon URL</label>
                     <input type="url" name="icon_url" id="iconUrlInput" class="form-control"
                            placeholder="https://…/icon.png" value="{{ $game->icon_url ?? '' }}">
@@ -81,7 +81,7 @@
                 <span style="font-size:.7rem;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;">Game Stats</span>
             </div>
             <div class="row g-2">
-                <div class="col-4">
+                <div class="col-12 col-sm-4">
                     <div class="stat-card text-center">
                         <div style="font-size:1.5rem;font-weight:800;color:var(--accent);">
                             {{ $game->tournaments()->count() }}
@@ -89,7 +89,7 @@
                         <div style="font-size:.72rem;color:var(--text-muted);margin-top:2px;">Tournaments</div>
                     </div>
                 </div>
-                <div class="col-4">
+                <div class="col-6 col-sm-4">
                     <div class="stat-card text-center">
                         <div style="font-size:1.5rem;font-weight:800;color:var(--accent);">
                             {{ $game->tournaments()->withCount('tournamentTeams')->get()->sum('tournament_teams_count') }}
@@ -97,7 +97,7 @@
                         <div style="font-size:.72rem;color:var(--text-muted);margin-top:2px;">Teams</div>
                     </div>
                 </div>
-                <div class="col-4">
+                <div class="col-6 col-sm-4">
                     <div class="stat-card text-center">
                         <div style="font-size:1.5rem;font-weight:800;color:var(--accent);">
                             {{ $game->tournaments()->count() }}

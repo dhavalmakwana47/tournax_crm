@@ -82,7 +82,7 @@
         <h1 class="page-title">{{ $post ? 'Edit Article' : 'Publish New Article' }}</h1>
         <p class="page-subtitle">Write esports news, patch breakdowns, scrim guides, or organizer playbooks</p>
     </div>
-    <div class="page-actions d-flex gap-2 align-items-center">
+    <div class="page-actions d-flex flex-wrap gap-2 align-items-center">
         @if($post)
             <span class="badge px-3 py-2" style="background:rgba(59,130,246,.15);color:#93c5fd;">
                 <i class="bi bi-eye me-1"></i> {{ number_format($post->views_count) }} views
