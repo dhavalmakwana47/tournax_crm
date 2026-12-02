@@ -11,20 +11,36 @@
           v-if="browserAlertsEnabled && browserPermission === 'default'"
           type="button"
           @click="enableBrowserNotifications"
-          class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5"
+          :disabled="subscribingPush"
+          class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
         >
-          <i class="bi bi-bell-plus"></i>Enable Desktop Alerts
+          <i class="bi bi-bell-plus"></i>{{ webPushEnabled ? 'Enable Desktop & Background Alerts' : 'Enable Desktop Alerts' }}
         </button>
 
-        <button
+        <div
           v-else-if="browserAlertsEnabled && browserPermission === 'granted'"
-          type="button"
-          @click="sendTestDesktopAlert"
-          class="bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5"
-          title="Send a sample OS desktop popup notification"
+          class="flex flex-wrap items-center gap-2"
         >
-          <i class="bi bi-display"></i>Test Desktop Alert
-        </button>
+          <button
+            v-if="webPushEnabled && !webPushSubscribed"
+            type="button"
+            @click="activateBackgroundPush"
+            :disabled="subscribingPush"
+            class="bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <i class="bi bi-broadcast"></i>{{ subscribingPush ? 'Enabling...' : 'Enable Closed-Tab Push' }}
+          </button>
+
+          <button
+            type="button"
+            @click="sendTestDesktopAlert"
+            :disabled="testingPush"
+            class="bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+            title="Send a sample OS desktop/background popup notification"
+          >
+            <i class="bi bi-display"></i>{{ testingPush ? 'Sending...' : (webPushSubscribed ? 'Test Background Push' : 'Test Desktop Alert') }}
+          </button>
+        </div>
 
         <span
           v-else-if="browserAlertsEnabled && browserPermission === 'denied'"
@@ -203,7 +219,11 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import axios from 'axios';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import PlayerLayout from '../../Layouts/PlayerLayout.vue';
-import { triggerBrowserNotification } from '../../Composables/usePusherNotifications';
+import {
+  getWebPushSubscription,
+  syncWebPushSubscription,
+  triggerBrowserNotification,
+} from '../../Composables/usePusherNotifications';
 
 const props = defineProps({
   inbox: {
@@ -227,6 +247,11 @@ const browserPermission = ref(
 
 const pusherEnabled = computed(() => Boolean(page.props.pusher?.notifications_enabled ?? page.props.pusher?.enabled));
 const browserAlertsEnabled = computed(() => Boolean(page.props.pusher?.browser_alerts_enabled));
+const webPushEnabled = computed(() => Boolean(page.props.pusher?.webpush_enabled && page.props.pusher?.vapid_public_key));
+const vapidPublicKey = computed(() => page.props.pusher?.vapid_public_key || '');
+const webPushSubscribed = ref(false);
+const subscribingPush = ref(false);
+const testingPush = ref(false);
 
 watch(
   () => props.inbox,
@@ -275,32 +300,79 @@ async function markAllAsRead() {
   }
 }
 
+async function activateBackgroundPush() {
+  if (!webPushEnabled.value || !vapidPublicKey.value) {
+    return false;
+  }
+  subscribingPush.value = true;
+  try {
+    webPushSubscribed.value = await syncWebPushSubscription(vapidPublicKey.value);
+    return webPushSubscribed.value;
+  } catch {
+    return false;
+  } finally {
+    subscribingPush.value = false;
+  }
+}
+
 async function enableBrowserNotifications() {
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return;
   }
+  subscribingPush.value = true;
   try {
     browserPermission.value = await window.Notification.requestPermission();
     if (browserPermission.value === 'granted') {
-      triggerBrowserNotification({
-        title: 'TournaX Desktop Alerts Enabled',
-        body: 'Live lobby credentials, match schedules, and squad updates will appear here.',
-        actionUrl: '/player/notifications',
-        tag: 'tournax-desktop-enabled',
-      });
+      const subscribed = await activateBackgroundPush();
+      if (!subscribed) {
+        triggerBrowserNotification({
+          title: 'TournaX Desktop Alerts Enabled',
+          body: 'Live lobby credentials, match schedules, and squad updates will appear here.',
+          actionUrl: '/player/notifications',
+          tag: 'tournax-desktop-enabled',
+        });
+      } else {
+        await sendTestDesktopAlert();
+      }
     }
   } catch {
     // Ignore denied permission
+  } finally {
+    subscribingPush.value = false;
   }
 }
 
-function sendTestDesktopAlert() {
-  triggerBrowserNotification({
-    title: 'TournaX Desktop Test Alert',
-    body: 'Desktop OS notifications are active for your Player Portal session.',
-    actionUrl: '/player/notifications',
-    tag: 'tournax-desktop-test',
-  });
+async function sendTestDesktopAlert() {
+  if (testingPush.value) return;
+  testingPush.value = true;
+  try {
+    if (webPushEnabled.value && webPushSubscribed.value) {
+      const { data } = await axios.post('/player/push-subscriptions/test');
+      if (Number(data?.sent ?? 0) > 0) {
+        return;
+      }
+    }
+
+    if (!webPushEnabled.value || !webPushSubscribed.value) {
+      triggerBrowserNotification({
+        title: 'TournaX Desktop Test Alert',
+        body: 'Desktop OS notifications are active for your Player Portal session.',
+        actionUrl: '/player/notifications',
+        tag: 'tournax-desktop-test',
+      });
+    }
+  } catch {
+    if (!webPushEnabled.value || !webPushSubscribed.value) {
+      triggerBrowserNotification({
+        title: 'TournaX Desktop Test Alert',
+        body: 'Desktop OS notifications are active for your Player Portal session.',
+        actionUrl: '/player/notifications',
+        tag: 'tournax-desktop-test',
+      });
+    }
+  } finally {
+    testingPush.value = false;
+  }
 }
 
 function handleLivePush(event) {
@@ -312,12 +384,28 @@ function handleLivePush(event) {
   unreadCount.value += 1;
 }
 
-onMounted(() => {
+function handleWebPushSynced(event) {
+  webPushSubscribed.value = Boolean(event?.detail?.subscribed);
+}
+
+onMounted(async () => {
   window.addEventListener('tournax:notification-received', handleLivePush);
+  window.addEventListener('tournax:webpush-synced', handleWebPushSynced);
+
+  try {
+    const existing = await getWebPushSubscription();
+    webPushSubscribed.value = Boolean(existing);
+    if (!existing && browserPermission.value === 'granted' && webPushEnabled.value) {
+      await activateBackgroundPush();
+    }
+  } catch {
+    // Ignore Service Worker lookup failures
+  }
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('tournax:notification-received', handleLivePush);
+  window.removeEventListener('tournax:webpush-synced', handleWebPushSynced);
 });
 </script>
 

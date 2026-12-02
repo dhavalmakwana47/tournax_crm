@@ -22,6 +22,7 @@ final readonly class PlayerNotificationService
     public function __construct(
         private NotificationRepositoryInterface $notificationRepository,
         private ?PushNotificationSettingsService $pushSettingsService = null,
+        private ?WebPushService $webPushService = null,
     ) {}
 
     /**
@@ -190,7 +191,9 @@ final readonly class PlayerNotificationService
                 'action_url'    => $actionUrl,
             ]);
 
-            $this->broadcastSafely($userId, $this->format($record));
+            $formatted = $this->format($record);
+            $this->broadcastSafely($userId, $formatted);
+            $this->webPushService?->dispatchToUser($userId, $formatted);
         }
     }
 

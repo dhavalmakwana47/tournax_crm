@@ -138,6 +138,12 @@
                             {{ $settings['hasPusherAppId'] ? 'Configured' : 'Missing' }}
                         </span>
                     </li>
+                    <li class="d-flex justify-content-between pt-2 mt-1 border-top border-secondary border-opacity-25">
+                        <span class="text-secondary">Web Push (VAPID)</span>
+                        <span class="{{ ($settings['webPushConfigured'] ?? false) ? 'text-success' : 'text-warning' }} fw-semibold">
+                            {{ ($settings['webPushConfigured'] ?? false) ? 'Configured' : 'Run webpush:vapid' }}
+                        </span>
+                    </li>
                 </ul>
             </div>
         </div>

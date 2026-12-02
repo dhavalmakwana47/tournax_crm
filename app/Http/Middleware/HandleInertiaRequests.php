@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Services\Admin\PushNotificationSettingsService;
 use App\Services\Player\PlayerNotificationService;
+use App\Services\Player\WebPushService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -69,15 +70,20 @@ class HandleInertiaRequests extends Middleware
     private function resolvePusherConfig(): array
     {
         $settings = app(PushNotificationSettingsService::class);
+        $webPush = app(WebPushService::class);
         $hasKey = config('broadcasting.default') === 'pusher'
             && ! empty(config('broadcasting.connections.pusher.key'));
 
         return [
-            'enabled'               => $hasKey,
-            'notifications_enabled' => $hasKey && $settings->isPusherNotificationsEnabled(),
-            'browser_alerts_enabled' => $hasKey && $settings->isPusherNotificationsEnabled() && $settings->isBrowserAlertsEnabled(),
-            'key'                   => config('broadcasting.connections.pusher.key'),
-            'cluster'               => config('broadcasting.connections.pusher.options.cluster', 'ap2'),
+            'enabled'                => $hasKey,
+            'notifications_enabled'  => $hasKey && $settings->isPusherNotificationsEnabled(),
+            'browser_alerts_enabled' => $settings->isPusherNotificationsEnabled()
+                && $settings->isBrowserAlertsEnabled()
+                && ($hasKey || $webPush->isConfigured()),
+            'webpush_enabled'        => $webPush->shouldDeliverWebPush(),
+            'vapid_public_key'       => $webPush->shouldDeliverWebPush() ? $webPush->getPublicKey() : null,
+            'key'                    => config('broadcasting.connections.pusher.key'),
+            'cluster'                => config('broadcasting.connections.pusher.options.cluster', 'ap2'),
         ];
     }
 

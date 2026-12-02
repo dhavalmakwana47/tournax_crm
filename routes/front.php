@@ -21,6 +21,7 @@ use App\Http\Controllers\PlayerCheckInController;
 use App\Http\Controllers\PlayerDashboardController;
 use App\Http\Controllers\PlayerMatchesController;
 use App\Http\Controllers\PlayerNotificationController;
+use App\Http\Controllers\PlayerPushSubscriptionController;
 use App\Http\Controllers\PlayerRequestsController;
 use App\Http\Controllers\PlayerSquadController;
 use App\Http\Controllers\PlayerStatsController;
@@ -175,6 +176,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/player/notifications/feed', [PlayerNotificationController::class, 'feed'])->name('player.notifications.feed');
         Route::patch('/player/notifications/{notification}/read', [PlayerNotificationController::class, 'markRead'])->name('player.notifications.read');
         Route::post('/player/notifications/read-all', [PlayerNotificationController::class, 'markAllRead'])->name('player.notifications.read-all');
+        Route::post('/player/push-subscriptions', [PlayerPushSubscriptionController::class, 'store'])->name('player.push-subscriptions.store');
+        Route::delete('/player/push-subscriptions', [PlayerPushSubscriptionController::class, 'destroy'])->name('player.push-subscriptions.destroy');
+        Route::post('/player/push-subscriptions/test', [PlayerPushSubscriptionController::class, 'test'])->name('player.push-subscriptions.test');
         Route::get('/player/profile', [PortalProfileController::class, 'editPlayer'])->name('player.profile.edit');
         Route::put('/player/profile', [PortalProfileController::class, 'update'])->name('player.profile.update');
         Route::put('/player/profile/password', [PortalProfileController::class, 'updatePassword'])->name('player.profile.password');

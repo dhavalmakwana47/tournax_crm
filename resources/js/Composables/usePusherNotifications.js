@@ -3,6 +3,73 @@ import axios from 'axios';
 import Pusher from 'pusher-js';
 import { router } from '@inertiajs/vue3';
 
+export function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+
+  for (let i = 0; i < rawData.length; i += 1) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+
+  return outputArray;
+}
+
+export async function getWebPushSubscription() {
+  if (
+    typeof window === 'undefined'
+    || !('serviceWorker' in navigator)
+    || !('PushManager' in window)
+  ) {
+    return null;
+  }
+
+  const registration = await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.ready;
+
+  return registration.pushManager.getSubscription();
+}
+
+export async function syncWebPushSubscription(vapidPublicKey) {
+  if (
+    !vapidPublicKey
+    || typeof window === 'undefined'
+    || !('serviceWorker' in navigator)
+    || !('PushManager' in window)
+    || window.Notification?.permission !== 'granted'
+  ) {
+    return false;
+  }
+
+  const registration = await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.ready;
+
+  let subscription = await registration.pushManager.getSubscription();
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+    });
+  }
+
+  const json = subscription.toJSON();
+  if (!json?.endpoint || !json?.keys?.p256dh || !json?.keys?.auth) {
+    return false;
+  }
+
+  await axios.post('/player/push-subscriptions', {
+    endpoint: json.endpoint,
+    public_key: json.keys.p256dh,
+    auth_token: json.keys.auth,
+    content_encoding: 'aes128gcm',
+  });
+
+  window.dispatchEvent(new CustomEvent('tournax:webpush-synced', { detail: { subscribed: true } }));
+
+  return true;
+}
+
 export function triggerBrowserNotification({ title, body, actionUrl, tag }) {
   if (
     typeof window === 'undefined'
@@ -39,6 +106,7 @@ export function usePusherNotifications({ userId, initialUnreadCount = 0, pusherC
   const connectionStatus = ref('idle');
   const loading = ref(false);
   const liveToast = ref(null);
+  const webPushSubscribed = ref(false);
   const browserPermission = ref(
     typeof window !== 'undefined' && 'Notification' in window
       ? window.Notification.permission
@@ -210,6 +278,22 @@ export function usePusherNotifications({ userId, initialUnreadCount = 0, pusherC
     channel.bind('player.notification.created', handleIncomingNotification);
   }
 
+  function handleWebPushSynced(event) {
+    webPushSubscribed.value = Boolean(event?.detail?.subscribed);
+  }
+
+  async function initWebPush() {
+    const config = toValue(pusherConfig);
+    if (!config?.webpush_enabled || !config?.vapid_public_key) {
+      return;
+    }
+    try {
+      webPushSubscribed.value = await syncWebPushSubscription(config.vapid_public_key);
+    } catch {
+      // Non-blocking fallback when permission not granted or browser blocks SW
+    }
+  }
+
   watch(
     () => {
       const config = toValue(pusherConfig);
@@ -220,14 +304,27 @@ export function usePusherNotifications({ userId, initialUnreadCount = 0, pusherC
     },
   );
 
+  watch(
+    () => {
+      const config = toValue(pusherConfig);
+      return [Boolean(config?.webpush_enabled), config?.vapid_public_key];
+    },
+    () => {
+      initWebPush();
+    },
+  );
+
   onMounted(() => {
     fetchInbox();
     subscribePusher();
+    initWebPush();
     window.addEventListener('tournax:notifications-sync', handleExternalSync);
+    window.addEventListener('tournax:webpush-synced', handleWebPushSynced);
   });
 
   onUnmounted(() => {
     window.removeEventListener('tournax:notifications-sync', handleExternalSync);
+    window.removeEventListener('tournax:webpush-synced', handleWebPushSynced);
     if (toastTimer) clearTimeout(toastTimer);
     disconnectPusher();
   });
@@ -239,6 +336,7 @@ export function usePusherNotifications({ userId, initialUnreadCount = 0, pusherC
     loading,
     liveToast,
     browserPermission,
+    webPushSubscribed,
     fetchInbox,
     markRead,
     markAllRead,

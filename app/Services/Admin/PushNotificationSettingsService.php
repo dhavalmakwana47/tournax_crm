@@ -59,6 +59,7 @@ final readonly class PushNotificationSettingsService
             'pusherNotificationsEnabled' => $this->isPusherNotificationsEnabled(),
             'browserAlertsEnabled'       => $this->isBrowserAlertsEnabled(),
             'pusherConfigured'           => $this->isPusherConfigured(),
+            'webPushConfigured'          => ! empty(config('webpush.vapid.public_key')) && ! empty(config('webpush.vapid.private_key')),
             'broadcastDriver'            => (string) config('broadcasting.default'),
             'pusherCluster'              => (string) config('broadcasting.connections.pusher.options.cluster', 'ap2'),
             'hasPusherKey'               => ! empty(config('broadcasting.connections.pusher.key')),
