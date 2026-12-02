@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Repositories\Contracts\AdminDashboardRepositoryInterface;
 use App\Repositories\Contracts\BlogRepositoryInterface;
 use App\Repositories\Contracts\GameRepositoryInterface;
 use App\Repositories\Contracts\PermissionRepositoryInterface;
@@ -12,6 +13,7 @@ use App\Repositories\Contracts\SubscriptionFeatureRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionPlanRepositoryInterface;
 use App\Repositories\Contracts\ProfileRepositoryInterface;
 use App\Repositories\Contracts\UserRoleRepositoryInterface;
+use App\Repositories\Eloquent\AdminDashboardRepository;
 use App\Repositories\Eloquent\BlogRepository;
 use App\Repositories\Eloquent\GameRepository;
 use App\Repositories\Eloquent\ProfileRepository;
@@ -75,6 +77,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrganizationRepositoryInterface::class, OrganizationRepository::class);
         $this->app->bind(TournamentParticipationRepositoryInterface::class, TournamentParticipationRepository::class);
         $this->app->bind(BlogRepositoryInterface::class, BlogRepository::class);
+        $this->app->bind(AdminDashboardRepositoryInterface::class, AdminDashboardRepository::class);
         $this->app->bind(\App\Services\Player\PlayerTournamentService::class, \App\Services\Player\PlayerTournamentService::class);
     }
 

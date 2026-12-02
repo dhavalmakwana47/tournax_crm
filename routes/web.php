@@ -4,6 +4,7 @@ use App\Enums\PermissionEnum;
 use App\Enums\RoleEnum;
 use App\Http\Controllers\AdminBlogController;
 use App\Http\Controllers\AdminCommandController;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\PermissionController;
@@ -32,7 +33,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 
 // Admin-only routes (blocks Player & Organizer)
 Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/dashboard', fn() => view('dashboard'))->name('dashboard');
+    Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
     // Users
     Route::middleware('permission:' . PermissionEnum::UsersView->value)->group(function () {
