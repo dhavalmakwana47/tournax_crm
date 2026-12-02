@@ -82,6 +82,7 @@ class PlayerMatchesAndStatsTest extends TestCase
         ]);
         $tournament->id = 60;
         $tournament->setRelation('game', $game);
+        $tournament->setRelation('settings', null);
 
         $stage = new Stage(['tournament_id' => 60, 'name' => 'Playoffs']);
         $stage->id = 61;
@@ -180,6 +181,7 @@ class PlayerMatchesAndStatsTest extends TestCase
         $repo->shouldReceive('getTeamIdsForUser')->once()->with(18)->andReturn([25]);
         $repo->shouldReceive('getMatchesForTeams')->once()->with([25])->andReturn(new EloquentCollection([$liveMatch, $completedMatch]));
         $repo->shouldReceive('getGroupStandingsForTeams')->once()->with([63], [25])->andReturn(new EloquentCollection([$standing]));
+        $repo->shouldReceive('getTournamentEntriesForTeams')->once()->with([60], [25])->andReturn(new EloquentCollection());
 
         $this->app->instance(PlayerMatchesRepositoryInterface::class, $repo);
 
@@ -226,6 +228,7 @@ class PlayerMatchesAndStatsTest extends TestCase
         ]);
         $tournament->id = 60;
         $tournament->setRelation('game', $game);
+        $tournament->setRelation('settings', null);
 
         $team = new Team(['name' => 'Apex Squad', 'short_name' => 'APX']);
         $team->id = 25;

@@ -13,6 +13,9 @@ use App\Services\AdminCommandService;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Process\ProcessResult;
+use Illuminate\Process\Factory as ProcessFactory;
+use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use LogicException;
@@ -181,7 +184,9 @@ class AdminCommandTest extends TestCase
             ->assertSee('Commands')
             ->assertSee('Run Database Migrations')
             ->assertSee('Optimize Application')
-            ->assertSee('Clear Optimization &amp; Caches', false);
+            ->assertSee('Clear Optimization &amp; Caches', false)
+            ->assertSee('Composer Install')
+            ->assertSee('Composer Update');
 
         $this->actingAs($admin)
             ->post('/commands/run', [
@@ -190,5 +195,54 @@ class AdminCommandTest extends TestCase
             ->assertRedirect(route('commands.index'))
             ->assertSessionHas('success')
             ->assertSessionHas('command_result');
+    }
+
+    public function test_admin_command_service_executes_whitelisted_composer_commands(): void
+    {
+        $validInstall = Validator::make(
+            ['command' => AdminCommandEnum::ComposerInstall->value],
+            (new RunAdminCommandRequest())->rules(),
+        );
+        $validUpdate = Validator::make(
+            ['command' => AdminCommandEnum::ComposerUpdate->value],
+            (new RunAdminCommandRequest())->rules(),
+        );
+        $this->assertFalse($validInstall->fails());
+        $this->assertFalse($validUpdate->fails());
+
+        $processResult = Mockery::mock(ProcessResult::class);
+        $processResult->shouldReceive('output')->once()->andReturn('Installing dependencies from lock file');
+        $processResult->shouldReceive('errorOutput')->once()->andReturn("\e[32mGenerating optimized autoload files\e[0m");
+        $processResult->shouldReceive('exitCode')->once()->andReturn(0);
+
+        $pendingProcess = Mockery::mock(PendingProcess::class);
+        $pendingProcess->shouldReceive('timeout')->once()->with(300)->andReturnSelf();
+        $pendingProcess->shouldReceive('env')->once()->withArgs(function (array $env): bool {
+            return isset($env['COMPOSER_HOME'], $env['COMPOSER_ALLOW_SUPERUSER'], $env['COMPOSER_NO_INTERACTION']);
+        })->andReturnSelf();
+        $pendingProcess->shouldReceive('run')
+            ->once()
+            ->with(['composer', 'install', '--no-interaction', '--optimize-autoloader'])
+            ->andReturn($processResult);
+
+        $processFactory = Mockery::mock(ProcessFactory::class);
+        $processFactory->shouldReceive('path')->once()->with(base_path())->andReturn($pendingProcess);
+
+        $logger = Mockery::mock(LoggerInterface::class);
+        $logger->shouldReceive('info')->once();
+
+        $service = new AdminCommandService(
+            Mockery::mock(ConsoleKernel::class),
+            $this->app,
+            $logger,
+            $processFactory,
+        );
+
+        $result = $service->execute(new RunAdminCommandDTO(AdminCommandEnum::ComposerInstall));
+
+        $this->assertTrue($result->succeeded);
+        $this->assertSame(0, $result->exitCode);
+        $this->assertStringContainsString('Installing dependencies from lock file', $result->output);
+        $this->assertStringContainsString('Generating optimized autoload files', $result->output);
     }
 }

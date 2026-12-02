@@ -20,6 +20,7 @@ use App\Notifications\ParticipationRequestReviewedNotification;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\Player\PlayerNotificationService;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,7 @@ final readonly class TournamentRegistrationService
         private TournamentRepositoryInterface $tournamentRepository,
         private TeamRepositoryInterface $teamRepository,
         private TournamentParticipationRepositoryInterface $participationRepository,
+        private ?PlayerNotificationService $playerNotificationService = null,
     ) {}
 
     public function evaluateState(Tournament $tournament, ?CarbonInterface $now = null): TournamentRegistrationStateEnum
@@ -308,6 +310,12 @@ final readonly class TournamentRegistrationService
             status:     ParticipationRequestStatusEnum::Approved,
         );
 
+        $this->playerNotificationService?->notifyParticipationReviewed(
+            request:    $result['request'],
+            tournament: $result['tournament'],
+            status:     ParticipationRequestStatusEnum::Approved,
+        );
+
         return $result['team'];
     }
 
@@ -342,6 +350,13 @@ final readonly class TournamentRegistrationService
                 tournament:      $participationRequest->tournament,
                 status:          ParticipationRequestStatusEnum::Rejected,
                 rejectionReason: $normalizedReason,
+            );
+
+            $this->playerNotificationService?->notifyParticipationReviewed(
+                request:    $reviewed,
+                tournament: $participationRequest->tournament,
+                status:     ParticipationRequestStatusEnum::Rejected,
+                reason:     $normalizedReason,
             );
         }
 

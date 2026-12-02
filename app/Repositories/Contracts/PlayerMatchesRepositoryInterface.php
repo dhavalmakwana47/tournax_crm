@@ -23,5 +23,11 @@ interface PlayerMatchesRepositoryInterface
      * @param  array<int, int>  $teamIds
      */
     public function getGroupStandingsForTeams(array $groupIds, array $teamIds): Collection;
+
+    /**
+     * @param  array<int, int>  $tournamentIds
+     * @param  array<int, int>  $teamIds
+     */
+    public function getTournamentEntriesForTeams(array $tournamentIds, array $teamIds): Collection;
 }
 

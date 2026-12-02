@@ -76,6 +76,9 @@
         </a>
 
         <div class="nav-section">System</div>
+        <a href="{{ route('admin.settings.notifications') }}" class="{{ request()->routeIs('admin.settings.notifications*') ? 'active' : '' }}">
+            <i class="bi bi-broadcast-pin"></i> Push Notifications
+        </a>
         <a href="{{ route('commands.index') }}" class="{{ request()->is('commands*') ? 'active' : '' }}">
             <i class="bi bi-terminal"></i> Commands
         </a>

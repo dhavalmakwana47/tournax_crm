@@ -5,6 +5,7 @@ use App\Enums\RoleEnum;
 use App\Http\Controllers\AdminBlogController;
 use App\Http\Controllers\AdminCommandController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminPushNotificationSettingsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\PermissionController;
@@ -24,7 +25,7 @@ require __DIR__ . '/front.php';
 // Admin auth
 Route::middleware('guest')->group(function () {
     Route::get('/login',    [AuthController::class, 'loginForm'])->name('login');
-    Route::post('/login',   [AuthController::class, 'login']);
+    Route::post('/login',   [AuthController::class, 'login'])->middleware('throttle:login');
     Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
 });
@@ -153,5 +154,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
         Route::get('/commands', [AdminCommandController::class, 'index'])->name('commands.index');
         Route::post('/commands/run', [AdminCommandController::class, 'execute'])->name('commands.execute');
+
+        Route::get('/admin/settings/notifications', [AdminPushNotificationSettingsController::class, 'edit'])
+            ->name('admin.settings.notifications');
+        Route::put('/admin/settings/notifications', [AdminPushNotificationSettingsController::class, 'update'])
+            ->name('admin.settings.notifications.update');
     });
 });

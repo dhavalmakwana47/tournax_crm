@@ -10,6 +10,7 @@ use App\Enums\AdminCommandEnum;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\Carbon;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -21,6 +22,7 @@ final readonly class AdminCommandService
         private ConsoleKernel $artisan,
         private Application $app,
         private LoggerInterface $logger,
+        private ?ProcessFactory $processFactory = null,
     ) {}
 
     /**
@@ -52,12 +54,17 @@ final readonly class AdminCommandService
         $startedAt = microtime(true);
 
         try {
-            $exitCode = $this->artisan->call(
-                $command->artisanCommand(),
-                $command->parameters(),
-                $buffer,
-            );
-            $rawOutput = $this->stripAnsi($buffer->fetch());
+            if ($command->isProcessCommand()) {
+                [$exitCode, $rawOutput] = $this->runSystemProcess($command);
+            } else {
+                $exitCode = $this->artisan->call(
+                    $command->artisanCommand(),
+                    $command->parameters(),
+                    $buffer,
+                );
+                $rawOutput = $this->stripAnsi($buffer->fetch());
+            }
+
             $succeeded = $exitCode === 0;
         } catch (Throwable $exception) {
             $exitCode = 1;
@@ -95,6 +102,37 @@ final readonly class AdminCommandService
             durationMs: $durationMs,
             executedAt: Carbon::now()->toDateTimeString(),
         );
+    }
+
+    /**
+     * @return array{0: int, 1: string}
+     */
+    private function runSystemProcess(AdminCommandEnum $command): array
+    {
+        $factory = $this->processFactory ?? new ProcessFactory();
+        $composerHome = $this->app->storagePath('app/composer');
+
+        if (! is_dir($composerHome)) {
+            @mkdir($composerHome, 0755, true);
+        }
+
+        $result = $factory
+            ->path($this->app->basePath())
+            ->timeout(300)
+            ->env([
+                'COMPOSER_HOME'            => $composerHome,
+                'COMPOSER_ALLOW_SUPERUSER' => '1',
+                'COMPOSER_NO_INTERACTION'  => '1',
+                'PATH'                     => (string) (getenv('PATH') ?: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'),
+            ])
+            ->run($command->processArguments());
+
+        $combined = trim($result->output()."\n".$result->errorOutput());
+
+        return [
+            $result->exitCode() ?? 1,
+            $this->stripAnsi($combined),
+        ];
     }
 
     private function stripAnsi(string $text): string

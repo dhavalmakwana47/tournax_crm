@@ -23,9 +23,12 @@ class PlayerMatchesController extends Controller
             $initialFilter = 'all';
         }
 
+        $focusedMatchId = (int) $request->query('match', 0);
+
         return Inertia::render('Player/Matches', [
-            'matchCenter'   => $this->matchesService->buildMatchesPage((int) $request->user()->id),
-            'initialFilter' => $initialFilter,
+            'matchCenter'    => $this->matchesService->buildMatchesPage((int) $request->user()->id),
+            'initialFilter'  => $initialFilter,
+            'focusedMatchId' => $focusedMatchId > 0 ? $focusedMatchId : null,
         ]);
     }
 }

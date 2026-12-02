@@ -79,6 +79,24 @@
         </div>
       </div>
 
+      <!-- Focused Notification Match Banner -->
+      <div
+        v-if="focusedId"
+        class="bg-cyan-950/35 border border-cyan-500/40 rounded-2xl p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3"
+      >
+        <p class="text-xs font-semibold text-cyan-200 flex items-center gap-2">
+          <i class="bi bi-bullseye text-cyan-400"></i>
+          <span>Opened from alert — showing only the selected match.</span>
+        </p>
+        <button
+          type="button"
+          @click="clearFocusedMatch"
+          class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white cursor-pointer"
+        >
+          Show All Matches
+        </button>
+      </div>
+
       <!-- Matches List -->
       <div v-if="filteredMatches.length > 0" class="space-y-4">
         <article
@@ -188,6 +206,14 @@
             </div>
           </div>
 
+          <!-- Secure Lobby Room Vault & Check-In Gate -->
+          <MatchRoomVault
+            :room-access="match.roomAccess"
+            :tournament-id="match.tournament?.id ?? null"
+            :team-id="match.team?.id ?? null"
+            :is-completed="match.isCompleted"
+          />
+
           <!-- Action & Completed Scorecard Toggle -->
           <div class="pt-3 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-3">
             <Link
@@ -294,9 +320,10 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import PlayerLayout from '../../Layouts/PlayerLayout.vue';
+import MatchRoomVault from '../../Components/Player/MatchRoomVault.vue';
 
 const props = defineProps({
   matchCenter: {
@@ -313,15 +340,37 @@ const props = defineProps({
     type: String,
     default: 'all',
   },
+  focusedMatchId: {
+    type: Number,
+    default: null,
+  },
 });
 
 const activeFilter = ref(props.initialFilter || 'all');
+const focusedId = ref(props.focusedMatchId || null);
 const searchQuery = ref('');
 const expandedMatchId = ref(null);
 const nowMs = ref(Date.now());
 let timer = null;
 
+function applyInitialExpanded() {
+  if (!focusedId.value) return;
+  const target = (props.matchCenter?.allMatches ?? []).find((m) => m.id === focusedId.value);
+  if (target?.isCompleted) {
+    expandedMatchId.value = target.id;
+  }
+}
+
+watch(
+  () => props.focusedMatchId,
+  (next) => {
+    focusedId.value = next || null;
+    applyInitialExpanded();
+  },
+);
+
 onMounted(() => {
+  applyInitialExpanded();
   timer = setInterval(() => {
     nowMs.value = Date.now();
   }, 1000);
@@ -341,6 +390,10 @@ const tabs = computed(() => [
 ]);
 
 const filteredMatches = computed(() => {
+  if (focusedId.value) {
+    return (props.matchCenter?.allMatches ?? []).filter((m) => m.id === focusedId.value);
+  }
+
   let base = props.matchCenter?.allMatches ?? [];
   if (activeFilter.value === 'live') base = props.matchCenter?.liveMatches ?? [];
   else if (activeFilter.value === 'upcoming') base = props.matchCenter?.upcomingMatches ?? [];
@@ -370,6 +423,14 @@ const filteredMatches = computed(() => {
 
 function toggleScorecard(matchId) {
   expandedMatchId.value = expandedMatchId.value === matchId ? null : matchId;
+}
+
+function clearFocusedMatch() {
+  focusedId.value = null;
+  activeFilter.value = 'all';
+  if (typeof window !== 'undefined' && window.history?.replaceState) {
+    window.history.replaceState({}, '', '/player/matches');
+  }
 }
 
 function formatCountdown(iso, fallback) {

@@ -61,6 +61,24 @@
         </div>
       </div>
 
+      <!-- Focused Filter Banner -->
+      <div
+        v-if="searchQuery.trim() !== '' || activeStatus !== 'all'"
+        class="bg-cyan-950/30 border border-cyan-500/35 rounded-2xl p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3"
+      >
+        <p class="text-xs font-semibold text-cyan-200 flex items-center gap-2">
+          <i class="bi bi-funnel-fill text-cyan-400"></i>
+          <span>Showing filtered applications ({{ filteredRequests.length }} matching)</span>
+        </p>
+        <button
+          type="button"
+          @click="resetFilters"
+          class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white cursor-pointer"
+        >
+          Show All Requests
+        </button>
+      </div>
+
       <!-- Requests List -->
       <div v-if="filteredRequests.length > 0" class="space-y-4">
         <article
@@ -260,7 +278,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import PlayerLayout from '../../Layouts/PlayerLayout.vue';
 
@@ -276,11 +294,23 @@ const props = defineProps({
     type: String,
     default: 'all',
   },
+  initialSearch: {
+    type: String,
+    default: '',
+  },
 });
 
 const activeStatus = ref(props.initialStatus || 'all');
-const searchQuery = ref('');
+const searchQuery = ref(props.initialSearch || '');
 const copiedCode = ref(null);
+
+watch(
+  () => [props.initialStatus, props.initialSearch],
+  ([nextStatus, nextSearch]) => {
+    activeStatus.value = nextStatus || 'all';
+    searchQuery.value = nextSearch || '';
+  },
+);
 
 const counts = computed(() => props.tracker?.counts ?? { all: 0, pending: 0, approved: 0, rejected: 0 });
 const allRequests = computed(() => props.tracker?.requests ?? []);

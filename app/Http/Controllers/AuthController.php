@@ -4,76 +4,88 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\RoleEnum;
+use App\Http\Middleware\EnsureAdminRole;
+use App\Http\Requests\Auth\AdminLoginRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class AuthController extends Controller
 {
     public function loginForm(): View|RedirectResponse
     {
-        return Auth::check() ? redirect('/dashboard') : view('auth.login');
-    }
+        if (Auth::check()) {
+            /** @var User $user */
+            $user = Auth::user();
 
-    public function login(Request $request): RedirectResponse
-    {
-        $credentials = $request->validate([
-            'email'    => ['required', 'email'],
-            'password' => ['required'],
-        ]);
-
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
-            return redirect()->intended('/dashboard');
+            return EnsureAdminRole::allows($user)
+                ? redirect('/dashboard')
+                : redirect('/');
         }
 
-        return back()->withErrors(['email' => 'Invalid credentials.'])->onlyInput('email');
+        return view('auth.login');
     }
 
-    public function registerForm(): View|RedirectResponse
+    public function login(AdminLoginRequest $request): RedirectResponse
     {
-        return Auth::check() ? redirect('/dashboard') : view('auth.register');
-    }
+        $credentials = $request->only(['email', 'password']);
 
-    public function register(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'name'     => ['required', 'string', 'max:100'],
-            'email'    => ['required', 'email', 'unique:users'],
-            'password' => ['required', 'min:8', 'confirmed'],
-            'role'     => ['required', 'in:player,organizer'],
-        ]);
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            return back()->withErrors(['email' => 'Invalid credentials.'])->onlyInput('email');
+        }
 
-        $user = User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'password' => Hash::make($data['password']),
-        ]);
+        /** @var User $user */
+        $user = Auth::user();
 
-        $user->assignRole($data['role']);
+        if ($user->status !== null && ! $user->isActive()) {
+            $this->clearAuthSession($request);
 
-        Auth::login($user);
+            return back()
+                ->withErrors(['email' => 'Your account is inactive or blocked. Please contact support.'])
+                ->onlyInput('email');
+        }
+
+        if (! EnsureAdminRole::allows($user)) {
+            $this->clearAuthSession($request);
+
+            return back()
+                ->withErrors(['email' => 'Organizer and Player accounts cannot sign in to Admin Login. Please use Portal Login.'])
+                ->onlyInput('email');
+        }
+
         $request->session()->regenerate();
 
-        return redirect('/dashboard');
+        return redirect()->intended('/dashboard');
+    }
+
+    public function registerForm(): RedirectResponse
+    {
+        return redirect()->route('portal.register');
+    }
+
+    public function register(): RedirectResponse
+    {
+        return redirect()->route('portal.register');
     }
 
     public function logout(Request $request): RedirectResponse
     {
         $user = Auth::user();
-        $isPortalUser = $user && ($user->hasRole('Organizer') || $user->hasRole('Player'));
+        $isPortalUser = $user instanceof User
+            && ($user->hasRole(RoleEnum::Organizer->value) || $user->hasRole(RoleEnum::Player->value));
 
+        $this->clearAuthSession($request);
+
+        return redirect($isPortalUser ? '/portal/login' : '/login');
+    }
+
+    private function clearAuthSession(Request $request): void
+    {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
-        if ($isPortalUser) {
-            return redirect('/portal/login');
-        }
-
-        return redirect('/login');
     }
 }

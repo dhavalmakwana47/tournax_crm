@@ -18,9 +18,11 @@ class PlayerDashboardController extends Controller
     public function __invoke(Request $request): Response
     {
         $user = $request->user();
+        $focusedTournamentId = (int) $request->query('tournament', 0);
 
         return Inertia::render('Player/Dashboard', [
-            'dashboard' => $this->dashboardService->buildDashboard((int) $user->id),
+            'dashboard'           => $this->dashboardService->buildDashboard((int) $user->id),
+            'focusedTournamentId' => $focusedTournamentId > 0 ? $focusedTournamentId : null,
         ]);
     }
 }

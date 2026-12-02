@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Repositories\Contracts\AdminDashboardRepositoryInterface;
+use App\Repositories\Contracts\AppSettingRepositoryInterface;
 use App\Repositories\Contracts\BlogRepositoryInterface;
+use App\Repositories\Contracts\PlayerCheckInRepositoryInterface;
 use App\Repositories\Contracts\PlayerDashboardRepositoryInterface;
 use App\Repositories\Contracts\PlayerMatchesRepositoryInterface;
 use App\Repositories\Contracts\PlayerSquadRepositoryInterface;
 use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use App\Repositories\Contracts\GameRepositoryInterface;
+use App\Repositories\Contracts\NotificationRepositoryInterface;
+use App\Repositories\Contracts\PushSubscriptionRepositoryInterface;
 use App\Repositories\Contracts\PermissionRepositoryInterface;
 use App\Repositories\Contracts\RoleRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionFeatureRepositoryInterface;
@@ -18,12 +22,16 @@ use App\Repositories\Contracts\SubscriptionPlanRepositoryInterface;
 use App\Repositories\Contracts\ProfileRepositoryInterface;
 use App\Repositories\Contracts\UserRoleRepositoryInterface;
 use App\Repositories\Eloquent\AdminDashboardRepository;
+use App\Repositories\Eloquent\AppSettingRepository;
 use App\Repositories\Eloquent\BlogRepository;
+use App\Repositories\Eloquent\PlayerCheckInRepository;
 use App\Repositories\Eloquent\PlayerDashboardRepository;
 use App\Repositories\Eloquent\PlayerMatchesRepository;
 use App\Repositories\Eloquent\PlayerSquadRepository;
 use App\Repositories\Eloquent\PlayerStatsRepository;
 use App\Repositories\Eloquent\GameRepository;
+use App\Repositories\Eloquent\NotificationRepository;
+use App\Repositories\Eloquent\PushSubscriptionRepository;
 use App\Repositories\Eloquent\ProfileRepository;
 use App\Repositories\Eloquent\PermissionRepository;
 use App\Repositories\Eloquent\RoleRepository;
@@ -57,7 +65,15 @@ use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Eloquent\LiveMatchScoreRepository;
 use App\Repositories\Eloquent\OrganizationRepository;
 use App\Repositories\Eloquent\TournamentParticipationRepository;
+use App\Services\Admin\PushNotificationSettingsService;
+use App\Services\AdminCommandService;
+use App\Services\Player\PlayerNotificationService;
+use App\Services\Player\WebPushService;
+use App\Services\TournamentRegistrationService;
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\ServiceProvider;
+use Psr\Log\LoggerInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -86,11 +102,44 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(TournamentParticipationRepositoryInterface::class, TournamentParticipationRepository::class);
         $this->app->bind(BlogRepositoryInterface::class, BlogRepository::class);
         $this->app->bind(AdminDashboardRepositoryInterface::class, AdminDashboardRepository::class);
+        $this->app->bind(PlayerCheckInRepositoryInterface::class, PlayerCheckInRepository::class);
         $this->app->bind(PlayerDashboardRepositoryInterface::class, PlayerDashboardRepository::class);
         $this->app->bind(PlayerSquadRepositoryInterface::class, PlayerSquadRepository::class);
         $this->app->bind(PlayerMatchesRepositoryInterface::class, PlayerMatchesRepository::class);
         $this->app->bind(PlayerStatsRepositoryInterface::class, PlayerStatsRepository::class);
+        $this->app->bind(NotificationRepositoryInterface::class, NotificationRepository::class);
+        $this->app->bind(PushSubscriptionRepositoryInterface::class, PushSubscriptionRepository::class);
+        $this->app->bind(AppSettingRepositoryInterface::class, AppSettingRepository::class);
         $this->app->bind(\App\Services\Player\PlayerTournamentService::class, \App\Services\Player\PlayerTournamentService::class);
+
+        $this->app->bind(PushNotificationSettingsService::class, fn ($app): PushNotificationSettingsService => new PushNotificationSettingsService(
+            $app->make(AppSettingRepositoryInterface::class),
+        ));
+
+        $this->app->bind(WebPushService::class, fn ($app): WebPushService => new WebPushService(
+            $app->make(PushSubscriptionRepositoryInterface::class),
+            $app->make(PushNotificationSettingsService::class),
+        ));
+
+        $this->app->bind(PlayerNotificationService::class, fn ($app): PlayerNotificationService => new PlayerNotificationService(
+            $app->make(NotificationRepositoryInterface::class),
+            $app->make(PushNotificationSettingsService::class),
+            $app->make(WebPushService::class),
+        ));
+
+        $this->app->bind(TournamentRegistrationService::class, fn ($app): TournamentRegistrationService => new TournamentRegistrationService(
+            $app->make(TournamentRepositoryInterface::class),
+            $app->make(TeamRepositoryInterface::class),
+            $app->make(TournamentParticipationRepositoryInterface::class),
+            $app->make(PlayerNotificationService::class),
+        ));
+
+        $this->app->bind(AdminCommandService::class, fn ($app): AdminCommandService => new AdminCommandService(
+            $app->make(ConsoleKernel::class),
+            $app,
+            $app->make(LoggerInterface::class),
+            $app->make(ProcessFactory::class),
+        ));
     }
 
     public function boot(): void {}
