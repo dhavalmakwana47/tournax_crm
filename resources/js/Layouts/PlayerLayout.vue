@@ -50,15 +50,15 @@
               </div>
             </Link>
 
-            <Link
-              href="/logout"
-              method="post"
-              as="button"
-              class="hidden lg:inline-flex p-1 text-slate-500 hover:text-red-400 transition-colors cursor-pointer"
+            <button
+              type="button"
+              @click="signOut"
+              :disabled="signingOut"
+              class="hidden lg:inline-flex p-1 text-slate-500 hover:text-red-400 transition-colors cursor-pointer disabled:opacity-50"
               title="Logout"
             >
               <i class="bi bi-box-arrow-right text-sm"></i>
-            </Link>
+            </button>
           </div>
 
           <!-- Mobile Hamburger Toggle -->
@@ -110,16 +110,15 @@
             <span>Profile &amp; UIDs</span>
           </Link>
 
-          <Link
-            href="/logout"
-            method="post"
-            as="button"
-            @click="mobileMenuOpen = false"
-            class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-rose-950/40 border border-rose-500/30 text-xs font-bold text-rose-300 hover:bg-rose-950/60 cursor-pointer"
+          <button
+            type="button"
+            @click="signOut"
+            :disabled="signingOut"
+            class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-rose-950/40 border border-rose-500/30 text-xs font-bold text-rose-300 hover:bg-rose-950/60 cursor-pointer disabled:opacity-50"
           >
             <i class="bi bi-box-arrow-right"></i>
-            <span>Sign Out</span>
-          </Link>
+            <span>{{ signingOut ? 'Signing Out...' : 'Sign Out' }}</span>
+          </button>
         </div>
       </div>
     </header>
@@ -179,11 +178,25 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import NotificationBell from '../Components/Player/NotificationBell.vue';
+import { unsubscribeWebPush } from '../Composables/usePusherNotifications';
 
 const page = usePage();
 const mobileMenuOpen = ref(false);
+const signingOut = ref(false);
+
+async function signOut() {
+  if (signingOut.value) return;
+  signingOut.value = true;
+  mobileMenuOpen.value = false;
+  await unsubscribeWebPush();
+  router.post('/logout', {}, {
+    onFinish: () => {
+      signingOut.value = false;
+    },
+  });
+}
 
 const navItems = [
   { href: '/player/dashboard', label: 'Dashboard', icon: 'bi-grid-1x2', matchPrefix: '/player/dashboard' },
