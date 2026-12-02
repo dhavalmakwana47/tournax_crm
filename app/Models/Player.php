@@ -9,10 +9,20 @@ use App\Enums\PlayerStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Player extends Model
 {
     protected $fillable = ['team_id', 'user_id', 'added_by', 'name', 'game_uid', 'role', 'country', 'status', 'claim_token', 'claimed_at'];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Player $player): void {
+            if ($player->user_id === null && empty($player->claim_token)) {
+                $player->claim_token = 'TXC-'.Str::upper(Str::random(10));
+            }
+        });
+    }
 
     protected function casts(): array
     {

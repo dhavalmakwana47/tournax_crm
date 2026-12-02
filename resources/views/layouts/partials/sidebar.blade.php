@@ -84,13 +84,19 @@
 
     <div class="sidebar-footer">
         @auth
-            <div class="sidebar-user">
+            <a
+                href="{{ route('admin.profile.edit') }}"
+                class="sidebar-user text-decoration-none p-2 rounded {{ request()->routeIs('admin.profile.*') ? 'bg-dark border border-secondary' : '' }}"
+                style="display:flex;align-items:center;gap:.625rem;transition:background .15s;"
+                title="Edit Profile &amp; Password"
+            >
                 <div class="sidebar-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
-                <div class="sidebar-user-info">
+                <div class="sidebar-user-info" style="flex:1;min-width:0;">
                     <div class="sidebar-user-name">{{ auth()->user()->name }}</div>
                     <div class="sidebar-user-role">{{ ucfirst(auth()->user()->getRoleNames()->first() ?? 'user') }}</div>
                 </div>
-            </div>
+                <i class="bi bi-pencil-square text-secondary" style="font-size:.8rem;flex-shrink:0;"></i>
+            </a>
             <form method="POST" action="{{ route('logout') }}" class="mt-2">
                 @csrf
                 <button type="submit" class="sidebar-logout">

@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories\Contracts;
+
+use App\DTOs\Player\UpsertGameProfileDTO;
+use App\Models\PlayerGameProfile;
+use Illuminate\Support\Collection;
+
+interface PlayerStatsRepositoryInterface
+{
+    public function getPlayerSlotsForUser(int $userId): Collection;
+
+    /**
+     * @param  array<int, int>  $playerIds
+     * @param  array<int, int>  $teamIds
+     * @return array{
+     *   total_matches: int,
+     *   total_kills: int,
+     *   total_damage: int,
+     *   total_assists: int,
+     *   total_headshots: int,
+     *   chicken_dinners: int,
+     *   avg_placement: ?float,
+     *   mvp_count: int,
+     *   best_tournament_finish: ?int
+     * }
+     */
+    public function getCareerTelemetry(array $playerIds, array $teamIds): array;
+
+    /**
+     * @param  array<int, int>  $teamIds
+     */
+    public function getTournamentBreakdown(array $teamIds): Collection;
+
+    /**
+     * @param  array<int, int>  $playerIds
+     */
+    public function getRecentPlayerMatchHistory(array $playerIds, int $limit = 15): Collection;
+
+    /**
+     * @param  array<int, int>  $matchIds
+     * @param  array<int, int>  $teamIds
+     */
+    public function getTeamMatchResults(array $matchIds, array $teamIds): Collection;
+
+    /**
+     * @param  array<int, int>  $playerIds
+     * @param  array<int, int>  $teamIds
+     */
+    public function getAwardsForUser(array $playerIds, array $teamIds): Collection;
+
+    public function getGameProfilesForUser(int $userId): Collection;
+
+    public function getActiveGames(): Collection;
+
+    public function upsertGameProfile(int $userId, UpsertGameProfileDTO $dto): PlayerGameProfile;
+
+    public function deleteGameProfile(int $userId, int $profileId): void;
+}
+

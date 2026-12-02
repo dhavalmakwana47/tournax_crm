@@ -1,26 +1,49 @@
 <template>
-  <PlayerLayout>
-    <template #title>Profile Settings</template>
-    <template #subtitle>Manage your account display name, handle, and security password.</template>
+  <Head title="Player Profile & Game UIDs" />
 
-    <ProfileEditor
-      :profile="profile"
-      update-url="/player/profile"
-      password-url="/player/profile/password"
-      variant="player"
-    />
+  <PlayerLayout>
+    <template #title>Profile Settings &amp; Game UIDs</template>
+    <template #subtitle>Manage your account display name, handle, security password, and default per-game UIDs.</template>
+
+    <div class="space-y-8">
+      <ProfileEditor
+        :profile="profile"
+        update-url="/player/profile"
+        password-url="/player/profile/password"
+        variant="player"
+      />
+
+      <GameUidManager
+        :game-profiles="gameProfiles"
+        :games="games"
+        :player-roles="playerRoles"
+      />
+    </div>
   </PlayerLayout>
 </template>
 
 <script setup>
+import { Head } from '@inertiajs/vue3';
 import PlayerLayout from '../../../Layouts/PlayerLayout.vue';
 import ProfileEditor from '../../../Components/Profile/ProfileEditor.vue';
+import GameUidManager from '../../../Components/Player/GameUidManager.vue';
 
 defineProps({
   profile: {
     type: Object,
     required: true,
   },
+  gameProfiles: {
+    type: Array,
+    default: () => [],
+  },
+  games: {
+    type: Array,
+    default: () => [],
+  },
+  playerRoles: {
+    type: Array,
+    default: () => [],
+  },
 });
 </script>
-

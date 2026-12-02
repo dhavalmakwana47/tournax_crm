@@ -8,6 +8,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SubscriptionFeatureController;
 use App\Http\Controllers\SubscriptionPlanController;
@@ -34,6 +35,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 // Admin-only routes (blocks Player & Organizer)
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+    Route::get('/profile', [PortalProfileController::class, 'editAdmin'])->name('admin.profile.edit');
+    Route::put('/profile', [PortalProfileController::class, 'update'])->name('admin.profile.update');
+    Route::put('/profile/password', [PortalProfileController::class, 'updatePassword'])->name('admin.profile.password');
 
     // Users
     Route::middleware('permission:' . PermissionEnum::UsersView->value)->group(function () {

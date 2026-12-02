@@ -23,12 +23,56 @@
             href="/player/dashboard" 
             :class="[
               'px-4 py-2 rounded-lg text-sm font-bold transition-all',
-              page.url === '/player/dashboard'
+              page.url.startsWith('/player/dashboard')
                 ? 'text-cyan-400 bg-cyan-950/20 border border-cyan-500/10'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/30'
             ]"
           >
             Dashboard
+          </Link>
+          <Link 
+            href="/player/requests" 
+            :class="[
+              'px-4 py-2 rounded-lg text-sm font-bold transition-all',
+              page.url.startsWith('/player/requests')
+                ? 'text-cyan-400 bg-cyan-950/20 border border-cyan-500/10'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/30'
+            ]"
+          >
+            My Requests
+          </Link>
+          <Link 
+            href="/player/squads" 
+            :class="[
+              'px-4 py-2 rounded-lg text-sm font-bold transition-all',
+              page.url.startsWith('/player/squads')
+                ? 'text-cyan-400 bg-cyan-950/20 border border-cyan-500/10'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/30'
+            ]"
+          >
+            My Squads
+          </Link>
+          <Link 
+            href="/player/matches" 
+            :class="[
+              'px-4 py-2 rounded-lg text-sm font-bold transition-all',
+              page.url.startsWith('/player/matches')
+                ? 'text-cyan-400 bg-cyan-950/20 border border-cyan-500/10'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/30'
+            ]"
+          >
+            Matches
+          </Link>
+          <Link 
+            href="/player/stats" 
+            :class="[
+              'px-4 py-2 rounded-lg text-sm font-bold transition-all',
+              page.url.startsWith('/player/stats')
+                ? 'text-cyan-400 bg-cyan-950/20 border border-cyan-500/10'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/30'
+            ]"
+          >
+            Stats &amp; UIDs
           </Link>
           <Link 
             href="/tournaments" 
@@ -65,6 +109,71 @@
         </div>
 
       </div>
+
+      <!-- Mobile Nav Bar -->
+      <nav class="md:hidden border-t border-slate-800/70 px-4 py-2 flex items-center gap-2 overflow-x-auto">
+        <Link
+          href="/player/dashboard"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all',
+            page.url.startsWith('/player/dashboard')
+              ? 'text-cyan-400 bg-cyan-950/30 border border-cyan-500/20'
+              : 'text-slate-400 hover:text-white'
+          ]"
+        >
+          Dashboard
+        </Link>
+        <Link
+          href="/player/requests"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all',
+            page.url.startsWith('/player/requests')
+              ? 'text-cyan-400 bg-cyan-950/30 border border-cyan-500/20'
+              : 'text-slate-400 hover:text-white'
+          ]"
+        >
+          My Requests
+        </Link>
+        <Link
+          href="/player/squads"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all',
+            page.url.startsWith('/player/squads')
+              ? 'text-cyan-400 bg-cyan-950/30 border border-cyan-500/20'
+              : 'text-slate-400 hover:text-white'
+          ]"
+        >
+          My Squads
+        </Link>
+        <Link
+          href="/player/matches"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all',
+            page.url.startsWith('/player/matches')
+              ? 'text-cyan-400 bg-cyan-950/30 border border-cyan-500/20'
+              : 'text-slate-400 hover:text-white'
+          ]"
+        >
+          Matches
+        </Link>
+        <Link
+          href="/player/stats"
+          :class="[
+            'px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all',
+            page.url.startsWith('/player/stats')
+              ? 'text-cyan-400 bg-cyan-950/30 border border-cyan-500/20'
+              : 'text-slate-400 hover:text-white'
+          ]"
+        >
+          Stats &amp; UIDs
+        </Link>
+        <Link
+          href="/tournaments"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap text-slate-400 hover:text-white transition-all"
+        >
+          Find Tournaments
+        </Link>
+      </nav>
     </header>
 
     <!-- Main Dynamic Content Wrapper -->

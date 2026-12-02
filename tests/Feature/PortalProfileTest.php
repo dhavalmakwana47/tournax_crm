@@ -6,18 +6,22 @@ namespace Tests\Feature;
 
 use App\DTOs\UpdatePasswordDTO;
 use App\DTOs\UpdateProfileDTO;
+use App\Enums\RoleEnum;
 use App\Http\Requests\Auth\UpdateProfileRequest;
 use App\Http\Requests\Portal\UpdatePortalPasswordRequest;
 use App\Http\Requests\Portal\UpdatePortalProfileRequest;
 use App\Models\Organization;
 use App\Models\User;
+use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use App\Repositories\Contracts\ProfileRepositoryInterface;
 use App\Services\ProfileService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Testing\AssertableInertia as Assert;
 use Mockery;
 use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class PortalProfileTest extends TestCase
@@ -213,6 +217,11 @@ class PortalProfileTest extends TestCase
             ->andReturn($player);
         $this->app->instance(ProfileRepositoryInterface::class, $repo);
 
+        $statsRepo = Mockery::mock(PlayerStatsRepositoryInterface::class);
+        $statsRepo->shouldReceive('getGameProfilesForUser')->once()->with(31)->andReturn(new EloquentCollection());
+        $statsRepo->shouldReceive('getActiveGames')->once()->andReturn(new EloquentCollection());
+        $this->app->instance(PlayerStatsRepositoryInterface::class, $statsRepo);
+
         $this->actingAs($player)
             ->get('/player/profile')
             ->assertOk()
@@ -221,6 +230,103 @@ class PortalProfileTest extends TestCase
                 ->where('profile.name', 'Scout Gamer')
                 ->where('profile.email', 'scout@example.com')
             );
+    }
+
+    public function test_guests_and_non_admins_cannot_access_admin_profile_routes(): void
+    {
+        $this->get('/profile')->assertRedirect('/login');
+        $this->put('/profile', ['name' => 'Hack'])->assertRedirect('/login');
+        $this->put('/profile/password', [])->assertRedirect('/login');
+
+        $organizer = new class extends User {
+            public function hasRole($roles, ?string $guard = null): bool
+            {
+                return in_array(RoleEnum::Organizer->value, (array) $roles, true);
+            }
+        };
+        $organizer->id = 44;
+        $organizer->setRelation('roles', new EloquentCollection());
+
+        $this->actingAs($organizer)->get('/profile')->assertForbidden();
+        $this->actingAs($organizer)->put('/profile', ['name' => 'Org'])->assertForbidden();
+    }
+
+    public function test_admin_can_view_and_update_profile_with_locked_email(): void
+    {
+        $admin = new class extends User {
+            public function hasRole($roles, ?string $guard = null): bool
+            {
+                return false;
+            }
+
+            public function hasAnyRole(...$roles): bool
+            {
+                return true;
+            }
+
+            public function getRoleNames(): \Illuminate\Support\Collection
+            {
+                return collect([RoleEnum::SuperAdmin->value]);
+            }
+
+            public function can($abilities, $arguments = []): bool
+            {
+                return false;
+            }
+        };
+        $admin->id = 1;
+        $admin->name = 'Root Admin';
+        $admin->username = 'root_admin';
+        $admin->email = 'root@tournax.in';
+        $admin->email_verified_at = now();
+        $admin->setRelation('roles', new EloquentCollection());
+        $admin->setRelation('organization', null);
+
+        $registrar = $this->app->make(PermissionRegistrar::class);
+        $prop = new \ReflectionProperty($registrar, 'permissions');
+        $prop->setAccessible(true);
+        $prop->setValue($registrar, new EloquentCollection());
+        Gate::before(static fn (): bool => true);
+
+        $repo = Mockery::mock(ProfileRepositoryInterface::class);
+        $repo->shouldReceive('findWithRolesAndPermissions')
+            ->once()
+            ->with(1)
+            ->andReturn($admin);
+        $repo->shouldReceive('update')
+            ->once()
+            ->with(1, ['name' => 'Updated Root Admin', 'username' => null])
+            ->andReturn($admin);
+
+        $this->app->instance(ProfileRepositoryInterface::class, $repo);
+
+        $this->actingAs($admin)
+            ->get('/profile')
+            ->assertOk()
+            ->assertSee('Admin Profile')
+            ->assertSee('root@tournax.in')
+            ->assertSee('Non-editable')
+            ->assertSee('Change Password');
+
+        // Tampering with email must be rejected by validation
+        $this->actingAs($admin)
+            ->from('/profile')
+            ->put('/profile', [
+                'name'  => 'Updated Root Admin',
+                'email' => 'changed@tournax.in',
+            ])
+            ->assertRedirect('/profile')
+            ->assertSessionHasErrors('email');
+
+        // Valid name/username update succeeds
+        $this->actingAs($admin)
+            ->from('/profile')
+            ->put('/profile', [
+                'name'     => 'Updated Root Admin',
+                'username' => '',
+            ])
+            ->assertRedirect('/profile')
+            ->assertSessionHas('success', 'Profile updated successfully.');
     }
 }
 
