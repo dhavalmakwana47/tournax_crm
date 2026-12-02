@@ -66,10 +66,14 @@ use App\Repositories\Eloquent\LiveMatchScoreRepository;
 use App\Repositories\Eloquent\OrganizationRepository;
 use App\Repositories\Eloquent\TournamentParticipationRepository;
 use App\Services\Admin\PushNotificationSettingsService;
+use App\Services\AdminCommandService;
 use App\Services\Player\PlayerNotificationService;
 use App\Services\Player\WebPushService;
 use App\Services\TournamentRegistrationService;
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\ServiceProvider;
+use Psr\Log\LoggerInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -128,6 +132,13 @@ class AppServiceProvider extends ServiceProvider
             $app->make(TeamRepositoryInterface::class),
             $app->make(TournamentParticipationRepositoryInterface::class),
             $app->make(PlayerNotificationService::class),
+        ));
+
+        $this->app->bind(AdminCommandService::class, fn ($app): AdminCommandService => new AdminCommandService(
+            $app->make(ConsoleKernel::class),
+            $app,
+            $app->make(LoggerInterface::class),
+            $app->make(ProcessFactory::class),
         ));
     }
 

@@ -70,7 +70,7 @@
 <div class="page-header mb-4">
     <div class="page-header-left">
         <h1 class="page-title">System Commands</h1>
-        <p class="page-subtitle">Run whitelisted Artisan maintenance commands directly from the Admin Panel</p>
+        <p class="page-subtitle">Run whitelisted Artisan and Composer maintenance commands directly from the Admin Panel</p>
     </div>
 </div>
 

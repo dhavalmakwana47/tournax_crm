@@ -11,6 +11,8 @@ enum AdminCommandEnum: string
     case Optimize = 'optimize';
     case OptimizeSafe = 'optimize_safe';
     case OptimizeClear = 'optimize_clear';
+    case ComposerInstall = 'composer_install';
+    case ComposerUpdate = 'composer_update';
 
     /**
      * @return array<string, mixed>
@@ -83,6 +85,30 @@ enum AdminCommandEnum: string
                 'requiresConfirmation' => false,
                 'confirmText'          => '',
             ],
+            self::ComposerInstall => [
+                'key'                  => $this->value,
+                'label'                => 'Composer Install',
+                'cli'                  => 'composer install --no-interaction --optimize-autoloader',
+                'processArgs'          => ['composer', 'install', '--no-interaction', '--optimize-autoloader'],
+                'category'             => 'Packages & Dependencies',
+                'icon'                 => 'bi-box-seam',
+                'tone'                 => 'info',
+                'description'          => 'Installs locked PHP dependencies from composer.lock and optimizes the autoloader.',
+                'requiresConfirmation' => true,
+                'confirmText'          => 'Run composer install in the project directory now?',
+            ],
+            self::ComposerUpdate => [
+                'key'                  => $this->value,
+                'label'                => 'Composer Update',
+                'cli'                  => 'composer update --no-interaction --optimize-autoloader',
+                'processArgs'          => ['composer', 'update', '--no-interaction', '--optimize-autoloader'],
+                'category'             => 'Packages & Dependencies',
+                'icon'                 => 'bi-arrow-up-circle',
+                'tone'                 => 'warning',
+                'description'          => 'Updates PHP packages within version constraints and refreshes composer.lock.',
+                'requiresConfirmation' => true,
+                'confirmText'          => 'Run composer update across PHP dependencies now? This modifies composer.lock.',
+            ],
         };
     }
 
@@ -91,9 +117,22 @@ enum AdminCommandEnum: string
         return (string) $this->definition()['label'];
     }
 
+    public function isProcessCommand(): bool
+    {
+        return isset($this->definition()['processArgs']);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function processArguments(): array
+    {
+        return (array) ($this->definition()['processArgs'] ?? []);
+    }
+
     public function artisanCommand(): string
     {
-        return (string) $this->definition()['artisanCommand'];
+        return (string) ($this->definition()['artisanCommand'] ?? '');
     }
 
     /**
@@ -101,7 +140,7 @@ enum AdminCommandEnum: string
      */
     public function parameters(): array
     {
-        return (array) $this->definition()['parameters'];
+        return (array) ($this->definition()['parameters'] ?? []);
     }
 
     public function cliPreview(): string
