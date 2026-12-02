@@ -10,6 +10,7 @@ use App\Http\Requests\Tournament\DeleteMatchResultsRequest;
 use App\Http\Requests\Tournament\SubmitMatchResultsRequest;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use App\Services\MatchResultService;
+use App\Services\Player\PlayerNotificationService;
 use Illuminate\Http\RedirectResponse;
 
 class OrganizerMatchResultController extends Controller
@@ -17,6 +18,7 @@ class OrganizerMatchResultController extends Controller
     public function __construct(
         private readonly MatchResultService $service,
         private readonly MatchRepositoryInterface $matchRepository,
+        private readonly PlayerNotificationService $notificationService,
     ) {}
 
     /**
@@ -32,6 +34,7 @@ class OrganizerMatchResultController extends Controller
 
         try {
             $this->service->submitResults($dto);
+            $this->notificationService->notifyResultsUploaded($match);
         } catch (MatchException $e) {
             return back()->with('error', $e->getMessage());
         }

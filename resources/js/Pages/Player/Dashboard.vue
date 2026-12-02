@@ -171,14 +171,24 @@
 
           <!-- Joined Tournaments & Standings -->
           <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 class="text-md font-bold text-white">Joined Tournaments</h3>
-              <span class="text-[11px] text-slate-400 font-semibold">{{ joinedTournaments.length }} Active / Past</span>
+              <div class="flex items-center gap-2">
+                <button
+                  v-if="focusedTid"
+                  type="button"
+                  @click="clearFocusedTournament"
+                  class="px-2.5 py-1 rounded-lg bg-cyan-950/50 hover:bg-cyan-950/80 border border-cyan-500/35 text-[11px] font-bold text-cyan-300 cursor-pointer"
+                >
+                  Showing Filtered · Show All
+                </button>
+                <span class="text-[11px] text-slate-400 font-semibold">{{ visibleJoinedTournaments.length }} Active / Past</span>
+              </div>
             </div>
 
-            <div v-if="joinedTournaments.length > 0" class="space-y-3">
+            <div v-if="visibleJoinedTournaments.length > 0" class="space-y-3">
               <div
-                v-for="item in joinedTournaments"
+                v-for="item in visibleJoinedTournaments"
                 :key="`${item.id}-${item.teamId}`"
                 class="p-4 bg-slate-950/50 border border-slate-800 hover:border-slate-700 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
               >
@@ -398,7 +408,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import PlayerLayout from '../../Layouts/PlayerLayout.vue';
 import MatchRoomVault from '../../Components/Player/MatchRoomVault.vue';
@@ -422,10 +432,29 @@ const props = defineProps({
       recentApplications: [],
     }),
   },
+  focusedTournamentId: {
+    type: Number,
+    default: null,
+  },
 });
 
 const selectedSquadIdx = ref(0);
 const checkingInTournamentId = ref(null);
+const focusedTid = ref(props.focusedTournamentId || null);
+
+watch(
+  () => props.focusedTournamentId,
+  (next) => {
+    focusedTid.value = next || null;
+  },
+);
+
+function clearFocusedTournament() {
+  focusedTid.value = null;
+  if (typeof window !== 'undefined' && window.history?.replaceState) {
+    window.history.replaceState({}, '', '/player/dashboard');
+  }
+}
 
 function checkInTournament(item) {
   if (!item?.id || !item?.teamId || checkingInTournamentId.value) return;
@@ -445,6 +474,10 @@ function checkInTournament(item) {
 const kpis = computed(() => props.dashboard?.kpis ?? {});
 const nextMatch = computed(() => props.dashboard?.nextMatch ?? null);
 const joinedTournaments = computed(() => props.dashboard?.joinedTournaments ?? []);
+const visibleJoinedTournaments = computed(() => {
+  if (!focusedTid.value) return joinedTournaments.value;
+  return joinedTournaments.value.filter((item) => item.id === focusedTid.value);
+});
 const squads = computed(() => props.dashboard?.squads ?? []);
 const recentApplications = computed(() => props.dashboard?.recentApplications ?? []);
 

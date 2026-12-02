@@ -7,6 +7,8 @@ namespace App\Http\Middleware;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
+use App\Services\Admin\PushNotificationSettingsService;
+use App\Services\Player\PlayerNotificationService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -49,6 +51,7 @@ class HandleInertiaRequests extends Middleware
                     'email'                                => $user->email,
                     'organization_name'                    => fn (): ?string => $this->resolveOrganizationName($user),
                     'pending_participation_requests_count' => fn (): int => $this->resolvePendingParticipationRequestsCount($user),
+                    'unread_notifications_count'           => fn (): int => $this->resolveUnreadNotificationsCount($user),
                     'roles'                                => $user->getRoleNames(),
                 ] : null,
             ],
@@ -56,13 +59,26 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error'   => fn () => $request->session()->get('error'),
             ],
-            'pusher' => [
-                'enabled' => config('broadcasting.default') === 'pusher'
-                    && ! empty(config('broadcasting.connections.pusher.key')),
-                'key'     => config('broadcasting.connections.pusher.key'),
-                'cluster' => config('broadcasting.connections.pusher.options.cluster', 'ap2'),
-            ],
+            'pusher' => fn (): array => $this->resolvePusherConfig(),
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function resolvePusherConfig(): array
+    {
+        $settings = app(PushNotificationSettingsService::class);
+        $hasKey = config('broadcasting.default') === 'pusher'
+            && ! empty(config('broadcasting.connections.pusher.key'));
+
+        return [
+            'enabled'               => $hasKey,
+            'notifications_enabled' => $hasKey && $settings->isPusherNotificationsEnabled(),
+            'browser_alerts_enabled' => $hasKey && $settings->isPusherNotificationsEnabled() && $settings->isBrowserAlertsEnabled(),
+            'key'                   => config('broadcasting.connections.pusher.key'),
+            'cluster'               => config('broadcasting.connections.pusher.options.cluster', 'ap2'),
+        ];
     }
 
     private function resolveOrganizationName(User $user): ?string
@@ -86,5 +102,15 @@ class HandleInertiaRequests extends Middleware
 
         return app(TournamentParticipationRepositoryInterface::class)
             ->countPendingByOrganizer((int) $user->id);
+    }
+
+    private function resolveUnreadNotificationsCount(User $user): int
+    {
+        if (! $user->exists || ! $user->hasRole(RoleEnum::Player->value)) {
+            return 0;
+        }
+
+        return app(PlayerNotificationService::class)
+            ->countUnread((int) $user->id);
     }
 }

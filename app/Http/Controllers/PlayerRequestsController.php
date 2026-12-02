@@ -24,9 +24,12 @@ class PlayerRequestsController extends Controller
             $initialFilter = 'all';
         }
 
+        $initialRef = strtoupper(trim((string) $request->query('ref', '')));
+
         return Inertia::render('Player/Requests', [
-            'tracker' => $this->requestService->buildTracker((int) $user->id),
+            'tracker'       => $this->requestService->buildTracker((int) $user->id),
             'initialStatus' => $initialFilter,
+            'initialSearch' => $initialRef,
         ]);
     }
 }

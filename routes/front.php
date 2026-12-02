@@ -20,6 +20,7 @@ use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\PlayerCheckInController;
 use App\Http\Controllers\PlayerDashboardController;
 use App\Http\Controllers\PlayerMatchesController;
+use App\Http\Controllers\PlayerNotificationController;
 use App\Http\Controllers\PlayerRequestsController;
 use App\Http\Controllers\PlayerSquadController;
 use App\Http\Controllers\PlayerStatsController;
@@ -170,6 +171,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/player/stats', [PlayerStatsController::class, 'index'])->name('player.stats');
         Route::post('/player/game-profiles', [PlayerStatsController::class, 'upsertGameProfile'])->name('player.game-profiles.upsert');
         Route::delete('/player/game-profiles/{gameProfile}', [PlayerStatsController::class, 'destroyGameProfile'])->name('player.game-profiles.destroy');
+        Route::get('/player/notifications', [PlayerNotificationController::class, 'index'])->name('player.notifications.index');
+        Route::get('/player/notifications/feed', [PlayerNotificationController::class, 'feed'])->name('player.notifications.feed');
+        Route::patch('/player/notifications/{notification}/read', [PlayerNotificationController::class, 'markRead'])->name('player.notifications.read');
+        Route::post('/player/notifications/read-all', [PlayerNotificationController::class, 'markAllRead'])->name('player.notifications.read-all');
         Route::get('/player/profile', [PortalProfileController::class, 'editPlayer'])->name('player.profile.edit');
         Route::put('/player/profile', [PortalProfileController::class, 'update'])->name('player.profile.update');
         Route::put('/player/profile/password', [PortalProfileController::class, 'updatePassword'])->name('player.profile.password');

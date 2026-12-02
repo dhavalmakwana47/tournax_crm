@@ -34,8 +34,10 @@
           </Link>
         </nav>
 
-        <!-- Right Controls: Profile + Hamburger -->
+        <!-- Right Controls: Notifications + Profile + Hamburger -->
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <NotificationBell />
+
           <div class="flex items-center gap-2 bg-slate-950/60 border border-slate-800/80 py-1 pl-2.5 pr-2 rounded-full">
             <Link
               href="/player/profile"
@@ -178,6 +180,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import NotificationBell from '../Components/Player/NotificationBell.vue';
 
 const page = usePage();
 const mobileMenuOpen = ref(false);
