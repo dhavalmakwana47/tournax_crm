@@ -95,6 +95,7 @@ class PlayerDashboardRepository implements PlayerDashboardRepositoryInterface
                 'group.round.stage:id,tournament_id,name',
                 'group.round.stage.tournament:id,game_id,name,slug,status,mode',
                 'group.round.stage.tournament.game:id,name,slug',
+                'group.round.stage.tournament.settings:id,tournament_id,check_in_enabled',
                 'teams' => fn ($query) => $query
                     ->whereIn('teams.id', $teamIds)
                     ->select('teams.id', 'teams.name', 'teams.short_name'),
@@ -135,6 +136,7 @@ class PlayerDashboardRepository implements PlayerDashboardRepositoryInterface
             ->with([
                 'tournament:id,game_id,name,slug,status,mode,start_date,end_date',
                 'tournament.game:id,name,slug',
+                'tournament.settings:id,tournament_id,check_in_enabled',
                 'team:id,name,short_name',
             ])
             ->orderByDesc('registered_at')

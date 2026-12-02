@@ -16,17 +16,24 @@ class GameMatch extends Model
 
     protected $fillable = [
         'group_id', 'match_number', 'name', 'map',
+        'room_id', 'room_password', 'room_published_at',
         'scheduled_at', 'started_at', 'ended_at', 'status',
     ];
 
     protected function casts(): array
     {
         return [
-            'status'       => MatchStatus::class,
-            'scheduled_at' => 'datetime',
-            'started_at'   => 'datetime',
-            'ended_at'     => 'datetime',
+            'status'            => MatchStatus::class,
+            'scheduled_at'      => 'datetime',
+            'started_at'        => 'datetime',
+            'ended_at'          => 'datetime',
+            'room_published_at' => 'datetime',
         ];
+    }
+
+    public function hasPublishedRoom(): bool
+    {
+        return $this->room_published_at !== null && trim((string) $this->room_id) !== '';
     }
 
     public function group(): BelongsTo

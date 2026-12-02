@@ -27,6 +27,7 @@ use App\Repositories\Contracts\PlayerDashboardRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\Player\MatchRoomVaultFormatter;
 use App\Services\Player\PlayerDashboardService;
 use App\Services\Player\PlayerParticipationRequestService;
 use App\Services\TournamentRegistrationService;
@@ -161,7 +162,7 @@ class PlayerDashboardTest extends TestCase
             ),
         );
 
-        $service = new PlayerDashboardService($dashboardRepo, $participationRepo, $requestService);
+        $service = new PlayerDashboardService($dashboardRepo, $participationRepo, $requestService, new MatchRoomVaultFormatter());
         $payload = $service->buildDashboard(99);
 
         $this->assertSame(0, $payload['kpis']['activeTournaments']);
@@ -219,6 +220,7 @@ class PlayerDashboardTest extends TestCase
         ]);
         $tournament->id = 55;
         $tournament->setRelation('game', $game);
+        $tournament->setRelation('settings', null);
 
         $stage = new Stage(['tournament_id' => 55, 'name' => 'Group Stage']);
         $stage->id = 70;

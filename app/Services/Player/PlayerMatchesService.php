@@ -9,6 +9,7 @@ use App\Models\GameMatch;
 use App\Models\GroupLeaderboard;
 use App\Models\MatchResult;
 use App\Models\PlayerResult;
+use App\Models\TournamentTeam;
 use App\Repositories\Contracts\PlayerMatchesRepositoryInterface;
 use BackedEnum;
 use Illuminate\Support\Collection;
@@ -17,6 +18,7 @@ final readonly class PlayerMatchesService
 {
     public function __construct(
         private PlayerMatchesRepositoryInterface $matchesRepository,
+        private MatchRoomVaultFormatter $roomVaultFormatter,
     ) {}
 
     /**
@@ -33,13 +35,23 @@ final readonly class PlayerMatchesService
         $matches = $this->matchesRepository->getMatchesForTeams($teamIds);
         $groupIds = $matches->pluck('group_id')->filter()->unique()->map(fn ($id): int => (int) $id)->values()->all();
         $standings = $this->matchesRepository->getGroupStandingsForTeams($groupIds, $teamIds);
+        $tournamentIds = $matches->map(fn (GameMatch $match): ?int => $match->group?->round?->stage?->tournament_id)
+            ->filter()
+            ->unique()
+            ->map(fn ($id): int => (int) $id)
+            ->values()
+            ->all();
+        $entries = $this->matchesRepository->getTournamentEntriesForTeams($tournamentIds, $teamIds);
 
         $standingsByKey = $standings->keyBy(
             fn (GroupLeaderboard $row): string => $row->group_id.'_'.$row->team_id
         );
+        $entriesByKey = $entries->keyBy(
+            fn (TournamentTeam $entry): string => $entry->tournament_id.'_'.$entry->team_id
+        );
 
         $formatted = $matches->map(
-            fn (GameMatch $match): array => $this->formatMatch($match, $standingsByKey, $userId)
+            fn (GameMatch $match): array => $this->formatMatch($match, $standingsByKey, $entriesByKey, $userId)
         )->values();
 
         $liveMatches = $formatted->where('status', MatchStatus::Live->value)->values()->all();
@@ -65,9 +77,10 @@ final readonly class PlayerMatchesService
 
     /**
      * @param  Collection<string, GroupLeaderboard>  $standingsByKey
+     * @param  Collection<string, TournamentTeam>  $entriesByKey
      * @return array<string, mixed>
      */
-    private function formatMatch(GameMatch $match, Collection $standingsByKey, int $userId): array
+    private function formatMatch(GameMatch $match, Collection $standingsByKey, Collection $entriesByKey, int $userId): array
     {
         $group = $match->group;
         $round = $group?->round;
@@ -76,6 +89,9 @@ final readonly class PlayerMatchesService
         $team = $match->teams->first();
         $status = $this->enumValue($match->status) ?? MatchStatus::Scheduled->value;
         $standing = $team !== null ? $standingsByKey->get($match->group_id.'_'.$team->id) : null;
+        $entry = ($tournament !== null && $team !== null)
+            ? $entriesByKey->get($tournament->id.'_'.$team->id)
+            : null;
         $teamResult = $team !== null
             ? $match->results->first(fn (MatchResult $row): bool => (int) $row->team_id === (int) $team->id)
             : $match->results->first();
@@ -117,6 +133,7 @@ final readonly class PlayerMatchesService
                 'mode' => $this->enumValue($tournament->mode),
                 'url'  => '/tournaments/'.$tournament->slug,
             ] : null,
+            'roomAccess'    => $this->roomVaultFormatter->format($match, $tournament, $entry),
             'groupStanding' => $standing !== null ? [
                 'rank'    => (int) $standing->rank,
                 'points'  => (int) $standing->points,

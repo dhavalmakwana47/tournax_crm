@@ -9,6 +9,8 @@ use App\Models\GameMatch;
 use App\Models\GroupLeaderboard;
 use App\Models\Player;
 use App\Models\Team;
+use App\Models\TournamentParticipationRequest;
+use App\Models\TournamentTeam;
 use App\Repositories\Contracts\PlayerMatchesRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -25,8 +27,14 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
             ->orWhere('created_by', $userId)
             ->pluck('id');
 
+        $fromApprovedRequests = TournamentParticipationRequest::query()
+            ->where('user_id', $userId)
+            ->whereNotNull('approved_team_id')
+            ->pluck('approved_team_id');
+
         return $fromPlayers
             ->merge($fromOwnership)
+            ->merge($fromApprovedRequests)
             ->filter()
             ->unique()
             ->map(fn ($id): int => (int) $id)
@@ -49,6 +57,7 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
                 'group.round.stage:id,tournament_id,name,order',
                 'group.round.stage.tournament:id,game_id,name,slug,status,mode',
                 'group.round.stage.tournament.game:id,name,slug',
+                'group.round.stage.tournament.settings:id,tournament_id,check_in_enabled',
                 'teams' => fn ($query) => $query
                     ->whereIn('teams.id', $teamIds)
                     ->select('teams.id', 'teams.name', 'teams.short_name'),
@@ -81,6 +90,18 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
             ->whereIn('group_id', $groupIds)
             ->whereIn('team_id', $teamIds)
             ->get(['group_id', 'team_id', 'matches', 'wins', 'kills', 'points', 'rank']);
+    }
+
+    public function getTournamentEntriesForTeams(array $tournamentIds, array $teamIds): Collection
+    {
+        if ($tournamentIds === [] || $teamIds === []) {
+            return collect();
+        }
+
+        return TournamentTeam::query()
+            ->whereIn('tournament_id', $tournamentIds)
+            ->whereIn('team_id', $teamIds)
+            ->get(['id', 'tournament_id', 'team_id', 'status']);
     }
 }
 

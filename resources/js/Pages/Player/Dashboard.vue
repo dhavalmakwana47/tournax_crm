@@ -141,6 +141,14 @@
                   Open Tournament Page <i class="bi bi-arrow-right"></i>
                 </Link>
               </div>
+
+              <!-- Secure Room Vault & Check-In -->
+              <MatchRoomVault
+                :room-access="nextMatch.roomAccess"
+                :tournament-id="nextMatch.tournament?.id ?? null"
+                :team-id="nextMatch.teamId ?? null"
+                :is-completed="nextMatch.status === 'completed'"
+              />
             </div>
 
             <!-- Empty Next Match State -->
@@ -210,6 +218,24 @@
                       <p class="text-[11px] text-slate-500">Standings pending</p>
                     </template>
                   </div>
+
+                  <button
+                    v-if="item.canCheckIn"
+                    type="button"
+                    @click="checkInTournament(item)"
+                    :disabled="checkingInTournamentId === item.id"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <i class="bi bi-check2-circle"></i>
+                    <span>{{ checkingInTournamentId === item.id ? 'Checking In...' : 'Check In' }}</span>
+                  </button>
+
+                  <span
+                    v-else-if="item.isCheckedIn"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg"
+                  >
+                    <i class="bi bi-patch-check-fill"></i> Checked In
+                  </span>
 
                   <Link
                     :href="item.url"
@@ -373,8 +399,9 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import PlayerLayout from '../../Layouts/PlayerLayout.vue';
+import MatchRoomVault from '../../Components/Player/MatchRoomVault.vue';
 
 const props = defineProps({
   dashboard: {
@@ -398,6 +425,22 @@ const props = defineProps({
 });
 
 const selectedSquadIdx = ref(0);
+const checkingInTournamentId = ref(null);
+
+function checkInTournament(item) {
+  if (!item?.id || !item?.teamId || checkingInTournamentId.value) return;
+  checkingInTournamentId.value = item.id;
+  router.post(
+    '/player/tournaments/check-in',
+    { tournament_id: item.id, team_id: item.teamId },
+    {
+      preserveScroll: true,
+      onFinish: () => {
+        checkingInTournamentId.value = null;
+      },
+    },
+  );
+}
 
 const kpis = computed(() => props.dashboard?.kpis ?? {});
 const nextMatch = computed(() => props.dashboard?.nextMatch ?? null);

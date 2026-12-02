@@ -223,6 +223,45 @@
           </select>
         </div>
 
+        <div class="p-3.5 rounded-xl bg-canvas border border-line space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-zinc-200 flex items-center gap-1.5">
+              <i class="bi bi-key-fill text-amber-400"></i>
+              Lobby Room Credentials
+            </span>
+            <span class="text-[10px] text-zinc-500">Shown only to slotted/checked-in squads when published</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="block text-[11px] font-semibold text-zinc-400">Custom Room ID</label>
+              <input
+                v-model="matchForm.room_id"
+                type="text"
+                maxlength="64"
+                placeholder="e.g. 4829104"
+                class="w-full bg-surface border border-line rounded-xl px-3 py-2 font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-accent"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label class="block text-[11px] font-semibold text-zinc-400">Room Password</label>
+              <input
+                v-model="matchForm.room_password"
+                type="text"
+                maxlength="64"
+                placeholder="e.g. TX99"
+                class="w-full bg-surface border border-line rounded-xl px-3 py-2 font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-accent"
+              />
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
+            <input v-model="matchForm.publish_room" type="checkbox" class="rounded bg-surface border-line text-accent" />
+            <span>Publish room ID &amp; password to eligible slotted squads</span>
+          </label>
+        </div>
+
         <div class="flex justify-end gap-2 pt-3 border-t border-line">
           <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl bg-elevated text-zinc-300 font-bold cursor-pointer">Cancel</button>
           <button type="submit" :disabled="matchForm.processing" class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold cursor-pointer">
@@ -269,7 +308,7 @@ const matchStatusOptions = computed(() => props.metadata?.match_statuses?.length
 const stageForm = useForm({ tournament_id: null, stage_id: null, name: '', stage_type: 'qualifier', order: 1, status: 'pending' });
 const roundForm = useForm({ stage_id: null, round_id: null, name: '', round_number: 1, number_of_groups: 1, status: 'pending' });
 const groupForm = useForm({ round_id: null, group_id: null, name: '', display_order: 1, status: 'pending' });
-const matchForm = useForm({ group_id: null, match_id: null, match_number: 1, name: '', map: 'Erangel', scheduled_at: '', status: 'scheduled' });
+const matchForm = useForm({ group_id: null, match_id: null, match_number: 1, name: '', map: 'Erangel', scheduled_at: '', status: 'scheduled', room_id: '', room_password: '', publish_room: false });
 
 const allGroupOptions = computed(() => {
   const options = [];
@@ -399,6 +438,9 @@ watch(
           map: ctx.match.map || 'Erangel',
           scheduled_at: toDatetimeLocal(ctx.match.scheduled_at),
           status: ctx.match.status,
+          room_id: ctx.match.room_id || '',
+          room_password: ctx.match.room_password || '',
+          publish_room: Boolean(ctx.match.room_published_at),
         });
       } else {
         const nextNum = nextMatchNumberForGroup(group);
@@ -410,6 +452,9 @@ watch(
           map: 'Erangel',
           scheduled_at: '',
           status: 'scheduled',
+          room_id: '',
+          room_password: '',
+          publish_room: false,
         });
       }
     }
@@ -441,6 +486,9 @@ const submitMatch = () => {
     ...data,
     name: data.name || null,
     map: data.map || null,
+    room_id: data.room_id || null,
+    room_password: data.room_password || null,
+    publish_room: Boolean(data.publish_room),
     scheduled_at: data.scheduled_at || null,
   }));
   if (props.mode === 'create') runner.post('/organizer/matches', opts);

@@ -15,12 +15,15 @@ class MatchRepository implements MatchRepositoryInterface
     public function create(CreateMatchDTO $dto): GameMatch
     {
         return GameMatch::create([
-            'group_id'     => $dto->groupId,
-            'match_number' => $dto->matchNumber,
-            'name'         => $dto->name,
-            'map'          => $dto->map,
-            'scheduled_at' => $dto->scheduledAt,
-            'status'       => $dto->status,
+            'group_id'          => $dto->groupId,
+            'match_number'      => $dto->matchNumber,
+            'name'              => $dto->name,
+            'map'               => $dto->map,
+            'room_id'           => $dto->roomId,
+            'room_password'     => $dto->roomPassword,
+            'room_published_at' => $dto->roomPublishedAt,
+            'scheduled_at'      => $dto->scheduledAt,
+            'status'            => $dto->status,
         ]);
     }
 

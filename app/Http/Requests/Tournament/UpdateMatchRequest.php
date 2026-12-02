@@ -31,7 +31,7 @@ class UpdateMatchRequest extends FormRequest
     {
         $normalized = [];
 
-        foreach (['name', 'map', 'scheduled_at', 'started_at', 'ended_at'] as $field) {
+        foreach (['name', 'map', 'room_id', 'room_password', 'scheduled_at', 'started_at', 'ended_at'] as $field) {
             if ($this->has($field) && $this->input($field) === '') {
                 $normalized[$field] = null;
             }
@@ -53,9 +53,12 @@ class UpdateMatchRequest extends FormRequest
                 'max:99',
                 Rule::unique('matches', 'match_number')->where('group_id', $this->match->group_id)->ignore($this->match->id),
             ],
-            'name'         => ['sometimes', 'nullable', 'string', 'max:255'],
-            'map'          => ['sometimes', 'nullable', 'string', 'max:255'],
-            'scheduled_at' => ['sometimes', 'nullable', 'date'],
+            'name'          => ['sometimes', 'nullable', 'string', 'max:255'],
+            'map'           => ['sometimes', 'nullable', 'string', 'max:255'],
+            'room_id'       => ['sometimes', 'nullable', 'string', 'max:64'],
+            'room_password' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'publish_room'  => ['sometimes', 'boolean'],
+            'scheduled_at'  => ['sometimes', 'nullable', 'date'],
             'started_at'   => ['sometimes', 'nullable', 'date'],
             'ended_at'     => ['sometimes', 'nullable', 'date'],
             'status'       => ['sometimes', Rule::enum(MatchStatus::class)],

@@ -24,7 +24,7 @@ require __DIR__ . '/front.php';
 // Admin auth
 Route::middleware('guest')->group(function () {
     Route::get('/login',    [AuthController::class, 'loginForm'])->name('login');
-    Route::post('/login',   [AuthController::class, 'login']);
+    Route::post('/login',   [AuthController::class, 'login'])->middleware('throttle:login');
     Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
 });

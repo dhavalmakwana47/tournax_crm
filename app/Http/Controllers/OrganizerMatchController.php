@@ -12,6 +12,7 @@ use App\Http\Requests\Tournament\CreateMatchRequest;
 use App\Http\Requests\Tournament\DeleteMatchRequest;
 use App\Http\Requests\Tournament\GenerateMatchesRequest;
 use App\Http\Requests\Tournament\UpdateMatchRequest;
+use App\Http\Requests\Tournament\UpdateMatchRoomRequest;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use Illuminate\Http\RedirectResponse;
@@ -53,11 +54,48 @@ class OrganizerMatchController extends Controller
 
         unset($data['match_id']);
 
+        if (array_key_exists('publish_room', $data)) {
+            $publishRoom = (bool) $data['publish_room'];
+            $roomId = array_key_exists('room_id', $data) ? $data['room_id'] : $match->room_id;
+            $data['room_published_at'] = ($publishRoom && ! empty($roomId))
+                ? ($match->room_published_at ?? now())
+                : null;
+            unset($data['publish_room']);
+        }
+
         $updated = $this->matchRepository->update($match, $data);
 
         return redirect()
             ->route('organizer.tournaments.show', $match->group->round->stage->tournament_id)
             ->with('success', "Match '{$updated->name}' updated successfully!");
+    }
+
+    public function updateRoom(UpdateMatchRoomRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $match = $this->matchRepository->findById((int) $data['match_id']);
+        $match->loadMissing('group.round.stage.tournament');
+
+        $roomId = array_key_exists('room_id', $data) ? $data['room_id'] : $match->room_id;
+        $roomPassword = array_key_exists('room_password', $data) ? $data['room_password'] : $match->room_password;
+        $publishRoom = (bool) $data['publish_room'];
+
+        if ($publishRoom && empty($roomId)) {
+            return back()->with('error', 'Enter a Room ID before publishing lobby credentials to players.');
+        }
+
+        $this->matchRepository->update($match, [
+            'room_id'           => $roomId,
+            'room_password'     => $roomPassword,
+            'room_published_at' => $publishRoom ? ($match->room_published_at ?? now()) : null,
+        ]);
+
+        return back()->with(
+            'success',
+            $publishRoom
+                ? 'Room ID & password published to eligible slotted squads.'
+                : 'Room credentials updated and hidden from players.',
+        );
     }
 
     /**

@@ -17,6 +17,7 @@ use App\Http\Controllers\OrganizerStageController;
 use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTournamentController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
+use App\Http\Controllers\PlayerCheckInController;
 use App\Http\Controllers\PlayerDashboardController;
 use App\Http\Controllers\PlayerMatchesController;
 use App\Http\Controllers\PlayerRequestsController;
@@ -117,6 +118,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/organizer/matches', [OrganizerMatchController::class, 'store'])->name('organizer.matches.store');
         Route::post('/organizer/matches/generate', [OrganizerMatchController::class, 'generate'])->name('organizer.matches.generate');
         Route::put('/organizer/matches', [OrganizerMatchController::class, 'update'])->name('organizer.matches.update');
+        Route::patch('/organizer/matches/room', [OrganizerMatchController::class, 'updateRoom'])->name('organizer.matches.room');
         Route::delete('/organizer/matches', [OrganizerMatchController::class, 'destroy'])->name('organizer.matches.destroy');
         Route::post('/organizer/matches/add-team', [OrganizerMatchTeamController::class, 'addTeam'])->name('organizer.matches.add-team');
         Route::post('/organizer/matches/remove-team', [OrganizerMatchTeamController::class, 'removeTeam'])->name('organizer.matches.remove-team');
@@ -164,6 +166,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/player/squads/claim', [PlayerSquadController::class, 'claimSlot'])->name('player.squads.claim');
         Route::post('/player/squads/teams/{team}/players/{player}/claim-token', [PlayerSquadController::class, 'generateClaimToken'])->name('player.squads.claim-token');
         Route::get('/player/matches', PlayerMatchesController::class)->name('player.matches');
+        Route::post('/player/tournaments/check-in', PlayerCheckInController::class)->name('player.tournaments.check-in');
         Route::get('/player/stats', [PlayerStatsController::class, 'index'])->name('player.stats');
         Route::post('/player/game-profiles', [PlayerStatsController::class, 'upsertGameProfile'])->name('player.game-profiles.upsert');
         Route::delete('/player/game-profiles/{gameProfile}', [PlayerStatsController::class, 'destroyGameProfile'])->name('player.game-profiles.destroy');

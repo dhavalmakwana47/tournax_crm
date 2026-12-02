@@ -28,7 +28,7 @@ class CreateMatchRequest extends FormRequest
     {
         $normalized = [];
 
-        foreach (['name', 'map', 'scheduled_at'] as $field) {
+        foreach (['name', 'map', 'room_id', 'room_password', 'scheduled_at'] as $field) {
             if ($this->has($field) && $this->input($field) === '') {
                 $normalized[$field] = null;
             }
@@ -52,9 +52,12 @@ class CreateMatchRequest extends FormRequest
                     return $query->where('group_id', $this->input('group_id'));
                 })
             ],
-            'name'         => ['sometimes', 'nullable', 'string', 'max:255'],
-            'map'          => ['sometimes', 'nullable', 'string', 'max:255'],
-            'scheduled_at' => ['sometimes', 'nullable', 'date'],
+            'name'          => ['sometimes', 'nullable', 'string', 'max:255'],
+            'map'           => ['sometimes', 'nullable', 'string', 'max:255'],
+            'room_id'       => ['sometimes', 'nullable', 'string', 'max:64'],
+            'room_password' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'publish_room'  => ['sometimes', 'boolean'],
+            'scheduled_at'  => ['sometimes', 'nullable', 'date'],
             'status'       => ['sometimes', Rule::enum(MatchStatus::class)],
         ];
     }

@@ -1,9 +1,9 @@
 @extends('layouts.guest')
-@section('title', 'Login')
+@section('title', 'Admin Login')
 
 @section('content')
-    <h5 class="text-center mb-1" style="color:#f1f5f9; font-weight:600;">Welcome back</h5>
-    <p class="text-center mb-4" style="color:#64748b; font-size:.85rem;">Sign in to your account</p>
+    <h5 class="text-center mb-1" style="color:#f1f5f9; font-weight:600;">Admin Control Panel</h5>
+    <p class="text-center mb-4" style="color:#64748b; font-size:.85rem;">Sign in with an administrator account</p>
 
     @if ($errors->any())
         <div class="alert-danger-dark mb-3">{{ $errors->first() }}</div>
@@ -13,9 +13,9 @@
         @csrf
 
         <div class="mb-3">
-            <label class="form-label">Email</label>
+            <label class="form-label">Admin Email</label>
             <input type="email" name="email" class="form-control"
-                   value="{{ old('email') }}" placeholder="you@example.com" required autofocus>
+                   value="{{ old('email') }}" placeholder="admin@tournax.in" required autofocus>
         </div>
 
         <div class="mb-3">
@@ -33,13 +33,13 @@
             </div>
         </div>
 
-        <button type="submit" class="btn btn-accent w-100 fw-600">Sign In</button>
+        <button type="submit" class="btn btn-accent w-100 fw-600">Sign In to Admin</button>
     </form>
 
     <hr class="auth-divider">
 
     <p class="text-center mb-0" style="font-size:.83rem; color:#64748b;">
-        Don't have an account?
-        <a href="{{ route('register') }}" style="color:#f97316; text-decoration:none;">Register</a>
+        Player or Organizer?
+        <a href="{{ route('portal.login') }}" style="color:#f97316; text-decoration:none;">Sign in via Portal Login</a>
     </p>
 @endsection

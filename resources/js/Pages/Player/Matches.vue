@@ -188,6 +188,14 @@
             </div>
           </div>
 
+          <!-- Secure Lobby Room Vault & Check-In Gate -->
+          <MatchRoomVault
+            :room-access="match.roomAccess"
+            :tournament-id="match.tournament?.id ?? null"
+            :team-id="match.team?.id ?? null"
+            :is-completed="match.isCompleted"
+          />
+
           <!-- Action & Completed Scorecard Toggle -->
           <div class="pt-3 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-3">
             <Link
@@ -297,6 +305,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import PlayerLayout from '../../Layouts/PlayerLayout.vue';
+import MatchRoomVault from '../../Components/Player/MatchRoomVault.vue';
 
 const props = defineProps({
   matchCenter: {

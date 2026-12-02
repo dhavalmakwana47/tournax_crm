@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Repositories\Contracts\AdminDashboardRepositoryInterface;
 use App\Repositories\Contracts\BlogRepositoryInterface;
+use App\Repositories\Contracts\PlayerCheckInRepositoryInterface;
 use App\Repositories\Contracts\PlayerDashboardRepositoryInterface;
 use App\Repositories\Contracts\PlayerMatchesRepositoryInterface;
 use App\Repositories\Contracts\PlayerSquadRepositoryInterface;
@@ -19,6 +20,7 @@ use App\Repositories\Contracts\ProfileRepositoryInterface;
 use App\Repositories\Contracts\UserRoleRepositoryInterface;
 use App\Repositories\Eloquent\AdminDashboardRepository;
 use App\Repositories\Eloquent\BlogRepository;
+use App\Repositories\Eloquent\PlayerCheckInRepository;
 use App\Repositories\Eloquent\PlayerDashboardRepository;
 use App\Repositories\Eloquent\PlayerMatchesRepository;
 use App\Repositories\Eloquent\PlayerSquadRepository;
@@ -86,6 +88,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(TournamentParticipationRepositoryInterface::class, TournamentParticipationRepository::class);
         $this->app->bind(BlogRepositoryInterface::class, BlogRepository::class);
         $this->app->bind(AdminDashboardRepositoryInterface::class, AdminDashboardRepository::class);
+        $this->app->bind(PlayerCheckInRepositoryInterface::class, PlayerCheckInRepository::class);
         $this->app->bind(PlayerDashboardRepositoryInterface::class, PlayerDashboardRepository::class);
         $this->app->bind(PlayerSquadRepositoryInterface::class, PlayerSquadRepository::class);
         $this->app->bind(PlayerMatchesRepositoryInterface::class, PlayerMatchesRepository::class);

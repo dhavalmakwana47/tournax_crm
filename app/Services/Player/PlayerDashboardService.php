@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services\Player;
 
 use App\Enums\MatchStatus;
+use App\Enums\TournamentStatus;
+use App\Enums\TournamentTeamStatus;
 use App\Models\GameMatch;
 use App\Models\Player;
 use App\Models\TournamentLeaderboard;
@@ -21,6 +23,7 @@ final readonly class PlayerDashboardService
         private PlayerDashboardRepositoryInterface $dashboardRepository,
         private TournamentParticipationRepositoryInterface $participationRepository,
         private PlayerParticipationRequestService $participationRequestService,
+        private MatchRoomVaultFormatter $roomVaultFormatter,
     ) {}
 
     /**
@@ -29,12 +32,19 @@ final readonly class PlayerDashboardService
     public function buildDashboard(int $userId): array
     {
         $rosterEntries = $this->dashboardRepository->getPlayerRosterEntries($userId);
+        $applications = $this->participationRepository->getByUser($userId);
+
         $playerIds = $rosterEntries->pluck('id')->map(fn ($id): int => (int) $id)->all();
-        $teamIds = $rosterEntries->pluck('team_id')->filter()->unique()->map(fn ($id): int => (int) $id)->values()->all();
+        $teamIds = $rosterEntries->pluck('team_id')
+            ->merge($applications->pluck('approved_team_id'))
+            ->filter()
+            ->unique()
+            ->map(fn ($id): int => (int) $id)
+            ->values()
+            ->all();
 
         $stats = $this->dashboardRepository->getPlayerAggregateStats($playerIds, $teamIds);
         $activeTournaments = $this->dashboardRepository->countActiveTournamentsForTeams($teamIds);
-        $applications = $this->participationRepository->getByUser($userId);
         $statusCounts = $this->participationRequestService->countStatuses($applications);
 
         $nextMatch = $this->dashboardRepository->getNextActionableMatch($teamIds);
@@ -50,7 +60,7 @@ final readonly class PlayerDashboardService
                 'pendingApplications' => $statusCounts['pending'],
                 'approvedApplications' => $statusCounts['approved'],
             ],
-            'nextMatch' => $nextMatch !== null ? $this->formatNextMatch($nextMatch) : null,
+            'nextMatch' => $nextMatch !== null ? $this->formatNextMatch($nextMatch, $joinedEntries) : null,
             'joinedTournaments' => $this->formatJoinedTournaments($joinedEntries, $teamIds),
             'squads' => $this->formatSquads($rosterEntries, $userId),
             'recentApplications' => $this->participationRequestService->formatCollection($applications, 5),
@@ -58,14 +68,21 @@ final readonly class PlayerDashboardService
     }
 
     /**
+     * @param  Collection<int, TournamentTeam>  $joinedEntries
      * @return array<string, mixed>
      */
-    private function formatNextMatch(GameMatch $match): array
+    private function formatNextMatch(GameMatch $match, Collection $joinedEntries): array
     {
         $tournament = $match->group?->round?->stage?->tournament;
         $assignedTeam = $match->teams->first();
         $status = $this->enumValue($match->status) ?? MatchStatus::Scheduled->value;
         $scheduledAt = $match->scheduled_at;
+        $entry = ($tournament !== null && $assignedTeam !== null)
+            ? $joinedEntries->first(
+                fn (TournamentTeam $row): bool => (int) $row->tournament_id === (int) $tournament->id
+                    && (int) $row->team_id === (int) $assignedTeam->id
+            )
+            : null;
 
         return [
             'id' => $match->id,
@@ -84,10 +101,12 @@ final readonly class PlayerDashboardService
             'roundName' => $match->group?->round?->name,
             'stageName' => $match->group?->round?->stage?->name,
             'teamsCount' => (int) ($match->teams_count ?? 0),
+            'teamId' => $assignedTeam?->id,
             'teamName' => $assignedTeam?->name,
             'teamShortName' => $assignedTeam?->short_name,
             'assignedSlot' => $assignedTeam?->pivot?->slot !== null ? (int) $assignedTeam->pivot->slot : null,
             'assignedLane' => $assignedTeam?->pivot?->lane,
+            'roomAccess' => $this->roomVaultFormatter->format($match, $tournament, $entry),
             'tournament' => $tournament ? [
                 'id' => $tournament->id,
                 'name' => $tournament->name,
@@ -123,6 +142,13 @@ final readonly class PlayerDashboardService
                 $tournament = $entry->tournament;
                 $standing = $standingsByKey->get($entry->tournament_id.'_'.$entry->team_id);
                 $status = $this->enumValue($tournament->status) ?? 'published';
+                $entryStatus = $this->enumValue($entry->status) ?? 'approved';
+                $checkInEnabled = (bool) ($tournament->settings?->check_in_enabled ?? false);
+                $isCheckedIn = $entryStatus === TournamentTeamStatus::CheckedIn->value;
+                $canCheckIn = $checkInEnabled
+                    && ! $isCheckedIn
+                    && $entryStatus !== TournamentTeamStatus::Rejected->value
+                    && in_array($status, [TournamentStatus::Published->value, TournamentStatus::Live->value], true);
 
                 return [
                     'id' => $tournament->id,
@@ -136,7 +162,10 @@ final readonly class PlayerDashboardService
                     'teamId' => $entry->team_id,
                     'teamName' => $entry->team?->name ?? 'Assigned Squad',
                     'teamShortName' => $entry->team?->short_name,
-                    'entryStatus' => $this->enumValue($entry->status) ?? 'approved',
+                    'entryStatus' => $entryStatus,
+                    'checkInEnabled' => $checkInEnabled,
+                    'isCheckedIn' => $isCheckedIn,
+                    'canCheckIn' => $canCheckIn,
                     'startDate' => $tournament->start_date?->format('M d, Y'),
                     'standing' => $standing !== null ? [
                         'rank' => (int) $standing->rank,

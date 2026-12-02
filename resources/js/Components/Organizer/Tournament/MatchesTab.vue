@@ -135,11 +135,37 @@
               <span v-if="unwrapList(item.match.results).length > 0" class="text-emerald-400 font-semibold">
                 Results Recorded
               </span>
+              <span v-if="item.match.room_id" class="text-zinc-600">•</span>
+              <span
+                v-if="item.match.room_id"
+                :class="[
+                  'inline-flex items-center gap-1 font-mono font-semibold',
+                  item.match.room_published_at ? 'text-cyan-300' : 'text-amber-300'
+                ]"
+              >
+                <i class="bi bi-key-fill text-[10px]"></i>
+                Room {{ item.match.room_id }} ({{ item.match.room_published_at ? 'Published' : 'Hidden' }})
+              </span>
             </div>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end flex-shrink-0">
+          <button
+            v-if="item.match.room_id"
+            type="button"
+            @click="toggleRoomPublish(item.match)"
+            :class="[
+              'px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5',
+              item.match.room_published_at
+                ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/35 text-emerald-300'
+                : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/35 text-amber-300'
+            ]"
+            :title="item.match.room_published_at ? 'Hide room credentials from players' : 'Publish room credentials to slotted squads'"
+          >
+            <i :class="item.match.room_published_at ? 'bi bi-unlock-fill text-[11px]' : 'bi bi-lock-fill text-[11px]'"></i>
+            <span>{{ item.match.room_published_at ? 'Hide Room' : 'Publish Room' }}</span>
+          </button>
           <Link
             :href="`/organizer/matches/${item.match.id}/live`"
             class="px-3 py-1.5 rounded-lg bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
@@ -187,7 +213,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import {
   formatDate,
   getGroups,
@@ -215,6 +241,19 @@ const filterStageId = ref('all');
 const filterRoundId = ref('all');
 const filterGroupId = ref('all');
 const filterStatus = ref('all');
+
+function toggleRoomPublish(match) {
+  router.patch(
+    '/organizer/matches/room',
+    {
+      match_id: match.id,
+      room_id: match.room_id,
+      room_password: match.room_password || null,
+      publish_room: !match.room_published_at,
+    },
+    { preserveScroll: true },
+  );
+}
 
 const availableRounds = computed(() => {
   const list = [];
