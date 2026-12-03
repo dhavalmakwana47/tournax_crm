@@ -30,7 +30,11 @@ class LiveLeaderboardService
         int $targetId,
         ?int $activeMatchId = null
     ): array {
-        $maxPlayers = min(4, max(1, (int) ($tournament->max_players_per_team ?: 4)));
+        $maxPlayers = match ($tournament->mode?->value ?? 'squad') {
+            'solo' => 1,
+            'duo'  => 2,
+            default => 4,
+        };
         $meta       = $this->resolveScopeMeta($tournament, $scope, $targetId);
 
         if ($scope === ObsLeaderboardScope::Match) {

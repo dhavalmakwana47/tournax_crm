@@ -579,7 +579,11 @@ class LiveMatchScoreService
 
     private function resolveMaxPlayers(GameMatch $match): int
     {
-        return min(4, max(1, (int) ($match->group->round->stage->tournament->max_players_per_team ?: 4)));
+        return match ($match->group->round->stage->tournament->mode?->value ?? 'squad') {
+            'solo' => 1,
+            'duo'  => 2,
+            default => 4,
+        };
     }
 
     /** @param array<string, mixed>|null $preview */
