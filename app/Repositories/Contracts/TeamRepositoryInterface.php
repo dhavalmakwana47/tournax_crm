@@ -46,4 +46,9 @@ interface TeamRepositoryInterface
     public function isUserRegisteredInTournament(int $userId, int $tournamentId, ?int $excludePlayerId = null): bool;
 
     public function countTournamentTeamsByOrganizer(int $organizerId): int;
+
+    /**
+     * @return array<array{group_id:int,round_id:int,stage_id:int,tournament_id:int}>
+     */
+    public function getAffectedScopesByTeam(int $teamId): array;
 }

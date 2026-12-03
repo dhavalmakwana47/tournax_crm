@@ -11,6 +11,7 @@ use App\Http\Requests\Tournament\DeleteRoundRequest;
 use App\Http\Requests\Tournament\UpdateRoundRequest;
 use App\Repositories\Contracts\RoundRepositoryInterface;
 use App\Repositories\Contracts\StageRepositoryInterface;
+use App\Services\LeaderboardService;
 use Illuminate\Http\RedirectResponse;
 
 class OrganizerRoundController extends Controller
@@ -19,6 +20,7 @@ class OrganizerRoundController extends Controller
         private readonly CreateRoundAction $createAction,
         private readonly RoundRepositoryInterface $roundRepository,
         private readonly StageRepositoryInterface $stageRepository,
+        private readonly LeaderboardService $leaderboardService,
     ) {}
 
     /**
@@ -66,10 +68,14 @@ class OrganizerRoundController extends Controller
     public function destroy(DeleteRoundRequest $request): RedirectResponse
     {
         $round = $this->roundRepository->findById((int) $request->validated('round_id'));
-        $round->loadMissing('stage');
-        $tournamentId = $round->stage->tournament_id;
+        $round->loadMissing('stage.tournament');
+
+        $stageId      = (int) $round->stage_id;
+        $tournamentId = (int) $round->stage->tournament_id;
 
         $this->roundRepository->delete($round);
+
+        $this->leaderboardService->recalculateFromStage($stageId, $tournamentId);
 
         return redirect()
             ->route('organizer.tournaments.show', $tournamentId)

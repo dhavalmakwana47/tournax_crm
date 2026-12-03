@@ -12,6 +12,7 @@ use App\Models\Team;
 use App\Models\TournamentTeam;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class TeamRepository implements TeamRepositoryInterface
 {
@@ -130,5 +131,33 @@ class TeamRepository implements TeamRepositoryInterface
             'tournament',
             fn ($q) => $q->where('created_by', $organizerId),
         )->count();
+    }
+
+    /**
+     * @return array<array{group_id:int,round_id:int,stage_id:int,tournament_id:int}>
+     */
+    public function getAffectedScopesByTeam(int $teamId): array
+    {
+        return DB::table('match_results')
+            ->join('matches', 'matches.id', '=', 'match_results.match_id')
+            ->join('groups', 'groups.id', '=', 'matches.group_id')
+            ->join('rounds', 'rounds.id', '=', 'groups.round_id')
+            ->join('stages', 'stages.id', '=', 'rounds.stage_id')
+            ->where('match_results.team_id', $teamId)
+            ->select(
+                'groups.id as group_id',
+                'rounds.id as round_id',
+                'stages.id as stage_id',
+                'stages.tournament_id',
+            )
+            ->distinct()
+            ->get()
+            ->map(fn ($row) => [
+                'group_id'      => (int) $row->group_id,
+                'round_id'      => (int) $row->round_id,
+                'stage_id'      => (int) $row->stage_id,
+                'tournament_id' => (int) $row->tournament_id,
+            ])
+            ->all();
     }
 }

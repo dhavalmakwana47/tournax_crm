@@ -11,12 +11,14 @@ use App\Models\Player;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TeamRepositoryInterface;
+use App\Services\LeaderboardService;
 use Illuminate\Support\Str;
 
 class TeamService
 {
     public function __construct(
         private readonly TeamRepositoryInterface $repository,
+        private readonly LeaderboardService $leaderboardService,
     ) {}
 
     public function createForTournament(CreateTeamDTO $dto, Tournament $tournament): Team
@@ -74,7 +76,14 @@ class TeamService
     public function deleteTeam(Team $team, Tournament $tournament): void
     {
         $this->assertOrganizer($tournament, auth()->id());
+
+        $scopes = $this->repository->getAffectedScopesByTeam((int) $team->id);
+
         $this->repository->deleteTeam($team);
+
+        if ($scopes !== []) {
+            $this->leaderboardService->recalculateScopes($scopes);
+        }
     }
 
     public function deletePlayer(Player $player, Tournament $tournament): void

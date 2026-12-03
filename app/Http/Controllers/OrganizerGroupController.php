@@ -13,6 +13,7 @@ use App\Http\Requests\Tournament\GenerateGroupsRequest;
 use App\Http\Requests\Tournament\UpdateGroupRequest;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Repositories\Contracts\RoundRepositoryInterface;
+use App\Services\LeaderboardService;
 use Illuminate\Http\RedirectResponse;
 
 class OrganizerGroupController extends Controller
@@ -21,6 +22,7 @@ class OrganizerGroupController extends Controller
         private readonly CreateGroupAction $createAction,
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly RoundRepositoryInterface $roundRepository,
+        private readonly LeaderboardService $leaderboardService,
     ) {}
 
     /**
@@ -109,9 +111,14 @@ class OrganizerGroupController extends Controller
     {
         $group = $this->groupRepository->findById((int) $request->validated('group_id'));
         $group->loadMissing('round.stage.tournament');
-        $tournamentId = $group->round->stage->tournament_id;
+
+        $roundId      = (int) $group->round_id;
+        $stageId      = (int) $group->round->stage_id;
+        $tournamentId = (int) $group->round->stage->tournament_id;
 
         $this->groupRepository->delete($group);
+
+        $this->leaderboardService->recalculateFromRound($roundId, $stageId, $tournamentId);
 
         return redirect()
             ->route('organizer.tournaments.show', $tournamentId)
