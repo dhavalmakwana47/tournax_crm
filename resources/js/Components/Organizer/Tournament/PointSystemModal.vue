@@ -130,10 +130,11 @@
             <input
               v-model.number="form.kill_point"
               type="number"
-              step="0.5"
+              step="1"
               min="0"
               max="100"
               required
+              @input="form.kill_point = toWholeNumber($event.target.value)"
               class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
             />
             <p v-if="form.errors.kill_point" class="text-red-400 text-[11px]">{{ form.errors.kill_point }}</p>
@@ -192,10 +193,11 @@
                 <input
                   v-model.number="rule.placement_points"
                   type="number"
-                  step="0.5"
+                  step="1"
                   min="0"
                   max="1000"
                   required
+                  @input="rule.placement_points = toWholeNumber($event.target.value)"
                   class="w-full bg-canvas border border-line rounded-lg px-2 py-1 text-xs font-semibold text-zinc-100 focus:outline-none focus:border-accent"
                   aria-label="Placement points"
                 />
@@ -383,6 +385,11 @@ const addRank = (count = 1) => {
 
 const removeRank = (idx) => {
   form.rules.splice(idx, 1);
+};
+
+const toWholeNumber = (val) => {
+  const n = parseInt(val, 10);
+  return isNaN(n) ? 0 : Math.max(0, n);
 };
 
 const submit = () => {

@@ -43,7 +43,7 @@
       </div>
 
       <!-- Main Form Grid (2 Columns: Form Fields on Left, Live Card Preview on Right) -->
-      <form @submit.prevent="submit" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <form @submit.prevent="submit" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         <!-- Left: Form Controls (7 cols) -->
         <div class="lg:col-span-7 space-y-6">
@@ -70,7 +70,7 @@
                   class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors"
                   placeholder="e.g. BGMI Pro Championship Season 1"
                 />
-                <p v-if="form.errors.name" class="text-xs text-red-400 mt-1.5">{{ form.errors.name }}</p>
+                <p v-if="form.errors.name || stepErrors.name" class="text-xs text-red-400 mt-1.5">{{ form.errors.name || stepErrors.name }}</p>
               </div>
 
               <!-- Description -->
@@ -123,7 +123,7 @@
                   </div>
                 </div>
               </div>
-              <p v-if="form.errors.mode" class="text-xs text-red-400 mt-1.5">{{ form.errors.mode }}</p>
+              <p v-if="form.errors.mode || stepErrors.mode" class="text-xs text-red-400 mt-1.5">{{ form.errors.mode || stepErrors.mode }}</p>
             </div>
 
             <!-- Tournament Type / Format -->
@@ -157,7 +157,7 @@
                   <p class="text-[11px] text-zinc-400 leading-snug">{{ type.description }}</p>
                 </div>
               </div>
-              <p v-if="form.errors.tournament_type" class="text-xs text-red-400 mt-1.5">{{ form.errors.tournament_type }}</p>
+              <p v-if="form.errors.tournament_type || stepErrors.tournament_type" class="text-xs text-red-400 mt-1.5">{{ form.errors.tournament_type || stepErrors.tournament_type }}</p>
             </div>
 
             <!-- Forward Action Button -->
@@ -218,7 +218,7 @@
                   class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors"
                 />
                 <p class="text-[11px] text-zinc-500 mt-1">Accepts between 2 and 512 teams.</p>
-                <p v-if="form.errors.max_teams" class="text-xs text-red-400 mt-1.5">{{ form.errors.max_teams }}</p>
+                <p v-if="form.errors.max_teams || stepErrors.max_teams" class="text-xs text-red-400 mt-1.5">{{ form.errors.max_teams || stepErrors.max_teams }}</p>
               </div>
 
               <!-- Max Players Per Team -->
@@ -343,7 +343,7 @@
                       <i class="bi bi-calendar-event text-sm"></i>
                     </button>
                   </div>
-                  <p v-if="form.errors.start_date" class="text-xs text-red-400 mt-1.5">{{ form.errors.start_date }}</p>
+                  <p v-if="form.errors.start_date || stepErrors.start_date" class="text-xs text-red-400 mt-1.5">{{ form.errors.start_date || stepErrors.start_date }}</p>
                 </div>
 
                 <!-- End Date -->
@@ -371,7 +371,7 @@
                       <i class="bi bi-calendar-event text-sm"></i>
                     </button>
                   </div>
-                  <p v-if="form.errors.end_date" class="text-xs text-red-400 mt-1.5">{{ form.errors.end_date }}</p>
+                  <p v-if="form.errors.end_date || stepErrors.end_date" class="text-xs text-red-400 mt-1.5">{{ form.errors.end_date || stepErrors.end_date }}</p>
                 </div>
               </div>
 
@@ -800,15 +800,45 @@ const selectMode = (mode) => {
   }
 };
 
+const stepErrors = ref({});
+
+const validateBeforeSubmit = () => {
+  const errs = {};
+  if (!form.name?.trim()) errs.name = 'Tournament name is required.';
+  if (!form.mode) errs.mode = 'Please select a game mode.';
+  if (!form.tournament_type) errs.tournament_type = 'Please select a tournament format.';
+  if (!form.max_teams || form.max_teams < 2) errs.max_teams = 'At least 2 teams are required.';
+  if (!form.start_date) errs.start_date = 'Start date is required.';
+  if (!form.end_date) errs.end_date = 'End date is required.';
+  if (form.start_date && form.end_date && form.end_date <= form.start_date) {
+    errs.end_date = 'End date must be after start date.';
+  }
+  stepErrors.value = errs;
+  return errs;
+};
+
 const submit = () => {
-  // Clear empty string dates to null so Laravel validation parses them safely
+  const errs = validateBeforeSubmit();
+
+  if (Object.keys(errs).length > 0) {
+    if (errs.name || errs.mode || errs.tournament_type) {
+      currentStep.value = 0;
+    } else if (errs.max_teams) {
+      currentStep.value = 1;
+    } else if (errs.start_date || errs.end_date) {
+      currentStep.value = 2;
+    }
+    return;
+  }
+
+  stepErrors.value = {};
+
   const payload = { ...form.data() };
   if (!payload.registration_start) payload.registration_start = null;
   if (!payload.registration_end) payload.registration_end = null;
 
   form.transform(() => payload).post('/organizer/tournaments', {
     onError: (errors) => {
-      // If errors are on previous steps, navigate to the earliest step with an error
       if (errors.name || errors.description || errors.mode || errors.tournament_type) {
         currentStep.value = 0;
       } else if (errors.max_teams || errors.max_players_per_team) {

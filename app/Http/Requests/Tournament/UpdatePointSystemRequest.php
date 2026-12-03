@@ -37,13 +37,13 @@ class UpdatePointSystemRequest extends FormRequest
             'group_id'                => ['sometimes', 'nullable', 'integer', 'exists:groups,id'],
             'name'                    => ['sometimes', 'string', 'max:100'],
             'code'                    => ['sometimes', 'string', 'max:50'],
-            'kill_point'              => ['sometimes', 'numeric', 'min:0'],
+            'kill_point'              => ['sometimes', 'integer', 'min:0'],
             'description'             => ['sometimes', 'nullable', 'string'],
             'is_default'              => ['sometimes', 'boolean'],
             'status'                  => ['sometimes', 'boolean'],
             'rules'                   => ['sometimes', 'array', 'min:1'],
             'rules.*.placement'       => ['required_with:rules', 'integer', 'min:1'],
-            'rules.*.placement_points' => ['required_with:rules', 'numeric', 'min:0'],
+            'rules.*.placement_points' => ['required_with:rules', 'integer', 'min:0'],
         ];
     }
 }

@@ -6,6 +6,7 @@ namespace App\Http\Requests\Tournament;
 
 use App\Models\GameMatch;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
 
 class SubmitMatchResultsRequest extends FormRequest
 {
@@ -28,7 +29,7 @@ class SubmitMatchResultsRequest extends FormRequest
             'match_id'                         => ['required', 'integer', 'exists:matches,id'],
             'results'                          => ['required', 'array', 'min:1'],
             'results.*.team_id'                => ['required', 'integer', 'exists:teams,id'],
-            'results.*.rank'                   => ['required', 'integer', 'min:1'],
+            'results.*.rank'                   => ['required', 'integer', 'min:1', 'max:100'],
             'results.*.kills'                  => ['sometimes', 'integer', 'min:0'],
             'results.*.bonus_points'           => ['sometimes', 'integer', 'min:0'],
             'results.*.penalty_points'         => ['sometimes', 'integer', 'min:0'],
@@ -44,5 +45,27 @@ class SubmitMatchResultsRequest extends FormRequest
             'results.*.players.*.survival_time' => ['sometimes', 'integer', 'min:0'],
             'results.*.players.*.finishes'     => ['sometimes', 'integer', 'min:0'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $v): void {
+            $results = $this->input('results', []);
+
+            if (! is_array($results)) {
+                return;
+            }
+
+            $ranks   = array_column($results, 'rank');
+            $teamIds = array_column($results, 'team_id');
+
+            if (count($ranks) !== count(array_unique($ranks))) {
+                $v->errors()->add('results', 'Each team must have a unique rank within the same match.');
+            }
+
+            if (count($teamIds) !== count(array_unique($teamIds))) {
+                $v->errors()->add('results', 'Duplicate team entries are not allowed in the same submission.');
+            }
+        });
     }
 }
