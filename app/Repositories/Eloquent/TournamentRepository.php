@@ -237,6 +237,7 @@ class TournamentRepository implements TournamentRepositoryInterface
     {
         return \DB::transaction(function () use ($tournament, $dto): Tournament {
             $tournament->update(array_filter([
+                'game_id'              => $dto->gameId,
                 'name'                 => $dto->name,
                 'description'          => $dto->description,
                 'mode'                 => $dto->mode,

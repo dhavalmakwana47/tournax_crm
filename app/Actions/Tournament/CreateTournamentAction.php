@@ -18,9 +18,9 @@ class CreateTournamentAction
 
     public function handle(CreateTournamentDTO $dto): Tournament
     {
-        $game = $this->resolveGame->handle();
-
-        $dto = $dto->withGameId($game->id);
+        if ($dto->gameId === 0) {
+            $dto = $dto->withGameId($this->resolveGame->handle()->id);
+        }
 
         return $this->service->create($dto);
     }

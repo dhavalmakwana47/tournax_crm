@@ -21,6 +21,7 @@ class CreateTournamentRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'game_id'              => ['nullable', 'integer', 'exists:games,id'],
             'name'                 => ['required', 'string', 'max:100'],
             'description'          => ['nullable', 'string', 'max:2000'],
             'mode'                 => ['required', new Enum(TournamentMode::class)],

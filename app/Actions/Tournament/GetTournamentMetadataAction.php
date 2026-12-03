@@ -14,15 +14,23 @@ use App\Enums\StageType;
 use App\Enums\TournamentMode;
 use App\Enums\TournamentStatus;
 use App\Enums\TournamentType;
+use App\Repositories\Contracts\GameRepositoryInterface;
 
 class GetTournamentMetadataAction
 {
+    public function __construct(
+        private readonly GameRepositoryInterface $gameRepository,
+    ) {}
     /**
      * @return array<string, array<int, array<string, mixed>>>
      */
     public function handle(): array
     {
         return [
+            'games' => $this->gameRepository->allActive()
+                ->map(fn ($g) => ['id' => $g->id, 'name' => $g->name])
+                ->values()
+                ->all(),
             'modes' => array_map(
                 fn (TournamentMode $e) => [
                     'value' => $e->value,

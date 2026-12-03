@@ -56,6 +56,30 @@
                 General Information
               </h3>
 
+              <!-- Game -->
+              <div>
+                <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
+                  Game <span class="text-accent">*</span>
+                </label>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    v-for="game in (metadata.games || [])"
+                    :key="game.id"
+                    type="button"
+                    @click="form.game_id = game.id"
+                    :class="[
+                      'px-3.5 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer',
+                      form.game_id === game.id
+                        ? 'border-accent bg-accent/15 text-zinc-100'
+                        : 'border-line bg-canvas text-zinc-400 hover:text-white hover:border-line'
+                    ]"
+                  >
+                    {{ game.name }}
+                  </button>
+                </div>
+                <p v-if="form.errors.game_id || stepErrors.game_id" class="text-xs text-red-400 mt-1.5">{{ form.errors.game_id || stepErrors.game_id }}</p>
+              </div>
+
               <!-- Name -->
               <div>
                 <label for="name" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
@@ -599,6 +623,9 @@
                 <i class="bi bi-controller"></i>
                 {{ formatMode(form.mode) }}
               </span>
+              <span class="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-elevated border border-line text-zinc-400">
+                {{ (metadata.games || []).find(g => g.id === form.game_id)?.name || 'No Game' }}
+              </span>
 
               <span 
                 :class="[
@@ -769,6 +796,7 @@ const getDefaultEndDate = () => {
 };
 
 const form = useForm({
+  game_id: (props.metadata?.games?.[0]?.id) ?? null,
   name: '',
   description: '',
   mode: 'squad',
@@ -804,6 +832,7 @@ const stepErrors = ref({});
 
 const validateBeforeSubmit = () => {
   const errs = {};
+  if (!form.game_id) errs.game_id = 'Please select a game.';
   if (!form.name?.trim()) errs.name = 'Tournament name is required.';
   if (!form.mode) errs.mode = 'Please select a game mode.';
   if (!form.tournament_type) errs.tournament_type = 'Please select a tournament format.';
@@ -822,7 +851,7 @@ const submit = () => {
   const errs = validateBeforeSubmit();
 
   if (Object.keys(errs).length > 0) {
-    if (errs.name || errs.mode || errs.tournament_type) {
+    if (errs.game_id || errs.name || errs.mode || errs.tournament_type) {
       currentStep.value = 0;
     } else if (errs.max_teams) {
       currentStep.value = 1;
@@ -840,7 +869,7 @@ const submit = () => {
 
   form.transform(() => payload).post('/organizer/tournaments', {
     onError: (errors) => {
-      if (errors.name || errors.description || errors.mode || errors.tournament_type) {
+      if (errors.game_id || errors.name || errors.description || errors.mode || errors.tournament_type) {
         currentStep.value = 0;
       } else if (errors.max_teams || errors.max_players_per_team) {
         currentStep.value = 1;
