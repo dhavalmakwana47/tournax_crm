@@ -99,7 +99,7 @@ class OtpService
      *
      * @throws OtpException
      */
-    public function resend(User $user): void
+    public function resend(User $user, OtpPurpose $purpose = OtpPurpose::EmailVerification): void
     {
         $record = $user->emailVerification;
 
@@ -118,11 +118,11 @@ class OtpService
             throw OtpException::tooManyResends();
         }
 
-        $this->sendFresh($user, $record);
+        $this->sendFresh($user, $record, $purpose);
     }
 
     /** Internal: send fresh OTP preserving resend window counters. */
-    private function sendFresh(User $user, ?EmailVerification $record): void
+    private function sendFresh(User $user, ?EmailVerification $record, OtpPurpose $purpose = OtpPurpose::EmailVerification): void
     {
         $plainOtp    = $this->generateOtp();
         $now         = now();
@@ -143,7 +143,7 @@ class OtpService
             ]
         );
 
-        Mail::to($user->email)->send(new EmailOtpMail($plainOtp, $user->name));
+        Mail::to($user->email)->send(new EmailOtpMail($plainOtp, $user->name, $purpose));
     }
 
     private function generateOtp(): string

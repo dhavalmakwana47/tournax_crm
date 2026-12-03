@@ -22,4 +22,6 @@ interface UserRepositoryInterface
     public function hasUnverifiedAccount(string $email, string $username): bool;
 
     public function markEmailVerified(User $user): void;
+
+    public function updatePassword(User $user, string $hashedPassword): void;
 }

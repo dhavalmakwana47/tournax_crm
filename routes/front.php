@@ -26,6 +26,7 @@ use App\Http\Controllers\PlayerRequestsController;
 use App\Http\Controllers\PlayerSquadController;
 use App\Http\Controllers\PlayerStatsController;
 use App\Http\Controllers\PortalAuthController;
+use App\Http\Controllers\PortalForgotPasswordController;
 use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\PublicBlogController;
@@ -41,10 +42,15 @@ Route::middleware('guest')->group(function () {
     Route::get('/portal/register', [PortalAuthController::class, 'registerForm'])->name('portal.register');
     Route::post('/portal/register', [PortalAuthController::class, 'register']);
     Route::get('/portal/verify-otp', [PortalAuthController::class, 'verifyOtpForm'])->name('portal.verify-otp');
+    Route::get('/portal/forgot-password', [PortalForgotPasswordController::class, 'forgotForm'])->name('portal.forgot-password');
+    Route::post('/portal/reset-password', [PortalForgotPasswordController::class, 'resetPassword'])->name('portal.reset-password');
 
     Route::middleware('throttle:otp')->group(function () {
         Route::post('/portal/verify-otp', [PortalAuthController::class, 'verifyOtp'])->name('portal.verify-otp.submit');
         Route::post('/portal/resend-otp', [PortalAuthController::class, 'resendOtp'])->name('portal.resend-otp');
+        Route::post('/portal/forgot-password', [PortalForgotPasswordController::class, 'sendOtp'])->name('portal.forgot-password.send');
+        Route::post('/portal/forgot-password/resend', [PortalForgotPasswordController::class, 'resendOtp'])->name('portal.forgot-password.resend');
+        Route::post('/portal/forgot-password/verify-otp', [PortalForgotPasswordController::class, 'verifyOtp'])->name('portal.forgot-password.verify');
     });
 });
 

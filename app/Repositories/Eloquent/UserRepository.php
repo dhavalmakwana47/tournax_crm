@@ -66,4 +66,9 @@ class UserRepository implements UserRepositoryInterface
     {
         $user->update(['email_verified_at' => now()]);
     }
+
+    public function updatePassword(User $user, string $hashedPassword): void
+    {
+        $user->update(['password' => $hashedPassword]);
+    }
 }
