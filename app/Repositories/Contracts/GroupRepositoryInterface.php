@@ -24,5 +24,9 @@ interface GroupRepositoryInterface
 
     public function addTeam(Group $group, int $teamId, ?int $seed): void;
 
+    public function hasTeam(Group $group, int $teamId): bool;
+
+    public function hasMatchResultsForTeam(int $groupId, int $teamId): bool;
+
     public function removeTeam(Group $group, int $teamId): void;
 }
