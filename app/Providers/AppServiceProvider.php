@@ -67,6 +67,8 @@ use App\Repositories\Eloquent\OrganizationRepository;
 use App\Repositories\Eloquent\TournamentParticipationRepository;
 use App\Services\Admin\PushNotificationSettingsService;
 use App\Services\AdminCommandService;
+use App\Services\ForgotPasswordService;
+use App\Services\OtpService;
 use App\Services\Player\PlayerNotificationService;
 use App\Services\Player\WebPushService;
 use App\Services\TournamentRegistrationService;
@@ -139,6 +141,11 @@ class AppServiceProvider extends ServiceProvider
             $app,
             $app->make(LoggerInterface::class),
             $app->make(ProcessFactory::class),
+        ));
+
+        $this->app->bind(ForgotPasswordService::class, fn ($app): ForgotPasswordService => new ForgotPasswordService(
+            $app->make(OtpService::class),
+            $app->make(UserRepositoryInterface::class),
         ));
     }
 

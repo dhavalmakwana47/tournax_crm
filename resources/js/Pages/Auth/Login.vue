@@ -78,26 +78,33 @@
           <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
             Password
           </label>
-          <input
+          <PasswordInput
             id="password"
             v-model="form.password"
-            type="password"
+            autocomplete="current-password"
             required
-            placeholder="••••••••"
-            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
           />
         </div>
 
-        <div class="flex items-center">
-          <input
-            id="remember"
-            v-model="form.remember"
-            type="checkbox"
-            class="h-4 w-4 rounded border-line bg-elevated text-accent focus:ring-0 cursor-pointer"
-          />
-          <label for="remember" class="ml-2 text-xs text-zinc-400 select-none cursor-pointer">
-            Remember me
-          </label>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center">
+            <input
+              id="remember"
+              v-model="form.remember"
+              type="checkbox"
+              class="h-4 w-4 rounded border-line bg-elevated text-accent focus:ring-0 cursor-pointer"
+            />
+            <label for="remember" class="ml-2 text-xs text-zinc-400 select-none cursor-pointer">
+              Remember me
+            </label>
+          </div>
+
+          <Link
+            :href="`/portal/forgot-password?role=${form.role}&reset_flow=1`"
+            class="text-xs font-medium text-accent hover:text-white transition-colors"
+          >
+            Forgot password?
+          </Link>
         </div>
 
         <button
@@ -126,6 +133,7 @@
 <script setup>
 import { computed, onMounted } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import PasswordInput from '../../Components/Auth/PasswordInput.vue';
 
 const props = defineProps({
   preselectedRole: {
