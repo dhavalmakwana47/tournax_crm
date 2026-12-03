@@ -11,7 +11,9 @@ use App\Models\Player;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TeamRepositoryInterface;
+use App\Repositories\Contracts\TournamentRepositoryInterface;
 use App\Services\LeaderboardService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class TeamService
@@ -19,23 +21,29 @@ class TeamService
     public function __construct(
         private readonly TeamRepositoryInterface $repository,
         private readonly LeaderboardService $leaderboardService,
+        private readonly TournamentRepositoryInterface $tournamentRepository,
     ) {}
 
     public function createForTournament(CreateTeamDTO $dto, Tournament $tournament): Team
     {
-        $this->assertOrganizer($tournament, $dto->createdBy);
-        $this->assertSlotAvailable($tournament);
-        $this->assertUniqueNameInTournament($dto->name, $tournament);
+        return DB::transaction(function () use ($dto, $tournament): Team {
+            $locked = $this->tournamentRepository->lockForRegistration($tournament->id);
 
-        $team = $this->repository->create($dto);
-        $this->repository->registerToTournament($team->id, $tournament->id);
+            $this->assertOrganizer($locked, $dto->createdBy);
+            $this->assertSlotAvailable($locked);
+            $this->assertUniqueNameInTournament($dto->name, $locked);
 
-        return $this->repository->findWithPlayers($team->id);
+            $team = $this->repository->create($dto);
+            $this->repository->registerToTournament($team->id, $locked->id);
+
+            return $this->repository->findWithPlayers($team->id);
+        });
     }
 
     public function addPlayer(CreatePlayerDTO $dto, Tournament $tournament): Player
     {
         $this->assertOrganizer($tournament, $dto->addedBy);
+        $this->assertUniqueGameUidInTournament($dto->gameUid, $tournament, null);
 
         return $this->repository->addPlayer($dto);
     }
@@ -90,6 +98,23 @@ class TeamService
     {
         $this->assertOrganizer($tournament, auth()->id());
         $this->repository->deletePlayer($player);
+    }
+
+    private function assertUniqueGameUidInTournament(?string $gameUid, Tournament $tournament, ?int $excludePlayerId): void
+    {
+        if ($gameUid === null || trim($gameUid) === '') {
+            return;
+        }
+
+        $exists = Player::whereNotNull('game_uid')
+            ->whereRaw('LOWER(game_uid) = ?', [strtolower(trim($gameUid))])
+            ->when($excludePlayerId !== null, fn ($q) => $q->where('id', '!=', $excludePlayerId))
+            ->whereHas('team.tournamentTeams', fn ($q) => $q->where('tournament_id', $tournament->id))
+            ->exists();
+
+        if ($exists) {
+            throw new TeamException("Game UID '{$gameUid}' is already registered in this tournament.");
+        }
     }
 
     private function assertOrganizer(Tournament $tournament, int $userId): void

@@ -28,6 +28,8 @@ interface TournamentParticipationRepositoryInterface
 
     public function existsPendingTeamName(int $tournamentId, string $teamName): bool;
 
+    public function existsPendingByUser(int $tournamentId, int $userId): bool;
+
     public function findConflictingGameUids(int $tournamentId, array $gameUids): array;
 
     public function create(array $attributes): TournamentParticipationRequest;

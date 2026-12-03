@@ -8,6 +8,7 @@ use App\Actions\Tournament\AddPlayerAction;
 use App\Actions\Tournament\CreateTeamAction;
 use App\DTOs\CreatePlayerDTO;
 use App\DTOs\CreateTeamDTO;
+use App\Exceptions\TeamException;
 use App\Http\Requests\Tournament\AddGroupTeamRequest;
 use App\Http\Requests\Tournament\DeleteWebPlayerRequest;
 use App\Http\Requests\Tournament\DeleteWebTeamRequest;
@@ -44,8 +45,12 @@ class OrganizerTeamController extends Controller
         $data = $request->validated();
         $tournament = $this->tournamentRepository->findById((int) $data['tournament_id']);
 
-        $dto = CreateTeamDTO::fromArray($data, (int) $request->user()->id);
-        $team = $this->createTeamAction->handle($dto, $tournament);
+        try {
+            $dto  = CreateTeamDTO::fromArray($data, (int) $request->user()->id);
+            $team = $this->createTeamAction->handle($dto, $tournament);
+        } catch (TeamException $e) {
+            return back()->withErrors(['name' => $e->getMessage()])->withInput();
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $tournament->id)
@@ -93,8 +98,12 @@ class OrganizerTeamController extends Controller
         $data = $request->validated();
         $tournament = $this->tournamentRepository->findById((int) $data['tournament_id']);
 
-        $dto = CreatePlayerDTO::fromArray($data, (int) $data['team_id'], (int) $request->user()->id);
-        $player = $this->addPlayerAction->handle($dto, $tournament);
+        try {
+            $dto    = CreatePlayerDTO::fromArray($data, (int) $data['team_id'], (int) $request->user()->id);
+            $player = $this->addPlayerAction->handle($dto, $tournament);
+        } catch (TeamException $e) {
+            return back()->withErrors(['game_uid' => $e->getMessage()])->withInput();
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $tournament->id)

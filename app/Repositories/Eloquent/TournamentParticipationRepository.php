@@ -97,6 +97,14 @@ class TournamentParticipationRepository implements TournamentParticipationReposi
             ->exists();
     }
 
+    public function existsPendingByUser(int $tournamentId, int $userId): bool
+    {
+        return TournamentParticipationRequest::where('tournament_id', $tournamentId)
+            ->where('user_id', $userId)
+            ->where('status', ParticipationRequestStatusEnum::Pending->value)
+            ->exists();
+    }
+
     public function findConflictingGameUids(int $tournamentId, array $gameUids): array
     {
         $normalized = array_values(array_unique(array_filter(array_map(
