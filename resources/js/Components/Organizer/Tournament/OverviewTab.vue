@@ -106,7 +106,7 @@
 
     <!-- Settings & Official Rules -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-      <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
             <i class="bi bi-gear text-zinc-300"></i>
@@ -152,13 +152,13 @@
         </div>
       </div>
 
-      <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
         <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
           <i class="bi bi-shield-check text-zinc-300"></i>
           Official Rules
         </h3>
 
-        <div class="p-4 bg-canvas border border-line rounded-xl min-h-[210px] text-xs text-zinc-300 font-mono whitespace-pre-line leading-relaxed">
+        <div class="p-4 bg-canvas border border-line rounded-xl min-h-[210px] max-h-[360px] overflow-y-auto overflow-x-hidden text-xs text-zinc-300 font-mono whitespace-pre-line break-words [overflow-wrap:anywhere] leading-relaxed">
           {{ tournament.settings?.rules || 'No custom rules defined for this tournament yet.' }}
         </div>
       </div>

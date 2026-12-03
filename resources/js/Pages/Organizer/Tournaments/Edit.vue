@@ -213,11 +213,11 @@
                   id="max_teams" 
                   v-model.number="form.max_teams" 
                   min="2" 
-                  max="512" 
+                  max="10000" 
                   required
                   class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors"
                 />
-                <p class="text-[11px] text-zinc-500 mt-1">Accepts between 2 and 512 teams.</p>
+                <p class="text-[11px] text-zinc-500 mt-1">Accepts between 2 and 10,000 teams.</p>
                 <p v-if="form.errors.max_teams || stepErrors.max_teams" class="text-xs text-red-400 mt-1.5">{{ form.errors.max_teams || stepErrors.max_teams }}</p>
               </div>
 
@@ -801,6 +801,7 @@ const validateBeforeSubmit = () => {
   if (!form.mode) errs.mode = 'Please select a game mode.';
   if (!form.tournament_type) errs.tournament_type = 'Please select a tournament format.';
   if (!form.max_teams || form.max_teams < 2) errs.max_teams = 'At least 2 teams are required.';
+  else if (form.max_teams > 10000) errs.max_teams = 'Maximum 10,000 teams are allowed.';
   if (!form.start_date) errs.start_date = 'Start date is required.';
   if (!form.end_date) errs.end_date = 'End date is required.';
   if (form.start_date && form.end_date && form.end_date <= form.start_date) {
