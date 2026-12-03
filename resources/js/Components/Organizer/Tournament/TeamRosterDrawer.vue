@@ -63,8 +63,8 @@
           </div>
 
           <form @submit.prevent="submitPlayer" novalidate class="space-y-3 text-xs">
-            <!-- Registered Player Search (Add Mode) -->
-            <div v-if="!editingPlayerId" class="space-y-2 pb-2 border-b border-line">
+            <!-- Registered Player Search -->
+            <div class="space-y-2 pb-2 border-b border-line">
               <div class="flex items-center justify-between gap-2">
                 <label class="block text-[10px] font-bold uppercase text-zinc-400">
                   Search Registered Player (Optional)
@@ -137,7 +137,7 @@
                     v-for="user in searchResults"
                     :key="user.id"
                     type="button"
-                    :disabled="existingUserIds.has(user.id)"
+                    :disabled="isUserAlreadyInSquad(user.id)"
                     @click="selectRegisteredPlayer(user)"
                     class="w-full p-2.5 text-left flex items-center justify-between gap-2 hover:bg-elevated disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
@@ -149,7 +149,7 @@
                       <p class="text-[10px] text-zinc-500 truncate">{{ user.email }}</p>
                     </div>
                     <span
-                      v-if="existingUserIds.has(user.id)"
+                      v-if="isUserAlreadyInSquad(user.id)"
                       class="text-[10px] px-2 py-0.5 rounded bg-elevated text-zinc-400 flex-shrink-0"
                     >
                       In Squad
@@ -289,6 +289,16 @@
               </div>
 
               <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button
+                  v-if="!player.user_id && player.claim_token"
+                  type="button"
+                  @click="copyClaimLink(player.claim_token)"
+                  class="px-2 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-[10px] font-mono font-bold text-cyan-300 cursor-pointer flex items-center gap-1"
+                  :title="`Copy player claim invite link (${player.claim_token})`"
+                >
+                  <i :class="['bi', copiedClaimToken === player.claim_token ? 'bi-check2 text-emerald-400' : 'bi-link-45deg']"></i>
+                  <span>{{ copiedClaimToken === player.claim_token ? 'Copied!' : player.claim_token }}</span>
+                </button>
                 <button
                   type="button"
                   @click="startEditPlayer(player)"
@@ -446,14 +456,25 @@ watch(playerSearchQuery, (raw) => {
   }, 280);
 });
 
+const isUserAlreadyInSquad = (userId) => (
+  existingUserIds.value.has(userId) && Number(playerForm.user_id) !== Number(userId)
+);
+
 const selectRegisteredPlayer = (user) => {
-  if (existingUserIds.value.has(user.id)) return;
+  if (isUserAlreadyInSquad(user.id)) return;
   selectedUser.value = user;
   playerForm.user_id = user.id;
   playerForm.clearErrors('user_id');
 
+  const profile = Array.isArray(user.game_profiles) && user.game_profiles.length > 0
+    ? user.game_profiles[0]
+    : null;
+
   if (!playerForm.name.trim()) {
-    playerForm.name = user.name || user.username || '';
+    playerForm.name = (profile?.in_game_name || user.name || user.username || '').slice(0, 20);
+  }
+  if (!playerForm.game_uid.trim() && profile?.game_uid) {
+    playerForm.game_uid = String(profile.game_uid).slice(0, 18);
   }
 
   clearSearch();
@@ -490,13 +511,15 @@ watch(
 
 const startEditPlayer = (player) => {
   clearSearch();
-  selectedUser.value = null;
   editingPlayerId.value = player.id;
   playerForm.clearErrors();
   playerForm.tournament_id = props.tournamentId;
   playerForm.team_id = props.team.id;
   playerForm.player_id = player.id;
   playerForm.user_id = player.user_id || null;
+  selectedUser.value = player.user_id
+    ? (player.user ? { ...player.user, id: player.user_id } : { id: player.user_id, name: player.name, username: 'linked', email: '' })
+    : null;
   playerForm.name = player.name;
   playerForm.game_uid = player.game_uid || '';
   playerForm.role = player.role || 'fragger';
@@ -523,6 +546,21 @@ const submitPlayer = () => {
     playerForm.put('/organizer/players', opts);
   } else {
     playerForm.post('/organizer/players', opts);
+  }
+};
+
+const copiedClaimToken = ref(null);
+const copyClaimLink = async (token) => {
+  if (!token || !navigator?.clipboard) return;
+  try {
+    const shareUrl = `${window.location.origin}/player/squads?claim=${encodeURIComponent(token)}`;
+    await navigator.clipboard.writeText(shareUrl);
+    copiedClaimToken.value = token;
+    setTimeout(() => {
+      if (copiedClaimToken.value === token) copiedClaimToken.value = null;
+    }, 1800);
+  } catch {
+    copiedClaimToken.value = null;
   }
 };
 </script>

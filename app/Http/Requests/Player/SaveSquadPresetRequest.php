@@ -30,6 +30,7 @@ class SaveSquadPresetRequest extends FormRequest
             'game_id'            => ['nullable', 'integer', 'exists:games,id'],
             'is_default'         => ['nullable', 'boolean'],
             'players'            => ['required', 'array', 'min:1', 'max:8'],
+            'players.*.user_id'  => ['nullable', 'integer', 'exists:users,id'],
             'players.*.name'     => ['required', 'string', 'min:1', 'max:20'],
             'players.*.game_uid' => ['required', 'string', 'regex:/^\d{2,18}$/'],
             'players.*.role'     => ['required', Rule::enum(PlayerRole::class)],
@@ -71,6 +72,7 @@ class SaveSquadPresetRequest extends FormRequest
             'players.*.name'     => 'player IGN',
             'players.*.game_uid' => 'player Game UID',
             'players.*.role'     => 'player role',
+            'players.*.user_id'  => 'registered player',
         ];
     }
 }

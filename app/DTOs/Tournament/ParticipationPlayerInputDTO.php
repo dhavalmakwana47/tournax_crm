@@ -13,6 +13,7 @@ final readonly class ParticipationPlayerInputDTO
         public ?string $gameUid,
         public string $role,
         public ?string $country,
+        public ?int $userId = null,
     ) {}
 
     public static function fromArray(array $data): self
@@ -22,12 +23,15 @@ final readonly class ParticipationPlayerInputDTO
 
         $gameUid = isset($data['game_uid']) ? trim((string) $data['game_uid']) : '';
         $country = isset($data['country']) ? strtoupper(trim((string) $data['country'])) : '';
+        $rawUserId = $data['user_id'] ?? null;
+        $userId = $rawUserId !== null && $rawUserId !== '' ? (int) $rawUserId : null;
 
         return new self(
             name:    trim((string) ($data['name'] ?? '')),
             gameUid: $gameUid !== '' ? $gameUid : null,
             role:    $validRole,
             country: $country !== '' ? $country : null,
+            userId:  $userId,
         );
     }
 
@@ -37,6 +41,7 @@ final readonly class ParticipationPlayerInputDTO
     public function toArray(): array
     {
         return [
+            'user_id'  => $this->userId,
             'name'     => $this->name,
             'game_uid' => $this->gameUid,
             'role'     => $this->role,
@@ -44,4 +49,3 @@ final readonly class ParticipationPlayerInputDTO
         ];
     }
 }
-

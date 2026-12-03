@@ -11,12 +11,14 @@ use App\Exceptions\PlayerSlotClaimException;
 use App\Models\Game;
 use App\Models\Player;
 use App\Models\PlayerSquadPreset;
+use App\Models\PlayerSquadPresetPlayer;
 use App\Models\Team;
 use App\Models\TournamentTeam;
 use App\Repositories\Contracts\PlayerSquadRepositoryInterface;
 use BackedEnum;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 final readonly class PlayerSquadService
 {
@@ -43,8 +45,17 @@ final readonly class PlayerSquadService
                 'slug' => $game->slug,
             ])->values()->all(),
             'playerRoles'  => PlayerRole::options(),
+            'maxPresets'   => PlayerSquadPreset::MAX_PER_USER,
             'gameProfiles' => $this->playerStatsService?->getGameProfilesPayload($userId) ?? [],
         ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function buildTeamsPage(int $userId): array
+    {
+        return $this->formatTeams($this->squadRepository->getTeamsForUser($userId), $userId);
     }
 
     /**
@@ -66,7 +77,7 @@ final readonly class PlayerSquadService
                 'captain_email' => $preset->captain_email ?? '',
                 'captain_phone' => $preset->captain_phone ?? '',
                 'is_default'    => (bool) $preset->is_default,
-                'players'       => $this->normalizePresetPlayers((array) $preset->players),
+                'players'       => $this->normalizePresetPlayers($preset),
             ];
         }
 
@@ -76,8 +87,10 @@ final readonly class PlayerSquadService
                 ->map(fn (Player $player): array => [
                     'name'     => (string) $player->name,
                     'game_uid' => (string) $player->game_uid,
-                    'role'     => $this->enumValue($player->role) ?? PlayerRole::Fragger->value,
-                    'country'  => (string) ($player->country ?? ''),
+                    'role'          => (string) ($player->role?->value ?? $player->role ?? PlayerRole::Fragger->value),
+                    'country'       => (string) ($player->country ?? ''),
+                    'user_id'       => $player->user_id ? (int) $player->user_id : null,
+                    'username'      => $player->relationLoaded('user') ? $player->user?->username : null,
                 ])
                 ->values()
                 ->all();
@@ -106,12 +119,21 @@ final readonly class PlayerSquadService
 
     public function savePreset(int $userId, SaveSquadPresetDTO $dto): PlayerSquadPreset
     {
+        if ($this->squadRepository->countPresetsForUser($userId) >= PlayerSquadPreset::MAX_PER_USER) {
+            throw ValidationException::withMessages([
+                'name' => 'You can save a maximum of '.PlayerSquadPreset::MAX_PER_USER.' squad presets. Edit or delete an existing preset first.',
+            ]);
+        }
+
+        $this->assertUniquePreset($userId, $dto);
+
         return $this->squadRepository->createPreset($userId, $dto);
     }
 
     public function updatePreset(int $userId, int $presetId, SaveSquadPresetDTO $dto): PlayerSquadPreset
     {
         $preset = $this->squadRepository->findPresetForUserOrFail($presetId, $userId);
+        $this->assertUniquePreset($userId, $dto, (int) $preset->id);
 
         return $this->squadRepository->updatePreset($preset, $dto);
     }
@@ -191,6 +213,8 @@ final readonly class PlayerSquadService
                     ->all(),
                 'members' => $team->players->map(fn (Player $player): array => [
                     'id'            => $player->id,
+                    'userId'        => $player->user_id ? (int) $player->user_id : null,
+                    'username'      => $player->relationLoaded('user') ? $player->user?->username : null,
                     'name'          => $player->name,
                     'gameUid'       => $player->game_uid,
                     'role'          => $this->enumValue($player->role) ?? 'player',
@@ -220,14 +244,70 @@ final readonly class PlayerSquadService
             'game_id'       => $preset->game_id,
             'game_name'     => $preset->game?->name,
             'is_default'    => (bool) $preset->is_default,
-            'players'       => $this->normalizePresetPlayers((array) $preset->players),
+            'players'       => $this->normalizePresetPlayers($preset),
             'updated_at'    => $preset->updated_at?->diffForHumans(),
         ])->values()->all();
+    }
+
+    private function assertUniquePreset(int $userId, SaveSquadPresetDTO $dto, ?int $ignorePresetId = null): void
+    {
+        if ($this->squadRepository->presetNameExistsForUser($userId, $dto->name, $ignorePresetId)) {
+            throw ValidationException::withMessages([
+                'name' => "A saved squad preset named '{$dto->name}' already exists.",
+            ]);
+        }
+
+        $seenUids = [];
+        $seenUserIds = [];
+        foreach ($dto->players as $index => $player) {
+            $uid = trim((string) ($player['game_uid'] ?? ''));
+            if ($uid !== '') {
+                if (isset($seenUids[$uid])) {
+                    throw ValidationException::withMessages([
+                        "players.{$index}.game_uid" => "Duplicate Game UID '{$uid}' in squad preset.",
+                    ]);
+                }
+
+                $seenUids[$uid] = true;
+            }
+
+            $playerUserId = $player['user_id'] ?? null;
+            if ($playerUserId !== null) {
+                if (isset($seenUserIds[$playerUserId])) {
+                    throw ValidationException::withMessages([
+                        "players.{$index}.user_id" => 'Duplicate registered player selected in squad preset.',
+                    ]);
+                }
+
+                $seenUserIds[$playerUserId] = true;
+            }
+        }
     }
 
     private function canManageTeamInvites(Team $team, int $userId): bool
     {
         if ((int) ($team->owner_id ?? 0) === $userId || (int) ($team->created_by ?? 0) === $userId) {
+            return true;
+        }
+
+        $isLinkedMember = $team->players->contains(
+            fn (Player $player): bool => (int) ($player->user_id ?? 0) === $userId
+        );
+
+        if (! $isLinkedMember) {
+            return false;
+        }
+
+        $hasPlayerCaptain = $team->players->contains(
+            fn (Player $player): bool => $player->user_id !== null
+                && (
+                    $player->role === PlayerRole::IGL
+                    || (int) $player->user_id === (int) ($team->owner_id ?? 0)
+                    || (int) $player->user_id === (int) ($team->created_by ?? 0)
+                )
+        );
+
+        if (! $hasPlayerCaptain) {
             return true;
         }
 
@@ -238,19 +318,38 @@ final readonly class PlayerSquadService
     }
 
     /**
-     * @param  array<int, mixed>  $rawPlayers
-     * @return array<int, array{name: string, game_uid: string, role: string, country: string}>
+     * @return array<int, array{user_id: ?int, username: ?string, name: string, game_uid: string, role: string, country: string}>
      */
-    private function normalizePresetPlayers(array $rawPlayers): array
+    private function normalizePresetPlayers(PlayerSquadPreset $preset): array
     {
+        $rawPlayers = $preset->relationLoaded('players')
+            ? $preset->players
+            : ($preset->getAttribute('players') ?? []);
+
         $normalized = [];
 
         foreach ($rawPlayers as $row) {
+            if ($row instanceof PlayerSquadPresetPlayer) {
+                $normalized[] = [
+                    'user_id'  => $row->user_id ? (int) $row->user_id : null,
+                    'username' => $row->relationLoaded('user') ? $row->user?->username : null,
+                    'name'     => (string) $row->name,
+                    'game_uid' => (string) $row->game_uid,
+                    'role'     => (string) $row->role,
+                    'country'  => (string) ($row->country ?? ''),
+                ];
+
+                continue;
+            }
+
             if (! is_array($row)) {
                 continue;
             }
 
+            $rawUserId = $row['user_id'] ?? null;
             $normalized[] = [
+                'user_id'  => $rawUserId !== null && $rawUserId !== '' ? (int) $rawUserId : null,
+                'username' => isset($row['username']) ? (string) $row['username'] : null,
                 'name'     => (string) ($row['name'] ?? ''),
                 'game_uid' => (string) ($row['game_uid'] ?? ''),
                 'role'     => (string) ($row['role'] ?? PlayerRole::Fragger->value),

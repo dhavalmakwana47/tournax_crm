@@ -103,5 +103,19 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
             ->whereIn('team_id', $teamIds)
             ->get(['id', 'tournament_id', 'team_id', 'status']);
     }
+
+    public function countLiveMatchesForUser(int $userId): int
+    {
+        $teamIds = $this->getTeamIdsForUser($userId);
+
+        if ($teamIds === []) {
+            return 0;
+        }
+
+        return GameMatch::query()
+            ->where('status', MatchStatus::Live->value)
+            ->whereHas('teams', fn ($query) => $query->whereIn('teams.id', $teamIds))
+            ->count();
+    }
 }
 

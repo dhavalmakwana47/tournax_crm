@@ -838,6 +838,7 @@ const applySavedLineup = () => {
   if (chosen.captain_phone) form.captain_phone = chosen.captain_phone;
 
   const trimmed = (chosen.players || []).slice(0, maxPlayers.value).map((p, index) => ({
+    user_id: p.user_id || null,
     name: p.name || '',
     game_uid: p.game_uid || '',
     role: p.role || (index === 0 ? 'igl' : 'fragger'),
@@ -873,6 +874,7 @@ const fillMyGameProfile = () => {
 const saveCurrentLineup = () => {
   const validPlayers = form.players
     .map((p) => ({
+      user_id: p.user_id || null,
       name: (p.name || '').trim(),
       game_uid: (p.game_uid || '').trim(),
       role: p.role || 'fragger',
@@ -904,6 +906,9 @@ const saveCurrentLineup = () => {
       preserveScroll: true,
       onSuccess: () => {
         autofillNotice.value = `Saved "${form.team_name.trim()}" to My Squads for future 1-click tournament autofill.`;
+      },
+      onError: (errors) => {
+        autofillNotice.value = errors.name || errors['players.0.game_uid'] || 'Unable to save squad preset. Check for duplicate preset name or invalid fields.';
       },
       onFinish: () => {
         savingLineup.value = false;

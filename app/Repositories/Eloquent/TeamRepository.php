@@ -115,10 +115,11 @@ class TeamRepository implements TeamRepositoryInterface
         $player->delete();
     }
 
-    public function isUserRegisteredInTournament(int $userId, int $tournamentId): bool
+    public function isUserRegisteredInTournament(int $userId, int $tournamentId, ?int $excludePlayerId = null): bool
     {
         return Player::whereNotNull('user_id')
             ->where('user_id', $userId)
+            ->when($excludePlayerId !== null, fn ($q) => $q->where('id', '!=', $excludePlayerId))
             ->whereHas('team.tournamentTeams', fn ($q) => $q->where('tournament_id', $tournamentId))
             ->exists();
     }

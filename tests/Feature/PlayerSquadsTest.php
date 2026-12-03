@@ -17,9 +17,11 @@ use App\Models\Game;
 use App\Models\Player;
 use App\Models\PlayerGameProfile;
 use App\Models\PlayerSquadPreset;
+use App\Models\PlayerSquadPresetPlayer;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentSetting;
+use App\Models\TournamentTeam;
 use App\Models\User;
 use App\Repositories\Contracts\PlayerSquadRepositoryInterface;
 use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
@@ -32,6 +34,7 @@ use App\Services\TournamentRegistrationService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Mockery;
 use Spatie\Permission\Middleware\RoleMiddleware;
@@ -101,13 +104,34 @@ class PlayerSquadsTest extends TestCase
             'name' => 'Vortex Core 4',
             'short_name' => 'VTX',
             'is_default' => true,
-            'players' => [
-                ['name' => 'DevanshIGL', 'game_uid' => '512345678', 'role' => 'igl', 'country' => 'IN'],
-                ['name' => 'ShadowSniper', 'game_uid' => '599887766', 'role' => 'sniper', 'country' => 'IN'],
-            ],
         ]);
         $preset->id = 9;
         $preset->setRelation('game', new Game(['name' => 'BGMI', 'slug' => 'bgmi']));
+
+        $linkedRowUser = new User(['name' => 'Devansh', 'username' => 'devanshop']);
+        $linkedRowUser->id = 33;
+
+        $presetPlayer1 = new PlayerSquadPresetPlayer([
+            'preset_id' => 9,
+            'user_id' => 33,
+            'name' => 'DevanshIGL',
+            'game_uid' => '512345678',
+            'role' => 'igl',
+            'country' => 'IN',
+            'sort_order' => 0,
+        ]);
+        $presetPlayer1->setRelation('user', $linkedRowUser);
+
+        $presetPlayer2 = new PlayerSquadPresetPlayer([
+            'preset_id' => 9,
+            'user_id' => null,
+            'name' => 'ShadowSniper',
+            'game_uid' => '599887766',
+            'role' => 'sniper',
+            'country' => 'IN',
+            'sort_order' => 1,
+        ]);
+        $preset->setRelation('players', new EloquentCollection([$presetPlayer1, $presetPlayer2]));
 
         $repo = Mockery::mock(PlayerSquadRepositoryInterface::class);
         $repo->shouldReceive('getTeamsForUser')->once()->with(33)->andReturn(new EloquentCollection([$team]));
@@ -143,6 +167,9 @@ class PlayerSquadsTest extends TestCase
                 ->where('prefillClaimCode', 'TXC-AB12CD34EF')
                 ->where('squadData.presets.0.name', 'Vortex Core 4')
                 ->where('squadData.presets.0.is_default', true)
+                ->where('squadData.presets.0.players.0.user_id', 33)
+                ->where('squadData.presets.0.players.0.username', 'devanshop')
+                ->where('squadData.presets.0.players.1.user_id', null)
                 ->where('squadData.teams.0.name', 'Vortex Unit')
                 ->where('squadData.teams.0.canManageInvites', true)
                 ->where('squadData.teams.0.members.0.isLinked', true)
@@ -192,13 +219,29 @@ class PlayerSquadsTest extends TestCase
             'name' => 'Alpha Raiders',
             'short_name' => 'ALR',
             'is_default' => true,
-            'players' => [
-                ['name' => 'DevanshIGL', 'game_uid' => '512345678', 'role' => 'igl', 'country' => null],
-            ],
         ]);
         $createdPreset->id = 12;
+        $createdPreset->setRelation('players', new EloquentCollection([
+            new PlayerSquadPresetPlayer([
+                'preset_id' => 12,
+                'user_id' => null,
+                'name' => 'DevanshIGL',
+                'game_uid' => '512345678',
+                'role' => 'igl',
+                'country' => null,
+                'sort_order' => 0,
+            ]),
+        ]));
 
         $repo = Mockery::mock(PlayerSquadRepositoryInterface::class);
+        $repo->shouldReceive('countPresetsForUser')
+            ->once()
+            ->with(33)
+            ->andReturn(1);
+        $repo->shouldReceive('presetNameExistsForUser')
+            ->once()
+            ->with(33, 'Alpha Raiders', null)
+            ->andReturn(false);
         $repo->shouldReceive('createPreset')
             ->once()
             ->with(33, Mockery::on(fn (SaveSquadPresetDTO $dto): bool => $dto->name === 'Alpha Raiders'
@@ -294,18 +337,27 @@ class PlayerSquadsTest extends TestCase
 
         $participationRepo = Mockery::mock(TournamentParticipationRepositoryInterface::class);
 
-        $squadRepo = Mockery::mock(PlayerSquadRepositoryInterface::class);
-        $squadRepo->shouldReceive('getPresetsForUser')->once()->with(60)->andReturn(new EloquentCollection([
-            new PlayerSquadPreset([
+        $karanPreset = new PlayerSquadPreset([
+            'user_id' => 60,
+            'name' => 'Karan Five',
+            'short_name' => 'KRN',
+            'is_default' => true,
+        ]);
+        $karanPreset->id = 22;
+        $karanPreset->setRelation('players', new EloquentCollection([
+            new PlayerSquadPresetPlayer([
+                'preset_id' => 22,
                 'user_id' => 60,
-                'name' => 'Karan Five',
-                'short_name' => 'KRN',
-                'is_default' => true,
-                'players' => [
-                    ['name' => 'KaranIGL', 'game_uid' => '511111111', 'role' => 'igl', 'country' => 'IN'],
-                ],
+                'name' => 'KaranIGL',
+                'game_uid' => '511111111',
+                'role' => 'igl',
+                'country' => 'IN',
+                'sort_order' => 0,
             ]),
         ]));
+
+        $squadRepo = Mockery::mock(PlayerSquadRepositoryInterface::class);
+        $squadRepo->shouldReceive('getPresetsForUser')->once()->with(60)->andReturn(new EloquentCollection([$karanPreset]));
         $squadRepo->shouldReceive('getTeamsForUser')->once()->with(60)->andReturn(new EloquentCollection());
 
         $this->app->instance(TournamentRegistrationService::class, new TournamentRegistrationService(
@@ -445,6 +497,294 @@ class PlayerSquadsTest extends TestCase
                 ],
             ])
             ->assertJsonMissingPath('data.0.email');
+    }
+
+    public function test_linked_teammate_on_organizer_team_without_player_igl_can_manage_claim_links(): void
+    {
+        $organizerCreatedTeam = new Team([
+            'name'       => 'iQOO Revenant XSpark',
+            'owner_id'   => 999,
+            'created_by' => 999,
+        ]);
+        $organizerCreatedTeam->id = 40;
+
+        $linkedFragger = new Player([
+            'team_id'  => 40,
+            'user_id'  => 33,
+            'name'     => 'Jhon Doie',
+            'game_uid' => '511112222',
+            'role'     => PlayerRole::Fragger,
+            'status'   => PlayerStatus::Active,
+        ]);
+        $linkedFragger->id = 301;
+
+        $unclaimedTeammate = new Player([
+            'team_id'     => 40,
+            'user_id'     => null,
+            'name'        => 'asf',
+            'game_uid'    => '333',
+            'role'        => PlayerRole::Fragger,
+            'status'      => PlayerStatus::Active,
+            'claim_token' => 'TXC-ORGTEAM01',
+        ]);
+        $unclaimedTeammate->id = 302;
+
+        $organizerCreatedTeam->setRelation('players', new EloquentCollection([$linkedFragger, $unclaimedTeammate]));
+        $organizerCreatedTeam->setRelation('tournamentTeams', new EloquentCollection());
+
+        $teamWithIgl = clone $organizerCreatedTeam;
+        $linkedIgl = new Player([
+            'team_id'  => 40,
+            'user_id'  => 88,
+            'name'     => 'RealIGL',
+            'game_uid' => '544445555',
+            'role'     => PlayerRole::IGL,
+            'status'   => PlayerStatus::Active,
+        ]);
+        $linkedIgl->id = 303;
+        $teamWithIgl->setRelation('players', new EloquentCollection([$linkedIgl, $linkedFragger, $unclaimedTeammate]));
+
+        $repo = Mockery::mock(PlayerSquadRepositoryInterface::class);
+        $repo->shouldReceive('getTeamsForUser')
+            ->once()
+            ->with(33)
+            ->andReturn(new EloquentCollection([$organizerCreatedTeam, $teamWithIgl]));
+        $repo->shouldReceive('getPresetsForUser')->once()->with(33)->andReturn(new EloquentCollection());
+        $repo->shouldReceive('getActiveGames')->once()->andReturn(new EloquentCollection());
+
+        $service = new PlayerSquadService($repo);
+        $payload = $service->buildSquadsPage(33);
+
+        $this->assertTrue($payload['teams'][0]['canManageInvites']);
+        $this->assertSame('TXC-ORGTEAM01', $payload['teams'][0]['members'][1]['claimToken']);
+
+        $this->assertFalse($payload['teams'][1]['canManageInvites']);
+        $this->assertNull($payload['teams'][1]['members'][2]['claimToken']);
+    }
+
+    public function test_duplicate_squad_preset_name_and_duplicate_player_uid_are_rejected(): void
+    {
+        $repo = Mockery::mock(PlayerSquadRepositoryInterface::class);
+        $repo->shouldReceive('countPresetsForUser')
+            ->once()
+            ->with(33)
+            ->andReturn(1);
+        $repo->shouldReceive('presetNameExistsForUser')
+            ->once()
+            ->with(33, 'Vortex Core 4', null)
+            ->andReturn(true);
+        $repo->shouldNotReceive('createPreset');
+
+        $service = new PlayerSquadService($repo);
+
+        $dto = SaveSquadPresetDTO::fromArray([
+            'name'    => 'Vortex Core 4',
+            'players' => [
+                ['name' => 'DevanshIGL', 'game_uid' => '512345678', 'role' => 'igl'],
+            ],
+        ]);
+
+        try {
+            $service->savePreset(33, $dto);
+            $this->fail('Expected ValidationException for duplicate preset name.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('name', $e->errors());
+        }
+
+        // Duplicate Game UID inside the same preset is also blocked server-side
+        $uidRepo = Mockery::mock(PlayerSquadRepositoryInterface::class);
+        $uidRepo->shouldReceive('countPresetsForUser')
+            ->once()
+            ->with(33)
+            ->andReturn(1);
+        $uidRepo->shouldReceive('presetNameExistsForUser')
+            ->once()
+            ->with(33, 'Unique Squad', null)
+            ->andReturn(false);
+        $uidRepo->shouldNotReceive('createPreset');
+
+        $uidService = new PlayerSquadService($uidRepo);
+        $dupUidDto = SaveSquadPresetDTO::fromArray([
+            'name'    => 'Unique Squad',
+            'players' => [
+                ['name' => 'PlayerOne', 'game_uid' => '512345678', 'role' => 'igl'],
+                ['name' => 'PlayerTwo', 'game_uid' => '512345678', 'role' => 'fragger'],
+            ],
+        ]);
+
+        try {
+            $uidService->savePreset(33, $dupUidDto);
+            $this->fail('Expected ValidationException for duplicate player UID in preset.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('players.1.game_uid', $e->errors());
+        }
+
+        // Updating another preset to a colliding name is also blocked while ignoring self
+        $existing = new PlayerSquadPreset(['user_id' => 33, 'name' => 'Old Name']);
+        $existing->id = 12;
+
+        $updateRepo = Mockery::mock(PlayerSquadRepositoryInterface::class);
+        $updateRepo->shouldReceive('findPresetForUserOrFail')->once()->with(12, 33)->andReturn($existing);
+        $updateRepo->shouldReceive('presetNameExistsForUser')->once()->with(33, 'Taken Name', 12)->andReturn(true);
+        $updateRepo->shouldNotReceive('updatePreset');
+
+        $updateService = new PlayerSquadService($updateRepo);
+        $updateDto = SaveSquadPresetDTO::fromArray([
+            'name'    => 'Taken Name',
+            'players' => [
+                ['name' => 'PlayerOne', 'game_uid' => '512345678', 'role' => 'igl'],
+            ],
+        ]);
+
+        try {
+            $updateService->updatePreset(33, 12, $updateDto);
+            $this->fail('Expected ValidationException when updating to duplicate preset name.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('name', $e->errors());
+        }
+
+        // Duplicate registered player user_id inside the same preset is rejected
+        $dupUserRepo = Mockery::mock(PlayerSquadRepositoryInterface::class);
+        $dupUserRepo->shouldReceive('countPresetsForUser')
+            ->once()
+            ->with(33)
+            ->andReturn(1);
+        $dupUserRepo->shouldReceive('presetNameExistsForUser')
+            ->once()
+            ->with(33, 'Linked Squad', null)
+            ->andReturn(false);
+        $dupUserRepo->shouldNotReceive('createPreset');
+
+        $dupUserService = new PlayerSquadService($dupUserRepo);
+        $dupUserDto = SaveSquadPresetDTO::fromArray([
+            'name'    => 'Linked Squad',
+            'players' => [
+                ['user_id' => 77, 'name' => 'ScoutOP', 'game_uid' => '512345678', 'role' => 'igl'],
+                ['user_id' => 77, 'name' => 'ScoutAlt', 'game_uid' => '599999999', 'role' => 'fragger'],
+            ],
+        ]);
+
+        $this->assertSame(77, $dupUserDto->players[0]['user_id']);
+        $this->assertSame(0, $dupUserDto->players[0]['sort_order']);
+        $this->assertSame(1, $dupUserDto->players[1]['sort_order']);
+        $this->assertArrayNotHasKey('players', $dupUserDto->toArray());
+
+        try {
+            $dupUserService->savePreset(33, $dupUserDto);
+            $this->fail('Expected ValidationException for duplicate user_id in preset.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('players.1.user_id', $e->errors());
+        }
+    }
+
+    public function test_player_tournament_teams_page_renders_teams_and_tournament_urls(): void
+    {
+        $this->get('/player/teams')->assertRedirect('/login');
+
+        $playerUser = new User(['name' => 'Jhon Doie', 'email' => 'jhon@tournax.test']);
+        $playerUser->id = 33;
+        $playerUser->setRelation('roles', new EloquentCollection());
+
+        $game = new Game(['name' => 'BGMI', 'slug' => 'bgmi']);
+        $tournament = new Tournament([
+            'name'   => 'Chennai Esports Global Championship 2026',
+            'slug'   => 'chennai-esports-2026',
+            'status' => TournamentStatus::Published,
+        ]);
+        $tournament->id = 2;
+        $tournament->setRelation('game', $game);
+
+        $entry = new TournamentTeam(['tournament_id' => 2, 'team_id' => 15]);
+        $entry->setRelation('tournament', $tournament);
+
+        $team = new Team([
+            'name'       => 'iQOO Revenant XSpark',
+            'short_name' => 'IQRX',
+            'owner_id'   => 999,
+            'created_by' => 999,
+        ]);
+        $team->id = 15;
+
+        $linkedMember = new Player([
+            'team_id'  => 15,
+            'user_id'  => 33,
+            'name'     => 'Jhon Doie',
+            'game_uid' => '512345678',
+            'role'     => PlayerRole::Fragger,
+        ]);
+        $linkedMember->id = 201;
+
+        $unclaimedMember = new Player([
+            'team_id'     => 15,
+            'user_id'     => null,
+            'name'        => 'asf',
+            'game_uid'    => '333',
+            'role'        => PlayerRole::Fragger,
+            'claim_token' => 'TXC-MEBXJL8G5Z',
+        ]);
+        $unclaimedMember->id = 202;
+
+        $team->setRelation('players', new EloquentCollection([$linkedMember, $unclaimedMember]));
+        $team->setRelation('tournamentTeams', new EloquentCollection([$entry]));
+
+        $repo = Mockery::mock(PlayerSquadRepositoryInterface::class);
+        $repo->shouldReceive('getTeamsForUser')
+            ->once()
+            ->with(33)
+            ->andReturn(new EloquentCollection([$team]));
+        $this->app->instance(PlayerSquadRepositoryInterface::class, $repo);
+
+        $this->actingAs($playerUser)
+            ->withoutMiddleware(RoleMiddleware::class)
+            ->get('/player/teams')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Player/Teams')
+                ->has('teams', 1)
+                ->where('teams.0.name', 'iQOO Revenant XSpark')
+                ->where('teams.0.tournaments.0.name', 'Chennai Esports Global Championship 2026')
+                ->where('teams.0.tournaments.0.url', '/tournaments/chennai-esports-2026')
+                ->where('teams.0.canManageInvites', true)
+                ->where('teams.0.members.1.claimToken', 'TXC-MEBXJL8G5Z')
+            );
+    }
+
+    public function test_player_cannot_save_more_than_five_squad_presets(): void
+    {
+        $repo = Mockery::mock(PlayerSquadRepositoryInterface::class);
+        $repo->shouldReceive('countPresetsForUser')
+            ->once()
+            ->with(33)
+            ->andReturn(PlayerSquadPreset::MAX_PER_USER);
+        $repo->shouldNotReceive('createPreset');
+
+        $service = new PlayerSquadService($repo);
+        $dto = SaveSquadPresetDTO::fromArray([
+            'name'    => 'Sixth Squad',
+            'players' => [
+                ['name' => 'DevanshIGL', 'game_uid' => '512345678', 'role' => 'igl'],
+            ],
+        ]);
+
+        try {
+            $service->savePreset(33, $dto);
+            $this->fail('Expected ValidationException when exceeding 5 squad presets.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('name', $e->errors());
+        }
+
+        // Updating an existing preset remains allowed even at 5/5 presets
+        $existing = new PlayerSquadPreset(['user_id' => 33, 'name' => 'Old Squad']);
+        $existing->id = 12;
+
+        $updateRepo = Mockery::mock(PlayerSquadRepositoryInterface::class);
+        $updateRepo->shouldReceive('findPresetForUserOrFail')->once()->with(12, 33)->andReturn($existing);
+        $updateRepo->shouldReceive('presetNameExistsForUser')->once()->with(33, 'Sixth Squad', 12)->andReturn(false);
+        $updateRepo->shouldReceive('updatePreset')->once()->with($existing, $dto)->andReturn($existing);
+
+        $updateService = new PlayerSquadService($updateRepo);
+        $updated = $updateService->updatePreset(33, 12, $dto);
+        $this->assertSame(12, $updated->id);
     }
 }
 

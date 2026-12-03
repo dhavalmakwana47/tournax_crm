@@ -43,7 +43,7 @@ interface TeamRepositoryInterface
 
     public function deletePlayer(Player $player): void;
 
-    public function isUserRegisteredInTournament(int $userId, int $tournamentId): bool;
+    public function isUserRegisteredInTournament(int $userId, int $tournamentId, ?int $excludePlayerId = null): bool;
 
     public function countTournamentTeamsByOrganizer(int $organizerId): int;
 }

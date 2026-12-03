@@ -7,7 +7,7 @@ namespace App\DTOs\Player;
 final readonly class SaveSquadPresetDTO
 {
     /**
-     * @param  array<int, array{name: string, game_uid: string, role: string, country: ?string}>  $players
+     * @param  array<int, array{user_id: ?int, name: string, game_uid: string, role: string, country: ?string, sort_order: int}>  $players
      */
     public function __construct(
         public string $name,
@@ -27,6 +27,7 @@ final readonly class SaveSquadPresetDTO
     public static function fromArray(array $validated): self
     {
         $players = [];
+        $sortOrder = 0;
 
         foreach ((array) ($validated['players'] ?? []) as $row) {
             if (! is_array($row)) {
@@ -34,11 +35,16 @@ final readonly class SaveSquadPresetDTO
             }
 
             $country = trim((string) ($row['country'] ?? ''));
+            $rawUserId = $row['user_id'] ?? null;
+            $userId = $rawUserId !== null && $rawUserId !== '' ? (int) $rawUserId : null;
+
             $players[] = [
-                'name'     => trim((string) $row['name']),
-                'game_uid' => trim((string) $row['game_uid']),
-                'role'     => trim((string) $row['role']),
-                'country'  => $country !== '' ? strtoupper($country) : null,
+                'user_id'    => $userId,
+                'name'       => trim((string) $row['name']),
+                'game_uid'   => trim((string) $row['game_uid']),
+                'role'       => trim((string) $row['role']),
+                'country'    => $country !== '' ? strtoupper($country) : null,
+                'sort_order' => $sortOrder++,
             ];
         }
 
@@ -63,6 +69,8 @@ final readonly class SaveSquadPresetDTO
     }
 
     /**
+     * Attributes persisted directly on the player_squad_presets table.
+     *
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -75,9 +83,7 @@ final readonly class SaveSquadPresetDTO
             'captain_email' => $this->captainEmail,
             'captain_phone' => $this->captainPhone,
             'game_id'       => $this->gameId,
-            'players'       => $this->players,
             'is_default'    => $this->isDefault,
         ];
     }
 }
-
