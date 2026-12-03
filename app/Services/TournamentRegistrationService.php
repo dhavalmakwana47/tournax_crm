@@ -260,6 +260,42 @@ final readonly class TournamentRegistrationService
                 ]);
             }
 
+            // Re-check UID conflicts inside the lock — a player may have been manually
+            // added to the tournament between submission and approval.
+            $gameUids = array_values(array_filter(
+                array_map(
+                    static fn (mixed $p): string => trim((string) ($p['game_uid'] ?? '')),
+                    (array) $freshRequest->players,
+                ),
+                static fn (string $uid): bool => $uid !== '',
+            ));
+
+            if ($gameUids !== []) {
+                $uidConflicts = $this->participationRepository->findConflictingGameUids(
+                    $lockedTournament->id,
+                    $gameUids,
+                );
+
+                if ($uidConflicts !== []) {
+                    throw ValidationException::withMessages([
+                        'request_id' => 'Cannot approve: Game UID(s) ' . implode(', ', $uidConflicts) . ' are already registered in this tournament.',
+                    ]);
+                }
+            }
+
+            // Re-check user_id conflict inside the lock — the same user may have been
+            // added to another team in this tournament after this request was submitted.
+            if ($freshRequest->user_id !== null
+                && $this->teamRepository->isUserRegisteredInTournament(
+                    (int) $freshRequest->user_id,
+                    $lockedTournament->id,
+                )
+            ) {
+                throw ValidationException::withMessages([
+                    'request_id' => 'Cannot approve: the submitting user is already registered in this tournament.',
+                ]);
+            }
+
             $teamDto = new CreateTeamDTO(
                 name:      $freshRequest->team_name,
                 shortName: $freshRequest->short_name,

@@ -74,7 +74,23 @@ class StoreWebPlayerRequest extends FormRequest
                     }
                 },
             ],
-            'game_uid'      => ['nullable', 'string', 'regex:/^\d{2,18}$/'],
+            'game_uid'      => [
+                'nullable',
+                'string',
+                'regex:/^\d{2,18}$/',
+                function (string $attribute, mixed $value, Closure $fail) use ($tournament): void {
+                    if ($value === null || $value === '') {
+                        return;
+                    }
+                    $exists = \App\Models\Player::whereNotNull('game_uid')
+                        ->whereRaw('LOWER(game_uid) = ?', [strtolower(trim($value))])
+                        ->whereHas('team.tournamentTeams', fn ($q) => $q->where('tournament_id', $tournament->id))
+                        ->exists();
+                    if ($exists) {
+                        $fail('This Game UID is already registered in this tournament.');
+                    }
+                },
+            ],
             'role'          => ['nullable', Rule::enum(PlayerRole::class)],
             'country'       => ['nullable', 'string', 'max:3'],
         ];
