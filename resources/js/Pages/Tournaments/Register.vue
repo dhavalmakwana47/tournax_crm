@@ -325,6 +325,7 @@
         <form
           v-else-if="!showingReceipt"
           @submit.prevent="submit"
+          novalidate
           class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5 sm:space-y-6 min-w-0"
         >
           <!-- Honeypot field -->
@@ -400,7 +401,7 @@
                   v-model="form.team_name"
                   type="text"
                   required
-                  maxlength="100"
+                  maxlength="20"
                   placeholder="e.g. Team Phoenix"
                   class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
                 />
@@ -414,7 +415,7 @@
                 <input
                   v-model="form.short_name"
                   type="text"
-                  maxlength="10"
+                  maxlength="6"
                   placeholder="PHNX"
                   class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 uppercase placeholder-zinc-600 focus:outline-none focus:border-accent"
                 />
@@ -455,7 +456,7 @@
                   v-model="form.captain_name"
                   type="text"
                   required
-                  maxlength="100"
+                  maxlength="20"
                   placeholder="Full name or IGN"
                   class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
                 />
@@ -470,7 +471,7 @@
                   v-model="form.captain_email"
                   type="email"
                   required
-                  maxlength="150"
+                  maxlength="30"
                   placeholder="captain@team.gg"
                   class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
                 />
@@ -481,12 +482,11 @@
                 <label class="block text-xs font-medium text-zinc-300 mb-1.5">
                   Phone / WhatsApp / Discord
                 </label>
-                <input
+                <UidInput
                   v-model="form.captain_phone"
-                  type="text"
-                  maxlength="40"
-                  placeholder="+91 98xxxxxx or @discord"
-                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                  :max-length="20"
+                  placeholder="e.g. 9876543210 (numbers only)"
+                  input-class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
                 />
                 <p v-if="form.errors.captain_phone" class="text-xs text-red-400 mt-1 break-words">{{ form.errors.captain_phone }}</p>
               </div>
@@ -509,6 +509,17 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                <button
+                  v-if="isLoggedInPlayer && defaultGameProfile"
+                  type="button"
+                  @click="fillMyGameProfile"
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-emerald-950/40 hover:bg-emerald-950/70 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition-colors cursor-pointer"
+                  :title="`Fill Slot #1 with ${defaultGameProfile.in_game_name} (${defaultGameProfile.game_uid})`"
+                >
+                  <i class="bi bi-person-badge"></i>
+                  <span>Fill My IGN / UID</span>
+                </button>
+
                 <button
                   v-if="isLoggedInPlayer"
                   type="button"
@@ -566,7 +577,7 @@
                       v-model="player.name"
                       type="text"
                       required
-                      maxlength="100"
+                      maxlength="20"
                       placeholder="e.g. MortalOP"
                       class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
                     />
@@ -579,13 +590,11 @@
                     <label class="block text-[11px] font-medium text-zinc-400 mb-1">
                       Game UID <span class="text-red-400">*</span>
                     </label>
-                    <input
+                    <UidInput
                       v-model="player.game_uid"
-                      type="text"
                       required
-                      maxlength="50"
                       placeholder="e.g. 5123456789"
-                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                      input-class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
                     />
                     <p v-if="form.errors[`players.${idx}.game_uid`]" class="text-[11px] text-red-400 mt-1 break-words">
                       {{ form.errors[`players.${idx}.game_uid`] }}
@@ -640,6 +649,13 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
+import UidInput from '../../Components/Form/UidInput.vue';
+import {
+  applyValidationErrors,
+  isValidEmail,
+  validateNumericUid,
+  validatePlayerIgn,
+} from '../../Utils/formValidation';
 
 const props = defineProps({
   tournament: { type: Object, required: true },
@@ -838,6 +854,22 @@ const applySavedLineup = () => {
   }, 4000);
 };
 
+const fillMyGameProfile = () => {
+  if (!props.defaultGameProfile || form.players.length === 0) return;
+
+  form.players[0] = {
+    ...form.players[0],
+    name: props.defaultGameProfile.in_game_name || form.players[0].name,
+    game_uid: props.defaultGameProfile.game_uid || form.players[0].game_uid,
+    role: props.defaultGameProfile.preferred_role || form.players[0].role,
+  };
+
+  autofillNotice.value = `Slot #1 filled from your saved Game Profile (${props.defaultGameProfile.in_game_name}).`;
+  setTimeout(() => {
+    autofillNotice.value = '';
+  }, 4000);
+};
+
 const saveCurrentLineup = () => {
   const validPlayers = form.players
     .map((p) => ({
@@ -891,6 +923,47 @@ const removePlayer = (index) => {
 };
 
 const submit = () => {
+  const errors = {};
+  const trimmedTeamName = form.team_name.trim();
+  if (trimmedTeamName.length < 2 || trimmedTeamName.length > 20) {
+    errors.team_name = 'Team / squad name must be between 2 and 20 characters.';
+  }
+  if (form.short_name && form.short_name.trim().length > 6) {
+    errors.short_name = 'Short tag cannot exceed 6 characters.';
+  }
+  const trimmedCaptainName = form.captain_name.trim();
+  if (trimmedCaptainName.length < 2 || trimmedCaptainName.length > 20) {
+    errors.captain_name = 'Captain / manager name must be between 2 and 20 characters.';
+  }
+  const trimmedCaptainEmail = form.captain_email.trim();
+  if (!isValidEmail(trimmedCaptainEmail)) {
+    errors.captain_email = 'Please enter a valid contact email address.';
+  } else if (trimmedCaptainEmail.length > 30) {
+    errors.captain_email = 'Captain email cannot exceed 30 characters.';
+  }
+  if (form.captain_phone && !/^\d{1,20}$/.test(form.captain_phone.trim())) {
+    errors.captain_phone = 'Phone / Discord must contain digits only (max 20 digits).';
+  }
+
+  const seenUids = new Set();
+  form.players.forEach((player, idx) => {
+    const ignError = validatePlayerIgn(player.name, { required: true, max: 20 });
+    if (ignError) errors[`players.${idx}.name`] = ignError;
+
+    const uidError = validateNumericUid(player.game_uid, { required: true, min: 2, max: 18 });
+    if (uidError) {
+      errors[`players.${idx}.game_uid`] = uidError;
+    } else if (seenUids.has(player.game_uid.trim())) {
+      errors[`players.${idx}.game_uid`] = `Duplicate Game UID '${player.game_uid}' inside your roster.`;
+    } else {
+      seenUids.add(player.game_uid.trim());
+    }
+  });
+
+  if (!applyValidationErrors(form, errors)) {
+    return;
+  }
+
   form.post(`/tournaments/${props.tournament.slug}/register`, {
     preserveScroll: false,
     onSuccess: () => {

@@ -31,7 +31,7 @@
             </p>
           </div>
 
-          <form @submit.prevent="submitClaim" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+          <form @submit.prevent="submitClaim" novalidate class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
             <input
               v-model="claimForm.claim_token"
               type="text"
@@ -78,7 +78,7 @@
           </button>
         </div>
 
-        <form @submit.prevent="submitPreset" class="space-y-5">
+        <form @submit.prevent="submitPreset" novalidate class="space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="sm:col-span-2">
               <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">
@@ -88,7 +88,7 @@
                 v-model="presetForm.name"
                 type="text"
                 required
-                maxlength="100"
+                maxlength="20"
                 placeholder="e.g. Apex Phantoms"
                 class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
               />
@@ -100,10 +100,11 @@
               <input
                 v-model="presetForm.short_name"
                 type="text"
-                maxlength="10"
+                maxlength="6"
                 placeholder="APX"
                 class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs uppercase text-white focus:border-cyan-500/50 focus:outline-none"
               />
+              <p v-if="presetForm.errors.short_name" class="text-[11px] text-rose-400 mt-1">{{ presetForm.errors.short_name }}</p>
             </div>
 
             <div>
@@ -133,10 +134,11 @@
               <input
                 v-model="presetForm.captain_name"
                 type="text"
-                maxlength="100"
+                maxlength="20"
                 placeholder="Captain IGN / Name"
                 class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
               />
+              <p v-if="presetForm.errors.captain_name" class="text-[11px] text-rose-400 mt-1">{{ presetForm.errors.captain_name }}</p>
             </div>
 
             <div>
@@ -144,7 +146,7 @@
               <input
                 v-model="presetForm.captain_email"
                 type="email"
-                maxlength="150"
+                maxlength="30"
                 placeholder="captain@team.gg"
                 class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
               />
@@ -153,31 +155,50 @@
 
             <div>
               <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Phone / Discord</label>
-              <input
+              <UidInput
                 v-model="presetForm.captain_phone"
-                type="text"
-                maxlength="40"
-                placeholder="+91 98xxxxxx"
-                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+                :max-length="20"
+                placeholder="e.g. 9876543210 (numbers only)"
+                input-class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none"
               />
+              <p v-if="presetForm.errors.captain_phone" class="text-[11px] text-rose-400 mt-1">{{ presetForm.errors.captain_phone }}</p>
             </div>
           </div>
 
           <!-- Preset Roster Rows -->
           <div class="space-y-3 pt-2 border-t border-slate-800">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-bold text-white uppercase tracking-wider">
                 Saved Lineup ({{ presetForm.players.length }} / 8 Players)
               </span>
-              <button
-                v-if="presetForm.players.length < 8"
-                type="button"
-                @click="addPresetPlayer"
-                class="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-400 cursor-pointer"
-              >
-                <i class="bi bi-person-plus mr-1"></i>Add Player
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  v-if="matchedGameProfile"
+                  type="button"
+                  @click="fillSelfIntoPreset"
+                  class="px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-[11px] font-bold text-cyan-300 cursor-pointer"
+                  :title="`Fill Slot #1 with ${matchedGameProfile.in_game_name} (${matchedGameProfile.game_uid})`"
+                >
+                  <i class="bi bi-person-check mr-1"></i>Fill My IGN / UID
+                </button>
+                <button
+                  v-if="presetForm.players.length < 8"
+                  type="button"
+                  @click="addPresetPlayer"
+                  class="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-400 cursor-pointer"
+                >
+                  <i class="bi bi-person-plus mr-1"></i>Add Player
+                </button>
+              </div>
             </div>
+
+            <RegisteredPlayerSearch
+              :preferred-game-id="presetForm.game_id || null"
+              :existing-uids="existingLineupUids"
+              :existing-user-ids="existingLineupUserIds"
+              :is-lineup-full="isLineupFull"
+              @select="addRegisteredPlayerToPreset"
+            />
 
             <div class="space-y-2.5">
               <div
@@ -190,23 +211,24 @@
                     v-model="player.name"
                     type="text"
                     required
-                    maxlength="100"
+                    maxlength="20"
                     :placeholder="`Player #${idx + 1} IGN *`"
                     class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none"
                   />
+                  <p v-if="player.username" class="text-[10px] text-cyan-300/90 font-mono mt-1">
+                    <i class="bi bi-patch-check-fill mr-1"></i>@{{ player.username }}
+                  </p>
                   <p v-if="presetForm.errors[`players.${idx}.name`]" class="text-[10px] text-rose-400 mt-1">
                     {{ presetForm.errors[`players.${idx}.name`] }}
                   </p>
                 </div>
 
                 <div class="sm:col-span-4">
-                  <input
+                  <UidInput
                     v-model="player.game_uid"
-                    type="text"
                     required
-                    maxlength="50"
-                    placeholder="Character / Game UID *"
-                    class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs font-mono text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none"
+                    placeholder="Numeric Game UID *"
+                    input-class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs font-mono text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none"
                   />
                   <p v-if="presetForm.errors[`players.${idx}.game_uid`]" class="text-[10px] text-rose-400 mt-1">
                     {{ presetForm.errors[`players.${idx}.game_uid`] }}
@@ -482,6 +504,14 @@
 import { computed, ref } from 'vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import PlayerLayout from '../../Layouts/PlayerLayout.vue';
+import RegisteredPlayerSearch from '../../Components/Player/RegisteredPlayerSearch.vue';
+import UidInput from '../../Components/Form/UidInput.vue';
+import {
+  applyValidationErrors,
+  isValidEmail,
+  validateNumericUid,
+  validatePlayerIgn,
+} from '../../Utils/formValidation';
 
 const props = defineProps({
   squadData: {
@@ -491,6 +521,7 @@ const props = defineProps({
       presets: [],
       games: [],
       playerRoles: [],
+      gameProfiles: [],
     }),
   },
   prefillClaimCode: {
@@ -506,6 +537,7 @@ const teams = computed(() => props.squadData?.teams ?? []);
 const presets = computed(() => props.squadData?.presets ?? []);
 const games = computed(() => props.squadData?.games ?? []);
 const playerRoles = computed(() => props.squadData?.playerRoles ?? []);
+const gameProfiles = computed(() => props.squadData?.gameProfiles ?? []);
 
 const showPresetForm = ref(false);
 const editingPresetId = ref(null);
@@ -520,6 +552,8 @@ const blankPlayer = (index) => ({
   game_uid: '',
   role: index === 0 ? 'igl' : 'fragger',
   country: '',
+  user_id: null,
+  username: '',
 });
 
 const presetForm = useForm({
@@ -534,6 +568,28 @@ const presetForm = useForm({
   players: [blankPlayer(0), blankPlayer(1), blankPlayer(2), blankPlayer(3)],
 });
 
+const matchedGameProfile = computed(() => {
+  if (gameProfiles.value.length === 0) return null;
+  if (presetForm.game_id) {
+    return gameProfiles.value.find((gp) => Number(gp.game_id) === Number(presetForm.game_id)) || gameProfiles.value[0];
+  }
+  return gameProfiles.value[0];
+});
+
+function fillSelfIntoPreset() {
+  const gp = matchedGameProfile.value;
+  if (!gp || presetForm.players.length === 0) return;
+
+  presetForm.players[0] = {
+    name: gp.in_game_name || '',
+    game_uid: gp.game_uid || '',
+    role: gp.preferred_role || 'igl',
+    country: presetForm.players[0]?.country || '',
+    user_id: authUser.value?.id || null,
+    username: authUser.value?.username || '',
+  };
+}
+
 function openNewPresetForm() {
   editingPresetId.value = null;
   presetForm.reset();
@@ -541,6 +597,7 @@ function openNewPresetForm() {
   presetForm.captain_name = authUser.value?.name || '';
   presetForm.captain_email = authUser.value?.email || '';
   presetForm.players = [blankPlayer(0), blankPlayer(1), blankPlayer(2), blankPlayer(3)];
+  fillSelfIntoPreset();
   showPresetForm.value = true;
 }
 
@@ -589,6 +646,47 @@ function closePresetForm() {
   editingPresetId.value = null;
 }
 
+const existingLineupUids = computed(() => (
+  presetForm.players.map((p) => String(p.game_uid || '').trim()).filter(Boolean)
+));
+
+const existingLineupUserIds = computed(() => (
+  presetForm.players.map((p) => Number(p.user_id || 0)).filter((id) => id > 0)
+));
+
+const isLineupFull = computed(() => {
+  const hasEmptySlot = presetForm.players.some((p) => !p.name?.trim() && !p.game_uid?.trim());
+  return !hasEmptySlot && presetForm.players.length >= 8;
+});
+
+function addRegisteredPlayerToPreset({ user, profile }) {
+  const emptyIdx = presetForm.players.findIndex((p) => !p.name?.trim() && !p.game_uid?.trim());
+  if (emptyIdx === -1 && presetForm.players.length >= 8) return;
+
+  const targetIdx = emptyIdx !== -1 ? emptyIdx : presetForm.players.length;
+  const availableRoles = new Set(playerRoles.value.map((r) => r.value));
+  const resolvedRole = profile?.preferred_role && availableRoles.has(profile.preferred_role)
+    ? profile.preferred_role
+    : (targetIdx === 0 ? 'igl' : 'fragger');
+
+  const nextRow = {
+    name: String(profile?.in_game_name || user.name || user.username || '').trim().slice(0, 20),
+    game_uid: String(profile?.game_uid || '').trim().slice(0, 18),
+    role: resolvedRole,
+    country: emptyIdx !== -1 ? (presetForm.players[emptyIdx]?.country || '') : '',
+    user_id: user.id,
+    username: user.username || '',
+  };
+
+  if (emptyIdx !== -1) {
+    presetForm.players[emptyIdx] = nextRow;
+  } else {
+    presetForm.players.push(nextRow);
+  }
+
+  presetForm.clearErrors(`players.${targetIdx}.name`, `players.${targetIdx}.game_uid`, `players.${targetIdx}.role`);
+}
+
 function addPresetPlayer() {
   if (presetForm.players.length >= 8) return;
   presetForm.players.push(blankPlayer(presetForm.players.length));
@@ -600,19 +698,71 @@ function removePresetPlayer(idx) {
 }
 
 function submitPreset() {
-  const options = {
+  const errors = {};
+  const trimmedName = presetForm.name.trim();
+  if (trimmedName.length < 2 || trimmedName.length > 20) {
+    errors.name = 'Team / preset name must be between 2 and 20 characters.';
+  }
+  if (presetForm.short_name && presetForm.short_name.trim().length > 6) {
+    errors.short_name = 'Short tag cannot exceed 6 characters.';
+  }
+  if (presetForm.captain_name && presetForm.captain_name.trim().length > 20) {
+    errors.captain_name = 'Captain name cannot exceed 20 characters.';
+  }
+  if (presetForm.captain_email) {
+    const trimmedEmail = presetForm.captain_email.trim();
+    if (!isValidEmail(trimmedEmail)) {
+      errors.captain_email = 'Please enter a valid captain email address.';
+    } else if (trimmedEmail.length > 30) {
+      errors.captain_email = 'Captain email cannot exceed 30 characters.';
+    }
+  }
+  if (presetForm.captain_phone && !/^\d{1,20}$/.test(presetForm.captain_phone.trim())) {
+    errors.captain_phone = 'Phone / Discord must contain digits only (max 20 digits).';
+  }
+
+  const seenUids = new Set();
+  presetForm.players.forEach((player, idx) => {
+    const ignError = validatePlayerIgn(player.name, { required: true, max: 20 });
+    if (ignError) errors[`players.${idx}.name`] = ignError;
+
+    const uidError = validateNumericUid(player.game_uid, { required: true, min: 2, max: 18 });
+    if (uidError) {
+      errors[`players.${idx}.game_uid`] = uidError;
+    } else if (seenUids.has(player.game_uid.trim())) {
+      errors[`players.${idx}.game_uid`] = `Duplicate Game UID '${player.game_uid}' in roster.`;
+    } else {
+      seenUids.add(player.game_uid.trim());
+    }
+  });
+
+  if (!applyValidationErrors(presetForm, errors)) {
+    return;
+  }
+
+  const submitOptions = {
     preserveScroll: true,
     onSuccess: () => {
       closePresetForm();
     },
   };
 
+  const submitForm = presetForm.transform((data) => ({
+    ...data,
+    players: data.players.map((p) => ({
+      name: p.name,
+      game_uid: p.game_uid,
+      role: p.role,
+      country: p.country || '',
+    })),
+  }));
+
   if (editingPresetId.value) {
-    presetForm.put(`/player/squads/presets/${editingPresetId.value}`, options);
+    submitForm.put(`/player/squads/presets/${editingPresetId.value}`, submitOptions);
     return;
   }
 
-  presetForm.post('/player/squads/presets', options);
+  submitForm.post('/player/squads/presets', submitOptions);
 }
 
 function deletePreset(preset) {
@@ -626,6 +776,12 @@ function deletePreset(preset) {
 }
 
 function submitClaim() {
+  if (!applyValidationErrors(claimForm, {
+    claim_token: claimForm.claim_token.trim() ? null : 'Please enter an invite claim code.',
+  })) {
+    return;
+  }
+
   claimForm.post('/player/squads/claim', {
     preserveScroll: true,
     onSuccess: () => {

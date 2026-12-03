@@ -3,6 +3,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import EsportsSticker from '@/Components/Public/EsportsSticker.vue';
+import { applyValidationErrors, isValidEmail } from '@/Utils/formValidation';
 
 const page = usePage();
 const flashSuccess = computed(() => page.props.flash?.success);
@@ -16,6 +17,14 @@ const form = useForm({
 });
 
 const submit = () => {
+    const valid = applyValidationErrors(form, {
+        name: form.name.trim() ? null : 'Please enter your name.',
+        email: isValidEmail(form.email) ? null : 'Please enter a valid email address.',
+        subject: form.subject.trim() ? null : 'Please enter a subject.',
+        message: form.message.trim().length >= 5 ? null : 'Please enter a message (at least 5 characters).',
+    });
+    if (!valid) return;
+
     form.post('/contact', {
         onSuccess: () => {
             form.reset();
@@ -130,7 +139,7 @@ const submit = () => {
                             {{ flashError }}
                         </div>
 
-                        <form @submit.prevent="submit" class="mt-6 space-y-5">
+                        <form @submit.prevent="submit" novalidate class="mt-6 space-y-5">
                             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <div>
                                     <label for="contact-name" class="block text-sm font-medium text-zinc-300">Your Name</label>

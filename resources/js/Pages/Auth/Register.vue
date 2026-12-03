@@ -10,7 +10,7 @@
         <p class="mt-1.5 text-sm text-zinc-400">Create your portal account</p>
       </div>
 
-      <form @submit.prevent="submit" class="space-y-4">
+      <form @submit.prevent="submit" novalidate class="space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
             Account Role
@@ -98,13 +98,11 @@
           <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
             Password
           </label>
-          <input
+          <PasswordInput
             id="password"
             v-model="form.password"
-            type="password"
+            autocomplete="new-password"
             required
-            placeholder="Strong password"
-            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
           />
           <p class="mt-1 text-[11px] text-zinc-500">Min. 8 chars with uppercase, lowercase, number, and symbol.</p>
           <p v-if="form.errors.password" class="mt-1 text-xs text-rose-400">{{ form.errors.password }}</p>
@@ -114,14 +112,13 @@
           <label for="password_confirmation" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
             Confirm Password
           </label>
-          <input
+          <PasswordInput
             id="password_confirmation"
             v-model="form.password_confirmation"
-            type="password"
+            autocomplete="new-password"
             required
-            placeholder="Repeat password"
-            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
           />
+          <p v-if="form.errors.password_confirmation" class="mt-1 text-xs text-rose-400">{{ form.errors.password_confirmation }}</p>
         </div>
 
         <button
@@ -156,6 +153,13 @@
 <script setup>
 import { onMounted } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import PasswordInput from '../../Components/Auth/PasswordInput.vue';
+import {
+  applyValidationErrors,
+  isValidEmail,
+  validateStrongPassword,
+  validateUsernameHandle,
+} from '../../Utils/formValidation';
 
 const props = defineProps({
   preselectedRole: {
@@ -180,6 +184,21 @@ onMounted(() => {
 });
 
 const submit = () => {
+  const pwdError = validateStrongPassword(form.password);
+  const confirmError = !pwdError && form.password !== form.password_confirmation
+    ? 'Password confirmation does not match.'
+    : null;
+
+  const valid = applyValidationErrors(form, {
+    name: form.name.trim() ? null : 'Please enter your full name.',
+    username: validateUsernameHandle(form.username, { required: true, min: 1, max: 50 }),
+    email: isValidEmail(form.email) ? null : 'Please enter a valid email address.',
+    password: pwdError,
+    password_confirmation: confirmError,
+  });
+
+  if (!valid) return;
+
   form.post('/portal/register', {
     onFinish: () => form.reset('password', 'password_confirmation'),
   });

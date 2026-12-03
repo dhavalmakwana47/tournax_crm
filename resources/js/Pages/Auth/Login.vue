@@ -59,7 +59,7 @@
         </div>
       </div>
 
-      <form @submit.prevent="submit" class="space-y-4">
+      <form @submit.prevent="submit" novalidate class="space-y-4">
         <div>
           <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
             Email Address
@@ -84,6 +84,7 @@
             autocomplete="current-password"
             required
           />
+          <p v-if="form.errors.password" class="mt-1 text-xs text-rose-400">{{ form.errors.password }}</p>
         </div>
 
         <div class="flex items-center justify-between gap-2">
@@ -134,6 +135,7 @@
 import { computed, onMounted } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import PasswordInput from '../../Components/Auth/PasswordInput.vue';
+import { applyValidationErrors, isValidEmail } from '../../Utils/formValidation';
 
 const props = defineProps({
   preselectedRole: {
@@ -159,6 +161,12 @@ onMounted(() => {
 });
 
 const submit = () => {
+  const valid = applyValidationErrors(form, {
+    email: isValidEmail(form.email) ? null : 'Please enter a valid email address.',
+    password: form.password ? null : 'Please enter your password.',
+  });
+  if (!valid) return;
+
   form.post('/portal/login', {
     onFinish: () => form.reset('password'),
   });

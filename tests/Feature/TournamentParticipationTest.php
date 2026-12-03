@@ -523,4 +523,46 @@ class TournamentParticipationTest extends TestCase
 
         return $tournament;
     }
+
+    public function test_public_participation_request_enforces_team_and_captain_field_limits(): void
+    {
+        $rules = (new SubmitPublicParticipationRequest())->rules();
+
+        $invalidValidator = Validator::make([
+            'team_name'     => str_repeat('T', 21),
+            'short_name'    => 'TOOLONG',
+            'captain_name'  => str_repeat('C', 21),
+            'captain_email' => 'very.long.captain.email@team.gg',
+            'captain_phone' => '+919876543210',
+            'players'       => [['name' => 'PlayerOne', 'game_uid' => '512345678', 'role' => 'igl']],
+        ], $rules);
+
+        $this->assertTrue($invalidValidator->fails());
+        $errors = $invalidValidator->errors()->toArray();
+        $this->assertArrayHasKey('team_name', $errors);
+        $this->assertArrayHasKey('short_name', $errors);
+        $this->assertArrayHasKey('captain_name', $errors);
+        $this->assertArrayHasKey('captain_email', $errors);
+        $this->assertArrayHasKey('captain_phone', $errors);
+
+        $phoneOver20DigitsValidator = Validator::make([
+            'team_name'     => 'Team Phoenix',
+            'captain_name'  => 'Phoenix IGL',
+            'captain_email' => 'captain@phoenix.gg',
+            'captain_phone' => str_repeat('8', 21),
+            'players'       => [['name' => 'PlayerOne', 'game_uid' => '512345678', 'role' => 'igl']],
+        ], $rules);
+        $this->assertTrue($phoneOver20DigitsValidator->fails());
+        $this->assertArrayHasKey('captain_phone', $phoneOver20DigitsValidator->errors()->toArray());
+
+        $boundaryValidValidator = Validator::make([
+            'team_name'     => str_repeat('T', 20),
+            'short_name'    => 'PHNX01',
+            'captain_name'  => str_repeat('C', 20),
+            'captain_email' => 'captain.gg@team-phoenix.gg',
+            'captain_phone' => str_repeat('8', 20),
+            'players'       => [['name' => 'PlayerOne', 'game_uid' => '512345678', 'role' => 'igl']],
+        ], $rules);
+        $this->assertTrue($boundaryValidValidator->passes());
+    }
 }

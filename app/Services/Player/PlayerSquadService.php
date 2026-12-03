@@ -22,6 +22,7 @@ final readonly class PlayerSquadService
 {
     public function __construct(
         private PlayerSquadRepositoryInterface $squadRepository,
+        private ?PlayerStatsService $playerStatsService = null,
     ) {}
 
     /**
@@ -41,7 +42,8 @@ final readonly class PlayerSquadService
                 'name' => $game->name,
                 'slug' => $game->slug,
             ])->values()->all(),
-            'playerRoles' => PlayerRole::options(),
+            'playerRoles'  => PlayerRole::options(),
+            'gameProfiles' => $this->playerStatsService?->getGameProfilesPayload($userId) ?? [],
         ];
     }
 

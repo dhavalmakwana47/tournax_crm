@@ -37,8 +37,8 @@ class UpdatePlayerRequest extends FormRequest
         $player     = $this->route('player');
 
         return [
-            'name'     => ['sometimes', 'string', 'max:100'],
-            'game_uid' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'name'     => ['sometimes', 'string', 'max:20'],
+            'game_uid' => ['sometimes', 'nullable', 'string', 'regex:/^\d{2,18}$/'],
             'role'     => ['sometimes', 'nullable', new Enum(PlayerRole::class)],
             'country'  => ['sometimes', 'nullable', 'string', 'size:3'],
             'status'   => ['sometimes', new Enum(PlayerStatus::class)],

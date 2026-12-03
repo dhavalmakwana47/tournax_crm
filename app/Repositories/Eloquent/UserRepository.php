@@ -19,9 +19,17 @@ class UserRepository implements UserRepositoryInterface
             ->whereNotNull('email_verified_at')
             ->where(function ($query) use ($q): void {
                 $query->where('name', 'like', "%{$q}%")
-                      ->orWhere('username', 'like', "%{$q}%")
-                      ->orWhere('email', 'like', "%{$q}%");
+                    ->orWhere('username', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%")
+                    ->orWhereHas('gameProfiles', function ($profileQuery) use ($q): void {
+                        $profileQuery->where('in_game_name', 'like', "%{$q}%")
+                            ->orWhere('game_uid', 'like', "%{$q}%");
+                    });
             })
+            ->with([
+                'gameProfiles:id,user_id,game_id,in_game_name,game_uid,preferred_role',
+                'gameProfiles.game:id,name,slug',
+            ])
             ->select('id', 'name', 'username', 'email')
             ->limit(20)
             ->get();

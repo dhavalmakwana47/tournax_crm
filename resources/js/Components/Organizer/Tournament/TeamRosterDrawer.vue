@@ -62,7 +62,7 @@
             </button>
           </div>
 
-          <form @submit.prevent="submitPlayer" class="space-y-3 text-xs">
+          <form @submit.prevent="submitPlayer" novalidate class="space-y-3 text-xs">
             <!-- Registered Player Search (Add Mode) -->
             <div v-if="!editingPlayerId" class="space-y-2 pb-2 border-b border-line">
               <div class="flex items-center justify-between gap-2">
@@ -176,6 +176,7 @@
                   v-model="playerForm.name"
                   type="text"
                   required
+                  maxlength="20"
                   placeholder="e.g. JonathanOP"
                   class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-white placeholder-zinc-500 focus:outline-none focus:border-accent"
                 />
@@ -183,12 +184,11 @@
               </div>
 
               <div>
-                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Game UID / ID</label>
-                <input
+                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Game UID (Numbers Only)</label>
+                <UidInput
                   v-model="playerForm.game_uid"
-                  type="text"
                   placeholder="e.g. 512349876"
-                  class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-accent"
+                  input-class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-accent"
                 />
                 <p v-if="playerForm.errors.game_uid" class="text-red-400 text-[10px] mt-1">{{ playerForm.errors.game_uid }}</p>
               </div>
@@ -317,6 +317,12 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import UidInput from '../../Form/UidInput.vue';
+import {
+  applyValidationErrors,
+  validateNumericUid,
+  validatePlayerIgn,
+} from '../../../Utils/formValidation';
 import {
   defaultPlayerRoles,
   getPlayerRoleBadge,
@@ -498,6 +504,15 @@ const startEditPlayer = (player) => {
 };
 
 const submitPlayer = () => {
+  const valid = applyValidationErrors(playerForm, {
+    name: validatePlayerIgn(playerForm.name, { required: true, max: 20 }),
+    game_uid: validateNumericUid(playerForm.game_uid, { required: false, min: 2, max: 18 }),
+  });
+
+  if (!valid) {
+    return;
+  }
+
   const opts = {
     preserveState: true,
     preserveScroll: true,

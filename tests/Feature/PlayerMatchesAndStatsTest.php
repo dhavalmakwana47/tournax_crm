@@ -324,6 +324,26 @@ class PlayerMatchesAndStatsTest extends TestCase
             ARRAY_FILTER_USE_KEY,
         );
         $this->assertTrue(Validator::make($formRequest->all(), $rules)->passes());
+        $this->assertTrue(Validator::make([
+            'in_game_name' => 'RohanOP',
+            'game_uid'     => str_repeat('5', 18),
+        ], $rules)->passes());
+        $this->assertTrue(Validator::make([
+            'in_game_name' => 'RohanOP',
+            'game_uid'     => str_repeat('5', 19),
+        ], $rules)->fails());
+        $this->assertTrue(Validator::make([
+            'in_game_name' => 'RohanOP',
+            'game_uid'     => '12345633333333333e',
+        ], $rules)->fails());
+        $this->assertTrue(Validator::make([
+            'in_game_name' => str_repeat('A', 20),
+            'game_uid'     => '5111222333',
+        ], $rules)->passes());
+        $this->assertTrue(Validator::make([
+            'in_game_name' => str_repeat('A', 21),
+            'game_uid'     => '5111222333',
+        ], $rules)->fails());
 
         $game = new Game(['name' => 'BGMI', 'slug' => 'bgmi']);
         $game->id = 1;

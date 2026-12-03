@@ -28,15 +28,15 @@ class SubmitPublicParticipationRequest extends FormRequest
 
         return [
             'website'            => ['nullable', 'max:0'], // Honeypot anti-bot guard
-            'team_name'          => ['required', 'string', 'min:2', 'max:100'],
-            'short_name'         => ['nullable', 'string', 'max:10'],
+            'team_name'          => ['required', 'string', 'min:2', 'max:20'],
+            'short_name'         => ['nullable', 'string', 'max:6'],
             'country'            => ['nullable', 'string', 'max:3'],
-            'captain_name'       => ['required', 'string', 'min:2', 'max:100'],
-            'captain_email'      => ['required', 'string', 'email:rfc', 'max:150'],
-            'captain_phone'      => ['nullable', 'string', 'max:40'],
+            'captain_name'       => ['required', 'string', 'min:2', 'max:20'],
+            'captain_email'      => ['required', 'string', 'email:rfc', 'max:30'],
+            'captain_phone'      => ['nullable', 'string', 'regex:/^\d{1,20}$/'],
             'players'            => ['required', 'array', 'min:1', 'max:' . $maxPlayers],
-            'players.*.name'     => ['required', 'string', 'min:1', 'max:100'],
-            'players.*.game_uid' => ['required', 'string', 'min:2', 'max:50'],
+            'players.*.name'     => ['required', 'string', 'min:1', 'max:20'],
+            'players.*.game_uid' => ['required', 'string', 'regex:/^\d{2,18}$/'],
             'players.*.role'     => ['required', Rule::enum(PlayerRole::class)],
             'players.*.country'  => ['nullable', 'string', 'max:3'],
         ];
@@ -47,13 +47,20 @@ class SubmitPublicParticipationRequest extends FormRequest
         return [
             'website.max'                 => 'Invalid form submission.',
             'team_name.required'          => 'Please enter your team or squad name.',
+            'team_name.max'               => 'Team name must not exceed 20 characters.',
+            'short_name.max'              => 'Short tag must not exceed 6 characters.',
             'captain_name.required'       => 'Please enter the captain or manager name.',
+            'captain_name.max'            => 'Captain name must not exceed 20 characters.',
             'captain_email.required'      => 'Please enter a valid contact email.',
             'captain_email.email'         => 'Please provide a valid email address.',
+            'captain_email.max'           => 'Captain email must not exceed 30 characters.',
+            'captain_phone.regex'         => 'Phone number must contain only digits (up to 20 digits).',
             'players.required'            => 'Please add at least one player to your roster.',
             'players.max'                 => 'Roster exceeds the maximum players allowed per team for this tournament.',
             'players.*.name.required'     => 'Each player must have an in-game name (IGN).',
-            'players.*.game_uid.required' => 'Each player must have a valid in-game UID.',
+            'players.*.name.max'          => 'Each player IGN must not exceed 20 characters.',
+            'players.*.game_uid.required' => 'Each player must have a valid numeric Game UID.',
+            'players.*.game_uid.regex'    => 'Each player Game UID must contain only 2 to 18 digits (numbers only).',
             'players.*.role.required'     => 'Please choose a role for each player.',
         ];
     }

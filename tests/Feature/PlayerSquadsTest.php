@@ -15,6 +15,7 @@ use App\Exceptions\PlayerSlotClaimException;
 use App\Http\Requests\Player\SaveSquadPresetRequest;
 use App\Models\Game;
 use App\Models\Player;
+use App\Models\PlayerGameProfile;
 use App\Models\PlayerSquadPreset;
 use App\Models\Team;
 use App\Models\Tournament;
@@ -25,6 +26,7 @@ use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Services\Player\PlayerSquadService;
 use App\Services\TournamentRegistrationService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -112,7 +114,24 @@ class PlayerSquadsTest extends TestCase
         $repo->shouldReceive('getPresetsForUser')->once()->with(33)->andReturn(new EloquentCollection([$preset]));
         $repo->shouldReceive('getActiveGames')->once()->andReturn(new EloquentCollection([new Game(['name' => 'BGMI', 'slug' => 'bgmi'])]));
 
+        $gameProfile = new PlayerGameProfile([
+            'user_id'        => 33,
+            'game_id'        => 1,
+            'in_game_name'   => 'DevanshIGL',
+            'game_uid'       => '512345678',
+            'preferred_role' => PlayerRole::IGL,
+        ]);
+        $gameProfile->id = 4;
+        $gameProfile->setRelation('game', new Game(['name' => 'BGMI', 'slug' => 'bgmi']));
+
+        $statsRepo = Mockery::mock(PlayerStatsRepositoryInterface::class);
+        $statsRepo->shouldReceive('getGameProfilesForUser')
+            ->once()
+            ->with(33)
+            ->andReturn(new EloquentCollection([$gameProfile]));
+
         $this->app->instance(PlayerSquadRepositoryInterface::class, $repo);
+        $this->app->instance(PlayerStatsRepositoryInterface::class, $statsRepo);
 
         $response = $this->actingAs($user)
             ->withoutMiddleware(RoleMiddleware::class)
@@ -128,6 +147,9 @@ class PlayerSquadsTest extends TestCase
                 ->where('squadData.teams.0.canManageInvites', true)
                 ->where('squadData.teams.0.members.0.isLinked', true)
                 ->where('squadData.teams.0.members.1.isLinked', false)
+                ->where('squadData.gameProfiles.0.in_game_name', 'DevanshIGL')
+                ->where('squadData.gameProfiles.0.game_uid', '512345678')
+                ->where('squadData.gameProfiles.0.preferred_role', 'igl')
                 ->where('squadData.teams.0.members.1.claimToken', 'TXC-AB12CD34EF')
             );
     }
@@ -155,6 +177,15 @@ class PlayerSquadsTest extends TestCase
         );
         $validator = Validator::make($formRequest->all(), $rules);
         $this->assertTrue($validator->passes());
+
+        $alphaUidValidator = Validator::make([
+            'name'    => 'Alpha Raiders',
+            'players' => [
+                ['name' => 'DevanshIGL', 'game_uid' => '12345633333333333e', 'role' => 'igl'],
+            ],
+        ], $rules);
+        $this->assertTrue($alphaUidValidator->fails());
+        $this->assertArrayHasKey('players.0.game_uid', $alphaUidValidator->errors()->toArray());
 
         $createdPreset = new PlayerSquadPreset([
             'user_id' => 33,
@@ -297,6 +328,123 @@ class PlayerSquadsTest extends TestCase
                 ->where('savedLineups.0.team_name', 'Karan Five')
                 ->where('savedLineups.0.short_name', 'KRN')
             );
+    }
+
+    public function test_save_squad_preset_request_enforces_team_and_captain_field_limits(): void
+    {
+        $rules = (new SaveSquadPresetRequest())->rules();
+
+        $tooLongValidator = Validator::make([
+            'name'          => str_repeat('A', 21),
+            'short_name'    => 'ABCDEFG',
+            'captain_name'  => str_repeat('B', 21),
+            'captain_email' => 'very.long.captain.email@team.gg',
+            'captain_phone' => '9876543210abc',
+            'players'       => [['name' => 'DevanshIGL', 'game_uid' => '512345678', 'role' => 'igl']],
+        ], $rules);
+
+        $this->assertTrue($tooLongValidator->fails());
+        $errors = $tooLongValidator->errors()->toArray();
+        $this->assertArrayHasKey('name', $errors);
+        $this->assertArrayHasKey('short_name', $errors);
+        $this->assertArrayHasKey('captain_name', $errors);
+        $this->assertArrayHasKey('captain_email', $errors);
+        $this->assertArrayHasKey('captain_phone', $errors);
+
+        $phoneOver20DigitsValidator = Validator::make([
+            'name'          => 'Alpha Squad',
+            'captain_phone' => str_repeat('9', 21),
+            'players'       => [['name' => 'DevanshIGL', 'game_uid' => '512345678', 'role' => 'igl']],
+        ], $rules);
+        $this->assertTrue($phoneOver20DigitsValidator->fails());
+        $this->assertArrayHasKey('captain_phone', $phoneOver20DigitsValidator->errors()->toArray());
+
+        $boundaryValidValidator = Validator::make([
+            'name'          => str_repeat('A', 20),
+            'short_name'    => 'ABCDEF',
+            'captain_name'  => str_repeat('B', 20),
+            'captain_email' => 'capt@tournax-esports.gg',
+            'captain_phone' => str_repeat('9', 20),
+            'players'       => [['name' => 'DevanshIGL', 'game_uid' => '512345678', 'role' => 'igl']],
+        ], $rules);
+        $this->assertTrue($boundaryValidValidator->passes());
+    }
+
+    public function test_authenticated_player_can_search_registered_players_with_game_profiles(): void
+    {
+        $this->get('/player/players/search?q=scout')->assertRedirect('/login');
+
+        $playerUser = new class extends User {
+            public function hasRole($roles, ?string $guard = null): bool
+            {
+                return in_array(RoleEnum::Player->value, (array) $roles, true);
+            }
+
+            public function hasAnyRole(...$roles): bool
+            {
+                $flat = is_array($roles[0] ?? null) ? $roles[0] : $roles;
+
+                return in_array(RoleEnum::Player->value, $flat, true);
+            }
+
+            public function getRoleNames(): \Illuminate\Support\Collection
+            {
+                return collect([RoleEnum::Player->value]);
+            }
+        };
+        $playerUser->id = 60;
+
+        $bgmi = new Game(['name' => 'BGMI', 'slug' => 'bgmi']);
+        $bgmi->id = 1;
+
+        $matchedProfile = new PlayerGameProfile([
+            'user_id'        => 77,
+            'game_id'        => 1,
+            'in_game_name'   => 'ScoutOP',
+            'game_uid'       => '512349876',
+            'preferred_role' => PlayerRole::IGL,
+        ]);
+        $matchedProfile->setRelation('game', $bgmi);
+
+        $matchedPlayer = new User([
+            'name'     => 'Tanmay Singh',
+            'username' => 'scoutop',
+            'email'    => 'scout@example.com',
+        ]);
+        $matchedPlayer->id = 77;
+        $matchedPlayer->setRelation('gameProfiles', new EloquentCollection([$matchedProfile]));
+
+        $userRepo = Mockery::mock(UserRepositoryInterface::class);
+        $userRepo->shouldReceive('searchPlayers')
+            ->once()
+            ->with('scout')
+            ->andReturn(new EloquentCollection([$matchedPlayer]));
+        $this->app->instance(UserRepositoryInterface::class, $userRepo);
+
+        $response = $this->actingAs($playerUser)
+            ->getJson('/player/players/search?q=scout');
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'data'    => [
+                    [
+                        'id'            => 77,
+                        'name'          => 'Tanmay Singh',
+                        'username'      => 'scoutop',
+                        'game_profiles' => [
+                            [
+                                'game_id'        => 1,
+                                'game_name'      => 'BGMI',
+                                'in_game_name'   => 'ScoutOP',
+                                'game_uid'       => '512349876',
+                                'preferred_role' => 'igl',
+                            ],
+                        ],
+                    ],
+                ],
+            ])
+            ->assertJsonMissingPath('data.0.email');
     }
 }
 

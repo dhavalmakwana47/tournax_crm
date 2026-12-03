@@ -32,7 +32,7 @@
               {{ item.game_name }}
             </span>
             <span v-if="item.preferred_role" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-              {{ item.preferred_role }}
+              {{ roleLabel(item.preferred_role) }}
             </span>
           </div>
           <p class="text-sm font-bold text-white truncate">{{ item.in_game_name }}</p>
@@ -65,7 +65,7 @@
     </div>
 
     <!-- Upsert Form -->
-    <form @submit.prevent="submit" class="pt-4 border-t border-slate-800/80 space-y-4">
+    <form @submit.prevent="submit" novalidate class="pt-4 border-t border-slate-800/80 space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div>
           <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
@@ -92,7 +92,7 @@
             v-model="form.in_game_name"
             type="text"
             required
-            maxlength="100"
+            maxlength="20"
             placeholder="e.g. AaravIGL"
             class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none"
           />
@@ -101,21 +101,18 @@
 
         <div>
           <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">
-            Game UID / Riot ID <span class="text-rose-400">*</span>
+            Game UID <span class="text-rose-400">*</span>
           </label>
-          <input
+          <UidInput
             v-model="form.game_uid"
-            type="text"
             required
-            maxlength="64"
-            placeholder="e.g. 5123456789 or Name#TAG"
-            class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none"
+            placeholder="e.g. 5123456789 (2-18 digits)"
           />
           <p v-if="form.errors.game_uid" class="text-[11px] text-rose-400 mt-1">{{ form.errors.game_uid }}</p>
         </div>
 
         <div>
-          <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">Preferred Role</label>
+          <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">In-Game Role</label>
           <select
             v-model="form.preferred_role"
             class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
@@ -144,6 +141,12 @@
 
 <script setup>
 import { Link, router, useForm } from '@inertiajs/vue3';
+import UidInput from '../Form/UidInput.vue';
+import {
+  applyValidationErrors,
+  validateNumericUid,
+  validatePlayerIgn,
+} from '../../Utils/formValidation';
 
 const props = defineProps({
   gameProfiles: { type: Array, default: () => [] },
@@ -159,6 +162,10 @@ const form = useForm({
   preferred_role: 'igl',
 });
 
+function roleLabel(roleValue) {
+  return props.playerRoles?.find((role) => role.value === roleValue)?.label || roleValue;
+}
+
 function populateForEdit(item) {
   form.clearErrors();
   form.game_id = item.game_id;
@@ -168,6 +175,16 @@ function populateForEdit(item) {
 }
 
 function submit() {
+  const valid = applyValidationErrors(form, {
+    game_id: form.game_id ? null : 'Please select a game.',
+    in_game_name: validatePlayerIgn(form.in_game_name, { required: true, max: 20 }),
+    game_uid: validateNumericUid(form.game_uid, { required: true, min: 2, max: 18 }),
+  });
+
+  if (!valid) {
+    return;
+  }
+
   form.post('/player/game-profiles', {
     preserveScroll: true,
     onSuccess: () => {

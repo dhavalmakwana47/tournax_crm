@@ -168,6 +168,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/player/dashboard', PlayerDashboardController::class)->name('player.dashboard');
         Route::get('/player/requests', PlayerRequestsController::class)->name('player.requests');
         Route::get('/player/squads', [PlayerSquadController::class, 'index'])->name('player.squads.index');
+        Route::get('/player/players/search', PlayerSearchController::class)->name('player.players.search');
         Route::post('/player/squads/presets', [PlayerSquadController::class, 'storePreset'])->name('player.squads.presets.store');
         Route::put('/player/squads/presets/{preset}', [PlayerSquadController::class, 'updatePreset'])->name('player.squads.presets.update');
         Route::delete('/player/squads/presets/{preset}', [PlayerSquadController::class, 'destroyPreset'])->name('player.squads.presets.destroy');

@@ -34,10 +34,18 @@ class UpdateWebPlayerRequest extends FormRequest
     {
         return [
             'player_id' => ['required', 'integer', 'exists:players,id'],
-            'name' => ['sometimes', 'string', 'max:100'],
-            'game_uid' => ['nullable', 'string', 'max:50'],
+            'name' => ['sometimes', 'string', 'max:20'],
+            'game_uid' => ['nullable', 'string', 'regex:/^\d{2,18}$/'],
             'role' => ['nullable', Rule::enum(PlayerRole::class)],
             'country' => ['nullable', 'string', 'max:3'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.max'       => 'Player IGN must not exceed 20 characters.',
+            'game_uid.regex' => 'Game UID must contain only 2 to 18 digits (numbers only).',
         ];
     }
 }

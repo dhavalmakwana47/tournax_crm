@@ -67,14 +67,14 @@ class StoreWebPlayerRequest extends FormRequest
             'name'          => [
                 'required',
                 'string',
-                'max:100',
+                'max:20',
                 function (string $attribute, mixed $value, Closure $fail) use ($teamId, $maxPlayers, $teamRepository): void {
                     if ($teamId && $maxPlayers > 0 && $teamRepository->playerCount($teamId) >= $maxPlayers) {
                         $fail("Squad already has the maximum {$maxPlayers} players allowed.");
                     }
                 },
             ],
-            'game_uid'      => ['nullable', 'string', 'max:50'],
+            'game_uid'      => ['nullable', 'string', 'regex:/^\d{2,18}$/'],
             'role'          => ['nullable', Rule::enum(PlayerRole::class)],
             'country'       => ['nullable', 'string', 'max:3'],
         ];
@@ -85,6 +85,8 @@ class StoreWebPlayerRequest extends FormRequest
         return [
             'user_id.exists' => 'Selected registered player was not found.',
             'name.required'  => 'Please enter the player in-game name (IGN).',
+            'name.max'       => 'Player IGN must not exceed 20 characters.',
+            'game_uid.regex' => 'Game UID must contain only 2 to 18 digits (numbers only).',
         ];
     }
 }
