@@ -178,6 +178,20 @@ final readonly class TournamentRegistrationService
                 ]);
             }
 
+            if ($dto->userId !== null) {
+                if ($this->teamRepository->isUserRegisteredInTournament($dto->userId, $lockedTournament->id)) {
+                    throw ValidationException::withMessages([
+                        'players.0.name' => 'You are already registered in this tournament.',
+                    ]);
+                }
+
+                if ($this->participationRepository->existsPendingByUser($lockedTournament->id, $dto->userId)) {
+                    throw ValidationException::withMessages([
+                        'players.0.name' => 'You already have a pending registration request for this tournament.',
+                    ]);
+                }
+            }
+
             $this->assertNoDuplicatePlayers($lockedTournament->id, $dto);
 
             return $this->participationRepository->create([
@@ -257,6 +271,42 @@ final readonly class TournamentRegistrationService
             if ($this->teamRepository->existsByNameInTournament($freshRequest->team_name, $lockedTournament->id)) {
                 throw ValidationException::withMessages([
                     'request_id' => "A team named '{$freshRequest->team_name}' is already in this tournament.",
+                ]);
+            }
+
+            // Re-check UID conflicts inside the lock — a player may have been manually
+            // added to the tournament between submission and approval.
+            $gameUids = array_values(array_filter(
+                array_map(
+                    static fn (mixed $p): string => trim((string) ($p['game_uid'] ?? '')),
+                    (array) $freshRequest->players,
+                ),
+                static fn (string $uid): bool => $uid !== '',
+            ));
+
+            if ($gameUids !== []) {
+                $uidConflicts = $this->participationRepository->findConflictingGameUids(
+                    $lockedTournament->id,
+                    $gameUids,
+                );
+
+                if ($uidConflicts !== []) {
+                    throw ValidationException::withMessages([
+                        'request_id' => 'Cannot approve: Game UID(s) ' . implode(', ', $uidConflicts) . ' are already registered in this tournament.',
+                    ]);
+                }
+            }
+
+            // Re-check user_id conflict inside the lock — the same user may have been
+            // added to another team in this tournament after this request was submitted.
+            if ($freshRequest->user_id !== null
+                && $this->teamRepository->isUserRegisteredInTournament(
+                    (int) $freshRequest->user_id,
+                    $lockedTournament->id,
+                )
+            ) {
+                throw ValidationException::withMessages([
+                    'request_id' => 'Cannot approve: the submitting user is already registered in this tournament.',
                 ]);
             }
 
@@ -386,9 +436,25 @@ final readonly class TournamentRegistrationService
     private function assertNoDuplicatePlayers(int $tournamentId, SubmitParticipationRequestDTO $dto): void
     {
         $seenUids = [];
+        $seenUserIds = [];
         $gameUids = [];
 
         foreach ($dto->players as $index => $player) {
+            if ($player->userId !== null) {
+                if (in_array($player->userId, $seenUserIds, true)) {
+                    throw ValidationException::withMessages([
+                        "players.{$index}.name" => 'Duplicate player: the same registered user appears more than once in your roster.',
+                    ]);
+                }
+                $seenUserIds[] = $player->userId;
+
+                if ($this->teamRepository->isUserRegisteredInTournament($player->userId, $tournamentId)) {
+                    throw ValidationException::withMessages([
+                        "players.{$index}.name" => 'This player is already registered in this tournament.',
+                    ]);
+                }
+            }
+
             if ($player->gameUid === null) {
                 continue;
             }

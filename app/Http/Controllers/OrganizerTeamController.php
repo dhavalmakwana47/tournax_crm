@@ -8,6 +8,7 @@ use App\Actions\Tournament\AddPlayerAction;
 use App\Actions\Tournament\CreateTeamAction;
 use App\DTOs\CreatePlayerDTO;
 use App\DTOs\CreateTeamDTO;
+use App\Exceptions\TeamException;
 use App\Http\Requests\Tournament\AddGroupTeamRequest;
 use App\Http\Requests\Tournament\DeleteWebPlayerRequest;
 use App\Http\Requests\Tournament\DeleteWebTeamRequest;
@@ -16,9 +17,11 @@ use App\Http\Requests\Tournament\StoreWebPlayerRequest;
 use App\Http\Requests\Tournament\StoreWebTeamRequest;
 use App\Http\Requests\Tournament\UpdateWebPlayerRequest;
 use App\Http\Requests\Tournament\UpdateWebTeamRequest;
+use App\Exceptions\GroupException;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\GroupService;
 use App\Services\TeamService;
 use Illuminate\Http\RedirectResponse;
 
@@ -30,6 +33,7 @@ class OrganizerTeamController extends Controller
         private readonly TeamRepositoryInterface $teamRepository,
         private readonly TournamentRepositoryInterface $tournamentRepository,
         private readonly GroupRepositoryInterface $groupRepository,
+        private readonly GroupService $groupService,
         private readonly TeamService $teamService,
     ) {}
 
@@ -41,8 +45,12 @@ class OrganizerTeamController extends Controller
         $data = $request->validated();
         $tournament = $this->tournamentRepository->findById((int) $data['tournament_id']);
 
-        $dto = CreateTeamDTO::fromArray($data, (int) $request->user()->id);
-        $team = $this->createTeamAction->handle($dto, $tournament);
+        try {
+            $dto  = CreateTeamDTO::fromArray($data, (int) $request->user()->id);
+            $team = $this->createTeamAction->handle($dto, $tournament);
+        } catch (TeamException $e) {
+            return back()->withErrors(['name' => $e->getMessage()])->withInput();
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $tournament->id)
@@ -90,8 +98,12 @@ class OrganizerTeamController extends Controller
         $data = $request->validated();
         $tournament = $this->tournamentRepository->findById((int) $data['tournament_id']);
 
-        $dto = CreatePlayerDTO::fromArray($data, (int) $data['team_id'], (int) $request->user()->id);
-        $player = $this->addPlayerAction->handle($dto, $tournament);
+        try {
+            $dto    = CreatePlayerDTO::fromArray($data, (int) $data['team_id'], (int) $request->user()->id);
+            $player = $this->addPlayerAction->handle($dto, $tournament);
+        } catch (TeamException $e) {
+            return back()->withErrors(['game_uid' => $e->getMessage()])->withInput();
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $tournament->id)
@@ -138,12 +150,16 @@ class OrganizerTeamController extends Controller
     {
         $groupId = (int) $request->validated('group_id');
         $teamId = (int) $request->validated('team_id');
-        $seed = $request->has('seed') ? (int) $request->validated('seed') : null;
+        $seed = $request->filled('seed') ? (int) $request->validated('seed') : null;
 
         $group = $this->groupRepository->findById($groupId);
         $group->loadMissing('round.stage.tournament');
 
-        $this->groupRepository->addTeam($group, $teamId, $seed);
+        try {
+            $this->groupService->addTeam($group, $teamId, $seed);
+        } catch (GroupException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $group->round->stage->tournament_id)
@@ -161,7 +177,11 @@ class OrganizerTeamController extends Controller
         $group = $this->groupRepository->findById($groupId);
         $group->loadMissing('round.stage.tournament');
 
-        $this->groupRepository->removeTeam($group, $teamId);
+        try {
+            $this->groupService->removeTeam($group, $teamId);
+        } catch (GroupException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $group->round->stage->tournament_id)

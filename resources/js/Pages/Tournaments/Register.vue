@@ -569,6 +569,55 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3">
+                  <!-- Registered Player Search (logged-in players only) -->
+                  <div v-if="isLoggedInPlayer" class="sm:col-span-2 md:col-span-12 min-w-0 relative">
+                    <label class="block text-[11px] font-medium text-zinc-400 mb-1">
+                      Search Registered Player <span class="text-zinc-500">(optional — autofills IGN & UID)</span>
+                    </label>
+                    <div class="relative">
+                      <input
+                        v-model="playerSearchQuery[idx]"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="Type name or username to search..."
+                        @input="onPlayerSearchInput(idx)"
+                        @blur="closeSearch(idx)"
+                        class="w-full min-w-0 px-3 py-2 bg-surface border border-line rounded-xl text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+                      />
+                      <span v-if="playerSearchLoading[idx]" class="absolute right-3 top-1/2 -translate-y-1/2">
+                        <i class="bi bi-arrow-repeat animate-spin text-zinc-400 text-xs"></i>
+                      </span>
+                    </div>
+                    <div
+                      v-if="playerSearchOpen[idx] && playerSearchResults[idx].length > 0"
+                      class="absolute z-20 mt-1 w-full bg-elevated border border-line rounded-xl shadow-xl overflow-hidden"
+                    >
+                      <button
+                        v-for="user in playerSearchResults[idx]"
+                        :key="user.id"
+                        type="button"
+                        @mousedown.prevent="selectSearchedPlayer(idx, user)"
+                        class="w-full text-left px-3.5 py-2.5 hover:bg-line transition-colors flex items-center justify-between gap-3 border-b border-line/50 last:border-0"
+                      >
+                        <div class="min-w-0">
+                          <p class="text-xs font-semibold text-zinc-100 truncate">{{ user.name }}</p>
+                          <p v-if="user.username" class="text-[11px] text-zinc-400">@{{ user.username }}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <template v-if="(user.game_profiles || []).length > 0">
+                            <p class="text-[11px] font-mono text-blue-300">
+                              {{ (user.game_profiles.find(p => p.game_id == tournament.game_id) || user.game_profiles[0])?.in_game_name }}
+                            </p>
+                            <p class="text-[10px] text-zinc-500 font-mono">
+                              UID: {{ (user.game_profiles.find(p => p.game_id == tournament.game_id) || user.game_profiles[0])?.game_uid }}
+                            </p>
+                          </template>
+                          <p v-else class="text-[11px] text-zinc-500 italic">No game profile</p>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
                   <div class="sm:col-span-2 md:col-span-5 min-w-0">
                     <label class="block text-[11px] font-medium text-zinc-400 mb-1">
                       In-Game Name (IGN) <span class="text-red-400">*</span>
@@ -648,6 +697,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import axios from 'axios';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
 import UidInput from '../../Components/Form/UidInput.vue';
 import {
@@ -790,6 +840,7 @@ const organizerName = computed(
 );
 
 const createEmptyPlayer = (index) => ({
+  user_id: null,
   name: '',
   game_uid: '',
   role: index === 0 ? 'igl' : 'fragger',
@@ -808,6 +859,7 @@ const savingLineup = ref(false);
 const initialPlayers = Array.from({ length: maxPlayers.value }, (_, index) => {
   const row = createEmptyPlayer(index);
   if (index === 0 && isLoggedInPlayer.value && props.defaultGameProfile) {
+    row.user_id = authUser.value?.id || null;
     row.name = props.defaultGameProfile.in_game_name || '';
     row.game_uid = props.defaultGameProfile.game_uid || '';
     row.role = props.defaultGameProfile.preferred_role || row.role;
@@ -917,14 +969,88 @@ const saveCurrentLineup = () => {
   );
 };
 
+// --- Per-slot registered player search ---
+const playerSearchQuery = ref([]);
+const playerSearchResults = ref([]);
+const playerSearchLoading = ref([]);
+const playerSearchOpen = ref([]);
+let playerSearchTimers = [];
+
+const initSearchSlots = (count) => {
+  playerSearchQuery.value   = Array(count).fill('');
+  playerSearchResults.value = Array(count).fill([]);
+  playerSearchLoading.value = Array(count).fill(false);
+  playerSearchOpen.value    = Array(count).fill(false);
+  playerSearchTimers        = Array(count).fill(null);
+};
+
+initSearchSlots(maxPlayers.value);
+
+const onPlayerSearchInput = (idx) => {
+  clearTimeout(playerSearchTimers[idx]);
+  const q = (playerSearchQuery.value[idx] || '').trim();
+  if (q.length < 2) {
+    playerSearchResults.value[idx] = [];
+    playerSearchOpen.value[idx]    = false;
+    return;
+  }
+  playerSearchLoading.value[idx] = true;
+  playerSearchTimers[idx] = setTimeout(async () => {
+    try {
+      const { data } = await axios.get('/player/players/search', { params: { q } });
+      playerSearchResults.value[idx] = data.data || [];
+      playerSearchOpen.value[idx]    = playerSearchResults.value[idx].length > 0;
+    } catch {
+      playerSearchResults.value[idx] = [];
+    } finally {
+      playerSearchLoading.value[idx] = false;
+    }
+  }, 300);
+};
+
+const selectSearchedPlayer = (idx, user) => {
+  const profile = (user.game_profiles || []).find(
+    (p) => Number(p.game_id) === Number(props.tournament?.game_id)
+  ) || user.game_profiles?.[0] || null;
+
+  form.players[idx] = {
+    ...form.players[idx],
+    user_id:  user.id || null,
+    name:     profile?.in_game_name || user.name || form.players[idx].name,
+    game_uid: profile?.game_uid     || form.players[idx].game_uid,
+    role:     profile?.preferred_role || form.players[idx].role,
+  };
+
+  playerSearchQuery.value[idx]   = user.name + (user.username ? ` @${user.username}` : '');
+  playerSearchOpen.value[idx]    = false;
+  playerSearchResults.value[idx] = [];
+};
+
+const closeSearch = (idx) => {
+  setTimeout(() => {
+    playerSearchOpen.value[idx] = false;
+  }, 150);
+};
+
 const addPlayer = () => {
   if (form.players.length >= maxPlayers.value) return;
-  form.players.push(createEmptyPlayer(form.players.length));
+  const idx = form.players.length;
+  form.players.push(createEmptyPlayer(idx));
+  playerSearchQuery.value.push('');
+  playerSearchResults.value.push([]);
+  playerSearchLoading.value.push(false);
+  playerSearchOpen.value.push(false);
+  playerSearchTimers.push(null);
 };
 
 const removePlayer = (index) => {
   if (form.players.length <= 1) return;
   form.players.splice(index, 1);
+  playerSearchQuery.value.splice(index, 1);
+  playerSearchResults.value.splice(index, 1);
+  playerSearchLoading.value.splice(index, 1);
+  playerSearchOpen.value.splice(index, 1);
+  playerSearchTimers.splice(index, 1);
 };
 
 const submit = () => {

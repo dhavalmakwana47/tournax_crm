@@ -7,6 +7,7 @@ namespace App\DTOs;
 final readonly class UpdateTournamentDTO
 {
     public function __construct(
+        public ?int    $gameId,
         public ?string $name,
         public ?string $description,
         public ?string $mode,
@@ -28,6 +29,7 @@ final readonly class UpdateTournamentDTO
     public static function fromArray(array $data): self
     {
         return new self(
+            gameId:            isset($data['game_id']) ? (int) $data['game_id'] : null,
             name:              $data['name'] ?? null,
             description:       $data['description'] ?? null,
             mode:              $data['mode'] ?? null,

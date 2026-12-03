@@ -35,7 +35,7 @@ final readonly class CreateTournamentDTO
     public static function fromArray(array $data, int $userId): self
     {
         return new self(
-            gameId:            0, // resolved by ResolveDefaultGameAction
+            gameId:            isset($data['game_id']) ? (int) $data['game_id'] : 0,
             name:              $data['name'],
             description:       $data['description'] ?? '',
             mode:              TournamentMode::from($data['mode']),

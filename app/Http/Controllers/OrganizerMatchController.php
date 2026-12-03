@@ -15,6 +15,7 @@ use App\Http\Requests\Tournament\UpdateMatchRequest;
 use App\Http\Requests\Tournament\UpdateMatchRoomRequest;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Repositories\Contracts\MatchRepositoryInterface;
+use App\Services\LeaderboardService;
 use App\Services\Player\PlayerNotificationService;
 use Illuminate\Http\RedirectResponse;
 
@@ -26,6 +27,7 @@ class OrganizerMatchController extends Controller
         private readonly MatchRepositoryInterface $matchRepository,
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly PlayerNotificationService $notificationService,
+        private readonly LeaderboardService $leaderboardService,
     ) {}
 
     /**
@@ -118,9 +120,15 @@ class OrganizerMatchController extends Controller
     {
         $match = $this->matchRepository->findById((int) $request->validated('match_id'));
         $match->loadMissing('group.round.stage.tournament');
-        $tournamentId = $match->group->round->stage->tournament_id;
+
+        $groupId      = (int) $match->group_id;
+        $roundId      = (int) $match->group->round_id;
+        $stageId      = (int) $match->group->round->stage_id;
+        $tournamentId = (int) $match->group->round->stage->tournament_id;
 
         $this->matchRepository->delete($match);
+
+        $this->leaderboardService->recalculate($groupId, $roundId, $stageId, $tournamentId);
 
         return redirect()
             ->route('organizer.tournaments.show', $tournamentId)

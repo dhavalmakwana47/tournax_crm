@@ -34,12 +34,12 @@ class StoreWebPointSystemRequest extends FormRequest
             'round_id'                 => ['nullable', 'integer', 'exists:rounds,id', 'required_without:group_id'],
             'name'                     => ['required', 'string', 'max:100'],
             'code'                     => ['nullable', 'string', 'max:50'],
-            'kill_point'               => ['required', 'numeric', 'min:0', 'max:100'],
+            'kill_point'               => ['required', 'integer', 'min:0', 'max:100'],
             'description'              => ['nullable', 'string', 'max:500'],
             'status'                   => ['sometimes', 'boolean'],
             'rules'                    => ['required', 'array', 'min:1'],
             'rules.*.placement'        => ['required', 'integer', 'min:1', 'max:100', 'distinct'],
-            'rules.*.placement_points' => ['required', 'numeric', 'min:0', 'max:1000'],
+            'rules.*.placement_points' => ['required', 'integer', 'min:0', 'max:1000'],
         ];
     }
 

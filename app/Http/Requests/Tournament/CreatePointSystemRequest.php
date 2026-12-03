@@ -28,13 +28,13 @@ class CreatePointSystemRequest extends FormRequest
             'group_id'                => ['sometimes', 'nullable', 'integer', 'exists:groups,id'],
             'name'                    => ['required', 'string', 'max:100'],
             'code'                    => ['required', 'string', 'max:50'],
-            'kill_point'              => ['required', 'numeric', 'min:0'],
+            'kill_point'              => ['required', 'integer', 'min:0'],
             'description'             => ['sometimes', 'nullable', 'string'],
             'is_default'              => ['sometimes', 'boolean'],
             'status'                  => ['sometimes', 'boolean'],
             'rules'                   => ['required', 'array', 'min:1'],
             'rules.*.placement'       => ['required', 'integer', 'min:1'],
-            'rules.*.placement_points' => ['required', 'numeric', 'min:0'],
+            'rules.*.placement_points' => ['required', 'integer', 'min:0'],
         ];
     }
 }

@@ -84,7 +84,7 @@ class TournamentController extends Controller
      * @bodyParam description string optional Tournament description. Example: Top 16 squads battle it out.
      * @bodyParam mode string required Game mode. Enum: solo, duo, squad. Example: squad
      * @bodyParam tournament_type string required Tournament format. Enum: league, knockout, swiss, battle_royale. Example: battle_royale
-     * @bodyParam max_teams int required Max number of teams (2–512). Example: 16
+     * @bodyParam max_teams int required Max number of teams (2–10000). Example: 16
      * @bodyParam max_players_per_team int required Players per team (1–20). Example: 4
      * @bodyParam start_date string required Tournament start datetime (must be future). Example: 2025-08-01 10:00:00
      * @bodyParam end_date string required Tournament end datetime (must be after start). Example: 2025-08-10 20:00:00
@@ -169,7 +169,7 @@ class TournamentController extends Controller
      * @bodyParam description string optional Description. Example: Updated description.
      * @bodyParam mode string optional Game mode. Enum: solo, duo, squad. Example: duo
      * @bodyParam tournament_type string optional Format. Enum: league, knockout, swiss, battle_royale. Example: knockout
-     * @bodyParam max_teams integer optional Max teams (2–512). Example: 32
+     * @bodyParam max_teams integer optional Max teams (2–10000). Example: 32
      * @bodyParam max_players_per_team integer optional Players per team (1–20). Example: 2
      * @bodyParam start_date string optional Start datetime. Example: 2025-09-01 10:00:00
      * @bodyParam end_date string optional End datetime (after start). Example: 2025-09-10 20:00:00

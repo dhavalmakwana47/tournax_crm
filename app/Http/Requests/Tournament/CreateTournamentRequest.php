@@ -21,11 +21,12 @@ class CreateTournamentRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'game_id'              => ['nullable', 'integer', 'exists:games,id'],
             'name'                 => ['required', 'string', 'max:100'],
             'description'          => ['nullable', 'string', 'max:2000'],
             'mode'                 => ['required', new Enum(TournamentMode::class)],
             'tournament_type'      => ['required', new Enum(TournamentType::class)],
-            'max_teams'            => ['required', 'integer', 'min:2', 'max:512'],
+            'max_teams'            => ['required', 'integer', 'min:2', 'max:10000'],
             'max_players_per_team' => ['required', 'integer', 'min:1', 'max:6'],
             'start_date'           => ['required', 'date'],
             'end_date'             => ['required', 'date', 'after:start_date'],

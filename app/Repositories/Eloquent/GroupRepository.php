@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Repositories\Eloquent;
 
 use App\DTOs\CreateGroupDTO;
+use App\Models\GameMatch;
 use App\Models\Group;
+use App\Models\LiveMatchScore;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class GroupRepository implements GroupRepositoryInterface
 {
@@ -61,8 +64,37 @@ class GroupRepository implements GroupRepositoryInterface
         ]);
     }
 
+    public function hasTeam(Group $group, int $teamId): bool
+    {
+        return $group->teams()->where('team_id', $teamId)->exists();
+    }
+
+    public function hasMatchResultsForTeam(int $groupId, int $teamId): bool
+    {
+        return DB::table('match_results')
+            ->join('matches', 'matches.id', '=', 'match_results.match_id')
+            ->where('matches.group_id', $groupId)
+            ->where('match_results.team_id', $teamId)
+            ->exists();
+    }
+
     public function removeTeam(Group $group, int $teamId): void
     {
-        $group->teams()->detach($teamId);
+        DB::transaction(function () use ($group, $teamId): void {
+            $matchIds = GameMatch::where('group_id', $group->id)->pluck('id');
+
+            if ($matchIds->isNotEmpty()) {
+                LiveMatchScore::whereIn('match_id', $matchIds)
+                    ->where('team_id', $teamId)
+                    ->delete();
+
+                DB::table('match_team')
+                    ->whereIn('match_id', $matchIds)
+                    ->where('team_id', $teamId)
+                    ->delete();
+            }
+
+            $group->teams()->detach($teamId);
+        });
     }
 }

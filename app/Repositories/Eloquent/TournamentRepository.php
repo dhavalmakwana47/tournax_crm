@@ -237,6 +237,7 @@ class TournamentRepository implements TournamentRepositoryInterface
     {
         return \DB::transaction(function () use ($tournament, $dto): Tournament {
             $tournament->update(array_filter([
+                'game_id'              => $dto->gameId,
                 'name'                 => $dto->name,
                 'description'          => $dto->description,
                 'mode'                 => $dto->mode,
@@ -248,15 +249,18 @@ class TournamentRepository implements TournamentRepositoryInterface
                 'end_date'             => $dto->endDate,
             ], fn ($v) => $v !== null));
 
-            $tournament->settings()->update(array_filter([
-                'registration_start' => $dto->registrationStart,
-                'registration_end'   => $dto->registrationEnd,
-                'check_in_enabled'   => $dto->checkInEnabled,
-                'allow_substitute'   => $dto->allowSubstitute,
-                'auto_qualify'       => $dto->autoQualify,
-                'leaderboard_type'   => $dto->leaderboardType,
-                'rules'              => $dto->rules,
-            ], fn ($v) => $v !== null));
+            $settingsData = array_filter([
+                'check_in_enabled' => $dto->checkInEnabled,
+                'allow_substitute' => $dto->allowSubstitute,
+                'auto_qualify'     => $dto->autoQualify,
+                'leaderboard_type' => $dto->leaderboardType,
+                'rules'            => $dto->rules,
+            ], fn ($v) => $v !== null);
+
+            $settingsData['registration_start'] = $dto->registrationStart;
+            $settingsData['registration_end']   = $dto->registrationEnd;
+
+            $tournament->settings()->update($settingsData);
 
             return $tournament->refresh()->load('settings', 'game');
         });

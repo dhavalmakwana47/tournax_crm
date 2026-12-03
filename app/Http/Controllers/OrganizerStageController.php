@@ -11,6 +11,7 @@ use App\Http\Requests\Tournament\DeleteStageRequest;
 use App\Http\Requests\Tournament\UpdateStageRequest;
 use App\Repositories\Contracts\StageRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\LeaderboardService;
 use Illuminate\Http\RedirectResponse;
 
 class OrganizerStageController extends Controller
@@ -19,6 +20,7 @@ class OrganizerStageController extends Controller
         private readonly CreateStageAction $createAction,
         private readonly StageRepositoryInterface $stageRepository,
         private readonly TournamentRepositoryInterface $tournamentRepository,
+        private readonly LeaderboardService $leaderboardService,
     ) {}
 
     /**
@@ -64,9 +66,11 @@ class OrganizerStageController extends Controller
     public function destroy(DeleteStageRequest $request): RedirectResponse
     {
         $stage = $this->stageRepository->findById((int) $request->validated('stage_id'));
-        $tournamentId = $stage->tournament_id;
+        $tournamentId = (int) $stage->tournament_id;
 
         $this->stageRepository->delete($stage);
+
+        $this->leaderboardService->recalculateTournament($tournamentId);
 
         return redirect()
             ->route('organizer.tournaments.show', $tournamentId)
