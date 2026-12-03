@@ -47,7 +47,6 @@ class GameService
         return DB::transaction(function () use ($id, $dto): Game {
             $game = $this->gameRepository->findById($id);
             $game = $this->gameRepository->update($game, $dto);
-            Log::info('Game updated', ['game' => $game->name]);
             return $game;
         });
     }

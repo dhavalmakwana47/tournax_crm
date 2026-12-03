@@ -15,7 +15,7 @@ class GameRepository implements GameRepositoryInterface
 {
     public function all(): Collection
     {
-        return Game::withCount(['tournaments', 'teams', 'players'])
+        return Game::withCount(['tournaments'])
             ->orderBy('name')
             ->get();
     }
@@ -27,7 +27,7 @@ class GameRepository implements GameRepositoryInterface
 
     public function findById(string|int $id): Game
     {
-        $game = Game::withCount(['tournaments', 'teams', 'players'])->find($id);
+        $game = Game::withCount(['tournaments'])->find($id);
 
         if (! $game) {
             throw GameException::notFound($id);
