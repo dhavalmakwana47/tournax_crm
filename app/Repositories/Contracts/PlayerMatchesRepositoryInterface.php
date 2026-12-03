@@ -29,5 +29,7 @@ interface PlayerMatchesRepositoryInterface
      * @param  array<int, int>  $teamIds
      */
     public function getTournamentEntriesForTeams(array $tournamentIds, array $teamIds): Collection;
+
+    public function countLiveMatchesForUser(int $userId): int;
 }
 

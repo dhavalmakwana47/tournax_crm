@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\RoleEnum;
 use App\Models\User;
+use App\Repositories\Contracts\PlayerMatchesRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Services\Admin\PushNotificationSettingsService;
 use App\Services\Player\PlayerNotificationService;
@@ -53,6 +54,7 @@ class HandleInertiaRequests extends Middleware
                     'organization_name'                    => fn (): ?string => $this->resolveOrganizationName($user),
                     'pending_participation_requests_count' => fn (): int => $this->resolvePendingParticipationRequestsCount($user),
                     'unread_notifications_count'           => fn (): int => $this->resolveUnreadNotificationsCount($user),
+                    'live_matches_count'                   => fn (): int => $this->resolveLiveMatchesCount($user),
                     'roles'                                => $user->getRoleNames(),
                 ] : null,
             ],
@@ -118,5 +120,15 @@ class HandleInertiaRequests extends Middleware
 
         return app(PlayerNotificationService::class)
             ->countUnread((int) $user->id);
+    }
+
+    private function resolveLiveMatchesCount(User $user): int
+    {
+        if (! $user->exists || ! $user->hasRole(RoleEnum::Player->value)) {
+            return 0;
+        }
+
+        return app(PlayerMatchesRepositoryInterface::class)
+            ->countLiveMatchesForUser((int) $user->id);
     }
 }

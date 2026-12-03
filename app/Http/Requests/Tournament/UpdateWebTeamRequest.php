@@ -32,8 +32,8 @@ class UpdateWebTeamRequest extends FormRequest
     {
         return [
             'team_id' => ['required', 'integer', 'exists:teams,id'],
-            'name' => ['sometimes', 'string', 'max:100'],
-            'short_name' => ['nullable', 'string', 'max:10'],
+            'name' => ['sometimes', 'string', 'max:20'],
+            'short_name' => ['nullable', 'string', 'max:6'],
             'country' => ['nullable', 'string', 'max:3'],
         ];
     }

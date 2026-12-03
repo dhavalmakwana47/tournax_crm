@@ -21,17 +21,18 @@ class SaveSquadPresetRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'               => ['required', 'string', 'min:2', 'max:100'],
-            'short_name'         => ['nullable', 'string', 'max:10'],
+            'name'               => ['required', 'string', 'min:2', 'max:20'],
+            'short_name'         => ['nullable', 'string', 'max:6'],
             'country'            => ['nullable', 'string', 'max:3'],
-            'captain_name'       => ['nullable', 'string', 'max:100'],
-            'captain_email'      => ['nullable', 'string', 'email:rfc', 'max:150'],
-            'captain_phone'      => ['nullable', 'string', 'max:40'],
+            'captain_name'       => ['nullable', 'string', 'max:20'],
+            'captain_email'      => ['nullable', 'string', 'email:rfc', 'max:30'],
+            'captain_phone'      => ['nullable', 'string', 'regex:/^\d{1,20}$/'],
             'game_id'            => ['nullable', 'integer', 'exists:games,id'],
             'is_default'         => ['nullable', 'boolean'],
             'players'            => ['required', 'array', 'min:1', 'max:8'],
-            'players.*.name'     => ['required', 'string', 'min:1', 'max:100'],
-            'players.*.game_uid' => ['required', 'string', 'min:2', 'max:50'],
+            'players.*.user_id'  => ['nullable', 'integer', 'exists:users,id'],
+            'players.*.name'     => ['required', 'string', 'min:1', 'max:20'],
+            'players.*.game_uid' => ['required', 'string', 'regex:/^\d{2,18}$/'],
             'players.*.role'     => ['required', Rule::enum(PlayerRole::class)],
             'players.*.country'  => ['nullable', 'string', 'max:3'],
         ];
@@ -44,10 +45,17 @@ class SaveSquadPresetRequest extends FormRequest
     {
         return [
             'name.required'               => 'Please enter a squad or preset name.',
+            'name.max'                    => 'Team / preset name must not exceed 20 characters.',
+            'short_name.max'              => 'Short tag must not exceed 6 characters.',
+            'captain_name.max'            => 'Captain name must not exceed 20 characters.',
+            'captain_email.max'           => 'Captain email must not exceed 30 characters.',
+            'captain_phone.regex'         => 'Phone number must contain only digits (up to 20 digits).',
             'players.required'            => 'Add at least one player to save this squad preset.',
             'players.max'                 => 'A saved preset can hold up to 8 players.',
             'players.*.name.required'     => 'Every player requires an in-game name (IGN).',
-            'players.*.game_uid.required' => 'Every player requires a valid Character / Game UID.',
+            'players.*.name.max'          => 'Player IGN must not exceed 20 characters.',
+            'players.*.game_uid.required' => 'Every player requires a valid numeric Game UID.',
+            'players.*.game_uid.regex'    => 'Player Game UID must contain only 2 to 18 digits (numbers only).',
             'players.*.role.required'     => 'Please choose a role for every player.',
         ];
     }
@@ -64,6 +72,7 @@ class SaveSquadPresetRequest extends FormRequest
             'players.*.name'     => 'player IGN',
             'players.*.game_uid' => 'player Game UID',
             'players.*.role'     => 'player role',
+            'players.*.user_id'  => 'registered player',
         ];
     }
 }

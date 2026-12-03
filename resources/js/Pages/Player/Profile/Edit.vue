@@ -13,11 +13,13 @@
         variant="player"
       />
 
-      <GameUidManager
-        :game-profiles="gameProfiles"
-        :games="games"
-        :player-roles="playerRoles"
-      />
+      <div id="game-profiles" class="max-w-4xl mx-auto scroll-mt-24">
+        <GameUidManager
+          :game-profiles="gameProfiles"
+          :games="games"
+          :player-roles="playerRoles"
+        />
+      </div>
     </div>
   </PlayerLayout>
 </template>

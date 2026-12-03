@@ -42,14 +42,14 @@ class StorePlayerRequest extends FormRequest
             'name'     => [
                 'required',
                 'string',
-                'max:100',
+                'max:20',
                 function (string $attribute, mixed $value, \Closure $fail) use ($team, $maxPlayers, $repository): void {
                     if ($team && $repository->playerCount($team->id) >= $maxPlayers) {
                         $fail("Team already has the maximum {$maxPlayers} players allowed.");
                     }
                 },
             ],
-            'game_uid' => ['nullable', 'string', 'max:50'],
+            'game_uid' => ['nullable', 'string', 'regex:/^\d{2,18}$/'],
 
             'country'  => ['nullable', 'string', 'size:3'],
             'user_id'  => [

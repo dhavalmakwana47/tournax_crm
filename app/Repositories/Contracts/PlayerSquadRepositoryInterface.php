@@ -28,7 +28,11 @@ interface PlayerSquadRepositoryInterface
 
     public function getPresetsForUser(int $userId): Collection;
 
+    public function countPresetsForUser(int $userId): int;
+
     public function findPresetForUserOrFail(int $presetId, int $userId): PlayerSquadPreset;
+
+    public function presetNameExistsForUser(int $userId, string $name, ?int $ignorePresetId = null): bool;
 
     public function createPreset(int $userId, SaveSquadPresetDTO $dto): PlayerSquadPreset;
 

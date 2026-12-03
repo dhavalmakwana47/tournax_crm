@@ -24,6 +24,7 @@ final readonly class PlayerDashboardService
         private TournamentParticipationRepositoryInterface $participationRepository,
         private PlayerParticipationRequestService $participationRequestService,
         private MatchRoomVaultFormatter $roomVaultFormatter,
+        private ?PlayerStatsService $playerStatsService = null,
     ) {}
 
     /**
@@ -64,6 +65,7 @@ final readonly class PlayerDashboardService
             'joinedTournaments' => $this->formatJoinedTournaments($joinedEntries, $teamIds),
             'squads' => $this->formatSquads($rosterEntries, $userId),
             'recentApplications' => $this->participationRequestService->formatCollection($applications, 5),
+            'gameProfiles' => $this->playerStatsService?->getGameProfilesPayload($userId) ?? [],
         ];
     }
 

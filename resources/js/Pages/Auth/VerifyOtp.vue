@@ -27,7 +27,7 @@
         {{ flashError || otpError || emailError }}
       </div>
 
-      <form @submit.prevent="submit" class="space-y-4">
+      <form @submit.prevent="submit" novalidate class="space-y-4">
         <div>
           <label for="verify-email" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
             Email Address
@@ -47,16 +47,13 @@
           <label for="verify-otp" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
             6-Digit Verification OTP
           </label>
-          <input
+          <UidInput
             id="verify-otp"
             v-model="form.otp"
-            type="text"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
+            :max-length="6"
             required
             placeholder="000000"
-            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-3 text-center font-mono text-lg tracking-[0.35em] text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+            input-class="w-full rounded-xl border border-line bg-elevated px-3.5 py-3 text-center font-mono text-lg tracking-[0.35em] text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
           />
           <p v-if="otpError" class="mt-1 text-xs text-rose-400">{{ otpError }}</p>
         </div>
@@ -97,6 +94,8 @@
 <script setup>
 import { computed, onUnmounted, ref } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import UidInput from '../../Components/Form/UidInput.vue';
+import { applyValidationErrors, isValidEmail } from '../../Utils/formValidation';
 
 const props = defineProps({
   email: {
@@ -148,12 +147,25 @@ onUnmounted(() => {
 
 const submit = () => {
   resendForm.clearErrors();
+  if (!applyValidationErrors(form, {
+    email: isValidEmail(form.email) ? null : 'Please enter a valid email address.',
+    otp: /^\d{6}$/.test(form.otp.trim()) ? null : 'Please enter the exact 6-digit verification OTP.',
+  })) {
+    return;
+  }
+
   form.post('/portal/verify-otp');
 };
 
 const resend = () => {
   form.clearErrors();
   resendForm.email = form.email;
+  if (!applyValidationErrors(resendForm, {
+    email: isValidEmail(resendForm.email) ? null : 'Please enter a valid email address.',
+  })) {
+    return;
+  }
+
   resendForm.post('/portal/resend-otp', {
     onSuccess: () => startCooldown(60),
   });

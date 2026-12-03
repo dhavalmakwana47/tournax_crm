@@ -8,6 +8,7 @@ use App\DTOs\Player\UpsertGameProfileDTO;
 use App\Enums\AwardType;
 use App\Enums\MatchStatus;
 use App\Enums\PlayerRole;
+use App\Enums\RoleEnum;
 use App\Enums\TournamentMode;
 use App\Enums\TournamentStatus;
 use App\Http\Requests\Player\UpsertGameProfileRequest;
@@ -26,6 +27,7 @@ use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentLeaderboard;
 use App\Models\User;
+use App\Repositories\Contracts\NotificationRepositoryInterface;
 use App\Repositories\Contracts\PlayerMatchesRepositoryInterface;
 use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -324,6 +326,26 @@ class PlayerMatchesAndStatsTest extends TestCase
             ARRAY_FILTER_USE_KEY,
         );
         $this->assertTrue(Validator::make($formRequest->all(), $rules)->passes());
+        $this->assertTrue(Validator::make([
+            'in_game_name' => 'RohanOP',
+            'game_uid'     => str_repeat('5', 18),
+        ], $rules)->passes());
+        $this->assertTrue(Validator::make([
+            'in_game_name' => 'RohanOP',
+            'game_uid'     => str_repeat('5', 19),
+        ], $rules)->fails());
+        $this->assertTrue(Validator::make([
+            'in_game_name' => 'RohanOP',
+            'game_uid'     => '12345633333333333e',
+        ], $rules)->fails());
+        $this->assertTrue(Validator::make([
+            'in_game_name' => str_repeat('A', 20),
+            'game_uid'     => '5111222333',
+        ], $rules)->passes());
+        $this->assertTrue(Validator::make([
+            'in_game_name' => str_repeat('A', 21),
+            'game_uid'     => '5111222333',
+        ], $rules)->fails());
 
         $game = new Game(['name' => 'BGMI', 'slug' => 'bgmi']);
         $game->id = 1;
@@ -359,5 +381,47 @@ class PlayerMatchesAndStatsTest extends TestCase
             ->post('/player/game-profiles', $formRequest->all())
             ->assertRedirect('/player/stats')
             ->assertSessionHas('success');
+    }
+
+    public function test_inertia_shares_live_matches_count_for_authenticated_player_sidebar(): void
+    {
+        $user = new class extends User {
+            public function hasRole($roles, ?string $guard = null): bool
+            {
+                return in_array(RoleEnum::Player->value, (array) $roles, true);
+            }
+
+            public function getRoleNames(): \Illuminate\Support\Collection
+            {
+                return collect([RoleEnum::Player->value]);
+            }
+
+            public function save(array $options = []): bool
+            {
+                return true;
+            }
+        };
+        $user->id = 18;
+        $user->name = 'Rohan';
+        $user->email = 'rohan@tournax.test';
+        $user->exists = true;
+
+        $notifRepo = Mockery::mock(NotificationRepositoryInterface::class);
+        $notifRepo->shouldReceive('countUnreadForUser')->once()->with(18)->andReturn(0);
+        $this->app->instance(NotificationRepositoryInterface::class, $notifRepo);
+
+        $matchesRepo = Mockery::mock(PlayerMatchesRepositoryInterface::class);
+        $matchesRepo->shouldReceive('getTeamIdsForUser')->once()->with(18)->andReturn([]);
+        $matchesRepo->shouldReceive('countLiveMatchesForUser')->once()->with(18)->andReturn(2);
+        $this->app->instance(PlayerMatchesRepositoryInterface::class, $matchesRepo);
+
+        $this->actingAs($user)
+            ->withoutMiddleware(RoleMiddleware::class)
+            ->get('/player/matches')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Player/Matches')
+                ->where('auth.user.live_matches_count', 2)
+            );
     }
 }

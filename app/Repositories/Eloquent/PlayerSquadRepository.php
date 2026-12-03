@@ -26,6 +26,7 @@ class PlayerSquadRepository implements PlayerSquadRepositoryInterface
             ->with([
                 'players' => fn ($query) => $query
                     ->select('id', 'team_id', 'user_id', 'name', 'game_uid', 'role', 'country', 'status', 'claim_token', 'claimed_at')
+                    ->with('user:id,name,username')
                     ->orderBy('role')
                     ->orderBy('id'),
                 'tournamentTeams' => fn ($query) => $query
@@ -95,10 +96,20 @@ class PlayerSquadRepository implements PlayerSquadRepositoryInterface
     {
         return PlayerSquadPreset::query()
             ->where('user_id', $userId)
-            ->with('game:id,name,slug')
+            ->with([
+                'game:id,name,slug',
+                'players.user:id,name,username',
+            ])
             ->orderByDesc('is_default')
             ->orderByDesc('updated_at')
             ->get();
+    }
+
+    public function countPresetsForUser(int $userId): int
+    {
+        return PlayerSquadPreset::query()
+            ->where('user_id', $userId)
+            ->count();
     }
 
     public function findPresetForUserOrFail(int $presetId, int $userId): PlayerSquadPreset
@@ -109,6 +120,15 @@ class PlayerSquadRepository implements PlayerSquadRepositoryInterface
             ->firstOrFail();
     }
 
+    public function presetNameExistsForUser(int $userId, string $name, ?int $ignorePresetId = null): bool
+    {
+        return PlayerSquadPreset::query()
+            ->where('user_id', $userId)
+            ->whereRaw('LOWER(name) = ?', [strtolower(trim($name))])
+            ->when($ignorePresetId !== null, fn ($query) => $query->where('id', '!=', $ignorePresetId))
+            ->exists();
+    }
+
     public function createPreset(int $userId, SaveSquadPresetDTO $dto): PlayerSquadPreset
     {
         return DB::transaction(function () use ($userId, $dto): PlayerSquadPreset {
@@ -116,10 +136,14 @@ class PlayerSquadRepository implements PlayerSquadRepositoryInterface
                 $this->clearDefaultFlag($userId);
             }
 
-            return PlayerSquadPreset::create(array_merge(
+            $preset = PlayerSquadPreset::create(array_merge(
                 ['user_id' => $userId],
                 $dto->toArray(),
             ));
+
+            $preset->players()->createMany($dto->players);
+
+            return $preset->fresh(['game', 'players.user']);
         });
     }
 
@@ -131,8 +155,10 @@ class PlayerSquadRepository implements PlayerSquadRepositoryInterface
             }
 
             $preset->update($dto->toArray());
+            $preset->players()->delete();
+            $preset->players()->createMany($dto->players);
 
-            return $preset->fresh('game');
+            return $preset->fresh(['game', 'players.user']);
         });
     }
 

@@ -48,7 +48,7 @@
       </div>
 
       <!-- Step 1: Request Password Reset OTP -->
-      <form v-if="currentStep === 'request'" @submit.prevent="submitRequestOtp" class="space-y-4">
+      <form v-if="currentStep === 'request'" @submit.prevent="submitRequestOtp" novalidate class="space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
             Portal Access Role
@@ -111,7 +111,7 @@
       </form>
 
       <!-- Step 2: Verify 6-Digit Reset OTP -->
-      <form v-else-if="currentStep === 'verify'" @submit.prevent="submitVerifyOtp" class="space-y-4">
+      <form v-else-if="currentStep === 'verify'" @submit.prevent="submitVerifyOtp" novalidate class="space-y-4">
         <div class="rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-xs text-zinc-300 flex items-center justify-between gap-2">
           <div class="truncate">
             <span class="text-zinc-500 uppercase tracking-wider text-[10px] font-semibold mr-1.5">{{ selectedRole }}</span>
@@ -129,16 +129,13 @@
           <label for="reset-otp" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
             6-Digit Reset OTP
           </label>
-          <input
+          <UidInput
             id="reset-otp"
             v-model="verifyForm.otp"
-            type="text"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
+            :max-length="6"
             required
             placeholder="000000"
-            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-3 text-center font-mono text-lg tracking-[0.35em] text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+            input-class="w-full rounded-xl border border-line bg-elevated px-3.5 py-3 text-center font-mono text-lg tracking-[0.35em] text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
           />
         </div>
 
@@ -173,7 +170,7 @@
       </form>
 
       <!-- Step 3: Set New Password -->
-      <form v-else @submit.prevent="submitResetPassword" class="space-y-4">
+      <form v-else @submit.prevent="submitResetPassword" novalidate class="space-y-4">
         <div>
           <label for="new-password" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
             New Password
@@ -227,6 +224,12 @@
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import PasswordInput from '../../Components/Auth/PasswordInput.vue';
+import UidInput from '../../Components/Form/UidInput.vue';
+import {
+  applyValidationErrors,
+  isValidEmail,
+  validateStrongPassword,
+} from '../../Utils/formValidation';
 
 const props = defineProps({
   preselectedRole: {
@@ -353,6 +356,12 @@ function startCooldown() {
 }
 
 function submitRequestOtp() {
+  if (!applyValidationErrors(requestForm, {
+    email: isValidEmail(requestForm.email) ? null : 'Please enter a valid email address.',
+  })) {
+    return;
+  }
+
   requestForm.post('/portal/forgot-password', {
     preserveScroll: true,
     onSuccess: () => startCooldown(),
@@ -360,6 +369,14 @@ function submitRequestOtp() {
 }
 
 function submitVerifyOtp() {
+  const cleanOtp = verifyForm.otp.trim();
+  if (!applyValidationErrors(verifyForm, {
+    email: isValidEmail(verifyForm.email) ? null : 'Please enter a valid email address.',
+    otp: /^\d{6}$/.test(cleanOtp) ? null : 'Please enter the exact 6-digit reset OTP.',
+  })) {
+    return;
+  }
+
   verifyForm.post('/portal/forgot-password/verify-otp', {
     preserveScroll: true,
   });
@@ -368,6 +385,12 @@ function submitVerifyOtp() {
 function submitResendOtp() {
   resendForm.email = verifyForm.email;
   resendForm.role = selectedRole.value;
+  if (!applyValidationErrors(resendForm, {
+    email: isValidEmail(resendForm.email) ? null : 'Please enter a valid email address.',
+  })) {
+    return;
+  }
+
   resendForm.post('/portal/forgot-password/resend', {
     preserveScroll: true,
     onSuccess: () => startCooldown(),
@@ -375,6 +398,18 @@ function submitResendOtp() {
 }
 
 function submitResetPassword() {
+  const pwdError = validateStrongPassword(resetForm.password);
+  const matchError = !pwdError && resetForm.password !== resetForm.password_confirmation
+    ? 'Password confirmation does not match.'
+    : null;
+
+  if (!applyValidationErrors(resetForm, {
+    reset_token: resetForm.reset_token ? null : 'Reset session expired. Please request a new OTP.',
+    password: pwdError || matchError,
+  })) {
+    return;
+  }
+
   resetForm.post('/portal/reset-password', {
     onFinish: () => resetForm.reset('password', 'password_confirmation'),
   });

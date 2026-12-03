@@ -6,9 +6,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PlayerSquadPreset extends Model
 {
+    public const MAX_PER_USER = 5;
+
     protected $fillable = [
         'user_id',
         'game_id',
@@ -18,14 +21,12 @@ class PlayerSquadPreset extends Model
         'captain_name',
         'captain_email',
         'captain_phone',
-        'players',
         'is_default',
     ];
 
     protected function casts(): array
     {
         return [
-            'players'    => 'array',
             'is_default' => 'boolean',
         ];
     }
@@ -39,5 +40,11 @@ class PlayerSquadPreset extends Model
     {
         return $this->belongsTo(Game::class);
     }
-}
 
+    public function players(): HasMany
+    {
+        return $this->hasMany(PlayerSquadPresetPlayer::class, 'preset_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+}

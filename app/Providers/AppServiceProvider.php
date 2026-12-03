@@ -69,7 +69,12 @@ use App\Services\Admin\PushNotificationSettingsService;
 use App\Services\AdminCommandService;
 use App\Services\ForgotPasswordService;
 use App\Services\OtpService;
+use App\Services\Player\MatchRoomVaultFormatter;
+use App\Services\Player\PlayerDashboardService;
 use App\Services\Player\PlayerNotificationService;
+use App\Services\Player\PlayerParticipationRequestService;
+use App\Services\Player\PlayerSquadService;
+use App\Services\Player\PlayerStatsService;
 use App\Services\Player\WebPushService;
 use App\Services\TournamentRegistrationService;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
@@ -146,6 +151,19 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ForgotPasswordService::class, fn ($app): ForgotPasswordService => new ForgotPasswordService(
             $app->make(OtpService::class),
             $app->make(UserRepositoryInterface::class),
+        ));
+
+        $this->app->bind(PlayerDashboardService::class, fn ($app): PlayerDashboardService => new PlayerDashboardService(
+            $app->make(PlayerDashboardRepositoryInterface::class),
+            $app->make(TournamentParticipationRepositoryInterface::class),
+            $app->make(PlayerParticipationRequestService::class),
+            $app->make(MatchRoomVaultFormatter::class),
+            $app->make(PlayerStatsService::class),
+        ));
+
+        $this->app->bind(PlayerSquadService::class, fn ($app): PlayerSquadService => new PlayerSquadService(
+            $app->make(PlayerSquadRepositoryInterface::class),
+            $app->make(PlayerStatsService::class),
         ));
     }
 

@@ -8,8 +8,13 @@ use App\DTOs\CreatePlayerDTO;
 use App\Enums\RoleEnum;
 use App\Http\Requests\Tournament\PlayerSearchRequest;
 use App\Http\Requests\Tournament\StoreWebPlayerRequest;
+use App\Http\Requests\Tournament\UpdateWebPlayerRequest;
+use App\Models\Player;
+use App\Models\Tournament;
 use App\Models\User;
+use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Services\TeamService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\Validator;
 use Mockery;
@@ -108,6 +113,46 @@ class OrganizerRosterPlayerSearchTest extends TestCase
         ], teamId: 12, userId: 10);
 
         $this->assertNull($manualDto->userId);
+    }
+
+    public function test_update_web_player_request_supports_linking_and_unlinking_user_id(): void
+    {
+        $updateRequest = new UpdateWebPlayerRequest();
+        $rules = $updateRequest->rules();
+        $this->assertArrayHasKey('user_id', $rules);
+
+        $organizer = new User(['name' => 'Org']);
+        $organizer->id = 10;
+        $this->actingAs($organizer);
+
+        $tournament = new Tournament(['name' => 'Cup', 'created_by' => 10]);
+        $tournament->id = 2;
+
+        $unlinkedPlayer = new Player([
+            'team_id'     => 12,
+            'user_id'     => null,
+            'name'        => 'asf',
+            'claim_token' => 'TXC-OLDCODE99',
+        ]);
+        $unlinkedPlayer->id = 44;
+
+        $linkedResult = clone $unlinkedPlayer;
+        $linkedResult->user_id = 77;
+        $linkedResult->claim_token = null;
+
+        $teamRepo = Mockery::mock(TeamRepositoryInterface::class);
+        $teamRepo->shouldReceive('updatePlayer')
+            ->once()
+            ->with($unlinkedPlayer, Mockery::on(fn (array $data): bool => $data['user_id'] === 77
+                && $data['claim_token'] === null
+                && $data['claimed_at'] !== null))
+            ->andReturn($linkedResult);
+
+        $service = new TeamService($teamRepo);
+        $updated = $service->updatePlayer(['user_id' => 77, 'name' => 'asf'], $unlinkedPlayer, $tournament);
+
+        $this->assertSame(77, $updated->user_id);
+        $this->assertNull($updated->claim_token);
     }
 }
 

@@ -391,15 +391,54 @@
             </p>
           </div>
 
-          <!-- Fair Play Notice -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
-            <h4 class="font-extrabold text-white mb-2 text-xs uppercase tracking-wider">Fair Play &amp; UID Sync</h4>
-            <p class="text-[11px] text-slate-400 leading-relaxed mb-3">
-              Ensure your In-Game Name and UID match your tournament roster before matches start so kills and placement points sync cleanly.
-            </p>
-            <Link href="/player/profile" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
-              Manage Player Profile <i class="bi bi-arrow-right text-[10px]"></i>
-            </Link>
+          <!-- My Gaming Identity (IGN / UID / Role for Autofill) -->
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-extrabold text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
+                <i class="bi bi-controller text-cyan-400"></i>
+                <span>My Gaming Identity</span>
+              </h4>
+              <Link href="/player/profile#game-profiles" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300">
+                {{ gameProfiles.length > 0 ? 'Edit' : 'Add' }} <i class="bi bi-arrow-right text-[10px]"></i>
+              </Link>
+            </div>
+
+            <div v-if="gameProfiles.length > 0" class="space-y-2">
+              <div
+                v-for="gp in gameProfiles"
+                :key="gp.id"
+                class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 flex items-center justify-between gap-2"
+              >
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                      {{ gp.game_name }}
+                    </span>
+                    <span v-if="gp.preferred_role" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                      {{ gp.preferred_role }}
+                    </span>
+                  </div>
+                  <p class="text-xs font-bold text-white truncate mt-1">{{ gp.in_game_name }}</p>
+                  <p class="text-[10px] font-mono text-slate-400 truncate">UID: {{ gp.game_uid }}</p>
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-500 leading-relaxed">
+                Auto-fills your IGN, Game UID &amp; Role when joining tournaments or building squad presets.
+              </p>
+            </div>
+
+            <div v-else class="space-y-3">
+              <p class="text-[11px] text-slate-400 leading-relaxed">
+                Save your own <strong class="text-slate-200">In-Game Name (IGN)</strong>, <strong class="text-slate-200">Game UID</strong>, and <strong class="text-slate-200">In-Game Role</strong> once to autofill squad presets and tournament entries automatically.
+              </p>
+              <Link
+                href="/player/profile#game-profiles"
+                class="w-full py-2.5 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-xs font-bold text-cyan-300 inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <i class="bi bi-person-badge"></i>
+                <span>Set Up IGN, UID &amp; Role</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -430,6 +469,7 @@ const props = defineProps({
       joinedTournaments: [],
       squads: [],
       recentApplications: [],
+      gameProfiles: [],
     }),
   },
   focusedTournamentId: {
@@ -480,6 +520,7 @@ const visibleJoinedTournaments = computed(() => {
 });
 const squads = computed(() => props.dashboard?.squads ?? []);
 const recentApplications = computed(() => props.dashboard?.recentApplications ?? []);
+const gameProfiles = computed(() => props.dashboard?.gameProfiles ?? []);
 
 const activeSquad = computed(() => squads.value[selectedSquadIdx.value] ?? squads.value[0] ?? null);
 

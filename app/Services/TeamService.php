@@ -11,6 +11,7 @@ use App\Models\Player;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TeamRepositoryInterface;
+use Illuminate\Support\Str;
 
 class TeamService
 {
@@ -47,6 +48,25 @@ class TeamService
     public function updatePlayer(array $data, Player $player, Tournament $tournament): Player
     {
         $this->assertOrganizer($tournament, auth()->id());
+
+        if (array_key_exists('user_id', $data)) {
+            $incomingUserId = $data['user_id'] !== null && $data['user_id'] !== ''
+                ? (int) $data['user_id']
+                : null;
+            $data['user_id'] = $incomingUserId;
+
+            if ($incomingUserId !== null) {
+                $data['claim_token'] = null;
+                if ((int) ($player->user_id ?? 0) !== $incomingUserId) {
+                    $data['claimed_at'] = now();
+                }
+            } else {
+                $data['claimed_at'] = null;
+                if (empty($player->claim_token)) {
+                    $data['claim_token'] = 'TXC-' . Str::upper(Str::random(10));
+                }
+            }
+        }
 
         return $this->repository->updatePlayer($player, $data);
     }

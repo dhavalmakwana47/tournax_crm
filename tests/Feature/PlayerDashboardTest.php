@@ -15,6 +15,7 @@ use App\Models\Game;
 use App\Models\GameMatch;
 use App\Models\Group;
 use App\Models\Player;
+use App\Models\PlayerGameProfile;
 use App\Models\Round;
 use App\Models\Stage;
 use App\Models\Team;
@@ -24,6 +25,7 @@ use App\Models\TournamentParticipationRequest;
 use App\Models\TournamentTeam;
 use App\Models\User;
 use App\Repositories\Contracts\PlayerDashboardRepositoryInterface;
+use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
@@ -107,8 +109,25 @@ class PlayerDashboardTest extends TestCase
             ->with(42)
             ->andReturn($applications);
 
+        $gameProfile = new PlayerGameProfile([
+            'user_id'        => 42,
+            'game_id'        => 1,
+            'in_game_name'   => 'AaravIGL',
+            'game_uid'       => '5123456789',
+            'preferred_role' => PlayerRole::IGL,
+        ]);
+        $gameProfile->id = 7;
+        $gameProfile->setRelation('game', new Game(['name' => 'BGMI', 'slug' => 'bgmi']));
+
+        $statsRepo = Mockery::mock(PlayerStatsRepositoryInterface::class);
+        $statsRepo->shouldReceive('getGameProfilesForUser')
+            ->once()
+            ->with(42)
+            ->andReturn(new EloquentCollection([$gameProfile]));
+
         $this->app->instance(PlayerDashboardRepositoryInterface::class, $dashboardRepo);
         $this->app->instance(TournamentParticipationRepositoryInterface::class, $participationRepo);
+        $this->app->instance(PlayerStatsRepositoryInterface::class, $statsRepo);
 
         $response = $this->actingAs($user)
             ->withoutMiddleware(RoleMiddleware::class)
@@ -132,6 +151,9 @@ class PlayerDashboardTest extends TestCase
                 ->where('dashboard.joinedTournaments.0.standing.points', 94)
                 ->where('dashboard.squads.0.name', 'Apex Phantoms')
                 ->where('dashboard.squads.0.members.0.isCurrentUser', true)
+                ->where('dashboard.gameProfiles.0.in_game_name', 'AaravIGL')
+                ->where('dashboard.gameProfiles.0.game_uid', '5123456789')
+                ->where('dashboard.gameProfiles.0.preferred_role', 'igl')
                 ->has('dashboard.recentApplications', 2)
             );
     }

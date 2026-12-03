@@ -64,6 +64,7 @@
       <!-- Personal Profile Form -->
       <form
         @submit.prevent="submitProfile"
+        novalidate
         :class="['rounded-2xl p-5 sm:p-6 border space-y-5', cardClass]"
       >
         <div>
@@ -164,6 +165,7 @@
       <form
         id="change-password"
         @submit.prevent="submitPassword"
+        novalidate
         :class="['rounded-2xl p-5 sm:p-6 border space-y-5 scroll-mt-24', cardClass]"
       >
         <div>
@@ -303,6 +305,11 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import {
+  applyValidationErrors,
+  validateStrongPassword,
+  validateUsernameHandle,
+} from '../../Utils/formValidation';
 
 const props = defineProps({
   profile: {
@@ -373,12 +380,25 @@ const canSubmitPassword = computed(() =>
 );
 
 const submitProfile = () => {
+  const valid = applyValidationErrors(profileForm, {
+    name: profileForm.name.trim() ? null : 'Please enter your display name.',
+    username: validateUsernameHandle(profileForm.username, { required: false, min: 3, max: 50, allowDot: true }),
+  });
+  if (!valid) return;
+
   profileForm.put(props.updateUrl, {
     preserveScroll: true,
   });
 };
 
 const submitPassword = () => {
+  const pwdError = validateStrongPassword(passwordForm.password);
+  const valid = applyValidationErrors(passwordForm, {
+    current_password: passwordForm.current_password ? null : 'Please enter your current password.',
+    password: pwdError,
+  });
+  if (!valid || passwordMismatch.value) return;
+
   passwordForm.put(props.passwordUrl, {
     preserveScroll: true,
     onSuccess: () => passwordForm.reset(),

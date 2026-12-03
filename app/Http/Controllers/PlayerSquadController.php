@@ -32,6 +32,15 @@ class PlayerSquadController extends Controller
         ]);
     }
 
+    public function teams(Request $request): Response
+    {
+        $user = $request->user();
+
+        return Inertia::render('Player/Teams', [
+            'teams' => $this->squadService->buildTeamsPage((int) $user->id),
+        ]);
+    }
+
     public function storePreset(SaveSquadPresetRequest $request): RedirectResponse
     {
         $dto = SaveSquadPresetDTO::fromArray($request->validated());
