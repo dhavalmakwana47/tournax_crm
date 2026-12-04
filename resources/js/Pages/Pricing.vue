@@ -231,62 +231,36 @@ const billingLabel = (cycle) => {
         </div>
 
         <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-6 pt-3 lg:grid-cols-3 lg:items-stretch">
                 <div
                     v-for="plan in finalPlans"
                     :key="plan.id"
                     :class="[
-                        'flex flex-col rounded-xl border p-6 sm:p-7 relative',
-                        plan.popular ? 'border-accent bg-surface' : 'border-line bg-surface',
+                        'relative flex min-w-0 flex-col rounded-2xl border p-6 transition-colors sm:p-7',
+                        plan.popular ? 'border-accent bg-surface shadow-lg shadow-accent/5' : 'border-line bg-surface',
                         currentPlanSlug === plan.slug ? 'ring-2 ring-emerald-500/50' : '',
                     ]"
                 >
                     <!-- Current plan badge -->
-                    <div v-if="currentPlanSlug === plan.slug" class="absolute -top-3 left-1/2 -translate-x-1/2">
-                        <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-0.5 text-[11px] font-bold text-emerald-300">
+                    <div v-if="currentPlanSlug === plan.slug" class="absolute -top-3.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-[#0d221c] px-3 py-0.5 text-[11px] font-bold text-emerald-300 shadow-sm">
                             <i class="bi bi-check-circle-fill"></i> Your Plan
                         </span>
                     </div>
 
-                    <div class="flex items-center justify-between gap-2">
-                        <h2 class="text-lg font-semibold text-white">{{ plan.name }}</h2>
-                        <span v-if="plan.popular && currentPlanSlug !== plan.slug" class="rounded-md bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent">
+                    <!-- Plan header -->
+                    <div class="flex min-h-[1.75rem] items-center justify-between gap-2">
+                        <h2 class="truncate text-lg font-semibold text-white">{{ plan.name }}</h2>
+                        <span v-if="plan.popular && currentPlanSlug !== plan.slug" class="shrink-0 rounded-md bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent">
                             Popular
                         </span>
                     </div>
 
-                    <p class="mt-2 min-h-[2.5rem] text-sm text-zinc-400">{{ plan.description }}</p>
+                    <p class="mt-2 text-sm leading-relaxed text-zinc-400 lg:min-h-[5.5rem]">{{ plan.description }}</p>
 
-                    <!-- Payment type toggle (for any paid plan with a one-time price configured) -->
-                    <div v-if="plan.price > 0 && plan.one_time_price" class="mt-5 flex items-center gap-1 rounded-xl border border-line bg-canvas p-1">
-                        <button
-                            type="button"
-                            @click="setPaymentType(plan, 'subscription')"
-                            :class="[
-                                'flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-all',
-                                getPaymentType(plan) === 'subscription'
-                                    ? 'bg-accent text-white shadow-sm'
-                                    : 'text-zinc-400 hover:text-zinc-200',
-                            ]"
-                        >
-                            <i class="bi bi-arrow-repeat mr-1"></i>Monthly
-                        </button>
-                        <button
-                            type="button"
-                            @click="setPaymentType(plan, 'one_time')"
-                            :class="[
-                                'flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-all',
-                                getPaymentType(plan) === 'one_time'
-                                    ? 'bg-zinc-200 text-zinc-900 shadow-sm'
-                                    : 'text-zinc-400 hover:text-zinc-200',
-                            ]"
-                        >
-                            <i class="bi bi-1-circle mr-1"></i>One-time
-                        </button>
-                    </div>
-
-                    <div class="mt-3 border-b border-line pb-5">
-                        <div class="flex flex-wrap items-baseline gap-2">
+                    <!-- Price row (aligned on same baseline across all cards) -->
+                    <div class="mt-4 border-b border-line pb-4 lg:min-h-[3.75rem]">
+                        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                             <span class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
                                 {{ formatPrice(activeDisplayPrice(plan), plan.currency) }}
                             </span>
@@ -312,14 +286,64 @@ const billingLabel = (cycle) => {
                             </span>
                         </div>
                     </div>
-                    <p v-if="plan.price > 0 && plan.one_time_price" class="mt-1.5 text-[11px] text-zinc-500">
-                        <template v-if="getPaymentType(plan) === 'subscription'">
-                            <i class="bi bi-arrow-repeat mr-1 text-accent"></i>Auto-renews every 30 days. Cancel anytime.
+
+                    <!-- Consistent billing-mode slot so quota boxes and features align horizontally -->
+                    <div class="mt-4 lg:min-h-[4.25rem]">
+                        <template v-if="plan.price > 0 && plan.one_time_price">
+                            <div class="flex items-center gap-1 rounded-xl border border-line bg-canvas p-1">
+                                <button
+                                    type="button"
+                                    @click="setPaymentType(plan, 'subscription')"
+                                    :class="[
+                                        'flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
+                                        getPaymentType(plan) === 'subscription'
+                                            ? 'bg-accent text-white shadow-sm'
+                                            : 'text-zinc-400 hover:text-zinc-200',
+                                    ]"
+                                >
+                                    <i class="bi bi-arrow-repeat mr-1"></i>Monthly
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="setPaymentType(plan, 'one_time')"
+                                    :class="[
+                                        'flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
+                                        getPaymentType(plan) === 'one_time'
+                                            ? 'bg-zinc-200 text-zinc-900 shadow-sm'
+                                            : 'text-zinc-400 hover:text-zinc-200',
+                                    ]"
+                                >
+                                    <i class="bi bi-1-circle mr-1"></i>One-time
+                                </button>
+                            </div>
+                            <p class="mt-1.5 text-[11px] text-zinc-500">
+                                <template v-if="getPaymentType(plan) === 'subscription'">
+                                    <i class="bi bi-arrow-repeat mr-1 text-accent"></i>Auto-renews every 30 days. Cancel anytime.
+                                </template>
+                                <template v-else>
+                                    <i class="bi bi-calendar-check mr-1"></i>One-time access for 30 days. No auto-renewal.
+                                </template>
+                            </p>
+                        </template>
+                        <template v-else-if="plan.price === 0">
+                            <div class="flex items-center justify-center gap-2 rounded-xl border border-line/70 bg-canvas/60 px-3 py-2 text-xs font-medium text-zinc-400">
+                                <i class="bi bi-infinity text-emerald-400"></i>
+                                <span>Lifetime Free Organizer Tier</span>
+                            </div>
+                            <p class="mt-1.5 text-[11px] text-zinc-500">
+                                <i class="bi bi-shield-check mr-1 text-emerald-400"></i>No credit card required. Always free.
+                            </p>
                         </template>
                         <template v-else>
-                            <i class="bi bi-calendar-check mr-1"></i>One-time access for 30 days. No auto-renewal.
+                            <div class="flex items-center justify-center gap-2 rounded-xl border border-line/70 bg-canvas/60 px-3 py-2 text-xs font-medium text-zinc-400">
+                                <i class="bi bi-arrow-repeat text-accent"></i>
+                                <span>Standard {{ plan.billing_cycle }} billing</span>
+                            </div>
+                            <p class="mt-1.5 text-[11px] text-zinc-500">
+                                Cancel anytime from your organizer dashboard.
+                            </p>
                         </template>
-                    </p>
+                    </div>
 
                     <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
                         <div class="rounded-lg border border-line bg-canvas px-3 py-2">
@@ -336,20 +360,32 @@ const billingLabel = (cycle) => {
                         </div>
                     </div>
 
-                    <ul class="mt-6 flex-1 space-y-3 text-sm">
-                        <li v-for="(feat, idx) in plan.normalizedFeatures" :key="idx" class="flex items-start gap-2.5">
-                            <svg v-if="feat.enabled" class="mt-0.5 h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <ul class="mt-5 flex-1 space-y-2.5 border-t border-line pt-5 text-sm">
+                        <li v-for="(feat, idx) in plan.normalizedFeatures" :key="idx" class="flex items-center gap-2.5">
+                            <svg v-if="feat.enabled" class="h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
-                            <svg v-else class="mt-0.5 h-4 w-4 shrink-0 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg v-else class="h-4 w-4 shrink-0 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                    <span :class="feat.enabled ? 'font-medium text-zinc-200' : 'text-zinc-500 line-through'">{{ feat.label }}</span>
-                                    <span v-if="feat.value" :class="['text-xs font-medium', feat.enabled ? 'text-accent' : 'text-zinc-500']">{{ feat.value }}</span>
-                                </div>
-                                <p v-if="feat.description" class="mt-0.5 text-xs leading-relaxed text-zinc-500">{{ feat.description }}</p>
+                            <div class="flex min-w-0 flex-1 items-center justify-between gap-2">
+                                <span
+                                    :class="[
+                                        'inline-flex items-center gap-1.5 truncate',
+                                        feat.enabled ? 'font-medium text-zinc-200' : 'text-zinc-500',
+                                    ]"
+                                    :title="feat.description || feat.label"
+                                >
+                                    <span class="truncate">{{ feat.label }}</span>
+                                    <i
+                                        v-if="feat.description"
+                                        class="bi bi-info-circle shrink-0 text-[11px] text-zinc-600 transition-colors hover:text-zinc-300"
+                                        :title="feat.description"
+                                    ></i>
+                                </span>
+                                <span v-if="feat.value" :class="['shrink-0 text-xs font-semibold', feat.enabled ? 'text-accent' : 'text-zinc-500']">
+                                    {{ feat.value }}
+                                </span>
                             </div>
                         </li>
                     </ul>
