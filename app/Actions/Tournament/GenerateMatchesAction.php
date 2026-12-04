@@ -11,6 +11,7 @@ use App\Exceptions\GroupException;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use App\Repositories\Contracts\RoundRepositoryInterface;
+use App\Services\PlanQuotaService;
 use DateInterval;
 use DateTimeImmutable;
 use Illuminate\Support\Collection;
@@ -23,6 +24,7 @@ class GenerateMatchesAction
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly RoundRepositoryInterface $roundRepository,
         private readonly EnsureGroupPointSystemAction $ensurePointSystemAction,
+        private readonly ?PlanQuotaService $planQuotaService = null,
     ) {}
 
     /**
@@ -30,7 +32,13 @@ class GenerateMatchesAction
      */
     public function handle(GenerateMatchesDTO $dto): array
     {
-        [$groups, $tournamentId] = $this->resolveTargetGroups($dto);
+        [$groups, $tournamentId, $organizerId] = $this->resolveTargetGroups($dto);
+
+        $this->planQuotaService?->assertFeatureEnabled(
+            $organizerId,
+            'allow_auto_generate',
+            'Bulk match scheduling',
+        );
 
         if ($groups->isEmpty()) {
             throw new GroupException('No lobby groups found to schedule matches for.', 400);
@@ -71,23 +79,28 @@ class GenerateMatchesAction
     }
 
     /**
-     * @return array{0: Collection<int, \App\Models\Group>, 1: int}
+     * @return array{0: Collection<int, \App\Models\Group>, 1: int, 2: int}
      */
     private function resolveTargetGroups(GenerateMatchesDTO $dto): array
     {
         if ($dto->groupId !== null) {
             $group = $this->groupRepository->findById($dto->groupId);
-            $group->loadMissing('round.stage');
+            $group->loadMissing('round.stage.tournament');
 
-            return [collect([$group]), (int) $group->round->stage->tournament_id];
+            return [
+                collect([$group]),
+                (int) $group->round->stage->tournament_id,
+                (int) $group->round->stage->tournament->created_by,
+            ];
         }
 
         $round = $this->roundRepository->findById((int) $dto->roundId);
-        $round->loadMissing('stage', 'groups');
+        $round->loadMissing('stage.tournament', 'groups');
 
         return [
             $round->groups->sortBy('display_order')->values(),
             (int) $round->stage->tournament_id,
+            (int) $round->stage->tournament->created_by,
         ];
     }
 

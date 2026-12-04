@@ -83,9 +83,13 @@ $('#plansTable').DataTable({
 
 function deletePlan(id) {
     if (!confirm('Delete this subscription plan?')) return;
-    fetch(`/api/v1/subscription-plans/${id}`, {
+    fetch(`/subscription-plans/${id}`, {
         method: 'DELETE',
-        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+        },
     }).then(r => r.ok ? $('#plansTable').DataTable().ajax.reload() : r.json().then(j => alert(j.message)));
 }
 </script>

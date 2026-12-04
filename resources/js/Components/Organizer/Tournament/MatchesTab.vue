@@ -172,6 +172,12 @@
           >
             <i class="bi bi-broadcast text-[11px]"></i>
             <span>Live Scorer</span>
+            <span
+              v-if="organizerPlan && !organizerPlan.allow_live_scorer"
+              class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30"
+            >
+              Pro
+            </span>
           </Link>
           <button
             type="button"
@@ -213,7 +219,10 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
+
+const page = usePage();
+const organizerPlan = computed(() => page.props.auth?.user?.organizer_plan || null);
 import {
   formatDate,
   getGroups,

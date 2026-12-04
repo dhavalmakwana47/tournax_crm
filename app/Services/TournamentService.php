@@ -7,6 +7,7 @@ namespace App\Services;
 use App\DTOs\CreateTournamentDTO;
 use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
+use App\Enums\TournamentStatus;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -15,16 +16,38 @@ class TournamentService
 {
     public function __construct(
         private readonly TournamentRepositoryInterface $repository,
+        private readonly ?PlanQuotaService $planQuotaService = null,
     ) {}
 
     public function create(CreateTournamentDTO $dto): Tournament
     {
+        $this->planQuotaService?->assertCanCreateTournament($dto->createdBy, $dto->maxTeams);
+
         return $this->repository->create($dto);
     }
 
     public function update(Tournament $tournament, UpdateTournamentDTO $dto): Tournament
     {
+        if ($dto->maxTeams !== null) {
+            $this->planQuotaService?->assertMaxTeamsWithinPlan((int) $tournament->created_by, $dto->maxTeams);
+        }
+
+        if ($dto->status !== null) {
+            $this->planQuotaService?->assertCanActivateTournament(
+                (int) $tournament->created_by,
+                $tournament,
+                TournamentStatus::from($dto->status),
+            );
+        }
+
         return $this->repository->update($tournament, $dto);
+    }
+
+    public function updateStatus(Tournament $tournament, TournamentStatus $status): Tournament
+    {
+        $this->planQuotaService?->assertCanActivateTournament((int) $tournament->created_by, $tournament, $status);
+
+        return $this->repository->updateStatus($tournament, $status);
     }
 
     public function listByUser(int $userId, int $perPage = 15, ?string $status = null, array $with = []): LengthAwarePaginator

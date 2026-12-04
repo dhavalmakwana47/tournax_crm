@@ -89,7 +89,7 @@ const faqData = [
             {
                 id: 'ab-1',
                 q: 'What does an Organizer Subscription unlock?',
-                a: 'Upgrading to Pro Organizer or Esports Suite unlocks unlimited concurrent lobbies, automated lobby seeding, verified organization badges, custom point rulebooks, and priority support.',
+                a: 'Pro Organizer (up to 10 active events & 512 teams/event) and Esports Suite (unlimited active events & up to 10,000 teams/event) unlock multi-stage brackets, 1-click Auto-Generate groups & matches, Auto-Distribute squad seeding, custom point systems, and real-time Live Scorer + OBS broadcast overlays. Players always join and compete 100% free.',
             },
             {
                 id: 'ab-2',

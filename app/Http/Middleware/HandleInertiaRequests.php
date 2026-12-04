@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Repositories\Contracts\PlayerMatchesRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Services\Admin\PushNotificationSettingsService;
+use App\Services\PlanQuotaService;
 use App\Services\Player\PlayerNotificationService;
 use App\Services\Player\WebPushService;
 use Illuminate\Http\Request;
@@ -55,6 +56,7 @@ class HandleInertiaRequests extends Middleware
                     'pending_participation_requests_count' => fn (): int => $this->resolvePendingParticipationRequestsCount($user),
                     'unread_notifications_count'           => fn (): int => $this->resolveUnreadNotificationsCount($user),
                     'live_matches_count'                   => fn (): int => $this->resolveLiveMatchesCount($user),
+                    'organizer_plan'                       => fn (): ?array => $this->resolveOrganizerPlan($user),
                     'roles'                                => $user->getRoleNames(),
                 ] : null,
             ],
@@ -130,5 +132,19 @@ class HandleInertiaRequests extends Middleware
 
         return app(PlayerMatchesRepositoryInterface::class)
             ->countLiveMatchesForUser((int) $user->id);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function resolveOrganizerPlan(User $user): ?array
+    {
+        if (! $user->exists || ! $user->hasRole(RoleEnum::Organizer->value)) {
+            return null;
+        }
+
+        return app(PlanQuotaService::class)
+            ->getOrganizerPlanSummary((int) $user->id)
+            ->toArray();
     }
 }

@@ -13,6 +13,7 @@ use App\DTOs\CreateTournamentDTO;
 use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
 use App\Enums\TournamentStatus;
+use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\CreateTournamentRequest;
 use App\Http\Requests\Tournament\ListOrganizerTournamentsRequest;
 use App\Http\Requests\Tournament\UpdateTournamentStatusRequest;
@@ -97,7 +98,12 @@ class OrganizerTournamentController extends Controller
     public function store(CreateTournamentRequest $request): RedirectResponse
     {
         $dto = CreateTournamentDTO::fromArray($request->validated(), (int) $request->user()->id);
-        $tournament = $this->createAction->handle($dto);
+
+        try {
+            $tournament = $this->createAction->handle($dto);
+        } catch (PlanQuotaException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('organizer.tournaments.index')
@@ -186,7 +192,12 @@ class OrganizerTournamentController extends Controller
         abort_if((int) $item->created_by !== (int) $request->user()->id, 403, 'Unauthorized access to this tournament.');
 
         $dto = UpdateTournamentDTO::fromArray($request->validated());
-        $updated = $this->updateAction->handle($item, $dto);
+
+        try {
+            $updated = $this->updateAction->handle($item, $dto);
+        } catch (PlanQuotaException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $updated->id)
@@ -201,7 +212,11 @@ class OrganizerTournamentController extends Controller
         $item = $this->repository->findById($tournament);
         $status = TournamentStatus::from((string) $request->validated('status'));
 
-        $updated = $this->repository->updateStatus($item, $status);
+        try {
+            $updated = $this->tournamentService->updateStatus($item, $status);
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return back()
             ->with('success', "Tournament '{$updated->name}' status changed to " . ucfirst($status->value) . '.');

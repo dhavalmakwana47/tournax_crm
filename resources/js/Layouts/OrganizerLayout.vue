@@ -81,6 +81,31 @@
         </Link>
       </nav>
 
+      <div v-if="organizerPlan" class="px-4 pb-3">
+        <div class="rounded-xl border border-line bg-canvas p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-white truncate">{{ organizerPlan.plan_name }}</span>
+            <Link
+              v-if="organizerPlan.plan_slug !== 'esports-suite'"
+              href="/pricing"
+              class="text-[10px] font-semibold text-accent hover:underline flex-shrink-0"
+            >
+              Upgrade
+            </Link>
+          </div>
+          <p class="text-[10px] text-zinc-400 tabular-nums">
+            Active Events:
+            <span class="text-zinc-200 font-semibold">
+              {{ organizerPlan.active_tournaments_count }}/{{ organizerPlan.max_tournaments ?? '∞' }}
+            </span>
+            · Teams/Event:
+            <span class="text-zinc-200 font-semibold">
+              {{ organizerPlan.max_teams ? organizerPlan.max_teams.toLocaleString() : '∞' }}
+            </span>
+          </p>
+        </div>
+      </div>
+
       <div class="p-4 border-t border-line flex items-center justify-between gap-2">
         <Link
           href="/organizer/profile"
@@ -322,6 +347,7 @@ const mobileNavOpen = ref(false);
 const userName = computed(() => page.props.auth?.user?.name || 'Organizer');
 const organizationName = computed(() => page.props.auth?.user?.organization_name || '');
 const pendingRequestsCount = computed(() => Number(page.props.auth?.user?.pending_participation_requests_count || 0));
+const organizerPlan = computed(() => page.props.auth?.user?.organizer_plan || null);
 
 const userInitials = computed(() => {
   const name = userName.value;

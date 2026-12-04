@@ -20,7 +20,7 @@
     </div>
 </div>
 
-<form id="planForm" action="{{ url('/api/v1/subscription-plans') }}">
+<form id="planForm" action="{{ url('/subscription-plans') }}">
 <div class="row g-3">
     {{-- Left: Plan Details --}}
     <div class="col-lg-5">
@@ -53,6 +53,7 @@
                 <label class="form-label">Billing Cycle <span style="color:#f87171;">*</span></label>
                 <select name="billing_cycle" class="form-select" required>
                     <option value="">Select cycle</option>
+                    <option value="forever">Forever</option>
                     <option value="weekly">Weekly</option>
                     <option value="monthly">Monthly</option>
                     <option value="yearly">Yearly</option>
@@ -62,7 +63,7 @@
             <div class="row g-2 mb-3">
                 <div class="col-6">
                     <label class="form-label">Max Teams</label>
-                    <input type="number" name="max_teams" class="form-control" placeholder="Unlimited" min="1">
+                    <input type="number" name="max_teams" class="form-control" placeholder="Unlimited (2–10000)" min="2" max="10000">
                 </div>
                 <div class="col-6">
                     <label class="form-label">Max Tournaments</label>
@@ -189,7 +190,12 @@ document.getElementById('planForm').addEventListener('submit', async function(e)
 
     const res = await fetch(this.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+        },
         body: JSON.stringify(payload),
     });
     const json = await res.json();

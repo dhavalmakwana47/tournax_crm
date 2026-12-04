@@ -9,6 +9,7 @@ use App\Exceptions\GroupException;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Repositories\Contracts\RoundRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
+use App\Services\PlanQuotaService;
 use Illuminate\Support\Facades\DB;
 
 class AutoDistributeTeamsAction
@@ -17,6 +18,7 @@ class AutoDistributeTeamsAction
         private readonly RoundRepositoryInterface $roundRepository,
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly TeamRepositoryInterface $teamRepository,
+        private readonly ?PlanQuotaService $planQuotaService = null,
     ) {}
 
     /**
@@ -26,6 +28,12 @@ class AutoDistributeTeamsAction
     {
         $round = $this->roundRepository->findById($dto->roundId);
         $round->loadMissing('stage.tournament', 'groups.teams');
+
+        $this->planQuotaService?->assertFeatureEnabled(
+            (int) $round->stage->tournament->created_by,
+            'allow_bulk_seeding',
+            'Auto-distributing squads',
+        );
 
         if ($round->groups->isEmpty()) {
             throw new GroupException('Create lobby groups for this round before distributing squads.', 400);

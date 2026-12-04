@@ -55,7 +55,7 @@
             <div class="mb-3">
                 <label class="form-label">Billing Cycle <span style="color:#f87171;">*</span></label>
                 <select name="billing_cycle" class="form-select" required>
-                    @foreach(['weekly','monthly','yearly','lifetime'] as $cycle)
+                    @foreach(['forever','weekly','monthly','yearly','lifetime'] as $cycle)
                     <option value="{{ $cycle }}" {{ $plan->billing_cycle === $cycle ? 'selected' : '' }}>{{ ucfirst($cycle) }}</option>
                     @endforeach
                 </select>
@@ -63,7 +63,7 @@
             <div class="row g-2 mb-3">
                 <div class="col-6">
                     <label class="form-label">Max Teams</label>
-                    <input type="number" name="max_teams" class="form-control" value="{{ $plan->max_teams }}" placeholder="Unlimited" min="1">
+                    <input type="number" name="max_teams" class="form-control" value="{{ $plan->max_teams }}" placeholder="Unlimited (2–10000)" min="2" max="10000">
                 </div>
                 <div class="col-6">
                     <label class="form-label">Max Tournaments</label>
@@ -142,7 +142,12 @@
 @push('scripts')
 <script>
 const planId  = document.getElementById('planForm').dataset.id;
-const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+const headers = {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+};
 
 // Enable/disable value input when feature checked
 document.querySelectorAll('.feature-check').forEach(cb => {
@@ -193,7 +198,7 @@ document.getElementById('planForm').addEventListener('submit', async function(e)
         feature_pivot:   featurePivot,
     };
 
-    const res = await fetch(`/api/v1/subscription-plans/${planId}`, {
+    const res = await fetch(`/subscription-plans/${planId}`, {
         method: 'PUT', headers, body: JSON.stringify(payload),
     });
     const json = await res.json();
@@ -206,8 +211,8 @@ document.getElementById('planForm').addEventListener('submit', async function(e)
 
 document.getElementById('deleteBtn').addEventListener('click', async function() {
     if (!confirm('Delete plan "{{ $plan->name }}"? This cannot be undone.')) return;
-    const res = await fetch(`/api/v1/subscription-plans/${planId}`, {
-        method: 'DELETE', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    const res = await fetch(`/subscription-plans/${planId}`, {
+        method: 'DELETE', headers,
     });
     if (res.ok) window.location.href = '/subscription-plans';
     else { const j = await res.json(); alert(j.message); }

@@ -26,17 +26,19 @@ const defaultPlans = [
     {
         id: 'free',
         name: 'Free Starter',
-        slug: 'free',
+        slug: 'free-starter',
         price: 0,
         currency: 'USD',
         billing_cycle: 'forever',
-        description: 'Ideal for community hosts and daily scrims starting out.',
+        max_tournaments: 2,
+        max_teams: 32,
+        description: 'Run up to 2 active scrims or single-lobby tournaments with up to 32 teams, 1 stage, 2 rounds, and manual result entry. Player Portal stays 100% free.',
         features: [
-            'Up to 3 active tournaments per month',
-            'Basic stage and lobby bracket generation',
-            'Standard BGMI and Valorant point calculators',
-            'Automated player notifications',
-            '24/7 Discord community support',
+            'Up to 2 active tournaments at once (completed events archived free)',
+            'Up to 32 teams per tournament',
+            '1 competition stage & up to 2 rounds per tournament',
+            'Manual lobby seeding & final score submission',
+            'Standard BGMI / Free Fire / Valorant default point rules',
         ],
         popular: false,
         cta: 'Start Hosting Free',
@@ -45,18 +47,20 @@ const defaultPlans = [
     {
         id: 'pro',
         name: 'Pro Organizer',
-        slug: 'pro',
+        slug: 'pro-organizer',
         price: 19,
         currency: 'USD',
-        billing_cycle: 'monthly',
-        description: 'Built for growing esports orgs running multi-lobby tournaments.',
+        billing_cycle: 'month',
+        max_tournaments: 10,
+        max_teams: 512,
+        description: 'Host up to 10 concurrent tournaments and 512 teams/event with 4 stages, 8 rounds, 1-click Auto-Generate, Auto-Distribute seeding, custom scoring, and Live Scorer + OBS overlay.',
         features: [
-            'Unlimited concurrent tournaments and scrims',
-            'Custom point systems and tie-breaker logic',
-            'Automated lobby slot assignments',
-            'Verified Organizer badge on profile',
-            'Public sponsor banner placements',
-            'Priority live support desk',
+            'Up to 10 concurrent active tournaments',
+            'Up to 512 teams per tournament',
+            'Up to 4 stages & 8 rounds per tournament',
+            '1-click Auto-Generate groups & matches + Auto-Distribute seeding',
+            'Custom point systems per round or lobby group',
+            'Live Match Scorer & real-time OBS Broadcast Overlay URLs',
         ],
         popular: true,
         cta: 'Upgrade to Pro',
@@ -65,18 +69,19 @@ const defaultPlans = [
     {
         id: 'enterprise',
         name: 'Esports Suite',
-        slug: 'enterprise',
+        slug: 'esports-suite',
         price: 49,
         currency: 'USD',
-        billing_cycle: 'monthly',
-        description: 'Complete white-label controls for large event networks.',
+        billing_cycle: 'month',
+        max_tournaments: null,
+        max_teams: 10000,
+        description: 'Full scale for major qualifiers up to 10,000 teams per tournament, unlimited active events, unlimited stages & rounds, and white-label OBS broadcast overlays.',
         features: [
-            'Everything in Pro Organizer',
-            'Multi-moderator staff accounts',
-            'Real-time score overlay API endpoints',
-            'Dedicated match coordinator tools',
-            'Custom ruleset PDF and dispute resolution desk',
-            'Early access to beta platform capabilities',
+            'Unlimited concurrent active tournaments',
+            'Up to 10,000 teams per tournament',
+            'Unlimited stages and rounds per tournament',
+            'Everything in Pro Organizer (Auto-Generate, Bulk Seeding, Custom Scoring)',
+            'White-label Live OBS Broadcast Overlay without TournaX branding',
         ],
         popular: false,
         cta: 'Contact Sales',
@@ -161,6 +166,9 @@ const formatPrice = (price, currency = 'USD') => {
                 <p class="mx-auto mt-3 max-w-2xl text-base text-zinc-400">
                     Start running daily scrims for free and scale your organizer workspace as your tournament series grows.
                 </p>
+                <p class="mx-auto mt-2 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
+                    Players always join tournaments, claim squads, and track live matches 100% free — no plan required.
+                </p>
             </div>
         </div>
 
@@ -197,6 +205,21 @@ const formatPrice = (price, currency = 'USD') => {
                         <span class="text-sm text-zinc-400">
                             / {{ plan.billing_cycle === 'forever' ? 'free' : plan.billing_cycle || 'month' }}
                         </span>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+                        <div class="rounded-lg border border-line bg-canvas px-3 py-2">
+                            <span class="block text-[10px] uppercase tracking-wider text-zinc-500">Active Events</span>
+                            <span class="font-semibold text-zinc-200">
+                                {{ plan.max_tournaments ? `${plan.max_tournaments} concurrent` : 'Unlimited' }}
+                            </span>
+                        </div>
+                        <div class="rounded-lg border border-line bg-canvas px-3 py-2">
+                            <span class="block text-[10px] uppercase tracking-wider text-zinc-500">Teams / Event</span>
+                            <span class="font-semibold text-zinc-200">
+                                {{ plan.max_teams ? `Up to ${Number(plan.max_teams).toLocaleString()}` : 'Unlimited' }}
+                            </span>
+                        </div>
                     </div>
 
                     <ul class="mt-6 flex-1 space-y-3 text-sm">

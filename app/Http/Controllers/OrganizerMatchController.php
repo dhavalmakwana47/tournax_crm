@@ -8,6 +8,7 @@ use App\Actions\Tournament\CreateMatchAction;
 use App\Actions\Tournament\GenerateMatchesAction;
 use App\DTOs\CreateMatchDTO;
 use App\DTOs\GenerateMatchesDTO;
+use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\CreateMatchRequest;
 use App\Http\Requests\Tournament\DeleteMatchRequest;
 use App\Http\Requests\Tournament\GenerateMatchesRequest;
@@ -141,7 +142,12 @@ class OrganizerMatchController extends Controller
     public function generate(GenerateMatchesRequest $request): RedirectResponse
     {
         $dto = GenerateMatchesDTO::fromArray($request->validated());
-        $result = $this->generateAction->handle($dto);
+
+        try {
+            $result = $this->generateAction->handle($dto);
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $result['tournament_id'])
