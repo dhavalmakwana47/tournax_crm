@@ -34,8 +34,11 @@ class SubscriptionPlanRepository implements SubscriptionPlanRepositoryInterface
         return SubscriptionPlan::create([
             'name'            => $dto->name,
             'slug'            => $dto->slug ?: Str::slug($dto->name),
-            'price'           => $dto->price,
-            'currency'        => $dto->currency,
+            'price'                 => $dto->price,
+            'actual_price'          => $dto->actualPrice,
+            'one_time_price'        => $dto->oneTimePrice,
+            'one_time_actual_price' => $dto->oneTimeActualPrice,
+            'currency'              => $dto->currency,
             'billing_cycle'   => $dto->billingCycle,
             'is_active'       => $dto->isActive,
             'max_teams'       => $dto->maxTeams,
@@ -46,16 +49,24 @@ class SubscriptionPlanRepository implements SubscriptionPlanRepositoryInterface
 
     public function update(SubscriptionPlan $plan, SubscriptionPlanDTO $dto): SubscriptionPlan
     {
+        $billingChanged = (float) $plan->price !== $dto->price
+            || $plan->currency !== $dto->currency
+            || $plan->billing_cycle !== $dto->billingCycle;
+
         $plan->update([
-            'name'            => $dto->name,
-            'slug'            => $dto->slug ?: Str::slug($dto->name),
-            'price'           => $dto->price,
-            'currency'        => $dto->currency,
-            'billing_cycle'   => $dto->billingCycle,
-            'is_active'       => $dto->isActive,
-            'max_teams'       => $dto->maxTeams,
-            'max_tournaments' => $dto->maxTournaments,
-            'description'     => $dto->description,
+            'name'                  => $dto->name,
+            'slug'                  => $dto->slug ?: Str::slug($dto->name),
+            'price'                 => $dto->price,
+            'actual_price'          => $dto->actualPrice,
+            'one_time_price'        => $dto->oneTimePrice,
+            'one_time_actual_price' => $dto->oneTimeActualPrice,
+            'currency'              => $dto->currency,
+            'billing_cycle'         => $dto->billingCycle,
+            'is_active'             => $dto->isActive,
+            'max_teams'             => $dto->maxTeams,
+            'max_tournaments'       => $dto->maxTournaments,
+            'description'           => $dto->description,
+            ...($billingChanged ? ['razorpay_plan_id' => null] : []),
         ]);
 
         return $plan->fresh('features');

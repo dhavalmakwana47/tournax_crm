@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RazorpayWebhookController;
 use App\Enums\PermissionEnum;
 use App\Enums\RoleEnum;
 use App\Http\Controllers\AdminBlogController;
@@ -21,6 +22,11 @@ use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Role;
 
 require __DIR__ . '/front.php';
+
+// Razorpay webhook — no CSRF, no auth
+Route::post('/webhooks/razorpay', RazorpayWebhookController::class . '@handle')
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class])
+    ->name('webhooks.razorpay');
 
 // Admin auth
 Route::middleware('guest')->group(function () {

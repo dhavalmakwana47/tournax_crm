@@ -107,6 +107,6 @@ class LiveObsOverlayTest extends TestCase
     {
         $response = $this->get('/organizer/matches/1/live');
 
-        $response->assertRedirect(route('login'));
+        $response->assertRedirect(route('portal.login', ['role' => 'organizer']));
     }
 }

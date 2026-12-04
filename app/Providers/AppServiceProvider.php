@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Repositories\Contracts\OrganizerSubscriptionRepositoryInterface;
+use App\Repositories\Eloquent\OrganizerSubscriptionRepository;
 use App\Repositories\Contracts\AdminDashboardRepositoryInterface;
 use App\Repositories\Contracts\AppSettingRepositoryInterface;
 use App\Repositories\Contracts\BlogRepositoryInterface;
@@ -61,9 +63,11 @@ use App\Repositories\Contracts\ContactSubmissionRepositoryInterface;
 use App\Repositories\Eloquent\ContactSubmissionRepository;
 use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
 use App\Repositories\Contracts\OrganizationRepositoryInterface;
+use App\Repositories\Contracts\PlanQuotaRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Eloquent\LiveMatchScoreRepository;
 use App\Repositories\Eloquent\OrganizationRepository;
+use App\Repositories\Eloquent\PlanQuotaRepository;
 use App\Repositories\Eloquent\TournamentParticipationRepository;
 use App\Services\Admin\PushNotificationSettingsService;
 use App\Services\AdminCommandService;
@@ -87,11 +91,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(GameRepositoryInterface::class, GameRepository::class);
+        $this->app->bind(OrganizerSubscriptionRepositoryInterface::class, OrganizerSubscriptionRepository::class);
         $this->app->bind(ProfileRepositoryInterface::class, ProfileRepository::class);
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(PermissionRepositoryInterface::class, PermissionRepository::class);
         $this->app->bind(UserRoleRepositoryInterface::class, UserRoleRepository::class);
         $this->app->bind(SubscriptionPlanRepositoryInterface::class, SubscriptionPlanRepository::class);
+        $this->app->bind(PlanQuotaRepositoryInterface::class, PlanQuotaRepository::class);
         $this->app->bind(SubscriptionFeatureRepositoryInterface::class, SubscriptionFeatureRepository::class);
         $this->app->bind(TournamentRepositoryInterface::class, TournamentRepository::class);
         $this->app->bind(StageRepositoryInterface::class, StageRepository::class);

@@ -17,8 +17,10 @@ use App\Models\Tournament;
 use App\Models\TournamentSetting;
 use App\Models\User;
 use App\Repositories\Contracts\GameRepositoryInterface;
+use App\Repositories\Contracts\PlanQuotaRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\PlanQuotaService;
 use App\Services\TournamentService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -101,7 +103,10 @@ class OrganizerTournamentsListingTest extends TestCase
             ->with(12, 12, $filters, ['settings', 'game', 'stages'])
             ->andReturn($paginator);
 
-        $service = new TournamentService($repo);
+        $service = new TournamentService(
+            $repo,
+            new PlanQuotaService(Mockery::mock(PlanQuotaRepositoryInterface::class)),
+        );
 
         $counts = $service->organizerStatusCounts(12);
         $this->assertSame(10, $counts['all']);

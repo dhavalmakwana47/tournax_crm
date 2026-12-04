@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Tournament\CreateStageAction;
 use App\DTOs\CreateStageDTO;
+use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\CreateStageRequest;
 use App\Http\Requests\Tournament\DeleteStageRequest;
 use App\Http\Requests\Tournament\UpdateStageRequest;
@@ -36,7 +37,12 @@ class OrganizerStageController extends Controller
         }
 
         $dto = CreateStageDTO::fromArray($data, $tournament->id);
-        $stage = $this->createAction->handle($dto, $tournament);
+
+        try {
+            $stage = $this->createAction->handle($dto, $tournament);
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $tournament->id)

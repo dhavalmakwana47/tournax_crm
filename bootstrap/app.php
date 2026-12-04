@@ -3,9 +3,11 @@
 use App\Enums\RoleEnum;
 use App\Exceptions\AuthException;
 use App\Exceptions\OtpException;
+use App\Exceptions\SubscriptionPlanException;
 use App\Exceptions\TeamException;
 use App\Exceptions\GroupException;
 use App\Exceptions\MatchException;
+use App\Exceptions\PlanQuotaException;
 use App\Exceptions\PointSystemException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -117,6 +119,21 @@ return Application::configure(basePath: dirname(__DIR__))
                 'message' => $e->getMessage(),
                 'warning' => $e->isWarning(),
             ], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (PlanQuotaException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
+            return response()->json([
+                'success'          => false,
+                'message'          => $e->getMessage(),
+                'feature'          => $e->getFeatureKey(),
+                'upgrade_required' => true,
+            ], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (SubscriptionPlanException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         });
 
         $exceptions->render(function (ValidationException $e, Request $request): ?\Illuminate\Http\JsonResponse {

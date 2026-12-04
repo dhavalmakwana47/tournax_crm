@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\Tournament\CreateGroupAction;
 use App\DTOs\CreateGroupDTO;
 use App\Enums\GroupStatus;
+use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\CreateGroupRequest;
 use App\Http\Requests\Tournament\DeleteGroupRequest;
 use App\Http\Requests\Tournament\GenerateGroupsRequest;
@@ -14,6 +15,7 @@ use App\Http\Requests\Tournament\UpdateGroupRequest;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Repositories\Contracts\RoundRepositoryInterface;
 use App\Services\LeaderboardService;
+use App\Services\PlanQuotaService;
 use Illuminate\Http\RedirectResponse;
 
 class OrganizerGroupController extends Controller
@@ -23,6 +25,7 @@ class OrganizerGroupController extends Controller
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly RoundRepositoryInterface $roundRepository,
         private readonly LeaderboardService $leaderboardService,
+        private readonly PlanQuotaService $planQuotaService,
     ) {}
 
     /**
@@ -58,6 +61,16 @@ class OrganizerGroupController extends Controller
     {
         $round = $this->roundRepository->findById((int) $request->validated('round_id'));
         $round->loadMissing('stage.tournament', 'groups');
+
+        try {
+            $this->planQuotaService->assertFeatureEnabled(
+                (int) $round->stage->tournament->created_by,
+                'allow_auto_generate',
+                'Auto-generating lobby groups',
+            );
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
+        }
 
         $count = (int) ($request->validated('count') ?? $round->number_of_groups);
         if ($count > $round->number_of_groups) {

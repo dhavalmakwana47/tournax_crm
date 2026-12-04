@@ -42,6 +42,31 @@
         </div>
       </div>
 
+      <!-- Active Plan Quota Warning Banner -->
+      <div
+        v-if="organizerPlan && organizerPlan.max_tournaments !== null && organizerPlan.active_tournaments_count >= organizerPlan.max_tournaments"
+        class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <div class="flex items-start gap-3 text-xs text-amber-200">
+          <i class="bi bi-exclamation-triangle-fill text-amber-400 text-base mt-0.5 flex-shrink-0"></i>
+          <div>
+            <p class="font-bold">
+              Active tournament limit reached ({{ organizerPlan.active_tournaments_count }}/{{ organizerPlan.max_tournaments }} active on {{ organizerPlan.plan_name }})
+            </p>
+            <p class="text-amber-300/80 mt-0.5">
+              Mark an older tournament as Completed or upgrade your organizer plan before submitting a new event.
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/pricing"
+          class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-4 py-2 flex-shrink-0 transition-colors"
+        >
+          <span>Upgrade Plan</span>
+          <i class="bi bi-arrow-right text-[11px]"></i>
+        </Link>
+      </div>
+
       <!-- Main Form Grid (2 Columns: Form Fields on Left, Live Card Preview on Right) -->
       <form @submit.prevent="submit" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
@@ -237,11 +262,13 @@
                   id="max_teams" 
                   v-model.number="form.max_teams" 
                   min="2" 
-                  max="10000" 
+                  :max="planMaxTeams" 
                   required
                   class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors"
                 />
-                <p class="text-[11px] text-zinc-500 mt-1">Accepts between 2 and 10,000 teams.</p>
+                <p class="text-[11px] text-zinc-500 mt-1">
+                  Accepts between 2 and {{ planMaxTeams.toLocaleString() }} teams<span v-if="organizerPlan"> ({{ organizerPlan.plan_name }} plan)</span>.
+                </p>
                 <p v-if="form.errors.max_teams || stepErrors.max_teams" class="text-xs text-red-400 mt-1.5">{{ form.errors.max_teams || stepErrors.max_teams }}</p>
               </div>
 
@@ -700,9 +727,13 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { Link, useForm, usePage } from '@inertiajs/vue3';
 import OrganizerLayout from '../../../Layouts/OrganizerLayout.vue';
+
+const page = usePage();
+const organizerPlan = computed(() => page.props.auth?.user?.organizer_plan || null);
+const planMaxTeams = computed(() => Number(organizerPlan.value?.max_teams || 10000));
 
 const props = defineProps({
   metadata: {
@@ -837,7 +868,7 @@ const validateBeforeSubmit = () => {
   if (!form.mode) errs.mode = 'Please select a game mode.';
   if (!form.tournament_type) errs.tournament_type = 'Please select a tournament format.';
   if (!form.max_teams || form.max_teams < 2) errs.max_teams = 'At least 2 teams are required.';
-  else if (form.max_teams > 10000) errs.max_teams = 'Maximum 10,000 teams are allowed.';
+  else if (form.max_teams > planMaxTeams.value) errs.max_teams = `Your ${organizerPlan.value?.plan_name || 'current'} plan allows up to ${planMaxTeams.value.toLocaleString()} teams.`;
   if (!form.start_date) errs.start_date = 'Start date is required.';
   if (!form.end_date) errs.end_date = 'End date is required.';
   if (form.start_date && form.end_date && form.end_date <= form.start_date) {

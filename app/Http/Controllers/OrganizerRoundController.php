@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Tournament\CreateRoundAction;
 use App\DTOs\CreateRoundDTO;
+use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\CreateRoundRequest;
 use App\Http\Requests\Tournament\DeleteRoundRequest;
 use App\Http\Requests\Tournament\UpdateRoundRequest;
@@ -37,7 +38,12 @@ class OrganizerRoundController extends Controller
         }
 
         $dto = CreateRoundDTO::fromArray($data, $stage->id);
-        $round = $this->createAction->handle($dto, $stage);
+
+        try {
+            $round = $this->createAction->handle($dto, $stage);
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $stage->tournament_id)

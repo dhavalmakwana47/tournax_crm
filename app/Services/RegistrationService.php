@@ -11,6 +11,7 @@ use App\Models\OtpConfig;
 use App\Models\User;
 use App\Repositories\Contracts\OrganizationRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Services\OrganizerSubscriptionService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -20,6 +21,7 @@ class RegistrationService
         private readonly OtpService $otpService,
         private readonly UserRepositoryInterface $userRepository,
         private readonly OrganizationRepositoryInterface $organizationRepository,
+        private readonly OrganizerSubscriptionService $subscriptionService,
     ) {}
 
     /**
@@ -41,6 +43,7 @@ class RegistrationService
 
             if ($role === RoleEnum::Organizer) {
                 $this->organizationRepository->createDefaultForOrganizer($user);
+                $this->subscriptionService->assignFreePlan($user->id);
             }
 
             Log::info('User registered', ['user_id' => $user->id, 'role' => $role->value]);

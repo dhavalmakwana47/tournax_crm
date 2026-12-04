@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\Tournament\StageController;
 use App\Http\Controllers\Api\Tournament\TournamentController;
 use App\Http\Controllers\Api\Tournament\TournamentMetaController;
 use App\Http\Controllers\Api\Tournament\TournamentTeamController;
+use App\Http\Controllers\OrganizerSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'update_activity'])->group(function (): void {
@@ -45,6 +46,12 @@ Route::middleware(['auth:sanctum', 'update_activity'])->group(function (): void 
 
 Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(function (): void {
     Route::prefix('organizer')->group(function (): void {
+
+        // Subscription
+        Route::get('/subscription/plans',   [OrganizerSubscriptionController::class, 'plans']);
+        Route::get('/subscription/current', [OrganizerSubscriptionController::class, 'current']);
+        Route::post('/subscription/initiate', [OrganizerSubscriptionController::class, 'initiate']);
+        Route::post('/subscription/verify',   [OrganizerSubscriptionController::class, 'verify']);
 
         // Player search
         Route::get('/players/search', PlayerSearchController::class);

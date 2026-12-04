@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Tournament\SaveWebPointSystemAction;
+use App\Exceptions\PlanQuotaException;
 use App\Exceptions\PointSystemException;
 use App\Http\Requests\Tournament\DeletePointSystemRequest;
 use App\Http\Requests\Tournament\StoreWebPointSystemRequest;
 use App\Http\Requests\Tournament\UpdatePointSystemRequest;
 use App\Repositories\Contracts\PointSystemRepositoryInterface;
+use App\Services\PlanQuotaService;
 use App\Services\PointSystemService;
 use Illuminate\Http\RedirectResponse;
 
@@ -19,6 +21,7 @@ class OrganizerPointSystemController extends Controller
         private readonly SaveWebPointSystemAction $saveAction,
         private readonly PointSystemRepositoryInterface $repository,
         private readonly PointSystemService $service,
+        private readonly PlanQuotaService $planQuotaService,
     ) {}
 
     /**
@@ -28,6 +31,8 @@ class OrganizerPointSystemController extends Controller
     {
         try {
             $result = $this->saveAction->handle($request->validated());
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         } catch (PointSystemException $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -48,7 +53,17 @@ class OrganizerPointSystemController extends Controller
     {
         $data = $request->validated();
         $pointSystem = $this->repository->findById((int) $data['point_system_id']);
-        $pointSystem->loadMissing('group.round.stage');
+        $pointSystem->loadMissing('group.round.stage.tournament');
+
+        try {
+            $this->planQuotaService->assertFeatureEnabled(
+                (int) $pointSystem->group->round->stage->tournament->created_by,
+                'allow_custom_point_system',
+                'Customizing point systems',
+            );
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
+        }
 
         unset($data['point_system_id']);
 

@@ -14,6 +14,7 @@
         "minishlink/web-push": "^11.0",
         "opcodesio/log-viewer": "^3.24",
         "pusher/pusher-php-server": "^7.3",
+        "razorpay/razorpay": "^2.9",
         "spatie/laravel-permission": "^6.25",
         "yajra/laravel-datatables-oracle": "^12.7"
     },

@@ -4,29 +4,37 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\RoleEnum;
 use App\Repositories\Contracts\SubscriptionPlanRepositoryInterface;
+use App\Services\PlanQuotaService;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
 class PricingController extends Controller
 {
     public function __construct(
-        private readonly SubscriptionPlanRepositoryInterface $repository
+        private readonly SubscriptionPlanRepositoryInterface $planRepository,
+        private readonly PlanQuotaService $planQuotaService,
     ) {}
 
-    /**
-     * Show the subscription plans and pricing options.
-     */
-    public function __invoke(): InertiaResponse
+    public function __invoke(Request $request): InertiaResponse
     {
-        // Load the plans with their associated features
-        $plans = $this->repository->all()->load('features');
-
-        // Filter only active plans and reset index keys for array conversion
+        $plans       = $this->planRepository->all()->load('features');
         $activePlans = $plans->where('is_active', true)->values();
 
+        $currentPlanSlug = null;
+        $user            = $request->user();
+
+        if ($user !== null && $user->hasRole(RoleEnum::Organizer->value)) {
+            $currentPlanSlug = $this->planQuotaService
+                ->getOrganizerPlanSummary((int) $user->id)
+                ->planSlug;
+        }
+
         return Inertia::render('Pricing', [
-            'plans' => $activePlans->toArray(),
+            'plans'           => $activePlans->toArray(),
+            'currentPlanSlug' => $currentPlanSlug,
         ]);
     }
 }

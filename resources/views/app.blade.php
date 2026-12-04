@@ -48,6 +48,7 @@
     <!-- Scripts and Styles -->
     @vite(['resources/js/app.js', 'resources/css/app.css'])
     @inertiaHead
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body
     @if(request()->routeIs('obs.*'))

@@ -9,6 +9,7 @@ use App\Actions\Tournament\BulkAssignGroupTeamsAction;
 use App\DTOs\AutoDistributeTeamsDTO;
 use App\DTOs\BulkAssignGroupTeamsDTO;
 use App\Exceptions\GroupException;
+use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\AutoDistributeTeamsRequest;
 use App\Http\Requests\Tournament\BulkAssignGroupTeamsRequest;
 use Illuminate\Http\RedirectResponse;
@@ -26,7 +27,12 @@ class OrganizerSeedingController extends Controller
     public function bulkAssign(BulkAssignGroupTeamsRequest $request): RedirectResponse
     {
         $dto = BulkAssignGroupTeamsDTO::fromArray($request->validated());
-        $result = $this->bulkAssignAction->handle($dto);
+
+        try {
+            $result = $this->bulkAssignAction->handle($dto);
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
+        }
 
         $message = $result['assigned'] > 0
             ? "{$result['assigned']} squad(s) assigned to {$result['group_name']}!"
@@ -46,6 +52,8 @@ class OrganizerSeedingController extends Controller
 
         try {
             $result = $this->autoDistributeAction->handle($dto);
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         } catch (GroupException $e) {
             return back()->with('error', $e->getMessage());
         }

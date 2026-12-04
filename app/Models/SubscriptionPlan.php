@@ -12,15 +12,18 @@ class SubscriptionPlan extends Model
 {
 
     protected $fillable = [
-        'name', 'slug', 'price', 'currency', 'billing_cycle',
-        'is_active', 'max_teams', 'max_tournaments', 'description',
+        'name', 'slug', 'price', 'actual_price', 'one_time_price', 'one_time_actual_price',
+        'currency', 'billing_cycle', 'is_active', 'razorpay_plan_id', 'max_teams', 'max_tournaments', 'description',
     ];
 
     protected function casts(): array
     {
         return [
-            'is_active' => 'boolean',
-            'price'     => 'decimal:2',
+            'is_active'             => 'boolean',
+            'price'                 => 'decimal:2',
+            'actual_price'          => 'decimal:2',
+            'one_time_price'        => 'decimal:2',
+            'one_time_actual_price' => 'decimal:2',
         ];
     }
 
