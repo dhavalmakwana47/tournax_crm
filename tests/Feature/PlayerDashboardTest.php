@@ -45,7 +45,7 @@ class PlayerDashboardTest extends TestCase
 {
     public function test_guests_and_non_players_cannot_access_player_dashboard(): void
     {
-        $this->get('/player/dashboard')->assertRedirect('/login');
+        $this->get('/player/dashboard')->assertRedirect(route('portal.login'));
 
         $organizer = new class extends User {
             public function hasAnyRole(...$roles): bool

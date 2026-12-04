@@ -13,6 +13,8 @@ use Inertia\Response as InertiaResponse;
 
 class PlayerNotificationController extends Controller
 {
+    private const PER_PAGE = 10;
+
     private const LATEST_LIMIT = 10;
 
     public function __construct(
@@ -22,7 +24,7 @@ class PlayerNotificationController extends Controller
     public function index(Request $request): InertiaResponse
     {
         return Inertia::render('Player/Notifications', [
-            'inbox' => $this->notificationService->getInboxSummary((int) $request->user()->id, self::LATEST_LIMIT),
+            'inbox' => $this->notificationService->getPaginatedInbox((int) $request->user()->id, self::PER_PAGE),
         ]);
     }
 

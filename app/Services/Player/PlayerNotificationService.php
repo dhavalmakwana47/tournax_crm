@@ -26,6 +26,27 @@ final readonly class PlayerNotificationService
     ) {}
 
     /**
+     * @return array{unreadCount: int, notifications: array<int, array<string, mixed>>, pagination: array<string, mixed>}
+     */
+    public function getPaginatedInbox(int $userId, int $perPage = 10): array
+    {
+        $paginator = $this->notificationRepository->paginateForUser($userId, $perPage);
+
+        return [
+            'unreadCount'   => $this->notificationRepository->countUnreadForUser($userId),
+            'notifications' => collect($paginator->items())->map(fn (Notification $item): array => $this->format($item))->values()->all(),
+            'pagination'    => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'per_page'     => $paginator->perPage(),
+                'total'        => $paginator->total(),
+                'from'         => $paginator->firstItem(),
+                'to'           => $paginator->lastItem(),
+            ],
+        ];
+    }
+
+    /**
      * @return array{unreadCount: int, notifications: array<int, array<string, mixed>>}
      */
     public function getInboxSummary(int $userId, int $limit = 10): array

@@ -43,9 +43,9 @@ class PlayerMatchesAndStatsTest extends TestCase
 {
     public function test_guests_and_non_players_cannot_access_matches_stats_or_game_profiles(): void
     {
-        $this->get('/player/matches')->assertRedirect('/login');
-        $this->get('/player/stats')->assertRedirect('/login');
-        $this->post('/player/game-profiles', [])->assertRedirect('/login');
+        $this->get('/player/matches')->assertRedirect(route('portal.login'));
+        $this->get('/player/stats')->assertRedirect(route('portal.login'));
+        $this->post('/player/game-profiles', [])->assertRedirect(route('portal.login'));
 
         $organizer = new class extends User {
             public function hasAnyRole(...$roles): bool

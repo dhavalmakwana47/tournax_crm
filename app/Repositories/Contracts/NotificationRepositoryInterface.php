@@ -6,6 +6,7 @@ namespace App\Repositories\Contracts;
 
 use App\Models\GameMatch;
 use App\Models\Notification;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 interface NotificationRepositoryInterface
@@ -16,6 +17,8 @@ interface NotificationRepositoryInterface
     public function create(array $attributes): Notification;
 
     public function getForUser(int $userId, int $limit = 15): Collection;
+
+    public function paginateForUser(int $userId, int $perPage = 10): LengthAwarePaginator;
 
     public function countUnreadForUser(int $userId): int;
 

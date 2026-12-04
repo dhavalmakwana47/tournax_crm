@@ -37,7 +37,7 @@ class OrganizerDashboardTest extends TestCase
 {
     public function test_guests_are_redirected_from_organizer_dashboard(): void
     {
-        $this->get('/organizer/dashboard')->assertRedirect('/login');
+        $this->get('/organizer/dashboard')->assertRedirect(route('portal.login', ['role' => 'organizer']));
     }
 
     public function test_dashboard_service_returns_real_scoped_metrics_without_mock_placeholders(): void

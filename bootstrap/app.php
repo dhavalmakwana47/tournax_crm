@@ -35,6 +35,18 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\UpdateLastActivity::class . ':web_last_activity_date',
         ]);
 
+        $middleware->redirectGuestsTo(function (Request $request): string {
+            if ($request->is('organizer', 'organizer/*')) {
+                return route('portal.login', ['role' => 'organizer']);
+            }
+
+            if ($request->is('player', 'player/*', 'portal/*')) {
+                return route('portal.login');
+            }
+
+            return route('login');
+        });
+
         $middleware->redirectUsersTo(function (Request $request): string {
             $user = $request->user();
 

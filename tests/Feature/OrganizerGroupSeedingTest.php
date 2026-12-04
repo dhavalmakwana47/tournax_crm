@@ -26,12 +26,12 @@ class OrganizerGroupSeedingTest extends TestCase
         $this->post('/organizer/groups/assign-team', [
             'group_id' => 1,
             'team_id'  => 2,
-        ])->assertRedirect('/login');
+        ])->assertRedirect(route('portal.login', ['role' => 'organizer']));
 
         $this->post('/organizer/groups/remove-team', [
             'group_id' => 1,
             'team_id'  => 2,
-        ])->assertRedirect('/login');
+        ])->assertRedirect(route('portal.login', ['role' => 'organizer']));
     }
 
     public function test_group_service_rejects_unregistered_team_with_400_exception(): void

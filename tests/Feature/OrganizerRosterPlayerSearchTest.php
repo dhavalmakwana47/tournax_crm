@@ -24,7 +24,7 @@ class OrganizerRosterPlayerSearchTest extends TestCase
 {
     public function test_guest_cannot_search_registered_players(): void
     {
-        $this->get('/organizer/players/search?q=scout')->assertRedirect('/login');
+        $this->get('/organizer/players/search?q=scout')->assertRedirect(route('portal.login', ['role' => 'organizer']));
     }
 
     public function test_player_search_request_requires_at_least_two_characters(): void

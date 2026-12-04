@@ -35,7 +35,7 @@ class MatchRoomVaultAndCheckInTest extends TestCase
 {
     public function test_guests_and_non_players_cannot_check_in(): void
     {
-        $this->post('/player/tournaments/check-in', [])->assertRedirect('/login');
+        $this->post('/player/tournaments/check-in', [])->assertRedirect(route('portal.login'));
 
         $organizer = new class extends User {
             public function hasAnyRole(...$roles): bool

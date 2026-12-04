@@ -353,13 +353,13 @@ class TournamentParticipationTest extends TestCase
     public function test_organizer_participation_endpoints_require_authentication(): void
     {
         $this->get('/organizer/participation-requests')
-            ->assertRedirect('/login');
+            ->assertRedirect(route('portal.login', ['role' => 'organizer']));
         $this->patch('/organizer/tournaments/1/registration-toggle', ['enabled' => true])
-            ->assertRedirect('/login');
+            ->assertRedirect(route('portal.login', ['role' => 'organizer']));
         $this->post('/organizer/participation-requests/approve', ['request_id' => 1])
-            ->assertRedirect('/login');
+            ->assertRedirect(route('portal.login', ['role' => 'organizer']));
         $this->post('/organizer/participation-requests/reject', ['request_id' => 1])
-            ->assertRedirect('/login');
+            ->assertRedirect(route('portal.login', ['role' => 'organizer']));
     }
 
     public function test_authenticated_organizer_can_view_separate_participation_requests_page(): void

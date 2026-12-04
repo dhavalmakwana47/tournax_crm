@@ -22,6 +22,7 @@ use App\Repositories\Contracts\PlayerMatchesRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Services\Player\PlayerNotificationService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -33,7 +34,7 @@ class PlayerPusherNotificationsTest extends TestCase
 {
     public function test_guests_and_non_players_cannot_access_player_notifications(): void
     {
-        $this->get('/player/notifications')->assertRedirect('/login');
+        $this->get('/player/notifications')->assertRedirect(route('portal.login'));
         $this->getJson('/player/notifications/feed')->assertUnauthorized();
         $this->patchJson('/player/notifications/1/read')->assertUnauthorized();
         $this->postJson('/player/notifications/read-all')->assertUnauthorized();
@@ -73,8 +74,16 @@ class PlayerPusherNotificationsTest extends TestCase
         $record->id = 900;
         $record->created_at = Carbon::now()->subMinutes(2);
 
+        $paginator = new LengthAwarePaginator(
+            items: [$record],
+            total: 1,
+            perPage: 10,
+            currentPage: 1,
+        );
+
         $repo = Mockery::mock(NotificationRepositoryInterface::class);
-        $repo->shouldReceive('getForUser')->twice()->with(31, 10)->andReturn(collect([$record]));
+        $repo->shouldReceive('paginateForUser')->once()->with(31, 10)->andReturn($paginator);
+        $repo->shouldReceive('getForUser')->once()->with(31, 10)->andReturn(collect([$record]));
         $repo->shouldReceive('countUnreadForUser')->twice()->with(31)->andReturn(1);
         $repo->shouldReceive('markAsRead')->once()->with(31, 900);
         $repo->shouldReceive('countUnreadForUser')->once()->with(31)->andReturn(0);
@@ -89,6 +98,10 @@ class PlayerPusherNotificationsTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Player/Notifications')
                 ->where('inbox.unreadCount', 1)
+                ->where('inbox.pagination.total', 1)
+                ->where('inbox.pagination.per_page', 10)
+                ->where('inbox.pagination.current_page', 1)
+                ->where('inbox.pagination.last_page', 1)
                 ->where('inbox.notifications.0.title', 'Lobby Room Unlocked · Match 1')
                 ->where('inbox.notifications.0.isRead', false)
                 ->where('inbox.notifications.0.actionUrl', '/player/matches')
@@ -114,6 +127,57 @@ class PlayerPusherNotificationsTest extends TestCase
             ->postJson('/player/notifications/read-all')
             ->assertOk()
             ->assertJsonPath('unreadCount', 0);
+    }
+
+    public function test_player_notifications_page_paginates_when_more_than_ten_notifications_exist(): void
+    {
+        $user = new User(['name' => 'Aarav', 'email' => 'aarav@tournax.test']);
+        $user->id = 31;
+        $user->setRelation('roles', new EloquentCollection());
+
+        $pageTwoItems = collect(range(11, 15))->map(function (int $index): Notification {
+            $item = new Notification([
+                'user_id'    => 31,
+                'title'      => "Alert #{$index}",
+                'message'    => "Notification body #{$index}",
+                'type'       => NotificationType::MatchScheduled,
+                'action_url' => '/player/matches',
+            ]);
+            $item->id = 1000 - $index;
+            $item->created_at = Carbon::now()->subMinutes($index);
+
+            return $item;
+        })->all();
+
+        $paginator = new LengthAwarePaginator(
+            items: $pageTwoItems,
+            total: 15,
+            perPage: 10,
+            currentPage: 2,
+        );
+
+        $repo = Mockery::mock(NotificationRepositoryInterface::class);
+        $repo->shouldReceive('paginateForUser')->once()->with(31, 10)->andReturn($paginator);
+        $repo->shouldReceive('countUnreadForUser')->once()->with(31)->andReturn(4);
+
+        $this->app->instance(NotificationRepositoryInterface::class, $repo);
+
+        $this->actingAs($user)
+            ->withoutMiddleware(RoleMiddleware::class)
+            ->get('/player/notifications?page=2')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Player/Notifications')
+                ->where('inbox.unreadCount', 4)
+                ->has('inbox.notifications', 5)
+                ->where('inbox.notifications.0.title', 'Alert #11')
+                ->where('inbox.pagination.current_page', 2)
+                ->where('inbox.pagination.last_page', 2)
+                ->where('inbox.pagination.per_page', 10)
+                ->where('inbox.pagination.total', 15)
+                ->where('inbox.pagination.from', 11)
+                ->where('inbox.pagination.to', 15)
+            );
     }
 
     public function test_notification_service_persists_and_broadcasts_over_private_pusher_channel(): void

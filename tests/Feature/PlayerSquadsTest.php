@@ -44,9 +44,12 @@ class PlayerSquadsTest extends TestCase
 {
     public function test_guests_and_non_players_cannot_access_player_squads_routes(): void
     {
-        $this->get('/player/squads')->assertRedirect('/login');
-        $this->post('/player/squads/presets', [])->assertRedirect('/login');
-        $this->post('/player/squads/claim', [])->assertRedirect('/login');
+        $this->get('/player/squads')->assertRedirect(route('portal.login'));
+        $this->get('/player/squads?claim=TXC-UCIP5FKV0Q')
+            ->assertRedirect(route('portal.login'))
+            ->assertSessionHas('url.intended', url('/player/squads?claim=TXC-UCIP5FKV0Q'));
+        $this->post('/player/squads/presets', [])->assertRedirect(route('portal.login'));
+        $this->post('/player/squads/claim', [])->assertRedirect(route('portal.login'));
 
         $organizer = new class extends User {
             public function hasAnyRole(...$roles): bool
@@ -424,7 +427,7 @@ class PlayerSquadsTest extends TestCase
 
     public function test_authenticated_player_can_search_registered_players_with_game_profiles(): void
     {
-        $this->get('/player/players/search?q=scout')->assertRedirect('/login');
+        $this->get('/player/players/search?q=scout')->assertRedirect(route('portal.login'));
 
         $playerUser = new class extends User {
             public function hasRole($roles, ?string $guard = null): bool
@@ -679,7 +682,7 @@ class PlayerSquadsTest extends TestCase
 
     public function test_player_tournament_teams_page_renders_teams_and_tournament_urls(): void
     {
-        $this->get('/player/teams')->assertRedirect('/login');
+        $this->get('/player/teams')->assertRedirect(route('portal.login'));
 
         $playerUser = new User(['name' => 'Jhon Doie', 'email' => 'jhon@tournax.test']);
         $playerUser->id = 33;
