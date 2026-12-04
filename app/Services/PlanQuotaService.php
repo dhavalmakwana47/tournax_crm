@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\OrganizerPlanSummaryDTO;
+use App\Enums\PaymentProvider;
+use App\Enums\PaymentType;
 use App\Enums\TournamentStatus;
 use App\Exceptions\PlanQuotaException;
 use App\Models\SubscriptionPlan;
@@ -23,6 +25,10 @@ final readonly class PlanQuotaService
         $defaultSlug  = (string) config('plans.default_slug', 'free-starter');
         $plan         = $subscription?->plan ?? $this->repository->findPlanBySlug($defaultSlug);
 
+        if ($subscription === null && $plan !== null) {
+            $subscription = $this->repository->ensureActiveFreeSubscription($organizerId, (int) $plan->id);
+        }
+
         $slug         = $plan?->slug ?? $defaultSlug;
         $tierDefaults = $this->resolveTierDefaults($slug, $defaultSlug);
 
@@ -34,6 +40,39 @@ final readonly class PlanQuotaService
             : ($tierDefaults['max_teams'] ?? null);
         $isPaid         = $plan !== null ? ((float) $plan->price > 0) : ($slug !== $defaultSlug);
 
+        $paymentType            = PaymentType::Free->value;
+        $startDate              = null;
+        $endDate                = null;
+        $autoRenew              = false;
+        $paymentProvider        = PaymentProvider::Free->value;
+        $razorpayOrderId        = null;
+        $razorpaySubscriptionId = null;
+        $razorpayPaymentId      = null;
+
+        if ($subscription !== null) {
+            $paymentType = $subscription->payment_type instanceof PaymentType
+                ? $subscription->payment_type->value
+                : (string) ($subscription->payment_type ?? PaymentType::Free->value);
+            $paymentProvider = $subscription->payment_provider instanceof PaymentProvider
+                ? $subscription->payment_provider->value
+                : ($subscription->payment_provider !== null ? (string) $subscription->payment_provider : PaymentProvider::Free->value);
+            $startDate              = $subscription->start_date?->toDateString();
+            $endDate                = $subscription->end_date?->toDateString();
+            $autoRenew              = (bool) $subscription->auto_renew;
+            $razorpayOrderId        = $subscription->razorpay_order_id;
+            $razorpaySubscriptionId = $subscription->razorpay_subscription_id;
+            $razorpayPaymentId      = $subscription->razorpay_payment_id;
+        }
+
+        $billingCycle = (string) ($plan?->billing_cycle ?? ($isPaid ? 'monthly' : 'forever'));
+        $currency     = (string) ($plan?->currency ?? 'INR');
+        $amount       = 0.0;
+        if ($plan !== null && $isPaid) {
+            $amount = $paymentType === PaymentType::OneTime->value
+                ? (float) ($plan->one_time_price ?? $plan->price)
+                : (float) $plan->price;
+        }
+
         $featureMap = $this->extractFeatureMap($plan);
 
         $activeStatuses = (array) config('plans.active_tournament_statuses', ['draft', 'published', 'live']);
@@ -43,6 +82,17 @@ final readonly class PlanQuotaService
             planSlug: $slug,
             planName: $plan?->name ?? (string) ($tierDefaults['name'] ?? 'Free Starter'),
             isPaid: $isPaid,
+            paymentType: $paymentType,
+            billingCycle: $billingCycle,
+            amount: $amount,
+            currency: $currency,
+            autoRenew: $autoRenew,
+            paymentProvider: $paymentProvider,
+            startDate: $startDate,
+            endDate: $endDate,
+            razorpayOrderId: $razorpayOrderId,
+            razorpaySubscriptionId: $razorpaySubscriptionId,
+            razorpayPaymentId: $razorpayPaymentId,
             maxTournaments: $maxTournaments,
             activeTournamentsCount: $activeCount,
             maxTeams: $maxTeams,

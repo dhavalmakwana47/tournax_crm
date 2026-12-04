@@ -146,7 +146,7 @@ class OrganizerMatchController extends Controller
         try {
             $result = $this->generateAction->handle($dto);
         } catch (PlanQuotaException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
 
         return redirect()

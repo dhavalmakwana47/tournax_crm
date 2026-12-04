@@ -14,13 +14,13 @@ class CreateRoundAction
 {
     public function __construct(
         private readonly RoundRepositoryInterface $repository,
-        private readonly ?PlanQuotaService $planQuotaService = null,
+        private readonly PlanQuotaService $planQuotaService,
     ) {}
 
     public function handle(CreateRoundDTO $dto, Stage $stage): Round
     {
         $stage->loadMissing('tournament');
-        $this->planQuotaService?->assertCanAddRound(
+        $this->planQuotaService->assertCanAddRound(
             (int) $stage->tournament->created_by,
             (int) $stage->tournament_id,
         );

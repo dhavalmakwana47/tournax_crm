@@ -9,7 +9,9 @@ use App\Http\Controllers\OrganizerLiveMatchController;
 use App\Http\Controllers\OrganizerMatchController;
 use App\Http\Controllers\OrganizerMatchResultController;
 use App\Http\Controllers\OrganizerMatchTeamController;
+use App\Http\Controllers\OrganizerMyPlanController;
 use App\Http\Controllers\OrganizerOrganizationController;
+use App\Http\Controllers\OrganizerSubscriptionController;
 use App\Http\Controllers\OrganizerPointSystemController;
 use App\Http\Controllers\OrganizerRoundController;
 use App\Http\Controllers\OrganizerSeedingController;
@@ -85,6 +87,14 @@ Route::get('/obs/{token}/data', [ObsOverlayController::class, 'data'])->name('ob
 Route::middleware('auth')->group(function () {
     Route::middleware('role:Organizer')->group(function () {
         Route::get('/organizer/dashboard', OrganizerDashboardController::class)->name('organizer.dashboard');
+        Route::get('/organizer/my-plan', OrganizerMyPlanController::class)->name('organizer.my-plan');
+
+        // Subscription purchase (web session auth — called from Inertia pages via axios)
+        Route::get('/organizer/subscription/plans',     [OrganizerSubscriptionController::class, 'plans'])->name('organizer.subscription.plans');
+        Route::get('/organizer/subscription/current',   [OrganizerSubscriptionController::class, 'current'])->name('organizer.subscription.current');
+        Route::post('/organizer/subscription/initiate', [OrganizerSubscriptionController::class, 'initiate'])->name('organizer.subscription.initiate');
+        Route::post('/organizer/subscription/verify',   [OrganizerSubscriptionController::class, 'verify'])->name('organizer.subscription.verify');
+        Route::post('/organizer/subscription/cancel',    [OrganizerMyPlanController::class, 'cancel'])->name('organizer.subscription.cancel');
         Route::get('/organizer/profile', [PortalProfileController::class, 'editOrganizer'])->name('organizer.profile.edit');
         Route::put('/organizer/profile', [PortalProfileController::class, 'update'])->name('organizer.profile.update');
         Route::put('/organizer/profile/password', [PortalProfileController::class, 'updatePassword'])->name('organizer.profile.password');

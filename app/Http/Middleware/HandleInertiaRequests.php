@@ -61,8 +61,9 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'flash' => [
-                'success' => fn () => $request->session()->get('success'),
-                'error'   => fn () => $request->session()->get('error'),
+                'success'          => fn () => $request->session()->get('success'),
+                'error'            => fn () => $request->session()->get('error'),
+                'upgrade_required' => fn (): bool => (bool) $request->session()->get('upgrade_required', false),
             ],
             'pusher' => fn (): array => $this->resolvePusherConfig(),
         ]);

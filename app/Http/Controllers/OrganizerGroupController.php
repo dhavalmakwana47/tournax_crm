@@ -69,7 +69,7 @@ class OrganizerGroupController extends Controller
                 'Auto-generating lobby groups',
             );
         } catch (PlanQuotaException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
 
         $count = (int) ($request->validated('count') ?? $round->number_of_groups);

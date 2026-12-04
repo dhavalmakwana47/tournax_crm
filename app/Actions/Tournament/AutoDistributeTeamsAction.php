@@ -18,7 +18,7 @@ class AutoDistributeTeamsAction
         private readonly RoundRepositoryInterface $roundRepository,
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly TeamRepositoryInterface $teamRepository,
-        private readonly ?PlanQuotaService $planQuotaService = null,
+        private readonly PlanQuotaService $planQuotaService,
     ) {}
 
     /**
@@ -29,7 +29,7 @@ class AutoDistributeTeamsAction
         $round = $this->roundRepository->findById($dto->roundId);
         $round->loadMissing('stage.tournament', 'groups.teams');
 
-        $this->planQuotaService?->assertFeatureEnabled(
+        $this->planQuotaService->assertFeatureEnabled(
             (int) $round->stage->tournament->created_by,
             'allow_bulk_seeding',
             'Auto-distributing squads',

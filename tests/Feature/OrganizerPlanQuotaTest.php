@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\DTOs\CreateTournamentDTO;
+use App\DTOs\SubscriptionPlanDTO;
+use App\Enums\PaymentProvider;
+use App\Enums\PaymentType;
 use App\Enums\RoleEnum;
 use App\Enums\TournamentStatus;
 use App\Exceptions\PlanQuotaException;
+use App\Exceptions\SubscriptionPlanException;
 use App\Http\Requests\SubscriptionPlan\StoreSubscriptionPlanRequest;
 use App\Http\Requests\SubscriptionPlan\UpdateSubscriptionPlanRequest;
+use App\Http\Resources\SubscriptionPlanResource;
 use App\Models\GameMatch;
 use App\Models\Group;
 use App\Models\Round;
@@ -23,6 +28,7 @@ use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
 use App\Repositories\Contracts\PlanQuotaRepositoryInterface;
 use App\Repositories\Contracts\PlayerDashboardRepositoryInterface;
 use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
+use App\Repositories\Contracts\SubscriptionPlanRepositoryInterface;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use App\Services\PlanQuotaService;
@@ -275,7 +281,8 @@ class OrganizerPlanQuotaTest extends TestCase
             ->withoutMiddleware(RoleMiddleware::class)
             ->get('/organizer/matches/505/live')
             ->assertRedirect('/organizer/tournaments/77?tab=matches')
-            ->assertSessionHas('error');
+            ->assertSessionHas('error')
+            ->assertSessionHas('upgrade_required', true);
 
         $this->actingAs($organizer)
             ->withoutMiddleware(RoleMiddleware::class)
@@ -336,6 +343,109 @@ class OrganizerPlanQuotaTest extends TestCase
             );
     }
 
+    public function test_organizer_without_subscription_auto_subscribes_to_free_starter_when_plan_exists_in_db(): void
+    {
+        $freePlan = $this->makePlanWithFeatures('free-starter', 'Free Starter', 0.00, 32, 2, [
+            'Max Stages Per Tournament'      => '1 Stage',
+            'Max Rounds Per Tournament'      => '2 Rounds',
+            'Auto-Generate Groups & Matches' => 'No',
+            'Bulk Seeding & Auto-Distribute' => 'No',
+            'Custom Point Systems'           => 'No',
+            'Live Scorer & OBS Overlay'      => 'No',
+            'White-Label OBS Overlay'        => 'No',
+        ]);
+        $freePlan->id = 1;
+
+        $repo = Mockery::mock(PlanQuotaRepositoryInterface::class);
+        $repo->shouldReceive('findActiveUserSubscription')->once()->with(35)->andReturnNull();
+        $repo->shouldReceive('findPlanBySlug')->once()->with('free-starter')->andReturn($freePlan);
+        $repo->shouldReceive('ensureActiveFreeSubscription')
+            ->once()
+            ->with(35, 1)
+            ->andReturn(new UserSubscription(['user_id' => 35, 'plan_id' => 1, 'status' => 'active']));
+        $repo->shouldReceive('countActiveTournamentsForOrganizer')
+            ->once()
+            ->with(35, ['draft', 'published', 'live'])
+            ->andReturn(0);
+
+        $summary = (new PlanQuotaService($repo))->getOrganizerPlanSummary(35);
+
+        $this->assertSame('free-starter', $summary->planSlug);
+        $this->assertSame(32, $summary->maxTeams);
+        $this->assertSame(2, $summary->maxTournaments);
+    }
+
+    public function test_pricing_page_never_subscribes_players_to_any_plan(): void
+    {
+        $player = new class extends User {
+            public function hasRole($roles, ?string $guard = null): bool
+            {
+                return in_array(RoleEnum::Player->value, (array) $roles, true);
+            }
+        };
+        $player->id = 88;
+        $player->setRelation('roles', new EloquentCollection());
+
+        $planRepo = Mockery::mock(SubscriptionPlanRepositoryInterface::class);
+        $planRepo->shouldReceive('all')->once()->andReturn(new EloquentCollection());
+        $this->app->instance(SubscriptionPlanRepositoryInterface::class, $planRepo);
+
+        $quotaRepo = Mockery::mock(PlanQuotaRepositoryInterface::class);
+        $quotaRepo->shouldNotReceive('findActiveUserSubscription');
+        $quotaRepo->shouldNotReceive('ensureActiveFreeSubscription');
+        $this->app->instance(PlanQuotaRepositoryInterface::class, $quotaRepo);
+
+        $this->actingAs($player)
+            ->get('/pricing')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Pricing')
+                ->where('currentPlanSlug', null)
+            );
+    }
+
+    public function test_organizer_my_plan_summary_marks_one_time_payment_type_and_cancel_exception_message(): void
+    {
+        $proPlan = $this->makePlanWithFeatures('pro-organizer', 'Pro Organizer', 19.00, 512, 10, []);
+        $proPlan->one_time_price = 299.00;
+        $proPlan->billing_cycle  = 'monthly';
+        $proPlan->currency       = 'INR';
+
+        $oneTimeSub = new UserSubscription([
+            'user_id'             => 21,
+            'status'              => 'active',
+            'payment_provider'    => PaymentProvider::Razorpay,
+            'payment_type'        => PaymentType::OneTime,
+            'start_date'          => now()->subDays(10),
+            'end_date'            => now()->addDays(20),
+            'razorpay_order_id'   => 'order_abc123',
+            'razorpay_payment_id' => 'pay_xyz789',
+        ]);
+        $oneTimeSub->setRelation('plan', $proPlan);
+
+        $quotaRepo = Mockery::mock(PlanQuotaRepositoryInterface::class);
+        $quotaRepo->shouldReceive('findActiveUserSubscription')->once()->with(21)->andReturn($oneTimeSub);
+        $quotaRepo->shouldReceive('countActiveTournamentsForOrganizer')
+            ->once()
+            ->with(21, ['draft', 'published', 'live'])
+            ->andReturn(1);
+
+        $summary = (new PlanQuotaService($quotaRepo))->getOrganizerPlanSummary(21)->toArray();
+
+        $this->assertTrue($summary['is_paid']);
+        $this->assertSame('one_time', $summary['payment_type']);
+        $this->assertSame('razorpay', $summary['payment_provider']);
+        $this->assertSame(299.0, $summary['amount']);
+        $this->assertSame('INR', $summary['currency']);
+        $this->assertSame('order_abc123', $summary['razorpay_order_id']);
+        $this->assertSame('pay_xyz789', $summary['razorpay_payment_id']);
+        $this->assertNotNull($summary['start_date']);
+        $this->assertNotNull($summary['end_date']);
+
+        $exception = SubscriptionPlanException::oneTimeNotCancellable();
+        $this->assertStringContainsString('One-time', $exception->getMessage());
+    }
+
     public function test_admin_subscription_plan_web_routes_and_requests_support_forever_and_10000_teams(): void
     {
         $this->assertSame(url('/subscription-plans/1'), route('subscription-plans.update', 1));
@@ -357,16 +467,99 @@ class OrganizerPlanQuotaTest extends TestCase
 
         $updateRules = (new UpdateSubscriptionPlanRequest())->rules();
         $this->assertFalse(Validator::make([
-            'name'          => 'Free Starter',
-            'price'         => 0,
-            'billing_cycle' => 'forever',
-            'max_teams'     => 32,
+            'name'                  => 'Free Starter',
+            'price'                 => 0,
+            'actual_price'          => null,
+            'one_time_price'        => null,
+            'one_time_actual_price' => null,
+            'billing_cycle'         => 'forever',
+            'max_teams'             => 32,
         ], [
-            'name'          => $updateRules['name'],
-            'price'         => $updateRules['price'],
-            'billing_cycle' => $updateRules['billing_cycle'],
-            'max_teams'     => $updateRules['max_teams'],
+            'name'                  => $updateRules['name'],
+            'price'                 => $updateRules['price'],
+            'actual_price'          => $updateRules['actual_price'],
+            'one_time_price'        => $updateRules['one_time_price'],
+            'one_time_actual_price' => $updateRules['one_time_actual_price'],
+            'billing_cycle'         => $updateRules['billing_cycle'],
+            'max_teams'             => $updateRules['max_teams'],
         ])->fails());
+    }
+
+    public function test_subscription_plan_requests_enforce_actual_prices_greater_than_selling_prices_and_dto_maps_them(): void
+    {
+        $validPayload = [
+            'name'                  => 'Pro Organizer',
+            'slug'                  => 'pro-organizer-test',
+            'price'                 => 499,
+            'actual_price'          => 999,
+            'one_time_price'        => 599,
+            'one_time_actual_price' => 1199,
+            'currency'              => 'INR',
+            'billing_cycle'         => 'monthly',
+        ];
+
+        $this->assertFalse($this->runPlanRequestValidator(new UpdateSubscriptionPlanRequest(), $validPayload)->fails());
+
+        // actual_price <= price must fail
+        $badRecurring = $this->runPlanRequestValidator(new UpdateSubscriptionPlanRequest(), [
+            ...$validPayload,
+            'actual_price' => 499,
+        ]);
+        $this->assertTrue($badRecurring->fails());
+        $this->assertArrayHasKey('actual_price', $badRecurring->errors()->toArray());
+
+        // one_time_actual_price <= one_time_price must fail
+        $badOneTime = $this->runPlanRequestValidator(new UpdateSubscriptionPlanRequest(), [
+            ...$validPayload,
+            'one_time_actual_price' => 500,
+        ]);
+        $this->assertTrue($badOneTime->fails());
+        $this->assertArrayHasKey('one_time_actual_price', $badOneTime->errors()->toArray());
+
+        // one_time_actual_price without one_time_price must fail
+        $missingOneTime = $this->runPlanRequestValidator(new UpdateSubscriptionPlanRequest(), [
+            ...$validPayload,
+            'one_time_price' => null,
+        ]);
+        $this->assertTrue($missingOneTime->fails());
+        $this->assertArrayHasKey('one_time_actual_price', $missingOneTime->errors()->toArray());
+
+        $dto = SubscriptionPlanDTO::fromRequest($validPayload);
+        $this->assertSame(999.0, $dto->actualPrice);
+        $this->assertSame(599.0, $dto->oneTimePrice);
+        $this->assertSame(1199.0, $dto->oneTimeActualPrice);
+
+        $planModel = new SubscriptionPlan([
+            'name'                  => 'Pro Organizer',
+            'slug'                  => 'pro-organizer',
+            'price'                 => 499,
+            'actual_price'          => 999,
+            'one_time_price'        => 599,
+            'one_time_actual_price' => 1199,
+            'currency'              => 'INR',
+            'billing_cycle'         => 'monthly',
+        ]);
+        $resource = (new SubscriptionPlanResource($planModel))->toArray(request());
+        $this->assertEquals(999, $resource['actual_price']);
+        $this->assertEquals(599, $resource['one_time_price']);
+        $this->assertEquals(1199, $resource['one_time_actual_price']);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function runPlanRequestValidator(UpdateSubscriptionPlanRequest $request, array $payload): \Illuminate\Validation\Validator
+    {
+        $request->merge($payload);
+        $rules = $request->rules();
+        unset($rules['slug']);
+
+        $validator = Validator::make($payload, $rules);
+        foreach ($request->after() as $hook) {
+            $validator->after($hook);
+        }
+
+        return $validator;
     }
 
     /**

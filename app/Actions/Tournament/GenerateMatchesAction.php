@@ -24,7 +24,7 @@ class GenerateMatchesAction
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly RoundRepositoryInterface $roundRepository,
         private readonly EnsureGroupPointSystemAction $ensurePointSystemAction,
-        private readonly ?PlanQuotaService $planQuotaService = null,
+        private readonly PlanQuotaService $planQuotaService,
     ) {}
 
     /**
@@ -34,7 +34,7 @@ class GenerateMatchesAction
     {
         [$groups, $tournamentId, $organizerId] = $this->resolveTargetGroups($dto);
 
-        $this->planQuotaService?->assertFeatureEnabled(
+        $this->planQuotaService->assertFeatureEnabled(
             $organizerId,
             'allow_auto_generate',
             'Bulk match scheduling',

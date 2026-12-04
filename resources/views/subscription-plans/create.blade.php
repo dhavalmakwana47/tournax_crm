@@ -35,18 +35,35 @@
                 <div class="form-text">Auto-generated from name</div>
             </div>
             <div class="row g-2 mb-3">
-                <div class="col-8">
+                <div class="col-4">
                     <label class="form-label">Price <span style="color:#f87171;">*</span></label>
                     <input type="number" name="price" class="form-control" placeholder="0.00" step="0.01" min="0" required>
                 </div>
                 <div class="col-4">
+                    <label class="form-label">Actual Price</label>
+                    <input type="number" name="actual_price" class="form-control" placeholder="MRP" step="0.01" min="0">
+                </div>
+                <div class="col-4">
                     <label class="form-label">Currency</label>
                     <select name="currency" class="form-select">
+                        <option value="INR">INR</option>
                         <option value="USD">USD</option>
                         <option value="EUR">EUR</option>
                         <option value="GBP">GBP</option>
-                        <option value="INR">INR</option>
                     </select>
+                </div>
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label">One-Time Price (30d)</label>
+                    <input type="number" name="one_time_price" class="form-control" placeholder="Optional" step="0.01" min="0">
+                </div>
+                <div class="col-6">
+                    <label class="form-label">One-Time Actual Price</label>
+                    <input type="number" name="one_time_actual_price" class="form-control" placeholder="MRP" step="0.01" min="0">
+                </div>
+                <div class="col-12">
+                    <div class="form-text">Actual price must always be greater than selling price to display discount.</div>
                 </div>
             </div>
             <div class="mb-3">
@@ -175,17 +192,37 @@ document.getElementById('planForm').addEventListener('submit', async function(e)
         featurePivot[cb.dataset.id] = { value: val || null };
     });
 
+    const price = parseFloat(this.price.value);
+    const actualPrice = this.actual_price.value !== '' ? parseFloat(this.actual_price.value) : null;
+    const oneTimePrice = this.one_time_price.value !== '' ? parseFloat(this.one_time_price.value) : null;
+    const oneTimeActualPrice = this.one_time_actual_price.value !== '' ? parseFloat(this.one_time_actual_price.value) : null;
+
+    if (actualPrice !== null && actualPrice <= price) {
+        btn.disabled = false; btn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Create Plan';
+        alert('Actual price must be greater than the selling price.');
+        return;
+    }
+
+    if (oneTimeActualPrice !== null && (oneTimePrice === null || oneTimeActualPrice <= oneTimePrice)) {
+        btn.disabled = false; btn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Create Plan';
+        alert('One-time actual price must be greater than the one-time price.');
+        return;
+    }
+
     const payload = {
-        name:            document.getElementById('nameInput').value,
-        slug:            document.getElementById('slugInput').value,
-        price:           parseFloat(this.price.value),
-        currency:        this.currency.value,
-        billing_cycle:   this.billing_cycle.value,
-        is_active:       document.getElementById('isActive').checked,
-        max_teams:       this.max_teams.value ? parseInt(this.max_teams.value) : null,
-        max_tournaments: this.max_tournaments.value ? parseInt(this.max_tournaments.value) : null,
-        description:     this.description.value || null,
-        feature_pivot:   featurePivot,
+        name:                  document.getElementById('nameInput').value,
+        slug:                  document.getElementById('slugInput').value,
+        price,
+        actual_price:          actualPrice,
+        one_time_price:        oneTimePrice,
+        one_time_actual_price: oneTimeActualPrice,
+        currency:              this.currency.value,
+        billing_cycle:         this.billing_cycle.value,
+        is_active:             document.getElementById('isActive').checked,
+        max_teams:             this.max_teams.value ? parseInt(this.max_teams.value) : null,
+        max_tournaments:       this.max_tournaments.value ? parseInt(this.max_tournaments.value) : null,
+        description:           this.description.value || null,
+        feature_pivot:         featurePivot,
     };
 
     const res = await fetch(this.action, {

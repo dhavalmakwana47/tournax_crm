@@ -3,6 +3,7 @@
 use App\Enums\RoleEnum;
 use App\Exceptions\AuthException;
 use App\Exceptions\OtpException;
+use App\Exceptions\SubscriptionPlanException;
 use App\Exceptions\TeamException;
 use App\Exceptions\GroupException;
 use App\Exceptions\MatchException;
@@ -128,6 +129,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 'feature'          => $e->getFeatureKey(),
                 'upgrade_required' => true,
             ], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (SubscriptionPlanException $e, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->expectsJson()) return null;
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         });
 
         $exceptions->render(function (ValidationException $e, Request $request): ?\Illuminate\Http\JsonResponse {

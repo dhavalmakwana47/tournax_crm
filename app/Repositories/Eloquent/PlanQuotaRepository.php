@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repositories\Eloquent;
 
+use App\Enums\PaymentProvider;
+use App\Enums\SubscriptionStatus;
 use App\Models\Round;
 use App\Models\Stage;
 use App\Models\SubscriptionPlan;
@@ -37,6 +39,24 @@ class PlanQuotaRepository implements PlanQuotaRepositoryInterface
             ->where('slug', $slug)
             ->where('is_active', true)
             ->first();
+    }
+
+    public function ensureActiveFreeSubscription(int $userId, int $planId): UserSubscription
+    {
+        $existing = $this->findActiveUserSubscription($userId);
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        return UserSubscription::create([
+            'user_id'          => $userId,
+            'plan_id'          => $planId,
+            'status'           => SubscriptionStatus::Active->value,
+            'start_date'       => now()->toDateString(),
+            'end_date'         => null,
+            'auto_renew'       => false,
+            'payment_provider' => PaymentProvider::Free->value,
+        ]);
     }
 
     public function countActiveTournamentsForOrganizer(int $organizerId, array $activeStatuses): int

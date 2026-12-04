@@ -41,7 +41,7 @@ class OrganizerStageController extends Controller
         try {
             $stage = $this->createAction->handle($dto, $tournament);
         } catch (PlanQuotaException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
 
         return redirect()

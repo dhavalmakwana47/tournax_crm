@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Repositories\Contracts\OrganizerSubscriptionRepositoryInterface;
+use App\Repositories\Eloquent\OrganizerSubscriptionRepository;
 use App\Repositories\Contracts\AdminDashboardRepositoryInterface;
 use App\Repositories\Contracts\AppSettingRepositoryInterface;
 use App\Repositories\Contracts\BlogRepositoryInterface;
@@ -89,6 +91,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(GameRepositoryInterface::class, GameRepository::class);
+        $this->app->bind(OrganizerSubscriptionRepositoryInterface::class, OrganizerSubscriptionRepository::class);
         $this->app->bind(ProfileRepositoryInterface::class, ProfileRepository::class);
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(PermissionRepositoryInterface::class, PermissionRepository::class);

@@ -16,12 +16,12 @@ class TournamentService
 {
     public function __construct(
         private readonly TournamentRepositoryInterface $repository,
-        private readonly ?PlanQuotaService $planQuotaService = null,
+        private readonly PlanQuotaService $planQuotaService,
     ) {}
 
     public function create(CreateTournamentDTO $dto): Tournament
     {
-        $this->planQuotaService?->assertCanCreateTournament($dto->createdBy, $dto->maxTeams);
+        $this->planQuotaService->assertCanCreateTournament($dto->createdBy, $dto->maxTeams);
 
         return $this->repository->create($dto);
     }
@@ -29,11 +29,11 @@ class TournamentService
     public function update(Tournament $tournament, UpdateTournamentDTO $dto): Tournament
     {
         if ($dto->maxTeams !== null) {
-            $this->planQuotaService?->assertMaxTeamsWithinPlan((int) $tournament->created_by, $dto->maxTeams);
+            $this->planQuotaService->assertMaxTeamsWithinPlan((int) $tournament->created_by, $dto->maxTeams);
         }
 
         if ($dto->status !== null) {
-            $this->planQuotaService?->assertCanActivateTournament(
+            $this->planQuotaService->assertCanActivateTournament(
                 (int) $tournament->created_by,
                 $tournament,
                 TournamentStatus::from($dto->status),
@@ -45,7 +45,7 @@ class TournamentService
 
     public function updateStatus(Tournament $tournament, TournamentStatus $status): Tournament
     {
-        $this->planQuotaService?->assertCanActivateTournament((int) $tournament->created_by, $tournament, $status);
+        $this->planQuotaService->assertCanActivateTournament((int) $tournament->created_by, $tournament, $status);
 
         return $this->repository->updateStatus($tournament, $status);
     }

@@ -12,10 +12,14 @@ use App\Http\Requests\Organizer\UpdateOrganizationRequest;
 use App\Models\Organization;
 use App\Models\OrganizationLink;
 use App\Models\User;
+use App\Models\UserSubscription;
 use App\Repositories\Contracts\OrganizationRepositoryInterface;
+use App\Repositories\Contracts\OrganizerSubscriptionRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Services\OrganizerOrganizationService;
+use App\Services\OrganizerSubscriptionService;
 use App\Services\OtpService;
+use App\Services\RazorpayService;
 use App\Services\RegistrationService;
 use Illuminate\Contracts\Filesystem\Factory as FilesystemFactory;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -446,9 +450,18 @@ class OrganizerOrganizationTest extends TestCase
                 'contact_email' => 'ops@chennaiesports.gg',
             ]));
 
+        $freePlan = new \App\Models\SubscriptionPlan(['slug' => 'free-starter', 'name' => 'Free Starter']);
+        $freePlan->id = 1;
+
+        $subRepo = Mockery::mock(OrganizerSubscriptionRepositoryInterface::class);
+        $subRepo->shouldReceive('findFreePlan')->once()->andReturn($freePlan);
+        $subRepo->shouldReceive('createFreeSubscription')->once()->with(101, 1)->andReturn(new UserSubscription(['user_id' => 101, 'plan_id' => 1]));
+
+        $subscriptionService = new OrganizerSubscriptionService($subRepo, new RazorpayService());
+
         DB::shouldReceive('transaction')->andReturnUsing(static fn (callable $cb) => $cb());
 
-        $service = new RegistrationService($otpService, $userRepo, $orgRepo);
+        $service = new RegistrationService($otpService, $userRepo, $orgRepo, $subscriptionService);
 
         $createdOrganizer = $service->register($organizerDto);
         $createdPlayer = $service->register($playerDto);

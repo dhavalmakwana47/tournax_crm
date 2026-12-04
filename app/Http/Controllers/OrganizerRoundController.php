@@ -42,7 +42,7 @@ class OrganizerRoundController extends Controller
         try {
             $round = $this->createAction->handle($dto, $stage);
         } catch (PlanQuotaException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
 
         return redirect()

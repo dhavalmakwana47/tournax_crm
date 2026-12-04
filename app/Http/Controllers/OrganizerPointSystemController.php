@@ -31,7 +31,9 @@ class OrganizerPointSystemController extends Controller
     {
         try {
             $result = $this->saveAction->handle($request->validated());
-        } catch (PointSystemException|PlanQuotaException $e) {
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
+        } catch (PointSystemException $e) {
             return back()->with('error', $e->getMessage());
         }
 
@@ -60,7 +62,7 @@ class OrganizerPointSystemController extends Controller
                 'Customizing point systems',
             );
         } catch (PlanQuotaException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
 
         unset($data['point_system_id']);

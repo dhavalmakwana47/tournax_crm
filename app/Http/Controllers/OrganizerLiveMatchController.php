@@ -35,7 +35,8 @@ class OrganizerLiveMatchController extends Controller
         } catch (PlanQuotaException $e) {
             return redirect()
                 ->route('organizer.tournaments.show', ['tournament' => $tournament->id, 'tab' => 'matches'])
-                ->with('error', $e->getMessage());
+                ->with('error', $e->getMessage())
+                ->with('upgrade_required', true);
         }
         $tournament->load([
             'stages' => fn ($s) => $s->orderBy('order')->with([
@@ -167,7 +168,9 @@ class OrganizerLiveMatchController extends Controller
             return redirect()
                 ->route('organizer.tournaments.show', ['tournament' => $tournamentId, 'tab' => 'leaderboards'])
                 ->with('success', 'Official match results saved and all 5-level leaderboards recalculated!');
-        } catch (LiveScoreException|PlanQuotaException $e) {
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
+        } catch (LiveScoreException $e) {
             return back()->with('error', $e->getMessage());
         }
     }

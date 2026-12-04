@@ -102,7 +102,7 @@ class OrganizerTournamentController extends Controller
         try {
             $tournament = $this->createAction->handle($dto);
         } catch (PlanQuotaException $e) {
-            return back()->withInput()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
 
         return redirect()
@@ -196,7 +196,7 @@ class OrganizerTournamentController extends Controller
         try {
             $updated = $this->updateAction->handle($item, $dto);
         } catch (PlanQuotaException $e) {
-            return back()->withInput()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
 
         return redirect()
@@ -215,7 +215,7 @@ class OrganizerTournamentController extends Controller
         try {
             $updated = $this->tournamentService->updateStatus($item, $status);
         } catch (PlanQuotaException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
 
         return back()

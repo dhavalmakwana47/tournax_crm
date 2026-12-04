@@ -88,6 +88,18 @@ class User extends Authenticatable
         return $this->hasMany(PlayerGameProfile::class);
     }
 
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(UserSubscription::class);
+    }
+
+    public function activeSubscription(): HasOne
+    {
+        return $this->hasOne(UserSubscription::class)
+            ->where('status', \App\Enums\SubscriptionStatus::Active->value)
+            ->latest();
+    }
+
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;

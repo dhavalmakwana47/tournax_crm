@@ -79,6 +79,33 @@
           <i class="bi bi-building text-base"></i>
           <span>Organisation Info</span>
         </Link>
+
+        <Link
+          href="/organizer/my-plan"
+          :class="[
+            'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
+            isCurrent('/organizer/my-plan')
+              ? 'bg-elevated text-zinc-100 border-line'
+              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+          ]"
+        >
+          <div class="flex items-center gap-3">
+            <i class="bi bi-gem text-base"></i>
+            <span>My Plan</span>
+          </div>
+          <span
+            v-if="organizerPlan && !organizerPlan.is_paid"
+            class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-accent/20 border border-accent/30 text-accent"
+          >
+            Free
+          </span>
+          <span
+            v-else-if="organizerPlan && organizerPlan.is_paid"
+            class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-emerald-300"
+          >
+            Pro
+          </span>
+        </Link>
       </nav>
 
       <div v-if="organizerPlan" class="px-4 pb-3">
@@ -230,6 +257,34 @@
             <i class="bi bi-building text-base"></i>
             <span>Organisation Info</span>
           </Link>
+
+          <Link
+            href="/organizer/my-plan"
+            @click="mobileNavOpen = false"
+            :class="[
+              'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
+              isCurrent('/organizer/my-plan')
+                ? 'bg-elevated text-zinc-100 border-line'
+                : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+            ]"
+          >
+            <div class="flex items-center gap-3">
+              <i class="bi bi-gem text-base"></i>
+              <span>My Plan</span>
+            </div>
+            <span
+              v-if="organizerPlan && !organizerPlan.is_paid"
+              class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-accent/20 border border-accent/30 text-accent"
+            >
+              Free
+            </span>
+            <span
+              v-else-if="organizerPlan && organizerPlan.is_paid"
+              class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-emerald-300"
+            >
+              Pro
+            </span>
+          </Link>
         </nav>
 
         <div class="p-4 border-t border-line flex items-center justify-between gap-2">
@@ -320,15 +375,25 @@
 
         <div
           v-if="flashError"
-          class="mb-5 p-3.5 rounded-xl bg-surface border border-red-500/30 text-red-300 text-xs flex items-center justify-between gap-3"
+          class="mb-5 p-3.5 rounded-xl bg-surface border border-red-500/30 text-red-300 text-xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
         >
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <i class="bi bi-exclamation-octagon-fill text-red-400 text-sm flex-shrink-0"></i>
             <span class="break-words">{{ flashError }}</span>
           </div>
-          <button @click="dismissFlash" class="text-zinc-400 hover:text-zinc-200 cursor-pointer flex-shrink-0">
-            <i class="bi bi-x-lg"></i>
-          </button>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <Link
+              v-if="showUpgradeOnError"
+              href="/pricing"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-bold transition-colors whitespace-nowrap"
+            >
+              <span>Upgrade Plan</span>
+              <i class="bi bi-arrow-right text-[10px]"></i>
+            </Link>
+            <button @click="dismissFlash" class="text-zinc-400 hover:text-zinc-200 cursor-pointer flex-shrink-0 p-1">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
         </div>
 
         <slot />
@@ -369,6 +434,12 @@ const isCurrent = (path) => {
 const dismissed = ref(false);
 const flashSuccess = computed(() => (!dismissed.value ? page.props.flash?.success : null));
 const flashError = computed(() => (!dismissed.value ? page.props.flash?.error : null));
+const showUpgradeOnError = computed(() => {
+  if (!flashError.value) return false;
+  if (page.props.flash?.upgrade_required) return true;
+  const msg = String(flashError.value).toLowerCase();
+  return msg.includes('upgrade') || msg.includes('pro organizer') || msg.includes('esports suite') || msg.includes('plan allows');
+});
 
 watch(() => page.props.flash, () => {
   dismissed.value = false;

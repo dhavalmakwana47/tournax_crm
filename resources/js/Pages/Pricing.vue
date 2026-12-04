@@ -1,18 +1,18 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import axios from 'axios';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import EsportsSticker from '@/Components/Public/EsportsSticker.vue';
 
 const props = defineProps({
-    plans: {
-        type: Array,
-        default: () => [],
-    },
+    plans: { type: Array, default: () => [] },
+    currentPlanSlug: { type: String, default: null },
 });
 
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
+const isOrganizer = computed(() => user.value?.roles?.includes('Organizer'));
 
 const dashboardUrl = computed(() => {
     const roles = user.value?.roles || [];
@@ -22,129 +22,176 @@ const dashboardUrl = computed(() => {
     return '/';
 });
 
+// ── Razorpay checkout state ──────────────────────────────────────────────────
+const loadingPlanId  = ref(null);
+const errorMsg       = ref(null);
+const paymentTypeMap = ref({});
+
+const getPaymentType = (plan) => paymentTypeMap.value[plan.id] ?? 'subscription';
+const setPaymentType = (plan, type) => { paymentTypeMap.value[plan.id] = type; };
+
+const openRazorpay = async (plan) => {
+    errorMsg.value      = null;
+    loadingPlanId.value = plan.id;
+    const paymentType   = getPaymentType(plan);
+
+    try {
+        const { data } = await axios.post('/organizer/subscription/initiate', {
+            plan_id:      plan.id,
+            payment_type: paymentType,
+        });
+
+        const order     = data.data;
+        const isOneTime = order.payment_type === 'one_time';
+
+        const options = {
+            key:         order.key_id,
+            name:        'TournaX',
+            description: order.plan_name,
+            ...(isOneTime
+                ? { amount: order.amount, currency: order.currency, order_id: order.order_id }
+                : { subscription_id: order.subscription_id }
+            ),
+            handler: async (response) => {
+                try {
+                    await axios.post('/organizer/subscription/verify', {
+                        plan_id:             plan.id,
+                        payment_type:        paymentType,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature:  response.razorpay_signature,
+                        ...(isOneTime
+                            ? { razorpay_order_id: response.razorpay_order_id }
+                            : { razorpay_subscription_id: response.razorpay_subscription_id }
+                        ),
+                    });
+                    window.location.href = dashboardUrl.value + '?subscribed=1';
+                } catch {
+                    errorMsg.value = 'Payment received but verification failed. Please contact support.';
+                }
+            },
+            prefill: {
+                name:  user.value?.name  || '',
+                email: user.value?.email || '',
+            },
+            theme: { color: '#f97316' },
+            modal: { ondismiss: () => { loadingPlanId.value = null; } },
+        };
+
+        const rzp = new window.Razorpay(options);
+        rzp.on('payment.failed', (resp) => {
+            errorMsg.value = resp.error?.description || 'Payment failed. Please try again.';
+            loadingPlanId.value = null;
+        });
+        rzp.open();
+    } catch (err) {
+        errorMsg.value = err.response?.data?.message || 'Could not initiate payment. Please try again.';
+        loadingPlanId.value = null;
+    }
+};
+
+// ── Plan CTA resolution ──────────────────────────────────────────────────────
+const resolveCta = (plan) => {
+    const isFree = Number(plan.price) === 0;
+
+    // Not logged in
+    if (!user.value) {
+        return { label: isFree ? 'Start Hosting Free' : `Get ${plan.name}`, action: 'link', href: '/portal/register?role=organizer' };
+    }
+
+    // Logged in — current plan
+    if (props.currentPlanSlug === plan.slug) {
+        return { label: 'Current Plan', action: 'dashboard', href: dashboardUrl.value };
+    }
+
+    // Logged in — not organizer (player/admin viewing pricing)
+    if (!isOrganizer.value) {
+        return { label: 'Open Dashboard', action: 'link', href: dashboardUrl.value };
+    }
+
+    // Organizer — free plan (already has it)
+    if (isFree) {
+        return { label: 'Open Dashboard', action: 'link', href: dashboardUrl.value };
+    }
+
+    // Organizer — paid plan to purchase
+    return { label: `Upgrade to ${plan.name}`, action: 'purchase', planId: plan.id };
+};
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
 const defaultPlans = [
     {
-        id: 'free',
-        name: 'Free Starter',
-        slug: 'free-starter',
-        price: 0,
-        currency: 'USD',
-        billing_cycle: 'forever',
-        max_tournaments: 2,
-        max_teams: 32,
-        description: 'Run up to 2 active scrims or single-lobby tournaments with up to 32 teams, 1 stage, 2 rounds, and manual result entry. Player Portal stays 100% free.',
-        features: [
-            'Up to 2 active tournaments at once (completed events archived free)',
-            'Up to 32 teams per tournament',
-            '1 competition stage & up to 2 rounds per tournament',
-            'Manual lobby seeding & final score submission',
-            'Standard BGMI / Free Fire / Valorant default point rules',
-        ],
-        popular: false,
-        cta: 'Start Hosting Free',
-        ctaRoute: '/portal/register?role=organizer',
+        id: 'free', name: 'Free Starter', slug: 'free-starter', price: 0, currency: 'INR',
+        billing_cycle: 'forever', max_tournaments: 2, max_teams: 32, popular: false,
+        description: 'Run up to 2 active scrims or single-lobby tournaments with up to 32 teams, 1 stage, 2 rounds, and manual result entry.',
+        features: ['Up to 2 active tournaments','Up to 32 teams per tournament','1 stage & 2 rounds','Manual result entry'],
     },
     {
-        id: 'pro',
-        name: 'Pro Organizer',
-        slug: 'pro-organizer',
-        price: 19,
-        currency: 'USD',
-        billing_cycle: 'month',
-        max_tournaments: 10,
-        max_teams: 512,
-        description: 'Host up to 10 concurrent tournaments and 512 teams/event with 4 stages, 8 rounds, 1-click Auto-Generate, Auto-Distribute seeding, custom scoring, and Live Scorer + OBS overlay.',
-        features: [
-            'Up to 10 concurrent active tournaments',
-            'Up to 512 teams per tournament',
-            'Up to 4 stages & 8 rounds per tournament',
-            '1-click Auto-Generate groups & matches + Auto-Distribute seeding',
-            'Custom point systems per round or lobby group',
-            'Live Match Scorer & real-time OBS Broadcast Overlay URLs',
-        ],
-        popular: true,
-        cta: 'Upgrade to Pro',
-        ctaRoute: '/portal/register?role=organizer',
+        id: 'pro', name: 'Pro Organizer', slug: 'pro-organizer', price: 19, currency: 'INR',
+        billing_cycle: 'monthly', max_tournaments: 10, max_teams: 512, popular: true,
+        description: 'Host up to 10 concurrent tournaments with 4 stages, 8 rounds, Auto-Generate, Auto-Distribute, custom scoring, and Live Scorer + OBS overlay.',
+        features: ['Up to 10 concurrent tournaments','Up to 512 teams','4 stages & 8 rounds','Auto-Generate & Auto-Distribute','Custom point systems','Live Scorer & OBS Overlay'],
     },
     {
-        id: 'enterprise',
-        name: 'Esports Suite',
-        slug: 'esports-suite',
-        price: 49,
-        currency: 'USD',
-        billing_cycle: 'month',
-        max_tournaments: null,
-        max_teams: 10000,
-        description: 'Full scale for major qualifiers up to 10,000 teams per tournament, unlimited active events, unlimited stages & rounds, and white-label OBS broadcast overlays.',
-        features: [
-            'Unlimited concurrent active tournaments',
-            'Up to 10,000 teams per tournament',
-            'Unlimited stages and rounds per tournament',
-            'Everything in Pro Organizer (Auto-Generate, Bulk Seeding, Custom Scoring)',
-            'White-label Live OBS Broadcast Overlay without TournaX branding',
-        ],
-        popular: false,
-        cta: 'Contact Sales',
-        ctaRoute: 'mailto:tournaxsupport@gmail.com',
-        isExternal: true,
+        id: 'enterprise', name: 'Esports Suite', slug: 'esports-suite', price: 49, currency: 'INR',
+        billing_cycle: 'monthly', max_tournaments: null, max_teams: 10000, popular: false,
+        description: 'Full scale for major qualifiers — unlimited events, 10,000 teams, white-label OBS overlays.',
+        features: ['Unlimited tournaments','Up to 10,000 teams','Unlimited stages & rounds','Everything in Pro','White-label OBS Overlay'],
     },
 ];
 
 const normalizeFeature = (feature) => {
-    if (typeof feature === 'string') {
-        return {
-            label: feature,
-            value: null,
-            description: null,
-            enabled: true,
-        };
-    }
-
+    if (typeof feature === 'string') return { label: feature, value: null, enabled: true };
     const rawValue = feature?.pivot?.value ?? feature?.value ?? null;
-    const normalizedVal = rawValue !== null ? String(rawValue).trim() : '';
-    const lowerVal = normalizedVal.toLowerCase();
-    const enabled = !['no', 'false', '0', 'disabled', 'none'].includes(lowerVal);
-    const hideExplicitValue = ['yes', 'no', 'true', 'false', '1', '0', ''].includes(lowerVal);
-
-    return {
-        label: feature?.name || feature?.title || 'Feature',
-        value: hideExplicitValue ? null : normalizedVal,
-        description: feature?.description || null,
-        enabled,
-    };
+    const val = rawValue !== null ? String(rawValue).trim() : '';
+    const lower = val.toLowerCase();
+    const enabled = !['no', 'false', '0', 'disabled', 'none'].includes(lower);
+    const hideVal = ['yes', 'no', 'true', 'false', '1', '0', ''].includes(lower);
+    return { label: feature?.name || 'Feature', value: hideVal ? null : val, description: feature?.description || null, enabled };
 };
 
 const finalPlans = computed(() => {
-    const sourcePlans = props.plans && props.plans.length > 0 ? props.plans : defaultPlans;
-
-    return sourcePlans.map((p) => {
-        const isPopular = typeof p.popular === 'boolean'
-            ? p.popular
-            : (p.slug === 'pro' || p.slug === 'basic');
-
-        return {
-            ...p,
-            popular: isPopular,
-            normalizedFeatures: (p.features || []).map(normalizeFeature),
-            cta: user.value
-                ? 'Open Dashboard'
-                : (p.cta || (Number(p.price) === 0 ? 'Start Hosting Free' : `Select ${p.name}`)),
-            ctaRoute: user.value
-                ? dashboardUrl.value
-                : (p.ctaRoute || '/portal/register?role=organizer'),
-            isExternal: user.value ? false : Boolean(p.isExternal),
-        };
-    });
+    const source = props.plans?.length > 0 ? props.plans : defaultPlans;
+    return source.map((p) => ({
+        ...p,
+        one_time_price:        p.one_time_price ? Number(p.one_time_price) : null,
+        one_time_actual_price: p.one_time_actual_price ? Number(p.one_time_actual_price) : null,
+        actual_price:          p.actual_price ? Number(p.actual_price) : null,
+        price:                 Number(p.price ?? 0),
+        popular:               typeof p.popular === 'boolean' ? p.popular : p.slug === 'pro-organizer',
+        normalizedFeatures:    (p.features || []).map(normalizeFeature),
+        cta:                   resolveCta(p),
+    }));
 });
 
-const formatPrice = (price, currency = 'USD') => {
+const activeDisplayPrice = (plan) =>
+    plan.one_time_price && getPaymentType(plan) === 'one_time'
+        ? plan.one_time_price
+        : plan.price;
+
+const activeActualPrice = (plan) => {
+    const isOneTime = Boolean(plan.one_time_price && getPaymentType(plan) === 'one_time');
+    const actual = isOneTime ? plan.one_time_actual_price : plan.actual_price;
+    const selling = activeDisplayPrice(plan);
+    return actual !== null && actual > selling ? actual : null;
+};
+
+const discountPercent = (plan) => {
+    const actual = activeActualPrice(plan);
+    const selling = activeDisplayPrice(plan);
+    if (!actual || actual <= selling) return 0;
+    return Math.round(((actual - selling) / actual) * 100);
+};
+
+const formatPrice = (price, currency = 'INR') => {
     const num = Number(price);
-    if (num === 0) return '$0';
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency,
-        minimumFractionDigits: 0,
-    }).format(num);
+    if (num === 0) return '₹0';
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency === 'USD' ? 'INR' : currency, minimumFractionDigits: 0 }).format(num);
+};
+
+const billingLabel = (cycle) => {
+    if (!cycle || cycle === 'forever') return 'free forever';
+    if (cycle === 'monthly') return '/ month';
+    return `/ ${cycle}`;
 };
 </script>
 
@@ -172,40 +219,107 @@ const formatPrice = (price, currency = 'USD') => {
             </div>
         </div>
 
+        <!-- Error banner -->
+        <div v-if="errorMsg" class="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                <span>{{ errorMsg }}</span>
+                <button type="button" class="ml-auto text-red-400 hover:text-red-200" @click="errorMsg = null">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+
         <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div
                     v-for="plan in finalPlans"
                     :key="plan.id"
                     :class="[
-                        'flex flex-col rounded-xl border p-6 sm:p-7',
-                        plan.popular
-                            ? 'border-accent bg-surface'
-                            : 'border-line bg-surface',
+                        'flex flex-col rounded-xl border p-6 sm:p-7 relative',
+                        plan.popular ? 'border-accent bg-surface' : 'border-line bg-surface',
+                        currentPlanSlug === plan.slug ? 'ring-2 ring-emerald-500/50' : '',
                     ]"
                 >
+                    <!-- Current plan badge -->
+                    <div v-if="currentPlanSlug === plan.slug" class="absolute -top-3 left-1/2 -translate-x-1/2">
+                        <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-0.5 text-[11px] font-bold text-emerald-300">
+                            <i class="bi bi-check-circle-fill"></i> Your Plan
+                        </span>
+                    </div>
+
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-lg font-semibold text-white">{{ plan.name }}</h2>
-                        <span
-                            v-if="plan.popular"
-                            class="rounded-md bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent"
-                        >
+                        <span v-if="plan.popular && currentPlanSlug !== plan.slug" class="rounded-md bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent">
                             Popular
                         </span>
                     </div>
 
-                    <p class="mt-2 min-h-[2.5rem] text-sm text-zinc-400">
-                        {{ plan.description }}
-                    </p>
+                    <p class="mt-2 min-h-[2.5rem] text-sm text-zinc-400">{{ plan.description }}</p>
 
-                    <div class="mt-5 flex items-baseline gap-1.5 border-b border-line pb-5">
-                        <span class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                            {{ formatPrice(plan.price, plan.currency) }}
-                        </span>
-                        <span class="text-sm text-zinc-400">
-                            / {{ plan.billing_cycle === 'forever' ? 'free' : plan.billing_cycle || 'month' }}
-                        </span>
+                    <!-- Payment type toggle (for any paid plan with a one-time price configured) -->
+                    <div v-if="plan.price > 0 && plan.one_time_price" class="mt-5 flex items-center gap-1 rounded-xl border border-line bg-canvas p-1">
+                        <button
+                            type="button"
+                            @click="setPaymentType(plan, 'subscription')"
+                            :class="[
+                                'flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-all',
+                                getPaymentType(plan) === 'subscription'
+                                    ? 'bg-accent text-white shadow-sm'
+                                    : 'text-zinc-400 hover:text-zinc-200',
+                            ]"
+                        >
+                            <i class="bi bi-arrow-repeat mr-1"></i>Monthly
+                        </button>
+                        <button
+                            type="button"
+                            @click="setPaymentType(plan, 'one_time')"
+                            :class="[
+                                'flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-all',
+                                getPaymentType(plan) === 'one_time'
+                                    ? 'bg-zinc-200 text-zinc-900 shadow-sm'
+                                    : 'text-zinc-400 hover:text-zinc-200',
+                            ]"
+                        >
+                            <i class="bi bi-1-circle mr-1"></i>One-time
+                        </button>
                     </div>
+
+                    <div class="mt-3 border-b border-line pb-5">
+                        <div class="flex flex-wrap items-baseline gap-2">
+                            <span class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                                {{ formatPrice(activeDisplayPrice(plan), plan.currency) }}
+                            </span>
+                            <span
+                                v-if="activeActualPrice(plan)"
+                                class="text-base font-medium text-zinc-500 line-through"
+                            >
+                                {{ formatPrice(activeActualPrice(plan), plan.currency) }}
+                            </span>
+                            <span class="text-sm text-zinc-400">
+                                <template v-if="plan.one_time_price && getPaymentType(plan) === 'one_time'">
+                                    / 30 days
+                                </template>
+                                <template v-else>
+                                    {{ billingLabel(plan.billing_cycle) }}
+                                </template>
+                            </span>
+                            <span
+                                v-if="discountPercent(plan) > 0"
+                                class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-300"
+                            >
+                                {{ discountPercent(plan) }}% OFF
+                            </span>
+                        </div>
+                    </div>
+                    <p v-if="plan.price > 0 && plan.one_time_price" class="mt-1.5 text-[11px] text-zinc-500">
+                        <template v-if="getPaymentType(plan) === 'subscription'">
+                            <i class="bi bi-arrow-repeat mr-1 text-accent"></i>Auto-renews every 30 days. Cancel anytime.
+                        </template>
+                        <template v-else>
+                            <i class="bi bi-calendar-check mr-1"></i>One-time access for 30 days. No auto-renewal.
+                        </template>
+                    </p>
 
                     <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
                         <div class="rounded-lg border border-line bg-canvas px-3 py-2">
@@ -223,71 +337,73 @@ const formatPrice = (price, currency = 'USD') => {
                     </div>
 
                     <ul class="mt-6 flex-1 space-y-3 text-sm">
-                        <li
-                            v-for="(feat, idx) in plan.normalizedFeatures"
-                            :key="idx"
-                            class="flex items-start gap-2.5"
-                        >
-                            <svg
-                                v-if="feat.enabled"
-                                class="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
+                        <li v-for="(feat, idx) in plan.normalizedFeatures" :key="idx" class="flex items-start gap-2.5">
+                            <svg v-if="feat.enabled" class="mt-0.5 h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
-                            <svg
-                                v-else
-                                class="mt-0.5 h-4 w-4 shrink-0 text-zinc-600"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
+                            <svg v-else class="mt-0.5 h-4 w-4 shrink-0 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                                    <span :class="feat.enabled ? 'font-medium text-zinc-200' : 'text-zinc-500 line-through'">
-                                        {{ feat.label }}
-                                    </span>
-                                    <span
-                                        v-if="feat.value"
-                                        :class="[
-                                            'text-xs font-medium',
-                                            feat.enabled ? 'text-accent' : 'text-zinc-500',
-                                        ]"
-                                    >
-                                        {{ feat.value }}
-                                    </span>
+                                    <span :class="feat.enabled ? 'font-medium text-zinc-200' : 'text-zinc-500 line-through'">{{ feat.label }}</span>
+                                    <span v-if="feat.value" :class="['text-xs font-medium', feat.enabled ? 'text-accent' : 'text-zinc-500']">{{ feat.value }}</span>
                                 </div>
-                                <p v-if="feat.description" class="mt-0.5 text-xs leading-relaxed text-zinc-500">
-                                    {{ feat.description }}
-                                </p>
+                                <p v-if="feat.description" class="mt-0.5 text-xs leading-relaxed text-zinc-500">{{ feat.description }}</p>
                             </div>
                         </li>
                     </ul>
 
                     <div class="mt-8">
+                        <!-- External link (Contact Sales) -->
                         <a
-                            v-if="plan.isExternal"
-                            :href="plan.ctaRoute"
+                            v-if="plan.cta.action === 'external'"
+                            :href="plan.cta.href"
                             class="block w-full rounded-lg border border-line bg-elevated px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-surface"
                         >
-                            {{ plan.cta }}
+                            {{ plan.cta.label }}
                         </a>
+
+                        <!-- Inertia link (register / dashboard) -->
                         <Link
-                            v-else
-                            :href="plan.ctaRoute"
+                            v-else-if="plan.cta.action === 'link' || plan.cta.action === 'dashboard'"
+                            :href="plan.cta.href"
                             :class="[
                                 'block w-full rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors',
+                                plan.cta.action === 'dashboard'
+                                    ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                                    : plan.popular
+                                        ? 'bg-accent text-white hover:bg-accent-hover'
+                                        : 'border border-line bg-elevated text-zinc-200 hover:text-white',
+                            ]"
+                        >
+                            {{ plan.cta.label }}
+                        </Link>
+
+                        <!-- Razorpay purchase button -->
+                        <button
+                            v-else-if="plan.cta.action === 'purchase'"
+                            type="button"
+                            :disabled="loadingPlanId !== null"
+                            @click="openRazorpay(plan)"
+                            :class="[
+                                'block w-full rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed',
                                 plan.popular
                                     ? 'bg-accent text-white hover:bg-accent-hover'
                                     : 'border border-line bg-elevated text-zinc-200 hover:text-white',
                             ]"
                         >
-                            {{ plan.cta }}
-                        </Link>
+                            <span v-if="loadingPlanId === plan.id" class="inline-flex items-center gap-2">
+                                <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                                </svg>
+                                Opening checkout…
+                            </span>
+                            <span v-else>
+                                {{ getPaymentType(plan) === 'one_time' ? `Buy for ${formatPrice(plan.one_time_price ?? plan.price, plan.currency)}` : plan.cta.label }}
+                            </span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -297,10 +413,7 @@ const formatPrice = (price, currency = 'USD') => {
                     <h3 class="text-base font-semibold text-white">Hosting a custom LAN or campus league?</h3>
                     <p class="mt-1 text-sm text-zinc-400">Talk to us about multi-admin setups, sponsor overlays, and event billing.</p>
                 </div>
-                <Link
-                    href="/contact"
-                    class="mt-4 inline-flex rounded-lg border border-line bg-elevated px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:text-white sm:mt-0"
-                >
+                <Link href="/contact" class="mt-4 inline-flex rounded-lg border border-line bg-elevated px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:text-white sm:mt-0">
                     Contact Sales
                 </Link>
             </div>

@@ -14,12 +14,12 @@ class CreateStageAction
 {
     public function __construct(
         private readonly StageRepositoryInterface $repository,
-        private readonly ?PlanQuotaService $planQuotaService = null,
+        private readonly PlanQuotaService $planQuotaService,
     ) {}
 
     public function handle(CreateStageDTO $dto, Tournament $tournament): Stage
     {
-        $this->planQuotaService?->assertCanAddStage((int) $tournament->created_by, (int) $tournament->id);
+        $this->planQuotaService->assertCanAddStage((int) $tournament->created_by, (int) $tournament->id);
 
         return $this->repository->create($dto);
     }

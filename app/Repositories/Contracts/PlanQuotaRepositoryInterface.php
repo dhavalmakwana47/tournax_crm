@@ -13,6 +13,8 @@ interface PlanQuotaRepositoryInterface
 
     public function findPlanBySlug(string $slug): ?SubscriptionPlan;
 
+    public function ensureActiveFreeSubscription(int $userId, int $planId): UserSubscription;
+
     /**
      * @param array<int, string> $activeStatuses
      */

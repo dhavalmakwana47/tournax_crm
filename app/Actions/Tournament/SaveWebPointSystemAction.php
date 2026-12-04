@@ -20,7 +20,7 @@ class SaveWebPointSystemAction
         private readonly PointSystemRepositoryInterface $repository,
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly RoundRepositoryInterface $roundRepository,
-        private readonly ?PlanQuotaService $planQuotaService = null,
+        private readonly PlanQuotaService $planQuotaService,
     ) {}
 
     /**
@@ -30,7 +30,7 @@ class SaveWebPointSystemAction
     {
         [$groups, $tournamentId, $organizerId] = $this->resolveTargetGroups($data);
 
-        $this->planQuotaService?->assertFeatureEnabled(
+        $this->planQuotaService->assertFeatureEnabled(
             $organizerId,
             'allow_custom_point_system',
             'Customizing point systems',

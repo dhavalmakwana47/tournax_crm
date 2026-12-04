@@ -31,7 +31,7 @@ class OrganizerSeedingController extends Controller
         try {
             $result = $this->bulkAssignAction->handle($dto);
         } catch (PlanQuotaException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
 
         $message = $result['assigned'] > 0
@@ -52,7 +52,9 @@ class OrganizerSeedingController extends Controller
 
         try {
             $result = $this->autoDistributeAction->handle($dto);
-        } catch (GroupException|PlanQuotaException $e) {
+        } catch (PlanQuotaException $e) {
+            return back()->with('error', $e->getMessage())->with('upgrade_required', true);
+        } catch (GroupException $e) {
             return back()->with('error', $e->getMessage());
         }
 

@@ -15,7 +15,7 @@ class BulkAssignGroupTeamsAction
     public function __construct(
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly TeamRepositoryInterface $teamRepository,
-        private readonly ?PlanQuotaService $planQuotaService = null,
+        private readonly PlanQuotaService $planQuotaService,
     ) {}
 
     /**
@@ -26,7 +26,7 @@ class BulkAssignGroupTeamsAction
         $group = $this->groupRepository->findById($dto->groupId);
         $group->loadMissing('round.stage.tournament', 'teams');
 
-        $this->planQuotaService?->assertFeatureEnabled(
+        $this->planQuotaService->assertFeatureEnabled(
             (int) $group->round->stage->tournament->created_by,
             'allow_bulk_seeding',
             'Bulk squad seeding',
