@@ -13,6 +13,13 @@ class SubscriptionFeature extends Model
 
     protected $fillable = ['name', 'description'];
 
+    protected function casts(): array
+    {
+        return [
+            'created_at' => 'datetime',
+        ];
+    }
+
     public function plans(): BelongsToMany
     {
         return $this->belongsToMany(SubscriptionPlan::class, 'plan_features', 'feature_id', 'plan_id')

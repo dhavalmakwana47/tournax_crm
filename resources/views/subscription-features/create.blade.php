@@ -22,7 +22,7 @@
 
 <div class="row g-3">
     <div class="col-lg-5">
-        <form id="featureForm" action="{{ url('/api/v1/subscription-features') }}">
+        <form id="featureForm" action="{{ url('/subscription-features') }}">
             <div class="card-dark p-4">
                 <div class="mb-3">
                     <label class="form-label">Feature Name <span style="color:#f87171;">*</span></label>
@@ -51,7 +51,12 @@ document.getElementById('featureForm').addEventListener('submit', async function
 
     const res = await fetch(this.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+        },
         body: JSON.stringify({ name: this.name.value, description: this.description.value || null }),
     });
     const json = await res.json();

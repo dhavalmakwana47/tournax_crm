@@ -8,6 +8,7 @@ enum AdminCommandEnum: string
 {
     case Migrate = 'migrate';
     case MigrateStatus = 'migrate_status';
+    case DbSeed = 'db_seed';
     case Optimize = 'optimize';
     case OptimizeSafe = 'optimize_safe';
     case OptimizeClear = 'optimize_clear';
@@ -45,6 +46,20 @@ enum AdminCommandEnum: string
                 'description'          => 'Shows all migration files and whether each batch has already run.',
                 'requiresConfirmation' => false,
                 'confirmText'          => '',
+            ],
+            self::DbSeed => [
+                'key'                  => $this->value,
+                'label'                => 'Run Database Seeder',
+                'cli'                  => 'php artisan db:seed --force',
+                'artisanCommand'       => 'db:seed',
+                'parameters'           => ['--force' => true, '--no-interaction' => true],
+                'category'             => 'Database',
+                'icon'                 => 'bi-database-fill-add',
+                'tone'                 => 'warning',
+                'description'          => 'Executes a whitelisted seeder class from Database\\Seeders.',
+                'requiresConfirmation' => true,
+                'confirmText'          => 'Run the selected database seeder now?',
+                'requiresSeeder'       => true,
             ],
             self::Optimize => [
                 'key'                  => $this->value,

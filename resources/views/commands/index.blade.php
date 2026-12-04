@@ -164,29 +164,50 @@
                                 <p class="mb-2" style="font-size:.79rem;color:var(--text-secondary);">
                                     {{ $cmd['description'] }}
                                 </p>
-                                <code class="cmd-cli">{{ $cmd['cli'] }}</code>
+                                <code class="cmd-cli js-cmd-cli-preview" data-base-cli="{{ $cmd['cli'] }}">{{ $cmd['cli'] }}</code>
                             </div>
                         </div>
 
-                        <div class="pt-2 d-flex justify-content-end" style="border-top:1px solid var(--border);">
+                        <div class="pt-2" style="border-top:1px solid var(--border);">
                             <form
                                 method="POST"
                                 action="{{ route('commands.execute') }}"
-                                class="js-command-form"
+                                class="js-command-form d-flex flex-column gap-2"
                                 data-label="{{ $cmd['label'] }}"
                                 data-cli="{{ $cmd['cli'] }}"
                                 data-confirm="{{ $cmd['requiresConfirmation'] ? $cmd['confirmText'] : '' }}"
                             >
                                 @csrf
                                 <input type="hidden" name="command" value="{{ $cmd['key'] }}">
-                                <button
-                                    type="submit"
-                                    class="btn btn-sm px-3 py-1.5 fw-semibold js-run-btn"
-                                    style="background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:.78rem;"
-                                >
-                                    <i class="bi bi-play-fill me-1"></i>
-                                    <span class="js-btn-text">Run Command</span>
-                                </button>
+                                @if(!empty($cmd['requiresSeeder']))
+                                    <div>
+                                        <label for="seeder_class_{{ $cmd['key'] }}" class="form-label mb-1" style="font-size:.74rem;color:var(--text-secondary);">
+                                            Seeder Class
+                                        </label>
+                                        <select
+                                            id="seeder_class_{{ $cmd['key'] }}"
+                                            name="seeder_class"
+                                            class="form-select form-select-sm js-seeder-select"
+                                            style="background:var(--bg-surface);color:var(--text-primary);border-color:var(--border);font-size:.8rem;"
+                                        >
+                                            @foreach($seederClasses as $seeder)
+                                                <option value="{{ $seeder['key'] }}" data-fqcn="{{ $seeder['className'] }}">
+                                                    {{ $seeder['label'] }} — {{ $seeder['description'] }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+                                <div class="d-flex justify-content-end">
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm px-3 py-1.5 fw-semibold js-run-btn"
+                                        style="background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:.78rem;"
+                                    >
+                                        <i class="bi bi-play-fill me-1"></i>
+                                        <span class="js-btn-text">Run Command</span>
+                                    </button>
+                                </div>
                             </form>
                         </div>
                     </div>
@@ -241,6 +262,28 @@ document.addEventListener('DOMContentLoaded', function () {
             activeLabel.textContent = 'Running...';
         }
     }
+
+    function syncSeederCliPreview(selectEl) {
+        const card = selectEl.closest('.card-dark');
+        const form = selectEl.closest('.js-command-form');
+        const option = selectEl.options[selectEl.selectedIndex];
+        if (!card || !form || !option) return;
+
+        const fqcn = option.dataset.fqcn || selectEl.value;
+        const cli = `php artisan db:seed --class=${fqcn} --force`;
+        form.dataset.cli = cli;
+        form.dataset.confirm = `Run ${selectEl.value} against the active database now?`;
+
+        const cliElInCard = card.querySelector('.js-cmd-cli-preview');
+        if (cliElInCard) {
+            cliElInCard.textContent = cli;
+        }
+    }
+
+    document.querySelectorAll('.js-seeder-select').forEach(selectEl => {
+        syncSeederCliPreview(selectEl);
+        selectEl.addEventListener('change', () => syncSeederCliPreview(selectEl));
+    });
 
     document.querySelectorAll('.js-command-form').forEach(form => {
         form.addEventListener('submit', function (event) {

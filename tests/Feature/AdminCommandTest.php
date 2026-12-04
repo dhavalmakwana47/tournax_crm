@@ -6,10 +6,12 @@ namespace Tests\Feature;
 
 use App\DTOs\Admin\RunAdminCommandDTO;
 use App\Enums\AdminCommandEnum;
+use App\Enums\AdminSeederEnum;
 use App\Enums\RoleEnum;
 use App\Http\Requests\Admin\RunAdminCommandRequest;
 use App\Models\User;
 use App\Services\AdminCommandService;
+use Database\Seeders\SubscriptionPlanSeeder;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Foundation\Application;
@@ -183,6 +185,8 @@ class AdminCommandTest extends TestCase
             ->assertSee('System Commands')
             ->assertSee('Commands')
             ->assertSee('Run Database Migrations')
+            ->assertSee('Run Database Seeder')
+            ->assertSee('SubscriptionPlanSeeder')
             ->assertSee('Optimize Application')
             ->assertSee('Clear Optimization &amp; Caches', false)
             ->assertSee('Composer Install')
@@ -244,5 +248,81 @@ class AdminCommandTest extends TestCase
         $this->assertSame(0, $result->exitCode);
         $this->assertStringContainsString('Installing dependencies from lock file', $result->output);
         $this->assertStringContainsString('Generating optimized autoload files', $result->output);
+    }
+
+    public function test_admin_can_execute_whitelisted_seeder_classes_and_rejects_arbitrary_seeders(): void
+    {
+        $rules = (new RunAdminCommandRequest())->rules();
+
+        $missingSeeder = Validator::make([
+            'command' => AdminCommandEnum::DbSeed->value,
+        ], $rules);
+        $this->assertTrue($missingSeeder->fails());
+        $this->assertArrayHasKey('seeder_class', $missingSeeder->errors()->toArray());
+
+        $arbitrarySeeder = Validator::make([
+            'command'      => AdminCommandEnum::DbSeed->value,
+            'seeder_class' => 'ArbitraryEvilSeeder',
+        ], $rules);
+        $this->assertTrue($arbitrarySeeder->fails());
+        $this->assertArrayHasKey('seeder_class', $arbitrarySeeder->errors()->toArray());
+
+        $validSeeder = Validator::make([
+            'command'      => AdminCommandEnum::DbSeed->value,
+            'seeder_class' => AdminSeederEnum::SubscriptionPlanSeeder->value,
+        ], $rules);
+        $this->assertFalse($validSeeder->fails());
+
+        $kernel = Mockery::mock(ConsoleKernel::class);
+        $kernel->shouldReceive('call')
+            ->once()
+            ->with(
+                'db:seed',
+                [
+                    '--class'          => SubscriptionPlanSeeder::class,
+                    '--force'          => true,
+                    '--no-interaction' => true,
+                ],
+                Mockery::type(BufferedOutput::class),
+            )
+            ->andReturnUsing(static function (string $cmd, array $params, BufferedOutput $output): int {
+                $output->writeln('INFO  Seeding database.');
+                return 0;
+            });
+
+        $logger = Mockery::mock(LoggerInterface::class);
+        $logger->shouldReceive('info')->once();
+
+        $service = new AdminCommandService(
+            $kernel,
+            Mockery::mock(Application::class),
+            $logger,
+        );
+
+        $dto = RunAdminCommandDTO::fromArray([
+            'command'      => AdminCommandEnum::DbSeed->value,
+            'seeder_class' => AdminSeederEnum::SubscriptionPlanSeeder->value,
+        ]);
+
+        $result = $service->execute($dto);
+
+        $this->assertTrue($result->succeeded);
+        $this->assertSame(0, $result->exitCode);
+        $this->assertSame(
+            'php artisan db:seed --class=' . SubscriptionPlanSeeder::class . ' --force',
+            $result->toArray()['cli'],
+        );
+        $this->assertStringContainsString('Seeding database.', $result->output);
+    }
+
+    public function test_subscription_feature_views_use_web_routes_with_csrf_token(): void
+    {
+        foreach (['index', 'create', 'edit'] as $view) {
+            $contents = file_get_contents(resource_path("views/subscription-features/{$view}.blade.php"));
+            $this->assertIsString($contents);
+            $this->assertStringNotContainsString('/api/v1/subscription-features', $contents);
+            $this->assertStringContainsString('/subscription-features', $contents);
+            $this->assertStringContainsString('X-CSRF-TOKEN', $contents);
+        }
     }
 }
