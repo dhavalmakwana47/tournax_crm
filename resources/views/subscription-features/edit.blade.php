@@ -50,14 +50,19 @@
 @push('scripts')
 <script>
 const featureId = document.getElementById('featureForm').dataset.id;
-const headers   = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+const headers   = {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+};
 
 document.getElementById('featureForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const btn = this.querySelector('[type=submit]');
     btn.disabled = true; btn.textContent = 'Saving…';
 
-    const res = await fetch(`/api/v1/subscription-features/${featureId}`, {
+    const res = await fetch(`/subscription-features/${featureId}`, {
         method: 'PUT', headers,
         body: JSON.stringify({ name: this.name.value, description: this.description.value || null }),
     });
@@ -71,8 +76,9 @@ document.getElementById('featureForm').addEventListener('submit', async function
 
 document.getElementById('deleteBtn').addEventListener('click', async function() {
     if (!confirm('Delete feature "{{ $feature->name }}"? This cannot be undone.')) return;
-    const res = await fetch(`/api/v1/subscription-features/${featureId}`, {
-        method: 'DELETE', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    const res = await fetch(`/subscription-features/${featureId}`, {
+        method: 'DELETE',
+        headers,
     });
     if (res.ok) window.location.href = '/subscription-features';
     else { const j = await res.json(); alert(j.message); }

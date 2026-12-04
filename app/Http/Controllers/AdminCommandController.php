@@ -20,6 +20,7 @@ class AdminCommandController extends Controller
     {
         return view('commands.index', [
             'commandGroups' => $this->adminCommandService->availableCommands(),
+            'seederClasses' => $this->adminCommandService->availableSeeders(),
             'cacheStatus'   => $this->adminCommandService->cacheStatus(),
             'commandResult' => session('command_result'),
         ]);

@@ -14,6 +14,7 @@ use App\Exceptions\PlanQuotaException;
 use App\Exceptions\SubscriptionPlanException;
 use App\Http\Requests\SubscriptionPlan\StoreSubscriptionPlanRequest;
 use App\Http\Requests\SubscriptionPlan\UpdateSubscriptionPlanRequest;
+use App\Http\Resources\SubscriptionFeatureResource;
 use App\Http\Resources\SubscriptionPlanResource;
 use App\Models\GameMatch;
 use App\Models\Group;
@@ -543,6 +544,24 @@ class OrganizerPlanQuotaTest extends TestCase
         $this->assertEquals(999, $resource['actual_price']);
         $this->assertEquals(599, $resource['one_time_price']);
         $this->assertEquals(1199, $resource['one_time_actual_price']);
+    }
+
+    public function test_subscription_feature_casts_created_at_for_resource_serialization(): void
+    {
+        $feature = new SubscriptionFeature();
+        $feature->setRawAttributes([
+            'id'          => 7,
+            'name'        => 'Live Scorer & OBS Overlay',
+            'description' => 'Live scoring tools',
+            'created_at'  => '2026-12-04 10:00:00',
+        ]);
+
+        $payload = (new SubscriptionFeatureResource($feature))->toArray(request());
+
+        $this->assertSame(7, $payload['id']);
+        $this->assertSame('Live Scorer & OBS Overlay', $payload['name']);
+        $this->assertInstanceOf(\Carbon\CarbonInterface::class, $feature->created_at);
+        $this->assertSame($feature->created_at->toISOString(), $payload['created_at']);
     }
 
     /**

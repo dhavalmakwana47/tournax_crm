@@ -7,6 +7,7 @@ namespace App\Services;
 use App\DTOs\Admin\AdminCommandResultDTO;
 use App\DTOs\Admin\RunAdminCommandDTO;
 use App\Enums\AdminCommandEnum;
+use App\Enums\AdminSeederEnum;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Foundation\Application;
@@ -34,6 +35,14 @@ final readonly class AdminCommandService
     }
 
     /**
+     * @return list<array{key: string, label: string, className: string, description: string}>
+     */
+    public function availableSeeders(): array
+    {
+        return AdminSeederEnum::definitions();
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function cacheStatus(): array
@@ -50,6 +59,7 @@ final readonly class AdminCommandService
     public function execute(RunAdminCommandDTO $dto, ?User $actor = null): AdminCommandResultDTO
     {
         $command = $dto->command;
+        $cliPreview = $this->resolveCliPreview($dto);
         $buffer = new BufferedOutput();
         $startedAt = microtime(true);
 
@@ -59,7 +69,7 @@ final readonly class AdminCommandService
             } else {
                 $exitCode = $this->artisan->call(
                     $command->artisanCommand(),
-                    $command->parameters(),
+                    $this->resolveArtisanParameters($dto),
                     $buffer,
                 );
                 $rawOutput = $this->stripAnsi($buffer->fetch());
@@ -76,6 +86,7 @@ final readonly class AdminCommandService
 
             $this->logger->error('Admin command execution threw exception', [
                 'command'  => $command->value,
+                'cli'      => $cliPreview,
                 'admin_id' => $actor?->id,
                 'error'    => $exception->getMessage(),
             ]);
@@ -86,7 +97,7 @@ final readonly class AdminCommandService
 
         $this->logger->info('Admin command executed', [
             'command'     => $command->value,
-            'cli'         => $command->cliPreview(),
+            'cli'         => $cliPreview,
             'admin_id'    => $actor?->id,
             'admin_email' => $actor?->email,
             'exit_code'   => $exitCode,
@@ -95,13 +106,37 @@ final readonly class AdminCommandService
         ]);
 
         return new AdminCommandResultDTO(
-            command:    $command,
-            succeeded:  $succeeded,
-            exitCode:   $exitCode,
-            output:     $cleanOutput,
-            durationMs: $durationMs,
-            executedAt: Carbon::now()->toDateTimeString(),
+            command:     $command,
+            succeeded:   $succeeded,
+            exitCode:    $exitCode,
+            output:      $cleanOutput,
+            durationMs:  $durationMs,
+            executedAt:  Carbon::now()->toDateTimeString(),
+            cliOverride: $cliPreview,
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function resolveArtisanParameters(RunAdminCommandDTO $dto): array
+    {
+        $parameters = $dto->command->parameters();
+
+        if ($dto->command === AdminCommandEnum::DbSeed && $dto->seeder !== null) {
+            return ['--class' => $dto->seeder->fqcn(), ...$parameters];
+        }
+
+        return $parameters;
+    }
+
+    private function resolveCliPreview(RunAdminCommandDTO $dto): string
+    {
+        if ($dto->command === AdminCommandEnum::DbSeed && $dto->seeder !== null) {
+            return 'php artisan db:seed --class=' . $dto->seeder->fqcn() . ' --force';
+        }
+
+        return $dto->command->cliPreview();
     }
 
     /**

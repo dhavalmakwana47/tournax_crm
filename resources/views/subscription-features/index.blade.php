@@ -61,9 +61,13 @@ $('#featuresTable').DataTable({
 
 function deleteFeature(id) {
     if (!confirm('Delete this subscription feature?')) return;
-    fetch(`/api/v1/subscription-features/${id}`, {
+    fetch(`/subscription-features/${id}`, {
         method: 'DELETE',
-        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+        },
     }).then(r => r.ok ? $('#featuresTable').DataTable().ajax.reload() : r.json().then(j => alert(j.message)));
 }
 </script>

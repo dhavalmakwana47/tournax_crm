@@ -15,6 +15,7 @@ final readonly class AdminCommandResultDTO
         public string $output,
         public int $durationMs,
         public string $executedAt,
+        public ?string $cliOverride = null,
     ) {}
 
     /**
@@ -25,7 +26,7 @@ final readonly class AdminCommandResultDTO
         return [
             'command'     => $this->command->value,
             'label'       => $this->command->label(),
-            'cli'         => $this->command->cliPreview(),
+            'cli'         => $this->cliOverride ?? $this->command->cliPreview(),
             'succeeded'   => $this->succeeded,
             'exit_code'   => $this->exitCode,
             'output'      => $this->output,
