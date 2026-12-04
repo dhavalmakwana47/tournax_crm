@@ -12,6 +12,7 @@ use App\Models\Player;
 use App\Models\TournamentParticipationRequest;
 use App\Models\TournamentTeam;
 use App\Repositories\Contracts\NotificationRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 class NotificationRepository implements NotificationRepositoryInterface
@@ -28,6 +29,14 @@ class NotificationRepository implements NotificationRepositoryInterface
             ->orderByDesc('id')
             ->limit($limit)
             ->get();
+    }
+
+    public function paginateForUser(int $userId, int $perPage = 10): LengthAwarePaginator
+    {
+        return Notification::query()
+            ->where('user_id', $userId)
+            ->orderByDesc('id')
+            ->paginate($perPage);
     }
 
     public function countUnreadForUser(int $userId): int

@@ -67,4 +67,17 @@ class PortalRedirectTest extends TestCase
 
         $response->assertRedirect(route('dashboard'));
     }
+
+    public function test_unauthenticated_guests_are_redirected_to_appropriate_login_pages(): void
+    {
+        $this->get('/player/squads?claim=TXC-UCIP5FKV0Q')
+            ->assertRedirect(route('portal.login'))
+            ->assertSessionHas('url.intended', url('/player/squads?claim=TXC-UCIP5FKV0Q'));
+
+        $this->get('/organizer/dashboard')
+            ->assertRedirect(route('portal.login', ['role' => 'organizer']));
+
+        $this->get('/dashboard')
+            ->assertRedirect(route('login'));
+    }
 }

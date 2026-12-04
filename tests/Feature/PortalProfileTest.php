@@ -28,13 +28,13 @@ class PortalProfileTest extends TestCase
 {
     public function test_guests_are_redirected_from_profile_routes(): void
     {
-        $this->get('/organizer/profile')->assertRedirect('/login');
-        $this->put('/organizer/profile', ['name' => 'Test User'])->assertRedirect('/login');
-        $this->put('/organizer/profile/password', [])->assertRedirect('/login');
+        $this->get('/organizer/profile')->assertRedirect(route('portal.login', ['role' => 'organizer']));
+        $this->put('/organizer/profile', ['name' => 'Test User'])->assertRedirect(route('portal.login', ['role' => 'organizer']));
+        $this->put('/organizer/profile/password', [])->assertRedirect(route('portal.login', ['role' => 'organizer']));
 
-        $this->get('/player/profile')->assertRedirect('/login');
-        $this->put('/player/profile', ['name' => 'Test Player'])->assertRedirect('/login');
-        $this->put('/player/profile/password', [])->assertRedirect('/login');
+        $this->get('/player/profile')->assertRedirect(route('portal.login'));
+        $this->put('/player/profile', ['name' => 'Test Player'])->assertRedirect(route('portal.login'));
+        $this->put('/player/profile/password', [])->assertRedirect(route('portal.login'));
     }
 
     public function test_update_profile_dto_never_includes_email_and_allows_clearing_username(): void

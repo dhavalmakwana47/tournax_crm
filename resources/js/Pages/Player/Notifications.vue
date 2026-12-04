@@ -3,7 +3,7 @@
 
   <PlayerLayout>
     <template #title>Notifications</template>
-    <template #subtitle>Latest 10 live alerts for your squad entries, room credentials, match schedules, and results.</template>
+    <template #subtitle>All live alerts for your squad entries, room credentials, match schedules, and results.</template>
 
     <template #actions>
       <div class="flex flex-wrap items-center gap-2.5">
@@ -84,8 +84,17 @@
           <span class="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-xs font-extrabold text-cyan-300 tabular-nums">
             {{ unreadCount }} Unread
           </span>
-          <span class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-slate-300 tabular-nums">
-            Showing Latest {{ items.length }} / 10
+          <span
+            v-if="pagination.total > 0"
+            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-slate-300 tabular-nums"
+          >
+            Showing {{ pagination.from }}–{{ pagination.to }} of {{ pagination.total }}
+          </span>
+          <span
+            v-else
+            class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-slate-400 tabular-nums"
+          >
+            0 Notifications
           </span>
           <span
             v-if="pusherEnabled"
@@ -194,14 +203,69 @@
         </button>
       </div>
 
+      <!-- Pagination Footer -->
+      <div
+        v-if="pagination.last_page > 1"
+        class="bg-slate-900/60 border border-slate-800/80 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <p class="text-xs text-slate-400 tabular-nums">
+          Page <span class="font-semibold text-slate-200">{{ pagination.current_page }}</span>
+          of <span class="font-semibold text-slate-200">{{ pagination.last_page }}</span>
+          · Showing <span class="font-semibold text-slate-200">{{ pagination.from }}</span>–<span class="font-semibold text-slate-200">{{ pagination.to }}</span>
+          of <span class="font-semibold text-slate-200">{{ pagination.total }}</span> notifications
+        </p>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            :disabled="pagination.current_page <= 1"
+            @click="goToPage(pagination.current_page - 1)"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+          >
+            Prev
+          </button>
+
+          <template v-for="(p, idx) in visiblePages" :key="`notif-pg-${idx}`">
+            <span
+              v-if="p === '...'"
+              class="px-2 py-1.5 text-xs font-semibold text-slate-500 select-none"
+            >
+              ...
+            </span>
+            <button
+              v-else
+              type="button"
+              @click="goToPage(p)"
+              :class="[
+                'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer tabular-nums',
+                p === pagination.current_page
+                  ? 'bg-cyan-500 border-cyan-400 text-slate-950'
+                  : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800',
+              ]"
+            >
+              {{ p }}
+            </button>
+          </template>
+
+          <button
+            type="button"
+            :disabled="pagination.current_page >= pagination.last_page"
+            @click="goToPage(pagination.current_page + 1)"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+
       <!-- Empty State -->
-      <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-10 text-center space-y-3">
+      <div v-if="items.length === 0" class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-10 text-center space-y-3">
         <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-800 text-cyan-400 flex items-center justify-center mx-auto text-xl">
           <i class="bi bi-bell"></i>
         </div>
         <h3 class="text-base font-extrabold text-white">No Notifications Yet</h3>
         <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-          When organizers approve your squad, unlock custom Room IDs/Passwords, or post match results, your latest 10 alerts will appear here.
+          When organizers approve your squad, unlock custom Room IDs/Passwords, or post match results, your alerts will appear here.
         </p>
         <Link
           href="/player/dashboard"
@@ -231,13 +295,44 @@ const props = defineProps({
     default: () => ({
       unreadCount: 0,
       notifications: [],
+      pagination: {
+        current_page: 1,
+        last_page: 1,
+        per_page: 10,
+        total: 0,
+        from: null,
+        to: null,
+      },
     }),
   },
 });
 
 const page = usePage();
-const items = ref([...(props.inbox?.notifications ?? [])].slice(0, 10));
+const items = ref([...(props.inbox?.notifications ?? [])]);
 const unreadCount = ref(Number(props.inbox?.unreadCount ?? 0));
+const pagination = computed(() => ({
+  current_page: Number(props.inbox?.pagination?.current_page ?? 1),
+  last_page: Number(props.inbox?.pagination?.last_page ?? 1),
+  per_page: Number(props.inbox?.pagination?.per_page ?? 10),
+  total: Number(props.inbox?.pagination?.total ?? items.value.length),
+  from: props.inbox?.pagination?.from ?? (items.value.length > 0 ? 1 : 0),
+  to: props.inbox?.pagination?.to ?? items.value.length,
+}));
+const visiblePages = computed(() => {
+  const total = pagination.value.last_page;
+  const current = pagination.value.current_page;
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, idx) => idx + 1);
+  }
+  const pages = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push('...');
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push('...');
+  pages.push(total);
+  return pages;
+});
 const markingAll = ref(false);
 const browserPermission = ref(
   typeof window !== 'undefined' && 'Notification' in window
@@ -256,11 +351,26 @@ const testingPush = ref(false);
 watch(
   () => props.inbox,
   (next) => {
-    items.value = [...(next?.notifications ?? [])].slice(0, 10);
+    items.value = [...(next?.notifications ?? [])];
     unreadCount.value = Number(next?.unreadCount ?? 0);
   },
   { deep: true },
 );
+
+function goToPage(targetPage) {
+  if (
+    targetPage < 1 ||
+    targetPage > pagination.value.last_page ||
+    targetPage === pagination.value.current_page
+  ) {
+    return;
+  }
+
+  router.get('/player/notifications', { page: targetPage }, {
+    preserveScroll: false,
+    preserveState: true,
+  });
+}
 
 async function openNotification(item) {
   if (!item.isRead) {
@@ -377,11 +487,14 @@ async function sendTestDesktopAlert() {
 
 function handleLivePush(event) {
   const payload = event?.detail;
-  if (!payload || items.value.some((existing) => existing.id === payload.id)) {
+  if (!payload) {
     return;
   }
-  items.value = [payload, ...items.value].slice(0, 10);
   unreadCount.value += 1;
+  if (pagination.value.current_page !== 1 || items.value.some((existing) => existing.id === payload.id)) {
+    return;
+  }
+  items.value = [payload, ...items.value].slice(0, pagination.value.per_page || 10);
 }
 
 function handleWebPushSynced(event) {

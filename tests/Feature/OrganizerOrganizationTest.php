@@ -35,11 +35,11 @@ class OrganizerOrganizationTest extends TestCase
 {
     public function test_guests_are_redirected_from_organization_info_routes(): void
     {
-        $this->get('/organizer/organization')->assertRedirect('/login');
+        $this->get('/organizer/organization')->assertRedirect(route('portal.login', ['role' => 'organizer']));
         $this->put('/organizer/organization', [
             'organization_name' => 'TournaX Esports',
             'organization_description' => 'Premier grassroots tournament host.',
-        ])->assertRedirect('/login');
+        ])->assertRedirect(route('portal.login', ['role' => 'organizer']));
     }
 
     public function test_update_organization_request_enforces_required_name_and_10000_character_limit(): void

@@ -29,7 +29,7 @@ class PlayerRequestsTest extends TestCase
 {
     public function test_guests_and_non_players_cannot_access_player_requests(): void
     {
-        $this->get('/player/requests')->assertRedirect('/login');
+        $this->get('/player/requests')->assertRedirect(route('portal.login'));
 
         $organizer = new class extends User {
             public function hasAnyRole(...$roles): bool
