@@ -29,6 +29,7 @@ use App\Http\Controllers\PlayerSquadController;
 use App\Http\Controllers\PlayerStatsController;
 use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PortalForgotPasswordController;
+use App\Http\Controllers\PortalGoogleAuthController;
 use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\PublicBlogController;
@@ -43,6 +44,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/portal/login', [PortalAuthController::class, 'login']);
     Route::get('/portal/register', [PortalAuthController::class, 'registerForm'])->name('portal.register');
     Route::post('/portal/register', [PortalAuthController::class, 'register']);
+    Route::get('/portal/auth/google/redirect', [PortalGoogleAuthController::class, 'redirect'])->name('portal.auth.google.redirect');
+    Route::get('/portal/auth/google/callback', [PortalGoogleAuthController::class, 'callback'])->name('portal.auth.google.callback');
     Route::get('/portal/verify-otp', [PortalAuthController::class, 'verifyOtpForm'])->name('portal.verify-otp');
     Route::get('/portal/forgot-password', [PortalForgotPasswordController::class, 'forgotForm'])->name('portal.forgot-password');
     Route::post('/portal/reset-password', [PortalForgotPasswordController::class, 'resetPassword'])->name('portal.reset-password');

@@ -132,6 +132,10 @@
         </button>
       </form>
 
+      <div class="mt-4">
+        <GoogleAuthButton :role="form.role" label="Sign up with Google" />
+      </div>
+
       <div class="mt-6 border-t border-line pt-4 flex flex-col gap-2 text-center text-xs">
         <Link
           :href="`/portal/login?role=${form.role}`"
@@ -153,6 +157,7 @@
 <script setup>
 import { onMounted } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import GoogleAuthButton from '../../Components/Auth/GoogleAuthButton.vue';
 import PasswordInput from '../../Components/Auth/PasswordInput.vue';
 import {
   applyValidationErrors,

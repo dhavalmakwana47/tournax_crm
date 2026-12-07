@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\DeleteAccountController;
 use App\Http\Controllers\Api\ErrorLogController;
 use App\Http\Controllers\Api\ForgotPasswordController;
+use App\Http\Controllers\Api\GoogleLoginController;
 use App\Http\Controllers\Api\LoginController;
 use App\Http\Controllers\Api\LogoutController;
 use App\Http\Controllers\Api\ProfileController;
@@ -52,6 +53,7 @@ Route::prefix('v1')->group(function (): void {
 
     // Public auth routes
     Route::middleware('throttle:login')->post('/login', LoginController::class);
+    Route::middleware('throttle:login')->post('/auth/google', GoogleLoginController::class);
     Route::middleware('throttle:register')->post('/register', RegisterController::class);
 
     Route::middleware('throttle:otp')->group(function (): void {

@@ -43,7 +43,7 @@ class AuthService
 
         $this->assertAccountAccessible($user, $dto, $ipAddress, $userAgent);
 
-        if (! Hash::check($dto->password, $user->password)) {
+        if ($user->password === null || ! Hash::check($dto->password, $user->password)) {
             $user->incrementFailedAttempts();
             $this->loginHistoryService->log($user, $dto, $ipAddress, $userAgent, LoginLogStatus::Failed);
             throw AuthException::invalidCredentials();

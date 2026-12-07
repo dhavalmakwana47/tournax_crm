@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\Eloquent;
 
+use App\DTOs\GoogleAuthDTO;
 use App\DTOs\RegisterDTO;
 use App\Enums\RoleEnum;
 use App\Models\User;
@@ -47,6 +48,23 @@ class UserRepository implements UserRepositoryInterface
             ->first();
     }
 
+    public function findByGoogleIdOrEmail(string $googleId, string $email): ?User
+    {
+        $normalizedEmail = trim(strtolower($email));
+
+        return User::with('roles')
+            ->where(function ($query) use ($googleId, $normalizedEmail): void {
+                $query->where('google_id', $googleId)
+                    ->orWhere('email', $normalizedEmail);
+            })
+            ->first();
+    }
+
+    public function usernameExists(string $username): bool
+    {
+        return User::where('username', trim($username))->exists();
+    }
+
     public function createUserWithRole(RegisterDTO $dto, RoleEnum $role): User
     {
         $user = User::create([
@@ -60,6 +78,45 @@ class UserRepository implements UserRepositoryInterface
         $user->assignRole($role->value);
 
         return $user;
+    }
+
+    public function createGoogleUserWithRole(GoogleAuthDTO $dto, string $username, RoleEnum $role): User
+    {
+        $user = User::create([
+            'name'              => mb_substr($dto->name, 0, 100),
+            'username'          => $username,
+            'email'             => $dto->email,
+            'google_id'         => $dto->googleId,
+            'avatar'            => $dto->avatar,
+            'password'          => null,
+            'email_verified_at' => now(),
+            'status'            => User::STATUS_ACTIVE,
+        ]);
+
+        $user->assignRole($role->value);
+
+        return $user->fresh('roles');
+    }
+
+    public function linkGoogleAccount(User $user, string $googleId, ?string $avatar, bool $verifyEmail): User
+    {
+        $updates = [];
+
+        if (empty($user->google_id)) {
+            $updates['google_id'] = $googleId;
+        }
+        if ($avatar !== null && empty($user->avatar)) {
+            $updates['avatar'] = $avatar;
+        }
+        if ($verifyEmail && $user->email_verified_at === null) {
+            $updates['email_verified_at'] = now();
+        }
+
+        if ($updates !== []) {
+            $user->update($updates);
+        }
+
+        return $user->fresh('roles');
     }
 
     public function hasUnverifiedAccount(string $email, string $username): bool

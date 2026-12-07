@@ -18,10 +18,10 @@
       </div>
 
       <div
-        v-if="form.errors.email"
+        v-if="form.errors.email || page.props.errors?.email"
         class="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300 text-center"
       >
-        {{ form.errors.email }}
+        {{ form.errors.email || page.props.errors?.email }}
       </div>
 
       <div class="mb-5">
@@ -119,6 +119,10 @@
         </button>
       </form>
 
+      <div class="mt-4">
+        <GoogleAuthButton :role="form.role" label="Continue with Google" />
+      </div>
+
       <div class="mt-6 border-t border-line pt-4 text-center">
         <Link
           :href="`/portal/register?role=${form.role}`"
@@ -134,6 +138,7 @@
 <script setup>
 import { computed, onMounted } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import GoogleAuthButton from '../../Components/Auth/GoogleAuthButton.vue';
 import PasswordInput from '../../Components/Auth/PasswordInput.vue';
 import { applyValidationErrors, isValidEmail } from '../../Utils/formValidation';
 
