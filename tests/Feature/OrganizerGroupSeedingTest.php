@@ -4,18 +4,28 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Actions\Tournament\CreateGroupAction;
+use App\DTOs\CreateGroupDTO;
 use App\Enums\RoleEnum;
 use App\Exceptions\GroupException;
 use App\Http\Requests\Tournament\AddGroupTeamRequest;
+use App\Http\Requests\Tournament\GenerateGroupsRequest;
 use App\Http\Requests\Tournament\RemoveGroupTeamRequest;
 use App\Models\Group;
 use App\Models\Round;
 use App\Models\Stage;
+use App\Models\SubscriptionFeature;
+use App\Models\SubscriptionPlan;
 use App\Models\Tournament;
 use App\Models\User;
+use App\Models\UserSubscription;
 use App\Repositories\Contracts\GroupRepositoryInterface;
+use App\Repositories\Contracts\PlanQuotaRepositoryInterface;
+use App\Repositories\Contracts\RoundRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Services\GroupService;
+use App\Services\PlanQuotaService;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Mockery;
 use Tests\TestCase;
 
@@ -293,6 +303,89 @@ class OrganizerGroupSeedingTest extends TestCase
 
         $response->assertRedirect('/organizer/tournaments/99');
         $response->assertSessionHas('success', 'Team removed from Group A.');
+    }
+
+    public function test_generate_groups_skips_existing_group_names_and_uses_next_display_order(): void
+    {
+        $organizer = $this->makeOrganizerUser();
+
+        $tournament = new Tournament(['name' => 'BGIS Test', 'created_by' => 10]);
+        $tournament->id = 99;
+
+        $stage = new Stage(['tournament_id' => 99]);
+        $stage->id = 10;
+        $stage->setRelation('tournament', $tournament);
+
+        // Simulate Group A deleted, Group B remaining with display_order = 2
+        $remainingGroupB = new Group([
+            'round_id'      => 20,
+            'name'          => 'Group B',
+            'display_order' => 2,
+        ]);
+        $remainingGroupB->id = 55;
+
+        $round = new Round(['stage_id' => 10, 'name' => 'Round 1', 'number_of_groups' => 2]);
+        $round->id = 20;
+        $round->setRelation('stage', $stage);
+        $round->setRelation('groups', new EloquentCollection([$remainingGroupB]));
+
+        $this->app->bind(GenerateGroupsRequest::class, fn () => new class extends GenerateGroupsRequest {
+            public function authorize(): bool
+            {
+                return true;
+            }
+
+            public function rules(): array
+            {
+                return [
+                    'round_id' => ['required', 'integer'],
+                    'count'    => ['nullable', 'integer', 'min:1'],
+                ];
+            }
+        });
+
+        $roundRepo = Mockery::mock(RoundRepositoryInterface::class);
+        $roundRepo->shouldReceive('findById')->once()->with(20)->andReturn($round);
+
+        $groupRepo = Mockery::mock(GroupRepositoryInterface::class);
+        $groupRepo->shouldReceive('nextDisplayOrder')->once()->with(20)->andReturn(3);
+
+        $captured = [];
+        $createAction = Mockery::mock(CreateGroupAction::class);
+        $createAction->shouldReceive('handle')
+            ->once()
+            ->withArgs(function (CreateGroupDTO $dto) use (&$captured): bool {
+                $captured[] = ['name' => $dto->name, 'display_order' => $dto->displayOrder];
+
+                return true;
+            })
+            ->andReturn($remainingGroupB);
+
+        $proPlan = new SubscriptionPlan(['slug' => 'pro-organizer', 'name' => 'Pro', 'price' => 19, 'is_active' => true, 'max_teams' => 512, 'max_tournaments' => 10]);
+        $autoGenFeature = new SubscriptionFeature(['name' => 'Auto-Generate Groups & Matches']);
+        $autoGenFeature->setRelation('pivot', (object) ['value' => 'Yes']);
+        $proPlan->setRelation('features', new EloquentCollection([$autoGenFeature]));
+
+        $sub = new UserSubscription(['user_id' => 10, 'status' => 'active']);
+        $sub->setRelation('plan', $proPlan);
+
+        $quotaRepo = Mockery::mock(PlanQuotaRepositoryInterface::class);
+        $quotaRepo->shouldReceive('findActiveUserSubscription')->once()->with(10)->andReturn($sub);
+        $quotaRepo->shouldReceive('countActiveTournamentsForOrganizer')->once()->with(10, ['draft', 'published', 'live'])->andReturn(0);
+
+        $this->app->instance(RoundRepositoryInterface::class, $roundRepo);
+        $this->app->instance(GroupRepositoryInterface::class, $groupRepo);
+        $this->app->instance(CreateGroupAction::class, $createAction);
+        $this->app->instance(PlanQuotaService::class, new PlanQuotaService($quotaRepo));
+
+        $response = $this->actingAs($organizer)
+            ->post('/organizer/groups/generate', [
+                'round_id' => 20,
+                'count'    => 2,
+            ]);
+
+        $response->assertRedirect('/organizer/tournaments/99');
+        $this->assertSame([['name' => 'Group A', 'display_order' => 3]], $captured);
     }
 
     private function makeGroupWithTournament(int $groupId, int $tournamentId): Group
