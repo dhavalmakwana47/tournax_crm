@@ -30,7 +30,7 @@ class UpdateMatchSlotsRequest extends FormRequest
             'match_id'        => ['required', 'integer', 'exists:matches,id'],
             'slots'           => ['required', 'array', 'min:1'],
             'slots.*.team_id' => ['required', 'integer', 'exists:teams,id'],
-            'slots.*.slot'    => ['required', 'integer', 'min:1', 'max:99', 'distinct'],
+            'slots.*.slot'    => ['required', 'integer', 'min:1', 'max:100', 'distinct'],
             'slots.*.lane'    => ['sometimes', 'nullable', 'string', 'max:255'],
             'slots.*.status'  => ['sometimes', Rule::enum(MatchTeamStatus::class)],
         ];

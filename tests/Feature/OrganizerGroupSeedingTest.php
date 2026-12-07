@@ -10,6 +10,7 @@ use App\Enums\RoleEnum;
 use App\Exceptions\GroupException;
 use App\Exceptions\MatchException;
 use App\Http\Requests\Tournament\AddGroupTeamRequest;
+use App\Http\Requests\Tournament\AddMatchTeamRequest;
 use App\Http\Requests\Tournament\GenerateGroupsRequest;
 use App\Http\Requests\Tournament\RemoveGroupTeamRequest;
 use App\Http\Requests\Tournament\RemoveMatchTeamRequest;
@@ -411,7 +412,7 @@ class OrganizerGroupSeedingTest extends TestCase
         $matchRepo->shouldReceive('hasTeamResults')->once()->with(48, 42)->andReturn(true);
         $matchRepo->shouldNotReceive('removeTeam');
 
-        $service = new MatchService($matchRepo);
+        $service = new MatchService($matchRepo, Mockery::mock(TeamRepositoryInterface::class));
 
         try {
             $service->removeTeam($match, 42);
@@ -478,9 +479,62 @@ class OrganizerGroupSeedingTest extends TestCase
         $matchRepo->shouldReceive('hasTeamResults')->once()->with(48, 42)->andReturn(false);
         $matchRepo->shouldReceive('removeTeam')->once()->with($match, 42);
 
-        (new MatchService($matchRepo))->removeTeam($match, 42);
+        (new MatchService($matchRepo, Mockery::mock(TeamRepositoryInterface::class)))->removeTeam($match, 42);
 
         $this->assertTrue(true);
+    }
+
+    public function test_match_service_rejects_duplicate_slot_and_request_has_non_conflicting_rules(): void
+    {
+        $slotRules = (new AddMatchTeamRequest())->rules()['slot'];
+        $this->assertContains('required', $slotRules);
+        $this->assertContains('max:100', $slotRules);
+        $this->assertNotContains('nullable', $slotRules);
+
+        $updateSlotRules = (new \App\Http\Requests\Tournament\UpdateMatchSlotsRequest())->rules()['slots.*.slot'];
+        $this->assertContains('max:100', $updateSlotRules);
+
+        $groupBase = $this->makeGroupWithTournament(groupId: 5, tournamentId: 99);
+        $round = $groupBase->round;
+
+        $groupTeamsQuery = Mockery::mock(BelongsToMany::class);
+        $groupTeamsQuery->shouldReceive('where')->with('team_id', 42)->andReturnSelf();
+        $groupTeamsQuery->shouldReceive('exists')->andReturn(true);
+
+        $group = Mockery::mock(Group::class)->makePartial();
+        $group->id = 5;
+        $group->setRelation('round', $round);
+        $group->shouldReceive('teams')->once()->andReturn($groupTeamsQuery);
+
+        $notInMatchQuery = Mockery::mock(BelongsToMany::class);
+        $notInMatchQuery->shouldReceive('where')->with('team_id', 42)->andReturnSelf();
+        $notInMatchQuery->shouldReceive('exists')->andReturn(false);
+
+        $slotTakenQuery = Mockery::mock(BelongsToMany::class);
+        $slotTakenQuery->shouldReceive('wherePivot')->with('slot', 1)->andReturnSelf();
+        $slotTakenQuery->shouldReceive('exists')->andReturn(true);
+
+        $match = Mockery::mock(GameMatch::class)->makePartial();
+        $match->id = 48;
+        $match->setRelation('group', $group);
+        $match->shouldReceive('teams')->once()->andReturn($notInMatchQuery);
+        $match->shouldReceive('teams')->once()->andReturn($slotTakenQuery);
+
+        $matchRepo = Mockery::mock(MatchRepositoryInterface::class);
+        $matchRepo->shouldNotReceive('addTeam');
+
+        $teamRepo = Mockery::mock(TeamRepositoryInterface::class);
+        $teamRepo->shouldReceive('isRegistered')->once()->with(42, 99)->andReturn(true);
+
+        $service = new MatchService($matchRepo, $teamRepo);
+
+        try {
+            $service->addTeam($match, 42, 1, null);
+            $this->fail('Expected MatchException was not thrown.');
+        } catch (MatchException $e) {
+            $this->assertSame(400, $e->getStatusCode());
+            $this->assertSame('Slot #1 is already assigned to another squad in this match.', $e->getMessage());
+        }
     }
 
     private function makeGroupWithTournament(int $groupId, int $tournamentId): Group

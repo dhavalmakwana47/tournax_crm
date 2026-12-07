@@ -109,7 +109,7 @@
                 v-model.number="addForm.slot"
                 type="number"
                 min="1"
-                max="99"
+                max="100"
                 required
                 class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-zinc-100 focus:outline-none focus:border-accent"
               />
@@ -209,7 +209,7 @@
                   @change="onManualSlotChange"
                   type="number"
                   min="1"
-                  max="99"
+                  max="100"
                   class="w-14 bg-surface border border-line rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-zinc-100 focus:outline-none focus:border-accent"
                   title="Slot Number"
                 />

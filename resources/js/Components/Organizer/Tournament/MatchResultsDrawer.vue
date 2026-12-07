@@ -133,7 +133,7 @@
                     v-model.number="row.rank"
                     type="number"
                     min="1"
-                    max="99"
+                    max="100"
                     required
                     class="w-full bg-surface border border-line rounded-lg px-2.5 py-1.5 font-mono font-bold text-zinc-100 focus:outline-none focus:border-accent"
                   />
