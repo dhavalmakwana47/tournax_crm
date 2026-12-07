@@ -8,9 +8,12 @@ use App\Actions\Tournament\CreateGroupAction;
 use App\DTOs\CreateGroupDTO;
 use App\Enums\RoleEnum;
 use App\Exceptions\GroupException;
+use App\Exceptions\MatchException;
 use App\Http\Requests\Tournament\AddGroupTeamRequest;
 use App\Http\Requests\Tournament\GenerateGroupsRequest;
 use App\Http\Requests\Tournament\RemoveGroupTeamRequest;
+use App\Http\Requests\Tournament\RemoveMatchTeamRequest;
+use App\Models\GameMatch;
 use App\Models\Group;
 use App\Models\Round;
 use App\Models\Stage;
@@ -20,12 +23,15 @@ use App\Models\Tournament;
 use App\Models\User;
 use App\Models\UserSubscription;
 use App\Repositories\Contracts\GroupRepositoryInterface;
+use App\Repositories\Contracts\MatchRepositoryInterface;
 use App\Repositories\Contracts\PlanQuotaRepositoryInterface;
 use App\Repositories\Contracts\RoundRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Services\GroupService;
+use App\Services\MatchService;
 use App\Services\PlanQuotaService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Mockery;
 use Tests\TestCase;
 
@@ -386,6 +392,95 @@ class OrganizerGroupSeedingTest extends TestCase
 
         $response->assertRedirect('/organizer/tournaments/99');
         $this->assertSame([['name' => 'Group A', 'display_order' => 3]], $captured);
+    }
+
+    public function test_match_service_blocks_removing_team_with_recorded_results_and_controller_flashes_error(): void
+    {
+        $group = $this->makeGroupWithTournament(groupId: 5, tournamentId: 99);
+
+        $inMatchQuery = Mockery::mock(BelongsToMany::class);
+        $inMatchQuery->shouldReceive('where')->with('team_id', 42)->andReturnSelf();
+        $inMatchQuery->shouldReceive('exists')->andReturn(true);
+
+        $match = Mockery::mock(GameMatch::class)->makePartial();
+        $match->id = 48;
+        $match->setRelation('group', $group);
+        $match->shouldReceive('teams')->once()->andReturn($inMatchQuery);
+
+        $matchRepo = Mockery::mock(MatchRepositoryInterface::class);
+        $matchRepo->shouldReceive('hasTeamResults')->once()->with(48, 42)->andReturn(true);
+        $matchRepo->shouldNotReceive('removeTeam');
+
+        $service = new MatchService($matchRepo);
+
+        try {
+            $service->removeTeam($match, 42);
+            $this->fail('Expected MatchException was not thrown.');
+        } catch (MatchException $e) {
+            $this->assertSame(400, $e->getStatusCode());
+            $this->assertStringContainsString('recorded results in this match', $e->getMessage());
+        }
+
+        // Also verify web /organizer/matches/remove-team flashes error cleanly
+        $organizer = $this->makeOrganizerUser();
+        $this->app->bind(RemoveMatchTeamRequest::class, fn () => new class extends RemoveMatchTeamRequest {
+            public function authorize(): bool
+            {
+                return true;
+            }
+
+            public function rules(): array
+            {
+                return [
+                    'match_id' => ['required', 'integer'],
+                    'team_id'  => ['required', 'integer'],
+                ];
+            }
+        });
+
+        $inMatchQuery2 = Mockery::mock(BelongsToMany::class);
+        $inMatchQuery2->shouldReceive('where')->with('team_id', 42)->andReturnSelf();
+        $inMatchQuery2->shouldReceive('exists')->andReturn(true);
+
+        $match2 = Mockery::mock(GameMatch::class)->makePartial();
+        $match2->id = 48;
+        $match2->setRelation('group', $group);
+        $match2->shouldReceive('teams')->once()->andReturn($inMatchQuery2);
+
+        $controllerMatchRepo = Mockery::mock(MatchRepositoryInterface::class);
+        $controllerMatchRepo->shouldReceive('findById')->once()->with(48)->andReturn($match2);
+        $controllerMatchRepo->shouldReceive('hasTeamResults')->once()->with(48, 42)->andReturn(true);
+        $controllerMatchRepo->shouldNotReceive('removeTeam');
+        $this->app->instance(MatchRepositoryInterface::class, $controllerMatchRepo);
+
+        $response = $this->actingAs($organizer)
+            ->from('/organizer/tournaments/99')
+            ->post('/organizer/matches/remove-team', [
+                'match_id' => 48,
+                'team_id'  => 42,
+            ]);
+
+        $response->assertRedirect('/organizer/tournaments/99');
+        $response->assertSessionHas('error', 'Cannot remove a team that already has recorded results in this match. Reset match results first.');
+    }
+
+    public function test_match_service_removes_unscored_team_via_repository_cleanup(): void
+    {
+        $inMatchQuery = Mockery::mock(BelongsToMany::class);
+        $inMatchQuery->shouldReceive('where')->with('team_id', 42)->andReturnSelf();
+        $inMatchQuery->shouldReceive('exists')->andReturn(true);
+
+        $match = Mockery::mock(GameMatch::class)->makePartial();
+        $match->id = 48;
+        $match->shouldReceive('teams')->once()->andReturn($inMatchQuery);
+
+        $matchRepo = Mockery::mock(MatchRepositoryInterface::class);
+        $matchRepo->shouldReceive('hasTeamResults')->once()->with(48, 42)->andReturn(false);
+        $matchRepo->shouldReceive('removeTeam')->once()->with($match, 42);
+
+        (new MatchService($matchRepo))->removeTeam($match, 42);
+
+        $this->assertTrue(true);
     }
 
     private function makeGroupWithTournament(int $groupId, int $tournamentId): Group

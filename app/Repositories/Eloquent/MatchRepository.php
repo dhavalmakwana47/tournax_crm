@@ -7,8 +7,11 @@ namespace App\Repositories\Eloquent;
 use App\DTOs\CreateMatchDTO;
 use App\Enums\MatchStatus;
 use App\Models\GameMatch;
+use App\Models\LiveMatchScore;
+use App\Models\MatchResult;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class MatchRepository implements MatchRepositoryInterface
 {
@@ -76,9 +79,22 @@ class MatchRepository implements MatchRepositoryInterface
         ]);
     }
 
+    public function hasTeamResults(int $matchId, int $teamId): bool
+    {
+        return MatchResult::where('match_id', $matchId)
+            ->where('team_id', $teamId)
+            ->exists();
+    }
+
     public function removeTeam(GameMatch $match, int $teamId): void
     {
-        $match->teams()->detach($teamId);
+        DB::transaction(function () use ($match, $teamId): void {
+            LiveMatchScore::where('match_id', $match->id)
+                ->where('team_id', $teamId)
+                ->delete();
+
+            $match->teams()->detach($teamId);
+        });
     }
 
     public function countByOrganizerGroupedByStatus(int $organizerId): array

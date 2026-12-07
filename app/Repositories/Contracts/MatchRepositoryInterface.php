@@ -24,6 +24,8 @@ interface MatchRepositoryInterface
 
     public function addTeam(GameMatch $match, int $teamId, ?int $slot, ?string $lane): void;
 
+    public function hasTeamResults(int $matchId, int $teamId): bool;
+
     public function removeTeam(GameMatch $match, int $teamId): void;
 
     /**

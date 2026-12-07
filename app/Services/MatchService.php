@@ -56,6 +56,10 @@ class MatchService
             throw new MatchException('This team is not assigned to this match.', 400);
         }
 
+        if ($this->repository->hasTeamResults((int) $match->id, $teamId)) {
+            throw new MatchException('Cannot remove a team that already has recorded results in this match. Reset match results first.', 400);
+        }
+
         $this->repository->removeTeam($match, $teamId);
     }
 

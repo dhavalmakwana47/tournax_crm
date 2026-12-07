@@ -1,5 +1,47 @@
 <template>
   <div class="flex min-h-screen lg:h-screen bg-canvas text-zinc-200 font-sans overflow-x-hidden lg:overflow-hidden">
+    <!-- Global Floating Flash Toasts (always sits above z-50 modals and drawers) -->
+    <div
+      v-if="flashSuccess || flashError"
+      class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[calc(100vw-2rem)] max-w-xl space-y-2.5 pointer-events-none"
+    >
+      <div
+        v-if="flashSuccess"
+        class="pointer-events-auto p-3.5 rounded-xl bg-surface/95 backdrop-blur-md border border-emerald-500/40 text-emerald-300 text-xs flex items-center justify-between gap-3 shadow-2xl"
+      >
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i class="bi bi-check-circle-fill text-emerald-400 text-sm flex-shrink-0"></i>
+          <span class="break-words font-medium">{{ flashSuccess }}</span>
+        </div>
+        <button @click="dismissFlash" class="text-zinc-400 hover:text-zinc-200 cursor-pointer flex-shrink-0 p-1" aria-label="Dismiss notification">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div
+        v-if="flashError"
+        class="pointer-events-auto p-3.5 rounded-xl bg-surface/95 backdrop-blur-md border border-red-500/40 text-red-300 text-xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 shadow-2xl"
+      >
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <i class="bi bi-exclamation-octagon-fill text-red-400 text-sm flex-shrink-0"></i>
+          <span class="break-words font-medium">{{ flashError }}</span>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <Link
+            v-if="showUpgradeOnError"
+            href="/pricing"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-bold transition-colors whitespace-nowrap"
+          >
+            <span>Upgrade Plan</span>
+            <i class="bi bi-arrow-right text-[10px]"></i>
+          </Link>
+          <button @click="dismissFlash" class="text-zinc-400 hover:text-zinc-200 cursor-pointer flex-shrink-0 p-1" aria-label="Dismiss notification">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex w-64 bg-surface border-r border-line flex-col flex-shrink-0 z-20">
       <div class="h-16 flex items-center justify-between px-6 border-b border-line">
@@ -359,43 +401,6 @@
 
       <!-- Main Body -->
       <main class="flex-grow min-w-0 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 relative">
-        <!-- Flash Alert -->
-        <div
-          v-if="flashSuccess"
-          class="mb-5 p-3.5 rounded-xl bg-surface border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between gap-3"
-        >
-          <div class="flex items-center gap-2.5 min-w-0">
-            <i class="bi bi-check-circle-fill text-emerald-400 text-sm flex-shrink-0"></i>
-            <span class="break-words">{{ flashSuccess }}</span>
-          </div>
-          <button @click="dismissFlash" class="text-zinc-400 hover:text-zinc-200 cursor-pointer flex-shrink-0">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-
-        <div
-          v-if="flashError"
-          class="mb-5 p-3.5 rounded-xl bg-surface border border-red-500/30 text-red-300 text-xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
-        >
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <i class="bi bi-exclamation-octagon-fill text-red-400 text-sm flex-shrink-0"></i>
-            <span class="break-words">{{ flashError }}</span>
-          </div>
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <Link
-              v-if="showUpgradeOnError"
-              href="/pricing"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-bold transition-colors whitespace-nowrap"
-            >
-              <span>Upgrade Plan</span>
-              <i class="bi bi-arrow-right text-[10px]"></i>
-            </Link>
-            <button @click="dismissFlash" class="text-zinc-400 hover:text-zinc-200 cursor-pointer flex-shrink-0 p-1">
-              <i class="bi bi-x-lg"></i>
-            </button>
-          </div>
-        </div>
-
         <slot />
       </main>
     </div>

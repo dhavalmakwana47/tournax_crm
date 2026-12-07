@@ -487,10 +487,17 @@ const submitAddTeam = () => {
 
 const removeTeam = (teamId) => {
   if (!props.match) return;
+  slotsError.value = '';
   router.post(
     '/organizer/matches/remove-team',
     { match_id: props.match.id, team_id: teamId },
-    { preserveState: true, preserveScroll: true }
+    {
+      preserveState: true,
+      preserveScroll: true,
+      onError: (errors) => {
+        slotsError.value = Object.values(errors)[0] || 'Failed to remove squad from match.';
+      },
+    }
   );
 };
 
@@ -522,6 +529,7 @@ const saveAllSlots = () => {
       preserveScroll: true,
       onSuccess: () => {
         hasUnsavedChanges.value = false;
+        emit('close');
       },
       onError: (errors) => {
         slotsError.value = Object.values(errors)[0] || 'Failed to update slots.';
