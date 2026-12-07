@@ -52,12 +52,32 @@ class MatchResultService
                 throw new MatchException('This team is not assigned to the parent group of this match.', 400);
             }
 
-            // 2. Validate player assignments to teams
-            $teamPlayerIds = Player::where('team_id', $teamResultDto->teamId)->pluck('id')->toArray();
+            // 2. Validate player assignments to teams and player kill totals
+            $teamPlayerIds = Player::where('team_id', $teamResultDto->teamId)
+                ->pluck('id')
+                ->map(static fn ($id): int => (int) $id)
+                ->all();
+            $seenPlayerIds  = [];
+            $playerKillsSum = 0;
+
             foreach ($teamResultDto->players as $playerResultDto) {
-                if (! in_array($playerResultDto->playerId, $teamPlayerIds)) {
+                if (! in_array($playerResultDto->playerId, $teamPlayerIds, true)) {
                     throw new MatchException("Player ID {$playerResultDto->playerId} does not belong to team ID {$teamResultDto->teamId}.", 400);
                 }
+
+                if (in_array($playerResultDto->playerId, $seenPlayerIds, true)) {
+                    throw new MatchException("Duplicate player ID {$playerResultDto->playerId} is not allowed for team ID {$teamResultDto->teamId}.", 422);
+                }
+
+                $seenPlayerIds[] = $playerResultDto->playerId;
+                $playerKillsSum += $playerResultDto->kills;
+            }
+
+            if ($playerKillsSum > $teamResultDto->kills) {
+                throw new MatchException(
+                    "Total player kills ({$playerKillsSum}) cannot exceed squad kills ({$teamResultDto->kills}).",
+                    422
+                );
             }
         }
 
