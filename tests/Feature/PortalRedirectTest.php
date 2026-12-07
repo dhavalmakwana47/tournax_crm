@@ -68,6 +68,26 @@ class PortalRedirectTest extends TestCase
         $response->assertRedirect(route('dashboard'));
     }
 
+    public function test_vue_public_pages_use_native_anchor_for_blade_admin_dashboard(): void
+    {
+        $composable = file_get_contents(resource_path('js/Composables/useDashboardDestination.js'));
+        $this->assertIsString($composable);
+        $this->assertStringContainsString("const BLADE_DASHBOARD_PATH = '/dashboard'", $composable);
+        $this->assertStringContainsString('isBladeDashboard', $composable);
+
+        foreach ([
+            resource_path('js/Layouts/PublicLayout.vue'),
+            resource_path('js/Pages/Welcome.vue'),
+            resource_path('js/Pages/Pricing.vue'),
+        ] as $file) {
+            $contents = file_get_contents($file);
+            $this->assertIsString($contents);
+            $this->assertStringContainsString('<component', $contents);
+            $this->assertStringContainsString("? 'a' : Link", $contents);
+            $this->assertStringContainsString('dashboardUrl', $contents);
+        }
+    }
+
     public function test_unauthenticated_guests_are_redirected_to_appropriate_login_pages(): void
     {
         $this->get('/player/squads?claim=TXC-UCIP5FKV0Q')

@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class PortalAuthController extends Controller
 {
@@ -25,7 +26,7 @@ class PortalAuthController extends Controller
         private readonly PortalAuthService $portalAuthService,
     ) {}
 
-    public function loginForm(Request $request): InertiaResponse|RedirectResponse
+    public function loginForm(Request $request): InertiaResponse|HttpResponse
     {
         if (Auth::check()) {
             return $this->redirectUserByRole(Auth::user());
@@ -36,7 +37,7 @@ class PortalAuthController extends Controller
         ]);
     }
 
-    public function login(PortalLoginRequest $request): RedirectResponse
+    public function login(PortalLoginRequest $request): HttpResponse
     {
         $credentials = $request->only(['email', 'password']);
 
@@ -73,7 +74,7 @@ class PortalAuthController extends Controller
         return $this->redirectUserByRole($user);
     }
 
-    public function registerForm(Request $request): InertiaResponse|RedirectResponse
+    public function registerForm(Request $request): InertiaResponse|HttpResponse
     {
         if (Auth::check()) {
             return $this->redirectUserByRole(Auth::user());
@@ -104,7 +105,7 @@ class PortalAuthController extends Controller
         }
     }
 
-    public function verifyOtpForm(Request $request): InertiaResponse|RedirectResponse
+    public function verifyOtpForm(Request $request): InertiaResponse|HttpResponse
     {
         if (Auth::check()) {
             return $this->redirectUserByRole(Auth::user());
@@ -119,7 +120,7 @@ class PortalAuthController extends Controller
         ]);
     }
 
-    public function verifyOtp(PortalVerifyOtpRequest $request): RedirectResponse
+    public function verifyOtp(PortalVerifyOtpRequest $request): HttpResponse
     {
         $email = $request->string('email')->toString();
 
@@ -182,7 +183,7 @@ class PortalAuthController extends Controller
         $request->session()->regenerateToken();
     }
 
-    private function redirectUserByRole(User $user): RedirectResponse
+    private function redirectUserByRole(User $user): HttpResponse
     {
         if ($user->hasRole(RoleEnum::Organizer->value)) {
             return redirect()->intended(route('organizer.dashboard'));
@@ -193,7 +194,7 @@ class PortalAuthController extends Controller
         }
 
         if ($user->hasAnyRole([RoleEnum::SuperAdmin->value, RoleEnum::Admin->value])) {
-            return redirect()->intended(route('dashboard'));
+            return Inertia::location(redirect()->intended(route('dashboard'))->getTargetUrl());
         }
 
         return redirect()->intended('/');

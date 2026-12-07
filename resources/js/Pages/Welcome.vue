@@ -21,13 +21,14 @@
             </p>
 
             <div class="flex flex-wrap gap-3 pt-1">
-              <Link
+              <component
+                :is="user && isBladeDashboard ? 'a' : Link"
                 :href="user ? dashboardUrl : '/portal/register?role=organizer'"
                 class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors flex items-center gap-2"
               >
                 <span>{{ user ? 'Go to Dashboard' : 'Start Hosting Free' }}</span>
                 <i class="bi bi-arrow-right"></i>
-              </Link>
+              </component>
               <Link
                 href="/tournaments"
                 class="bg-elevated hover:bg-line border border-line text-zinc-100 font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors flex items-center gap-2"
@@ -311,13 +312,14 @@
           </p>
 
           <div v-if="user" class="flex flex-wrap gap-3 justify-center pt-1">
-            <Link
+            <component
+              :is="isBladeDashboard ? 'a' : Link"
               :href="dashboardUrl"
               class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs px-5 py-3 rounded-xl transition-colors flex items-center gap-2"
             >
               <i class="bi bi-speedometer2"></i>
               <span>Open Your Dashboard</span>
-            </Link>
+            </component>
           </div>
           <div v-else class="flex flex-wrap gap-3 justify-center pt-1">
             <Link
@@ -342,21 +344,12 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import PublicLayout from '../Layouts/PublicLayout.vue';
 import EsportsSticker from '../Components/Public/EsportsSticker.vue';
+import { useDashboardDestination } from '@/Composables/useDashboardDestination';
 
-const page = usePage();
-const user = computed(() => page.props.auth?.user);
-
-const dashboardUrl = computed(() => {
-  const roles = user.value?.roles || [];
-  if (roles.includes('Organizer')) return '/organizer/dashboard';
-  if (roles.includes('Player')) return '/player/dashboard';
-  if (roles.includes('Super Admin') || roles.includes('Admin')) return '/dashboard';
-  return '/';
-});
+const { user, dashboardUrl, isBladeDashboard } = useDashboardDestination();
 
 const heroStats = [
   { label: 'Players Registered', value: '100+' },
