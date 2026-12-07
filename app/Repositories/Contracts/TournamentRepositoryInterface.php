@@ -9,6 +9,7 @@ use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
 use App\Enums\TournamentStatus;
 use App\Models\Tournament;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -77,4 +78,13 @@ interface TournamentRepositoryInterface
     public function countByUserGroupedByStatus(int $userId): array;
 
     public function getByUserWithRegistrationMeta(int $userId): Collection;
+
+    public function adminDatatableQuery(?string $status = null, ?int $gameId = null): Builder;
+
+    /**
+     * @return array{all: int, draft: int, published: int, live: int, completed: int}
+     */
+    public function countAllGroupedByStatus(): array;
+
+    public function delete(Tournament $tournament): void;
 }
