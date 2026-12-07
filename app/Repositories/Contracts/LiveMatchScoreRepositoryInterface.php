@@ -50,7 +50,12 @@ interface LiveMatchScoreRepositoryInterface
     /** @param list<int> $allowedTeamIds */
     public function pruneUnassignedTeams(int $matchId, array $allowedTeamIds): void;
 
-    public function getCompletedResultsForScope(int $tournamentId, ObsLeaderboardScope $scope, int $targetId): SupportCollection;
+    public function getCompletedResultsForScope(
+        int $tournamentId,
+        ObsLeaderboardScope $scope,
+        int $targetId,
+        ?int $activeMatchId = null
+    ): SupportCollection;
 
     public function getCompletedMatchResults(int $matchId): Collection;
 

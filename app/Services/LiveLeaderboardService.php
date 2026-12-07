@@ -221,7 +221,7 @@ class LiveLeaderboardService
             $rowsByTeam[$team->id] = $this->zeroTeamRow($team, $maxPlayers);
         }
 
-        foreach ($this->repository->getCompletedResultsForScope($tournament->id, $scope, $targetId) as $agg) {
+        foreach ($this->repository->getCompletedResultsForScope($tournament->id, $scope, $targetId, $activeMatchId) as $agg) {
             $teamId = (int) $agg->team_id;
             $rowsByTeam[$teamId] = [
                 'team_id'          => $teamId,
@@ -247,16 +247,33 @@ class LiveLeaderboardService
             ];
         }
 
-        $hasMatchKills = false;
-        $liveMatches   = $this->repository->getLiveMatchesForScope($tournament->id, $scope, $targetId);
+        $hasMatchKills        = false;
+        $hasSelectedLiveMatch = false;
+        $activeMatchTeamIds   = [];
+        $liveMatches          = $this->repository->getLiveMatchesForScope($tournament->id, $scope, $targetId);
 
         foreach ($liveMatches as $liveMatch) {
+            // When scoped to a selected match, never merge unfinalized live_match_scores from other concurrent live matches.
+            if ($activeMatchId !== null && (int) $liveMatch->id !== $activeMatchId) {
+                continue;
+            }
+
+            if ($activeMatchId !== null && (int) $liveMatch->id === $activeMatchId) {
+                $hasSelectedLiveMatch = true;
+            }
+
             $slottedIds       = $this->resolveSlottedTeams($liveMatch)->pluck('id')->map(static fn ($id): int => (int) $id)->all();
             $scopedScores     = $slottedIds !== []
                 ? $liveMatch->liveScores->whereIn('team_id', $slottedIds)->values()
                 : $liveMatch->liveScores;
             $liveRows         = $this->buildMatchLiveRows($liveMatch, $scopedScores, $maxPlayers);
             $isChosenOrFirst  = $activeMatchId === null || (int) $liveMatch->id === $activeMatchId;
+
+            if ($activeMatchId !== null && (int) $liveMatch->id === $activeMatchId) {
+                $activeMatchTeamIds = $slottedIds !== []
+                    ? $slottedIds
+                    : $scopedScores->pluck('team_id')->map(static fn ($id): int => (int) $id)->unique()->values()->all();
+            }
 
             foreach ($liveRows as $liveRow) {
                 $tid = (int) $liveRow['team_id'];
@@ -298,6 +315,13 @@ class LiveLeaderboardService
             $chosenCompleted = $this->repository->getCompletedMatchResults($activeMatchId);
             if ($chosenCompleted->isNotEmpty()) {
                 $hasMatchKills = true;
+                if ($activeMatchTeamIds === []) {
+                    $activeMatchTeamIds = $chosenCompleted->pluck('team_id')
+                        ->map(static fn ($id): int => (int) $id)
+                        ->unique()
+                        ->values()
+                        ->all();
+                }
                 foreach ($rowsByTeam as $tid => $row) {
                     $rowsByTeam[$tid]['match_kills']   = 0;
                     $rowsByTeam[$tid]['alive_players'] = 0;
@@ -316,16 +340,75 @@ class LiveLeaderboardService
             }
         }
 
+        if ($activeMatchId !== null && $activeMatchTeamIds === []) {
+            $activeMatchTeamIds = $this->resolveMatchParticipantTeamIds($tournament->id, $activeMatchId);
+        }
+
+        $rankedRows = $this->sortAndRank(array_values($rowsByTeam));
+        $scopedRows = $activeMatchId !== null
+            ? $this->filterRowsForActiveMatch($rankedRows, $activeMatchTeamIds)
+            : $rankedRows;
+
         return $this->formatPayload(
             $tournament,
             $scope,
             $targetId,
             $meta,
-            $this->sortAndRank(array_values($rowsByTeam)),
-            $liveMatches->isNotEmpty(),
+            $scopedRows,
+            $activeMatchId !== null ? $hasSelectedLiveMatch : $liveMatches->isNotEmpty(),
             $maxPlayers,
             $hasMatchKills
         );
+    }
+
+    /**
+     * Resolve participating team IDs for a specific match so Group/Round/Stage/Tournament OBS overlays
+     * opened from that match only show squads competing in it.
+     *
+     * @return list<int>
+     */
+    private function resolveMatchParticipantTeamIds(int $tournamentId, int $matchId): array
+    {
+        $match = $this->repository->findMatchInTournament($tournamentId, $matchId);
+        if (! $match) {
+            return [];
+        }
+
+        $slottedIds = $this->resolveSlottedTeams($match)
+            ->pluck('id')
+            ->map(static fn ($id): int => (int) $id)
+            ->values()
+            ->all();
+
+        if ($slottedIds !== []) {
+            return $slottedIds;
+        }
+
+        $groupTeamIds = $match->group?->teams
+            ? $match->group->teams->pluck('id')->map(static fn ($id): int => (int) $id)->values()->all()
+            : [];
+
+        return $groupTeamIds;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $rankedRows
+     * @param list<int> $activeMatchTeamIds
+     * @return list<array<string, mixed>>
+     */
+    private function filterRowsForActiveMatch(array $rankedRows, array $activeMatchTeamIds): array
+    {
+        if ($activeMatchTeamIds === []) {
+            return $rankedRows;
+        }
+
+        $allowedLookup = array_flip($activeMatchTeamIds);
+        $filtered = array_values(array_filter(
+            $rankedRows,
+            static fn (array $row): bool => isset($allowedLookup[(int) $row['team_id']]),
+        ));
+
+        return $filtered !== [] ? $filtered : $rankedRows;
     }
 
     /**

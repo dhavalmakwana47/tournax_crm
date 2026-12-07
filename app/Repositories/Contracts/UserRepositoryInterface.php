@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\Contracts;
 
+use App\DTOs\GoogleAuthDTO;
 use App\DTOs\RegisterDTO;
 use App\Enums\RoleEnum;
 use App\Models\User;
@@ -17,7 +18,15 @@ interface UserRepositoryInterface
 
     public function findUnverifiedByEmail(string $email): ?User;
 
+    public function findByGoogleIdOrEmail(string $googleId, string $email): ?User;
+
+    public function usernameExists(string $username): bool;
+
     public function createUserWithRole(RegisterDTO $dto, RoleEnum $role): User;
+
+    public function createGoogleUserWithRole(GoogleAuthDTO $dto, string $username, RoleEnum $role): User;
+
+    public function linkGoogleAccount(User $user, string $googleId, ?string $avatar, bool $verifyEmail): User;
 
     public function hasUnverifiedAccount(string $email, string $username): bool;
 

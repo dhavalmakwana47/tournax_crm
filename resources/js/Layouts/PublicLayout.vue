@@ -29,12 +29,13 @@
           <span class="w-[1px] h-5 bg-line"></span>
 
           <div v-if="user" class="flex items-center gap-2">
-            <Link
+            <component
+              :is="isBladeDashboard ? 'a' : Link"
               :href="dashboardUrl"
               class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs px-4 py-2 rounded-xl transition-colors"
             >
               Dashboard
-            </Link>
+            </component>
           </div>
           <div v-else class="flex items-center gap-2">
             <Link
@@ -89,13 +90,14 @@
         <hr class="border-line" />
 
         <div v-if="user" class="flex flex-col gap-2">
-          <Link
+          <component
+            :is="isBladeDashboard ? 'a' : Link"
             :href="dashboardUrl"
             @click="isMobileMenuOpen = false"
             class="w-full text-center bg-accent hover:bg-accent-hover text-white font-semibold text-xs py-3 rounded-xl transition-colors"
           >
             Dashboard
-          </Link>
+          </component>
         </div>
         <div v-else class="grid grid-cols-2 gap-2">
           <Link
@@ -193,6 +195,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import { useDashboardDestination } from '@/Composables/useDashboardDestination';
 
 const page = usePage();
 const isMobileMenuOpen = ref(false);
@@ -246,7 +249,7 @@ const navLinks = [
   { href: '/contact', label: 'Contact', icon: 'bi-envelope' },
 ];
 
-const user = computed(() => page.props.auth?.user);
+const { user, dashboardUrl, isBladeDashboard } = useDashboardDestination();
 
 const isActive = (path) => {
   if (path === '/') {
@@ -254,19 +257,4 @@ const isActive = (path) => {
   }
   return page.url === path || page.url.startsWith(`${path}?`) || page.url.startsWith(`${path}/`);
 };
-
-const dashboardUrl = computed(() => {
-  if (!user.value || !user.value.roles) return '/';
-
-  if (user.value.roles.includes('Organizer')) {
-    return '/organizer/dashboard';
-  }
-  if (user.value.roles.includes('Player')) {
-    return '/player/dashboard';
-  }
-  if (user.value.roles.includes('Super Admin') || user.value.roles.includes('Admin')) {
-    return '/dashboard';
-  }
-  return '/';
-});
 </script>

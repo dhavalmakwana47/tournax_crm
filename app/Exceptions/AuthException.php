@@ -46,6 +46,26 @@ class AuthException extends Exception
         return new self('Invalid or expired password reset token.', 422);
     }
 
+    public static function googleNotConfigured(): self
+    {
+        return new self('Google Sign-In is not configured yet. Please use email login or contact support.', 503);
+    }
+
+    public static function googleAuthFailed(string $message = 'Google authentication failed. Please try again.'): self
+    {
+        return new self($message, 401);
+    }
+
+    public static function portalRoleMismatch(string $roleLabel): self
+    {
+        return new self("Your account is not registered as an {$roleLabel}. Please switch to the matching portal role.", 403);
+    }
+
+    public static function adminPortalLoginBlocked(): self
+    {
+        return new self('Administrator accounts cannot sign in through the portal.', 403);
+    }
+
     public function getStatusCode(): int
     {
         return $this->statusCode;

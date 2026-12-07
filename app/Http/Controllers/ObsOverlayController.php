@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\MatchStatus;
 use App\Enums\ObsLayoutMode;
 use App\Enums\ObsLeaderboardScope;
 use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
@@ -32,6 +33,11 @@ class ObsOverlayController extends Controller
         $layout   = ObsLayoutMode::tryFrom((string) $request->query('layout', 'side'))
             ?? ObsLayoutMode::Side;
         $side     = $request->query('side') === 'left' ? 'left' : 'right';
+
+        $this->assertMatchIsLiveForObs(
+            $tournament->id,
+            $scope === ObsLeaderboardScope::Match ? $targetId : $matchId,
+        );
 
         $standings = $this->liveLeaderboardService->getScopeStandings($tournament, $scope, $targetId, $matchId);
 
@@ -62,8 +68,28 @@ class ObsOverlayController extends Controller
         $targetId = (int) $request->query('target_id', $tournament->id);
         $matchId  = $request->filled('match_id') ? (int) $request->query('match_id') : null;
 
+        $this->assertMatchIsLiveForObs(
+            $tournament->id,
+            $scope === ObsLeaderboardScope::Match ? $targetId : $matchId,
+        );
+
         return response()->json(
             $this->liveLeaderboardService->getScopeStandings($tournament, $scope, $targetId, $matchId)
+        );
+    }
+
+    private function assertMatchIsLiveForObs(int $tournamentId, ?int $matchId): void
+    {
+        if ($matchId === null) {
+            return;
+        }
+
+        $match = $this->repository->findMatchInTournament($tournamentId, $matchId);
+        abort_if($match === null, 404, 'Match not found in this tournament.');
+        abort_if(
+            $match->status !== MatchStatus::Live,
+            403,
+            'This OBS live overlay link is only available while the match is live.'
         );
     }
 }

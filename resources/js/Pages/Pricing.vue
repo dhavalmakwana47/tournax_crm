@@ -1,26 +1,18 @@
 <script setup>
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import axios from 'axios';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import EsportsSticker from '@/Components/Public/EsportsSticker.vue';
+import { useDashboardDestination } from '@/Composables/useDashboardDestination';
 
 const props = defineProps({
     plans: { type: Array, default: () => [] },
     currentPlanSlug: { type: String, default: null },
 });
 
-const page = usePage();
-const user = computed(() => page.props.auth?.user);
+const { user, dashboardUrl } = useDashboardDestination();
 const isOrganizer = computed(() => user.value?.roles?.includes('Organizer'));
-
-const dashboardUrl = computed(() => {
-    const roles = user.value?.roles || [];
-    if (roles.includes('Organizer')) return '/organizer/dashboard';
-    if (roles.includes('Player')) return '/player/dashboard';
-    if (roles.includes('Super Admin') || roles.includes('Admin')) return '/dashboard';
-    return '/';
-});
 
 // ── Razorpay checkout state ──────────────────────────────────────────────────
 const loadingPlanId  = ref(null);
@@ -400,8 +392,9 @@ const billingLabel = (cycle) => {
                             {{ plan.cta.label }}
                         </a>
 
-                        <!-- Inertia link (register / dashboard) -->
-                        <Link
+                        <!-- Link / dashboard (use native anchor for Blade /dashboard so Inertia does not open a modal) -->
+                        <component
+                            :is="plan.cta.href === '/dashboard' ? 'a' : Link"
                             v-else-if="plan.cta.action === 'link' || plan.cta.action === 'dashboard'"
                             :href="plan.cta.href"
                             :class="[
@@ -414,7 +407,7 @@ const billingLabel = (cycle) => {
                             ]"
                         >
                             {{ plan.cta.label }}
-                        </Link>
+                        </component>
 
                         <!-- Razorpay purchase button -->
                         <button

@@ -6,13 +6,14 @@ namespace App\Services;
 
 use App\Exceptions\MatchException;
 use App\Models\GameMatch;
-use App\Models\TournamentTeam;
 use App\Repositories\Contracts\MatchRepositoryInterface;
+use App\Repositories\Contracts\TeamRepositoryInterface;
 
 class MatchService
 {
     public function __construct(
         private readonly MatchRepositoryInterface $repository,
+        private readonly TeamRepositoryInterface $teamRepository,
     ) {}
 
     /**
@@ -22,14 +23,10 @@ class MatchService
     {
         $match->loadMissing('group.round.stage');
         $group        = $match->group;
-        $tournamentId = $group->round->stage->tournament_id;
+        $tournamentId = (int) $group->round->stage->tournament_id;
 
         // 1. Verify the team is registered in the tournament
-        $isRegistered = TournamentTeam::where('tournament_id', $tournamentId)
-            ->where('team_id', $teamId)
-            ->exists();
-
-        if (! $isRegistered) {
+        if (! $this->teamRepository->isRegistered($teamId, $tournamentId)) {
             throw new MatchException('This team is not registered in the tournament.', 400);
         }
 
@@ -44,6 +41,11 @@ class MatchService
             throw new MatchException('This team is already assigned to this match.', 400);
         }
 
+        // 4. Prevent assigning two teams to the same slot number in this match
+        if ($slot !== null && $match->teams()->wherePivot('slot', $slot)->exists()) {
+            throw new MatchException("Slot #{$slot} is already assigned to another squad in this match.", 400);
+        }
+
         $this->repository->addTeam($match, $teamId, $slot, $lane);
     }
 
@@ -54,6 +56,10 @@ class MatchService
     {
         if (! $match->teams()->where('team_id', $teamId)->exists()) {
             throw new MatchException('This team is not assigned to this match.', 400);
+        }
+
+        if ($this->repository->hasTeamResults((int) $match->id, $teamId)) {
+            throw new MatchException('Cannot remove a team that already has recorded results in this match. Reset match results first.', 400);
         }
 
         $this->repository->removeTeam($match, $teamId);

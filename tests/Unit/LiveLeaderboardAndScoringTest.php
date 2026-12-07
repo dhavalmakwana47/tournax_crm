@@ -646,4 +646,236 @@ class LiveLeaderboardAndScoringTest extends TestCase
 
         $this->assertSame(2, $score->knocked_players);
     }
+
+    public function test_aggregate_scopes_filter_standings_to_selected_match_teams_when_match_id_provided(): void
+    {
+        $tournament = new Tournament(['name' => 'Pro Series', 'max_players_per_team' => 4]);
+        $tournament->id = 1;
+
+        $stage = new Stage(['id' => 5, 'tournament_id' => 1, 'name' => 'Knockouts']);
+        $round = new Round(['id' => 6, 'stage_id' => 5, 'name' => 'Round 1']);
+        $round->setRelation('stage', $stage);
+        $groupB = new Group(['id' => 14, 'round_id' => 6, 'name' => 'Group B']);
+        $groupB->setRelation('round', $round);
+        $groupB->setRelation('pointSystems', new EloquentCollection());
+
+        $teamA1 = new Team(['name' => 'Alpha Group A', 'short_name' => 'ALPA']);
+        $teamA1->id = 101;
+        $teamA2 = new Team(['name' => 'Bravo Group A', 'short_name' => 'BRVA']);
+        $teamA2->id = 102;
+
+        $teamB1 = new Team(['name' => 'GodLike Group B', 'short_name' => 'GODL']);
+        $teamB1->id = 201;
+        $teamB1->setRelation('pivot', (object) ['slot' => 1]);
+        $teamB2 = new Team(['name' => 'Soul Group B', 'short_name' => 'SOUL']);
+        $teamB2->id = 202;
+        $teamB2->setRelation('pivot', (object) ['slot' => 2]);
+
+        $completedAgg = collect([
+            (object) [
+                'team_id' => 101, 'team_name' => 'Alpha Group A', 'team_short_name' => 'ALPA', 'team_logo' => null,
+                'matches' => 2, 'wins' => 1, 'kills' => 20, 'kill_points' => 20, 'placement_points' => 30, 'points' => 50,
+            ],
+            (object) [
+                'team_id' => 201, 'team_name' => 'GodLike Group B', 'team_short_name' => 'GODL', 'team_logo' => null,
+                'matches' => 1, 'wins' => 1, 'kills' => 12, 'kill_points' => 12, 'placement_points' => 28, 'points' => 40,
+            ],
+            (object) [
+                'team_id' => 102, 'team_name' => 'Bravo Group A', 'team_short_name' => 'BRVA', 'team_logo' => null,
+                'matches' => 2, 'wins' => 0, 'kills' => 15, 'kill_points' => 15, 'placement_points' => 20, 'points' => 35,
+            ],
+            (object) [
+                'team_id' => 202, 'team_name' => 'Soul Group B', 'team_short_name' => 'SOUL', 'team_logo' => null,
+                'matches' => 1, 'wins' => 0, 'kills' => 5, 'kill_points' => 5, 'placement_points' => 10, 'points' => 15,
+            ],
+        ]);
+
+        $liveScoreB1 = new LiveMatchScore([
+            'match_id' => 48, 'team_id' => 201, 'kills' => 3, 'alive_players' => 4,
+            'is_eliminated' => false, 'bonus_points' => 0, 'penalty_points' => 0,
+        ]);
+        $liveScoreB1->setRelation('team', $teamB1);
+
+        $liveScoreB2 = new LiveMatchScore([
+            'match_id' => 48, 'team_id' => 202, 'kills' => 1, 'alive_players' => 0,
+            'is_eliminated' => true, 'eliminated_rank' => 2, 'bonus_points' => 0, 'penalty_points' => 0,
+        ]);
+        $liveScoreB2->setRelation('team', $teamB2);
+
+        $match48 = new GameMatch(['id' => 48, 'group_id' => 14, 'status' => MatchStatus::Live]);
+        $match48->id = 48;
+        $match48->setRelation('group', $groupB);
+        $match48->setRelation('teams', new EloquentCollection([$teamB1, $teamB2]));
+        $match48->setRelation('liveScores', new EloquentCollection([$liveScoreB1, $liveScoreB2]));
+
+        $allTeams = new EloquentCollection([$teamA1, $teamA2, $teamB1, $teamB2]);
+
+        $repo = Mockery::mock(LiveMatchScoreRepositoryInterface::class);
+        $repo->shouldReceive('getDefaultPointSystem')->andReturnNull();
+        $service = new LiveLeaderboardService($repo);
+
+        // With match_id=48, Stage/Round/Tournament scopes only show Match 48's teams [201, 202]
+        foreach ([ObsLeaderboardScope::Group, ObsLeaderboardScope::Round, ObsLeaderboardScope::Stage, ObsLeaderboardScope::Tournament] as $scope) {
+            if ($scope === ObsLeaderboardScope::Group) {
+                $repo->shouldReceive('findGroupInTournament')->once()->andReturn($groupB);
+            } elseif ($scope === ObsLeaderboardScope::Round) {
+                $repo->shouldReceive('findRoundInTournament')->once()->andReturn($round);
+            } elseif ($scope === ObsLeaderboardScope::Stage) {
+                $repo->shouldReceive('findStageInTournament')->once()->andReturn($stage);
+            }
+
+            $repo->shouldReceive('getTeamsInScope')->once()->andReturn($allTeams);
+            $repo->shouldReceive('getCompletedResultsForScope')->once()->andReturn($completedAgg);
+            $repo->shouldReceive('getLiveMatchesForScope')->once()->andReturn(new EloquentCollection([$match48]));
+
+            $payload = $service->getScopeStandings($tournament, $scope, 5, 48);
+
+            $this->assertSame(2, $payload['total_squads'], "Expected {$scope->value} overlay with match_id=48 to contain only the 2 match teams.");
+            $this->assertSame(1, $payload['alive_squads']);
+            $this->assertSame([201, 202], array_column($payload['standings'], 'team_id'));
+            // Team 201 cumulative: 40 prior + 3 live kills = 43 (behind Team 101's 50, ahead of Team 102's 35 => Rank #2)
+            $this->assertSame(43, $payload['standings'][0]['points']);
+            $this->assertSame(2, $payload['standings'][0]['rank']);
+            // Team 202 cumulative: 15 prior + 1 live kill = 16 (Rank #4)
+            $this->assertSame(16, $payload['standings'][1]['points']);
+            $this->assertSame(4, $payload['standings'][1]['rank']);
+        }
+
+        // Without match_id (null), full Tournament scope still returns all 4 teams across groups
+        $repo->shouldReceive('getTeamsInScope')->once()->andReturn($allTeams);
+        $repo->shouldReceive('getCompletedResultsForScope')->once()->andReturn($completedAgg);
+        $repo->shouldReceive('getLiveMatchesForScope')->once()->andReturn(new EloquentCollection([$match48]));
+
+        $unfiltered = $service->getScopeStandings($tournament, ObsLeaderboardScope::Tournament, 1, null);
+        $this->assertSame(4, $unfiltered['total_squads']);
+        $this->assertSame([101, 201, 102, 202], array_column($unfiltered['standings'], 'team_id'));
+    }
+
+    public function test_scheduled_match_id_uses_slotted_match_teams_to_filter_stage_standings(): void
+    {
+        $tournament = new Tournament(['name' => 'Pro Series', 'max_players_per_team' => 4]);
+        $tournament->id = 1;
+        $stage = new Stage(['id' => 5, 'tournament_id' => 1, 'name' => 'Knockouts']);
+
+        $team1 = new Team(['name' => 'Group A Top', 'short_name' => 'GRPA']);
+        $team1->id = 101;
+        $team2 = new Team(['name' => 'Match 49 Squad', 'short_name' => 'M49A']);
+        $team2->id = 201;
+        $team2->setRelation('pivot', (object) ['slot' => 1]);
+
+        $scheduledMatch49 = new GameMatch(['id' => 49, 'group_id' => 14, 'status' => MatchStatus::Scheduled]);
+        $scheduledMatch49->id = 49;
+        $scheduledMatch49->setRelation('teams', new EloquentCollection([$team2]));
+
+        $repo = Mockery::mock(LiveMatchScoreRepositoryInterface::class);
+        $repo->shouldReceive('findStageInTournament')->once()->with(1, 5)->andReturn($stage);
+        $repo->shouldReceive('getTeamsInScope')->once()->andReturn(new EloquentCollection([$team1, $team2]));
+        $repo->shouldReceive('getCompletedResultsForScope')->once()->andReturn(collect([
+            (object) [
+                'team_id' => 101, 'team_name' => 'Group A Top', 'team_short_name' => 'GRPA', 'team_logo' => null,
+                'matches' => 2, 'wins' => 1, 'kills' => 10, 'kill_points' => 10, 'placement_points' => 20, 'points' => 30,
+            ],
+            (object) [
+                'team_id' => 201, 'team_name' => 'Match 49 Squad', 'team_short_name' => 'M49A', 'team_logo' => null,
+                'matches' => 1, 'wins' => 0, 'kills' => 4, 'kill_points' => 4, 'placement_points' => 6, 'points' => 10,
+            ],
+        ]));
+        $repo->shouldReceive('getLiveMatchesForScope')->once()->andReturn(new EloquentCollection());
+        $repo->shouldReceive('getCompletedMatchResults')->once()->with(49)->andReturn(new EloquentCollection());
+        $repo->shouldReceive('findMatchInTournament')->once()->with(1, 49)->andReturn($scheduledMatch49);
+
+        $service = new LiveLeaderboardService($repo);
+        $payload = $service->getScopeStandings($tournament, ObsLeaderboardScope::Stage, 5, 49);
+
+        $this->assertSame(1, $payload['total_squads']);
+        $this->assertSame([201], array_column($payload['standings'], 'team_id'));
+        $this->assertSame(10, $payload['standings'][0]['points']);
+        $this->assertSame(2, $payload['standings'][0]['rank']);
+    }
+
+    public function test_selected_match_aggregate_standings_ignore_unfinalized_live_scores_from_other_matches(): void
+    {
+        $tournament = new Tournament(['name' => 'Pro Series', 'max_players_per_team' => 4]);
+        $tournament->id = 1;
+
+        $stage = new Stage(['id' => 5, 'tournament_id' => 1, 'name' => 'Knockouts']);
+        $round = new Round(['id' => 6, 'stage_id' => 5, 'name' => 'Round 1']);
+        $round->setRelation('stage', $stage);
+
+        $group = new Group(['id' => 14, 'round_id' => 6, 'name' => 'Group A']);
+        $group->setRelation('round', $round);
+        $group->setRelation('pointSystems', new EloquentCollection());
+
+        $team = new Team(['name' => 'GodLike Esports', 'short_name' => 'GODL']);
+        $team->id = 201;
+        $team->setRelation('pivot', (object) ['slot' => 1]);
+
+        $completedAgg = collect([
+            (object) [
+                'team_id'          => 201,
+                'team_name'        => 'GodLike Esports',
+                'team_short_name'  => 'GODL',
+                'team_logo'        => null,
+                'matches'          => 1,
+                'wins'             => 1,
+                'kills'            => 10,
+                'kill_points'      => 10,
+                'placement_points' => 30,
+                'points'           => 40,
+            ],
+        ]);
+
+        // Another concurrent match (Match 47) is STILL LIVE in the same group with 15 unfinalized live kills.
+        $otherLiveScore = new LiveMatchScore([
+            'match_id'       => 47,
+            'team_id'        => 201,
+            'kills'          => 15,
+            'alive_players'  => 4,
+            'is_eliminated'  => false,
+            'bonus_points'   => 0,
+            'penalty_points' => 0,
+        ]);
+        $otherLiveScore->setRelation('team', $team);
+
+        $otherLiveMatch47 = new GameMatch(['id' => 47, 'group_id' => 14, 'status' => MatchStatus::Live]);
+        $otherLiveMatch47->id = 47;
+        $otherLiveMatch47->setRelation('group', $group);
+        $otherLiveMatch47->setRelation('teams', new EloquentCollection([$team]));
+        $otherLiveMatch47->setRelation('liveScores', new EloquentCollection([$otherLiveScore]));
+
+        // Selected match (Match 48) is live with 3 kills.
+        $selectedLiveScore = new LiveMatchScore([
+            'match_id'       => 48,
+            'team_id'        => 201,
+            'kills'          => 3,
+            'alive_players'  => 4,
+            'is_eliminated'  => false,
+            'bonus_points'   => 0,
+            'penalty_points' => 0,
+        ]);
+        $selectedLiveScore->setRelation('team', $team);
+
+        $selectedLiveMatch48 = new GameMatch(['id' => 48, 'group_id' => 14, 'status' => MatchStatus::Live]);
+        $selectedLiveMatch48->id = 48;
+        $selectedLiveMatch48->setRelation('group', $group);
+        $selectedLiveMatch48->setRelation('teams', new EloquentCollection([$team]));
+        $selectedLiveMatch48->setRelation('liveScores', new EloquentCollection([$selectedLiveScore]));
+
+        $repo = Mockery::mock(LiveMatchScoreRepositoryInterface::class);
+        $repo->shouldReceive('getDefaultPointSystem')->andReturnNull();
+        $repo->shouldReceive('findGroupInTournament')->once()->with(1, 14)->andReturn($group);
+        $repo->shouldReceive('getTeamsInScope')->once()->andReturn(new EloquentCollection([$team]));
+        $repo->shouldReceive('getCompletedResultsForScope')->once()->with(1, ObsLeaderboardScope::Group, 14, 48)->andReturn($completedAgg);
+        $repo->shouldReceive('getLiveMatchesForScope')->once()->andReturn(new EloquentCollection([$otherLiveMatch47, $selectedLiveMatch48]));
+
+        $service = new LiveLeaderboardService($repo);
+        $payload = $service->getScopeStandings($tournament, ObsLeaderboardScope::Group, 14, 48);
+
+        // Must only include submitted official results (40 pts / 10 kills) + Match 48's 3 kills = 43 pts / 13 kills (NOT Match 47's +15 kills)
+        $this->assertTrue($payload['is_live']);
+        $this->assertSame(2, $payload['standings'][0]['matches']);
+        $this->assertSame(13, $payload['standings'][0]['kills']);
+        $this->assertSame(3, $payload['standings'][0]['match_kills']);
+        $this->assertSame(43, $payload['standings'][0]['points']);
+    }
 }

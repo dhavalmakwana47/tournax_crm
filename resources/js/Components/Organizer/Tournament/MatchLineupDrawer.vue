@@ -109,7 +109,7 @@
                 v-model.number="addForm.slot"
                 type="number"
                 min="1"
-                max="99"
+                max="100"
                 required
                 class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-zinc-100 focus:outline-none focus:border-accent"
               />
@@ -209,7 +209,7 @@
                   @change="onManualSlotChange"
                   type="number"
                   min="1"
-                  max="99"
+                  max="100"
                   class="w-14 bg-surface border border-line rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-zinc-100 focus:outline-none focus:border-accent"
                   title="Slot Number"
                 />
@@ -487,10 +487,17 @@ const submitAddTeam = () => {
 
 const removeTeam = (teamId) => {
   if (!props.match) return;
+  slotsError.value = '';
   router.post(
     '/organizer/matches/remove-team',
     { match_id: props.match.id, team_id: teamId },
-    { preserveState: true, preserveScroll: true }
+    {
+      preserveState: true,
+      preserveScroll: true,
+      onError: (errors) => {
+        slotsError.value = Object.values(errors)[0] || 'Failed to remove squad from match.';
+      },
+    }
   );
 };
 
@@ -522,6 +529,7 @@ const saveAllSlots = () => {
       preserveScroll: true,
       onSuccess: () => {
         hasUnsavedChanges.value = false;
+        emit('close');
       },
       onError: (errors) => {
         slotsError.value = Object.values(errors)[0] || 'Failed to update slots.';

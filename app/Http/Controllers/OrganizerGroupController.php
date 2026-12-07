@@ -79,18 +79,34 @@ class OrganizerGroupController extends Controller
         }
 
         $existingCount = $round->groups->count();
+        $toCreateCount = max(0, $count - $existingCount);
+        $existingNames = $round->groups
+            ->pluck('name')
+            ->map(static fn (string $name): string => strtolower(trim($name)))
+            ->all();
+
+        $nextOrder = $this->groupRepository->nextDisplayOrder($round->id);
         $letters = range('A', 'Z');
+        $letterIndex = 0;
         $createdCount = 0;
 
-        for ($i = $existingCount; $i < $count; $i++) {
-            $letterName = 'Group '.($letters[$i] ?? (string) ($i + 1));
+        for ($i = 0; $i < $toCreateCount; $i++) {
+            do {
+                $suffix = $letters[$letterIndex] ?? (string) ($letterIndex + 1);
+                $candidateName = "Group {$suffix}";
+                $letterIndex++;
+            } while (in_array(strtolower($candidateName), $existingNames, true));
+
+            $existingNames[] = strtolower($candidateName);
+
             $dto = new CreateGroupDTO(
                 roundId: $round->id,
-                name: $letterName,
-                displayOrder: $i + 1,
+                name: $candidateName,
+                displayOrder: $nextOrder,
                 status: GroupStatus::Pending,
             );
             $this->createAction->handle($dto, $round);
+            $nextOrder++;
             $createdCount++;
         }
 

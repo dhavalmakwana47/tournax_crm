@@ -41,4 +41,13 @@ return [
         'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET', ''),
     ],
 
+    'google' => [
+        'client_id'         => env('GOOGLE_CLIENT_ID', ''),
+        'client_secret'     => env('GOOGLE_CLIENT_SECRET', ''),
+        'redirect'          => env('GOOGLE_REDIRECT_URI', '/portal/auth/google/callback'),
+        'android_client_id' => env('GOOGLE_ANDROID_CLIENT_ID', ''),
+        'tokeninfo_url'     => env('GOOGLE_TOKENINFO_URL', 'https://oauth2.googleapis.com/tokeninfo'),
+        'tokeninfo_timeout' => (int) env('GOOGLE_TOKENINFO_TIMEOUT', 10),
+    ],
+
 ];

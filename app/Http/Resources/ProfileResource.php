@@ -31,8 +31,10 @@ class ProfileResource extends JsonResource
                     ])->values()->all()
                     : [],
             ] : null),
-            'email'        => $this->email,
+            'email'             => $this->email,
             'email_verified_at' => $this->email_verified_at?->toISOString(),
+            'has_password'      => $this->hasPassword(),
+            'google_connected'  => $this->hasGoogleLinked(),
             'status'            => $this->status,
             'last_login_at'     => $this->last_login_at?->toISOString(),
             'role'              => $this->getRoleNames()->first(),
