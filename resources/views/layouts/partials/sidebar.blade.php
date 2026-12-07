@@ -9,6 +9,13 @@
             <i class="bi bi-speedometer2"></i> Dashboard
         </a>
 
+        @can('tournaments.view')
+        <div class="nav-section">Tournaments</div>
+        <a href="{{ route('admin.tournaments.index') }}" class="{{ request()->routeIs('admin.tournaments.*') ? 'active' : '' }}">
+            <i class="bi bi-trophy"></i> Tournaments
+        </a>
+        @endcan
+
         @canany(['tournaments.view', 'templates.view'])
         <div class="nav-section">Master Data</div>
         @can('tournaments.view')

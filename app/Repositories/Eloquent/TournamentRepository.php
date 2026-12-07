@@ -11,8 +11,10 @@ use App\Enums\ParticipationRequestStatusEnum;
 use App\Enums\TournamentStatus;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class TournamentRepository implements TournamentRepositoryInterface
@@ -303,5 +305,44 @@ class TournamentRepository implements TournamentRepositoryInterface
             ->where('created_by', $userId)
             ->latest()
             ->get();
+    }
+
+    public function adminDatatableQuery(?string $status = null, ?int $gameId = null): Builder
+    {
+        return Tournament::query()
+            ->select('tournaments.*')
+            ->with(['game:id,name', 'creator:id,name,email', 'creator.organization:id,user_id,name'])
+            ->withCount(['tournamentTeams', 'stages'])
+            ->when($status !== null && $status !== '', fn (Builder $q) => $q->where('tournaments.status', $status))
+            ->when($gameId !== null, fn (Builder $q) => $q->where('tournaments.game_id', $gameId));
+    }
+
+    public function countAllGroupedByStatus(): array
+    {
+        $counts = Tournament::query()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->toBase()
+            ->pluck('aggregate', 'status');
+
+        $draft     = (int) ($counts[TournamentStatus::Draft->value] ?? 0);
+        $published = (int) ($counts[TournamentStatus::Published->value] ?? 0);
+        $live      = (int) ($counts[TournamentStatus::Live->value] ?? 0);
+        $completed = (int) ($counts[TournamentStatus::Completed->value] ?? 0);
+
+        return [
+            'all'                              => $draft + $published + $live + $completed,
+            TournamentStatus::Draft->value     => $draft,
+            TournamentStatus::Published->value => $published,
+            TournamentStatus::Live->value      => $live,
+            TournamentStatus::Completed->value => $completed,
+        ];
+    }
+
+    public function delete(Tournament $tournament): void
+    {
+        DB::transaction(static function () use ($tournament): void {
+            $tournament->delete();
+        });
     }
 }

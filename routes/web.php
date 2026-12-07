@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminBlogController;
 use App\Http\Controllers\AdminCommandController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminPushNotificationSettingsController;
+use App\Http\Controllers\AdminTournamentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\PermissionController;
@@ -69,6 +70,20 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::put('/support/{id}/status', [SupportController::class, 'updateStatus'])->name('support.status');
         Route::delete('/support/{id}', [SupportController::class, 'destroy'])->name('support.destroy');
     });
+
+    // Admin Tournaments
+    Route::middleware('permission:' . PermissionEnum::TournamentsView->value)->group(function () {
+        Route::get('/admin/tournaments', [AdminTournamentController::class, 'index'])->name('admin.tournaments.index');
+        Route::get('/admin/tournaments/datatable', [AdminTournamentController::class, 'datatable'])->name('admin.tournaments.datatable');
+    });
+    Route::middleware('permission:' . PermissionEnum::TournamentsEdit->value)
+        ->patch('/admin/tournaments/{tournament}/status', [AdminTournamentController::class, 'updateStatus'])
+        ->whereNumber('tournament')
+        ->name('admin.tournaments.status');
+    Route::middleware('permission:' . PermissionEnum::TournamentsDelete->value)
+        ->delete('/admin/tournaments/{tournament}', [AdminTournamentController::class, 'destroy'])
+        ->whereNumber('tournament')
+        ->name('admin.tournaments.destroy');
 
     // Games
     Route::middleware('permission:' . PermissionEnum::TournamentsView->value)->group(function () {
