@@ -215,12 +215,14 @@
             <button
               type="button"
               @click="copyObsUrl"
-              class="flex-1 px-3 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              :disabled="!isSelectedObsMatchLive"
+              class="flex-1 px-3 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
             >
               <i :class="['bi', copied ? 'bi-check2' : 'bi-clipboard']"></i>
               <span>{{ copied ? 'Copied OBS URL' : 'Copy OBS URL' }}</span>
             </button>
             <a
+              v-if="isSelectedObsMatchLive"
               :href="generatedObsUrl"
               target="_blank"
               rel="noopener"
@@ -229,11 +231,35 @@
               <i class="bi bi-box-arrow-up-right"></i>
               <span>Preview</span>
             </a>
+            <button
+              v-else
+              type="button"
+              disabled
+              class="px-3 py-2 rounded-xl bg-elevated border border-line text-zinc-500 text-xs font-semibold opacity-45 cursor-not-allowed flex items-center gap-1"
+            >
+              <i class="bi bi-lock"></i>
+              <span>Preview</span>
+            </button>
           </div>
         </div>
 
-        <div class="rounded-lg bg-canvas border border-line px-3 py-2 font-mono text-[11px] text-zinc-400 break-all">
-          {{ generatedObsUrl }}
+        <div
+          v-if="!isSelectedObsMatchLive"
+          class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-300 flex items-center gap-2"
+        >
+          <i class="bi bi-shield-lock shrink-0"></i>
+          <span>
+            OBS live overlay link is locked while match status is <strong class="uppercase">{{ selectedObsMatchStatus }}</strong>. Click <strong>Go Live Now</strong> to activate the link.
+          </span>
+        </div>
+
+        <div
+          :class="[
+            'rounded-lg bg-canvas border border-line px-3 py-2 font-mono text-[11px] break-all',
+            isSelectedObsMatchLive ? 'text-zinc-400' : 'text-zinc-600 select-none'
+          ]"
+        >
+          {{ isSelectedObsMatchLive ? generatedObsUrl : 'Locked until match status is live' }}
         </div>
       </div>
 
@@ -592,6 +618,24 @@ const resolvedTargetId = computed(() => {
   return exists ? obsTargetId.value : (obsTargetOptions.value[0]?.id || String(props.tournament.id));
 });
 
+const selectedObsMatchStatus = computed(() => {
+  const targetMatchId = obsScope.value === 'match' ? Number(resolvedTargetId.value) : Number(props.match.id);
+  if (targetMatchId === Number(props.match.id)) {
+    return matchStatus.value;
+  }
+  for (const stage of props.tournament?.stages || []) {
+    for (const round of stage.rounds || []) {
+      for (const group of round.groups || []) {
+        const found = (group.matches || []).find((m) => Number(m.id) === targetMatchId);
+        if (found) return found.status;
+      }
+    }
+  }
+  return matchStatus.value;
+});
+
+const isSelectedObsMatchLive = computed(() => selectedObsMatchStatus.value === 'live');
+
 const obsScopeLabel = computed(() => {
   if (obsScope.value === 'match') return 'Match Live';
   if (obsScope.value === 'group') return 'Group Standings';
@@ -609,6 +653,11 @@ const obsLayoutLabel = computed(() => {
 
 const refreshObsMirror = async () => {
   if (obsScope.value === 'match' && resolvedTargetId.value === String(props.match.id)) {
+    mirrorData.value = previewState.value;
+    return;
+  }
+
+  if (!isSelectedObsMatchLive.value) {
     mirrorData.value = previewState.value;
     return;
   }
@@ -669,6 +718,7 @@ const generatedObsUrl = computed(() => {
 });
 
 const copyObsUrl = async () => {
+  if (!isSelectedObsMatchLive.value) return;
   try {
     await navigator.clipboard.writeText(generatedObsUrl.value);
     copied.value = true;

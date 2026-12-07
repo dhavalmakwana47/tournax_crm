@@ -4,7 +4,7 @@
     "name": "index"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BDgWi7q3.css",
+    "file": "assets/app-DRZJwO2R.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -22,7 +22,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-C6P28Pw6.js",
+    "file": "assets/app-CsPwHVGm.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
