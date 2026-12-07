@@ -221,7 +221,7 @@ class LiveLeaderboardService
             $rowsByTeam[$team->id] = $this->zeroTeamRow($team, $maxPlayers);
         }
 
-        foreach ($this->repository->getCompletedResultsForScope($tournament->id, $scope, $targetId) as $agg) {
+        foreach ($this->repository->getCompletedResultsForScope($tournament->id, $scope, $targetId, $activeMatchId) as $agg) {
             $teamId = (int) $agg->team_id;
             $rowsByTeam[$teamId] = [
                 'team_id'          => $teamId,
@@ -247,11 +247,21 @@ class LiveLeaderboardService
             ];
         }
 
-        $hasMatchKills      = false;
-        $activeMatchTeamIds = [];
-        $liveMatches        = $this->repository->getLiveMatchesForScope($tournament->id, $scope, $targetId);
+        $hasMatchKills        = false;
+        $hasSelectedLiveMatch = false;
+        $activeMatchTeamIds   = [];
+        $liveMatches          = $this->repository->getLiveMatchesForScope($tournament->id, $scope, $targetId);
 
         foreach ($liveMatches as $liveMatch) {
+            // When scoped to a selected match, never merge unfinalized live_match_scores from other concurrent live matches.
+            if ($activeMatchId !== null && (int) $liveMatch->id !== $activeMatchId) {
+                continue;
+            }
+
+            if ($activeMatchId !== null && (int) $liveMatch->id === $activeMatchId) {
+                $hasSelectedLiveMatch = true;
+            }
+
             $slottedIds       = $this->resolveSlottedTeams($liveMatch)->pluck('id')->map(static fn ($id): int => (int) $id)->all();
             $scopedScores     = $slottedIds !== []
                 ? $liveMatch->liveScores->whereIn('team_id', $slottedIds)->values()
@@ -345,7 +355,7 @@ class LiveLeaderboardService
             $targetId,
             $meta,
             $scopedRows,
-            $liveMatches->isNotEmpty(),
+            $activeMatchId !== null ? $hasSelectedLiveMatch : $liveMatches->isNotEmpty(),
             $maxPlayers,
             $hasMatchKills
         );

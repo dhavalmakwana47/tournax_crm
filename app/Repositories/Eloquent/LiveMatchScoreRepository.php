@@ -194,17 +194,31 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
             ->delete();
     }
 
-    public function getCompletedResultsForScope(int $tournamentId, ObsLeaderboardScope $scope, int $targetId): SupportCollection
-    {
+    public function getCompletedResultsForScope(
+        int $tournamentId,
+        ObsLeaderboardScope $scope,
+        int $targetId,
+        ?int $activeMatchId = null
+    ): SupportCollection {
         $query = DB::table('match_results')
             ->join('matches', 'matches.id', '=', 'match_results.match_id')
             ->join('groups', 'groups.id', '=', 'matches.group_id')
             ->join('rounds', 'rounds.id', '=', 'groups.round_id')
             ->join('stages', 'stages.id', '=', 'rounds.stage_id')
             ->join('teams', 'teams.id', '=', 'match_results.team_id')
-            ->where('stages.tournament_id', $tournamentId)
-            ->where('matches.status', '!=', MatchStatus::Live->value)
-            ->select(
+            ->where('stages.tournament_id', $tournamentId);
+
+        if ($activeMatchId !== null) {
+            // Other matches always use their submitted official match_results; only exclude the active live match itself.
+            $query->where(function ($q) use ($activeMatchId): void {
+                $q->where('matches.id', '!=', $activeMatchId)
+                    ->orWhere('matches.status', '!=', MatchStatus::Live->value);
+            });
+        } else {
+            $query->where('matches.status', '!=', MatchStatus::Live->value);
+        }
+
+        $query->select(
                 'match_results.team_id',
                 'teams.name as team_name',
                 'teams.short_name as team_short_name',

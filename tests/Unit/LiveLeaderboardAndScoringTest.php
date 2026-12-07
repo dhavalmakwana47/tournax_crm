@@ -792,4 +792,90 @@ class LiveLeaderboardAndScoringTest extends TestCase
         $this->assertSame(10, $payload['standings'][0]['points']);
         $this->assertSame(2, $payload['standings'][0]['rank']);
     }
+
+    public function test_selected_match_aggregate_standings_ignore_unfinalized_live_scores_from_other_matches(): void
+    {
+        $tournament = new Tournament(['name' => 'Pro Series', 'max_players_per_team' => 4]);
+        $tournament->id = 1;
+
+        $stage = new Stage(['id' => 5, 'tournament_id' => 1, 'name' => 'Knockouts']);
+        $round = new Round(['id' => 6, 'stage_id' => 5, 'name' => 'Round 1']);
+        $round->setRelation('stage', $stage);
+
+        $group = new Group(['id' => 14, 'round_id' => 6, 'name' => 'Group A']);
+        $group->setRelation('round', $round);
+        $group->setRelation('pointSystems', new EloquentCollection());
+
+        $team = new Team(['name' => 'GodLike Esports', 'short_name' => 'GODL']);
+        $team->id = 201;
+        $team->setRelation('pivot', (object) ['slot' => 1]);
+
+        $completedAgg = collect([
+            (object) [
+                'team_id'          => 201,
+                'team_name'        => 'GodLike Esports',
+                'team_short_name'  => 'GODL',
+                'team_logo'        => null,
+                'matches'          => 1,
+                'wins'             => 1,
+                'kills'            => 10,
+                'kill_points'      => 10,
+                'placement_points' => 30,
+                'points'           => 40,
+            ],
+        ]);
+
+        // Another concurrent match (Match 47) is STILL LIVE in the same group with 15 unfinalized live kills.
+        $otherLiveScore = new LiveMatchScore([
+            'match_id'       => 47,
+            'team_id'        => 201,
+            'kills'          => 15,
+            'alive_players'  => 4,
+            'is_eliminated'  => false,
+            'bonus_points'   => 0,
+            'penalty_points' => 0,
+        ]);
+        $otherLiveScore->setRelation('team', $team);
+
+        $otherLiveMatch47 = new GameMatch(['id' => 47, 'group_id' => 14, 'status' => MatchStatus::Live]);
+        $otherLiveMatch47->id = 47;
+        $otherLiveMatch47->setRelation('group', $group);
+        $otherLiveMatch47->setRelation('teams', new EloquentCollection([$team]));
+        $otherLiveMatch47->setRelation('liveScores', new EloquentCollection([$otherLiveScore]));
+
+        // Selected match (Match 48) is live with 3 kills.
+        $selectedLiveScore = new LiveMatchScore([
+            'match_id'       => 48,
+            'team_id'        => 201,
+            'kills'          => 3,
+            'alive_players'  => 4,
+            'is_eliminated'  => false,
+            'bonus_points'   => 0,
+            'penalty_points' => 0,
+        ]);
+        $selectedLiveScore->setRelation('team', $team);
+
+        $selectedLiveMatch48 = new GameMatch(['id' => 48, 'group_id' => 14, 'status' => MatchStatus::Live]);
+        $selectedLiveMatch48->id = 48;
+        $selectedLiveMatch48->setRelation('group', $group);
+        $selectedLiveMatch48->setRelation('teams', new EloquentCollection([$team]));
+        $selectedLiveMatch48->setRelation('liveScores', new EloquentCollection([$selectedLiveScore]));
+
+        $repo = Mockery::mock(LiveMatchScoreRepositoryInterface::class);
+        $repo->shouldReceive('getDefaultPointSystem')->andReturnNull();
+        $repo->shouldReceive('findGroupInTournament')->once()->with(1, 14)->andReturn($group);
+        $repo->shouldReceive('getTeamsInScope')->once()->andReturn(new EloquentCollection([$team]));
+        $repo->shouldReceive('getCompletedResultsForScope')->once()->with(1, ObsLeaderboardScope::Group, 14, 48)->andReturn($completedAgg);
+        $repo->shouldReceive('getLiveMatchesForScope')->once()->andReturn(new EloquentCollection([$otherLiveMatch47, $selectedLiveMatch48]));
+
+        $service = new LiveLeaderboardService($repo);
+        $payload = $service->getScopeStandings($tournament, ObsLeaderboardScope::Group, 14, 48);
+
+        // Must only include submitted official results (40 pts / 10 kills) + Match 48's 3 kills = 43 pts / 13 kills (NOT Match 47's +15 kills)
+        $this->assertTrue($payload['is_live']);
+        $this->assertSame(2, $payload['standings'][0]['matches']);
+        $this->assertSame(13, $payload['standings'][0]['kills']);
+        $this->assertSame(3, $payload['standings'][0]['match_kills']);
+        $this->assertSame(43, $payload['standings'][0]['points']);
+    }
 }
