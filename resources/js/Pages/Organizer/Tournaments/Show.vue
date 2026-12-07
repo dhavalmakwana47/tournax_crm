@@ -261,6 +261,7 @@
       @reset-results="({ match }) => openDelete('match_results', match.id, match.name || `Match ${match.match_number}`)"
       @open-lineup="openLineupFromResults"
       @open-seeding="activeResultsMatchId = null; switchTab('seeding')"
+      @open-teams="activeResultsMatchId = null; switchTab('teams')"
     />
 
     <!-- STRUCTURE / MATCH MODALS -->

@@ -66,6 +66,38 @@ class SubmitMatchResultsRequest extends FormRequest
             if (count($teamIds) !== count(array_unique($teamIds))) {
                 $v->errors()->add('results', 'Duplicate team entries are not allowed in the same submission.');
             }
+
+            foreach ($results as $index => $teamResult) {
+                if (! is_array($teamResult)) {
+                    continue;
+                }
+
+                $players = $teamResult['players'] ?? [];
+                if (! is_array($players) || $players === []) {
+                    continue;
+                }
+
+                $playerIds = array_column($players, 'player_id');
+                if (count($playerIds) !== count(array_unique($playerIds))) {
+                    $v->errors()->add(
+                        "results.{$index}.players",
+                        'Duplicate player entries are not allowed for the same squad.'
+                    );
+                }
+
+                $teamKills = max(0, (int) ($teamResult['kills'] ?? 0));
+                $playerKills = array_sum(array_map(
+                    static fn ($player): int => is_array($player) ? max(0, (int) ($player['kills'] ?? 0)) : 0,
+                    $players
+                ));
+
+                if ($playerKills > $teamKills) {
+                    $v->errors()->add(
+                        "results.{$index}.kills",
+                        "Total player kills ({$playerKills}) cannot exceed squad kills ({$teamKills})."
+                    );
+                }
+            }
         });
     }
 }
