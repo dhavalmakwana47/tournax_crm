@@ -19,10 +19,15 @@ class UpdatePortalPasswordRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'current_password' => ['required', 'string', 'current_password'],
-            'password'         => ['required', 'string', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
+        $rules = [
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
         ];
+
+        if ($this->user()?->hasPassword()) {
+            $rules['current_password'] = ['required', 'string', 'current_password'];
+        }
+
+        return $rules;
     }
 
     /**

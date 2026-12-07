@@ -67,10 +67,15 @@ class PortalProfileController extends Controller
 
     public function updatePassword(UpdatePortalPasswordRequest $request): RedirectResponse
     {
-        $dto = UpdatePasswordDTO::fromRequest($request->validated());
+        $hadPassword = (bool) $request->user()?->hasPassword();
+        $dto         = UpdatePasswordDTO::fromRequest($request->validated());
         $this->profileService->updatePassword((int) $request->user()->id, $dto);
 
-        return back()->with('success', 'Password updated successfully.');
+        $message = $hadPassword
+            ? 'Password updated successfully.'
+            : 'Password set successfully. You can now log in with your email and password.';
+
+        return back()->with('success', $message);
     }
 
     private function renderProfilePage(Request $request, string $component): InertiaResponse

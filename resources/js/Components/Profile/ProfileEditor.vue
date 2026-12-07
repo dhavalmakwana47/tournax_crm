@@ -26,6 +26,12 @@
             >
               <i class="bi bi-patch-check-fill"></i> Verified
             </span>
+            <span
+              v-if="profile.google_connected"
+              class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/25"
+            >
+              <i class="bi bi-google"></i> Google Connected
+            </span>
           </div>
           <div :class="['flex flex-wrap items-center gap-3 mt-1.5 text-[11px]', subtleTextClass]">
             <span v-if="profile.role">
@@ -47,7 +53,7 @@
           :class="['inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl border transition-colors', secondaryBtnClass]"
         >
           <i class="bi bi-key"></i>
-          <span>Change Password</span>
+          <span>{{ passwordSectionTitle }}</span>
         </a>
         <Link
           v-if="variant === 'organizer'"
@@ -171,15 +177,17 @@
         <div>
           <h4 :class="['text-sm font-bold flex items-center gap-2', headingTextClass]">
             <i :class="['bi bi-key', accentIconClass]"></i>
-            <span>Change Password</span>
+            <span>{{ passwordSectionTitle }}</span>
           </h4>
           <p :class="['text-xs mt-1', mutedTextClass]">
-            Update your login password anytime using your current password.
+            {{ hasPassword
+              ? 'Update your login password anytime using your current password.'
+              : 'You signed in with Google. Set a password if you also want to log in with your email and password.' }}
           </p>
         </div>
 
-        <!-- Current Password -->
-        <div>
+        <!-- Current Password (only when account already has a password) -->
+        <div v-if="hasPassword">
           <label for="current-password" :class="['block text-xs font-semibold mb-1.5', labelTextClass]">
             Current Password <span class="text-red-400">*</span>
           </label>
@@ -294,7 +302,7 @@
             :class="['px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-2', secondaryBtnClass]"
           >
             <i :class="['bi', passwordForm.processing ? 'bi-arrow-repeat animate-spin' : 'bi-shield-lock']"></i>
-            <span>{{ passwordForm.processing ? 'Updating...' : 'Update Password' }}</span>
+            <span>{{ passwordSubmitLabel }}</span>
           </button>
         </div>
       </form>
@@ -372,8 +380,17 @@ const passwordMismatch = computed(() =>
   && passwordForm.password !== passwordForm.password_confirmation,
 );
 
+const hasPassword = computed(() => props.profile?.has_password ?? true);
+const passwordSectionTitle = computed(() => (hasPassword.value ? 'Change Password' : 'Set Password'));
+const passwordSubmitLabel = computed(() => {
+  if (passwordForm.processing) {
+    return hasPassword.value ? 'Updating...' : 'Setting...';
+  }
+  return hasPassword.value ? 'Update Password' : 'Set Password';
+});
+
 const canSubmitPassword = computed(() =>
-  Boolean(passwordForm.current_password)
+  (!hasPassword.value || Boolean(passwordForm.current_password))
   && Boolean(passwordForm.password)
   && Boolean(passwordForm.password_confirmation)
   && !passwordMismatch.value,
@@ -393,16 +410,26 @@ const submitProfile = () => {
 
 const submitPassword = () => {
   const pwdError = validateStrongPassword(passwordForm.password);
-  const valid = applyValidationErrors(passwordForm, {
-    current_password: passwordForm.current_password ? null : 'Please enter your current password.',
+  const fieldErrors = {
     password: pwdError,
-  });
+  };
+  if (hasPassword.value) {
+    fieldErrors.current_password = passwordForm.current_password
+      ? null
+      : 'Please enter your current password.';
+  }
+
+  const valid = applyValidationErrors(passwordForm, fieldErrors);
   if (!valid || passwordMismatch.value) return;
 
-  passwordForm.put(props.passwordUrl, {
-    preserveScroll: true,
-    onSuccess: () => passwordForm.reset(),
-  });
+  passwordForm
+    .transform((data) => (hasPassword.value
+      ? data
+      : { password: data.password, password_confirmation: data.password_confirmation }))
+    .put(props.passwordUrl, {
+      preserveScroll: true,
+      onSuccess: () => passwordForm.reset(),
+    });
 };
 
 const initials = computed(() => {

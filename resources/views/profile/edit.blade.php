@@ -43,6 +43,8 @@
     $initials = count($nameParts) > 1
         ? strtoupper(substr($nameParts[0], 0, 1) . substr($nameParts[1], 0, 1))
         : strtoupper(substr((string) ($profile['name'] ?? 'A'), 0, 2));
+    $hasPassword = (bool) ($profile['has_password'] ?? true);
+    $googleConnected = (bool) ($profile['google_connected'] ?? false);
 @endphp
 
 <div class="page-header">
@@ -76,6 +78,9 @@
                     <span>{{ $profile['email'] }}</span>
                     @if(!empty($profile['email_verified_at']))
                         <span class="badge badge-success"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                    @endif
+                    @if($googleConnected)
+                        <span class="badge badge-muted"><i class="bi bi-google me-1"></i>Google Connected</span>
                     @endif
                 </div>
                 <div class="small mt-1" style="color:var(--text-muted);font-size:.74rem;">
@@ -175,16 +180,23 @@
         </div>
     </div>
 
-    {{-- Change Password Form --}}
+    {{-- Change / Set Password Form --}}
     <div class="col-lg-6">
         <div class="card-dark p-3 p-sm-4">
-            <h3 class="fs-6 fw-bold mb-1"><i class="bi bi-key me-2 text-accent"></i>Change Password</h3>
-            <p class="small text-secondary mb-4">Use a strong password with uppercase, lowercase, number, and symbol.</p>
+            <h3 class="fs-6 fw-bold mb-1">
+                <i class="bi bi-key me-2 text-accent"></i>{{ $hasPassword ? 'Change Password' : 'Set Password' }}
+            </h3>
+            <p class="small text-secondary mb-4">
+                {{ $hasPassword
+                    ? 'Use a strong password with uppercase, lowercase, number, and symbol.'
+                    : 'You signed in with Google. Set a password with uppercase, lowercase, number, and symbol to also log in with your email and password.' }}
+            </p>
 
             <form method="POST" action="{{ route('admin.profile.password') }}">
                 @csrf
                 @method('PUT')
 
+                @if($hasPassword)
                 <div class="mb-3">
                     <label for="adminCurrentPwd" class="form-label">Current Password <span class="text-danger">*</span></label>
                     <div class="input-group">
@@ -205,6 +217,7 @@
                         @enderror
                     </div>
                 </div>
+                @endif
 
                 <div class="mb-3">
                     <label for="adminNewPwd" class="form-label">New Password <span class="text-danger">*</span></label>
@@ -257,7 +270,7 @@
 
                 <div class="d-flex justify-content-end">
                     <button type="submit" class="btn btn-muted fw-semibold px-4 border border-secondary border-opacity-25">
-                        <i class="bi bi-shield-lock me-1"></i> Update Password
+                        <i class="bi bi-shield-lock me-1"></i> {{ $hasPassword ? 'Update Password' : 'Set Password' }}
                     </button>
                 </div>
             </form>

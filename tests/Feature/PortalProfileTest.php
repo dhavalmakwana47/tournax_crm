@@ -17,6 +17,7 @@ use App\Repositories\Contracts\ProfileRepositoryInterface;
 use App\Services\ProfileService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Testing\AssertableInertia as Assert;
 use Mockery;
@@ -174,6 +175,7 @@ class PortalProfileTest extends TestCase
             'email'    => 'dhaval@example.com',
         ]);
         $organizer->id = 21;
+        $organizer->password = 'hashed-password';
         $organizer->email_verified_at = now();
         $organizer->setRelation('roles', new EloquentCollection());
         $organizer->setRelation('organization', new Organization(['name' => 'Apex GG']));
@@ -195,17 +197,21 @@ class PortalProfileTest extends TestCase
                 ->where('profile.name', 'Dhaval Admin')
                 ->where('profile.username', 'dhaval_org')
                 ->where('profile.email', 'dhaval@example.com')
+                ->where('profile.has_password', true)
+                ->where('profile.google_connected', false)
             );
     }
 
     public function test_player_can_view_profile_edit_page(): void
     {
         $player = new User([
-            'name'     => 'Scout Gamer',
-            'username' => 'scout_gg',
-            'email'    => 'scout@example.com',
+            'name'      => 'Scout Gamer',
+            'username'  => 'scout_gg',
+            'email'     => 'scout@example.com',
+            'google_id' => 'google-player-123',
         ]);
         $player->id = 31;
+        $player->password = null;
         $player->setRelation('roles', new EloquentCollection());
 
         $this->withoutMiddleware(RoleMiddleware::class);
@@ -229,7 +235,95 @@ class PortalProfileTest extends TestCase
                 ->component('Player/Profile/Edit')
                 ->where('profile.name', 'Scout Gamer')
                 ->where('profile.email', 'scout@example.com')
+                ->where('profile.has_password', false)
+                ->where('profile.google_connected', true)
             );
+    }
+
+    public function test_google_user_without_password_can_set_initial_password_without_current_password(): void
+    {
+        $googlePlayer = new User([
+            'name'      => 'Google Player',
+            'email'     => 'gplayer@example.com',
+            'google_id' => 'google-sub-41',
+        ]);
+        $googlePlayer->id = 41;
+        $googlePlayer->password = null;
+        $googlePlayer->setRelation('roles', new EloquentCollection());
+
+        $this->withoutMiddleware(RoleMiddleware::class);
+
+        $repo = Mockery::mock(ProfileRepositoryInterface::class);
+        $repo->shouldReceive('update')
+            ->once()
+            ->with(41, ['password' => 'StrongPass!123'])
+            ->andReturn($googlePlayer);
+        $this->app->instance(ProfileRepositoryInterface::class, $repo);
+
+        $this->actingAs($googlePlayer)
+            ->from('/player/profile')
+            ->put('/player/profile/password', [
+                'password'              => 'StrongPass!123',
+                'password_confirmation' => 'StrongPass!123',
+            ])
+            ->assertRedirect('/player/profile')
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Password set successfully. You can now log in with your email and password.');
+    }
+
+    public function test_user_with_existing_password_still_requires_current_password(): void
+    {
+        $linkedOrganizer = new User([
+            'name'      => 'Linked Organizer',
+            'email'     => 'linked@example.com',
+            'google_id' => 'google-sub-42',
+        ]);
+        $linkedOrganizer->id = 42;
+        $linkedOrganizer->password = Hash::make('OldSecret!123');
+        $linkedOrganizer->setRelation('roles', new EloquentCollection());
+
+        $this->withoutMiddleware(RoleMiddleware::class);
+
+        $repo = Mockery::mock(ProfileRepositoryInterface::class);
+        $repo->shouldReceive('update')
+            ->once()
+            ->with(42, ['password' => 'StrongPass!123'])
+            ->andReturn($linkedOrganizer);
+        $this->app->instance(ProfileRepositoryInterface::class, $repo);
+
+        // Missing current_password must fail
+        $this->actingAs($linkedOrganizer)
+            ->from('/organizer/profile')
+            ->put('/organizer/profile/password', [
+                'password'              => 'StrongPass!123',
+                'password_confirmation' => 'StrongPass!123',
+            ])
+            ->assertRedirect('/organizer/profile')
+            ->assertSessionHasErrors('current_password');
+
+        // Wrong current_password must fail
+        $this->actingAs($linkedOrganizer)
+            ->from('/organizer/profile')
+            ->put('/organizer/profile/password', [
+                'current_password'      => 'WrongPass!123',
+                'password'              => 'StrongPass!123',
+                'password_confirmation' => 'StrongPass!123',
+            ])
+            ->assertRedirect('/organizer/profile')
+            ->assertSessionHasErrors('current_password');
+
+        // Matching current_password succeeds
+
+        $this->actingAs($linkedOrganizer)
+            ->from('/organizer/profile')
+            ->put('/organizer/profile/password', [
+                'current_password'      => 'OldSecret!123',
+                'password'              => 'StrongPass!123',
+                'password_confirmation' => 'StrongPass!123',
+            ])
+            ->assertRedirect('/organizer/profile')
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Password updated successfully.');
     }
 
     public function test_guests_and_non_admins_cannot_access_admin_profile_routes(): void
@@ -278,6 +372,7 @@ class PortalProfileTest extends TestCase
         $admin->name = 'Root Admin';
         $admin->username = 'root_admin';
         $admin->email = 'root@tournax.in';
+        $admin->password = 'hashed-password';
         $admin->email_verified_at = now();
         $admin->setRelation('roles', new EloquentCollection());
         $admin->setRelation('organization', null);

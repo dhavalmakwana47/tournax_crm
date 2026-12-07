@@ -122,6 +122,16 @@ class User extends Authenticatable
         return $this->email_verified_at !== null;
     }
 
+    public function hasPassword(): bool
+    {
+        return $this->password !== null && $this->password !== '';
+    }
+
+    public function hasGoogleLinked(): bool
+    {
+        return $this->google_id !== null && $this->google_id !== '';
+    }
+
     public function incrementFailedAttempts(): void
     {
         $this->increment('failed_login_attempts');
