@@ -40,6 +40,11 @@ class RoundRepository implements RoundRepositoryInterface
         return Round::findOrFail($roundId);
     }
 
+    public function findWithSeedingRelations(int $roundId): Round
+    {
+        return Round::with(['stage.tournament', 'groups.teams'])->findOrFail($roundId);
+    }
+
     public function update(Round $round, array $data): Round
     {
         $round->update($data);

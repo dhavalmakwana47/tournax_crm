@@ -157,6 +157,7 @@
         :initial-round-id="seedingRoundId"
         @navigate-tab="switchTab"
         @unassign-team="({ groupId, teamId, groupName, teamName }) => openDelete('group_team', teamId, teamName, groupName, groupId)"
+        @reset-group="({ groupId, groupName }) => openDelete('group_seeding', groupId, groupName)"
       />
 
       <!-- TAB 5: MATCH SCHEDULE -->
@@ -586,6 +587,7 @@ const executeDelete = () => {
   else if (t.type === 'team') router.delete('/organizer/teams', { data: { team_id: t.id, tournament_id: tournamentData.value.id }, ...opts });
   else if (t.type === 'player') router.delete('/organizer/players', { data: { player_id: t.id, tournament_id: tournamentData.value.id }, ...opts });
   else if (t.type === 'group_team') router.post('/organizer/groups/remove-team', { group_id: t.groupId, team_id: t.id }, opts);
+  else if (t.type === 'group_seeding') router.post('/organizer/groups/reset-seeding', { group_id: t.id }, opts);
   else if (t.type === 'point_system') router.delete('/organizer/point-systems', { data: { point_system_id: t.id }, ...opts });
   else if (t.type === 'match_results') router.delete('/organizer/matches/results', { data: { match_id: t.id }, ...opts });
 };

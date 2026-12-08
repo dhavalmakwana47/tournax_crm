@@ -59,25 +59,12 @@
           <label class="block font-bold text-zinc-200">
             2. Upload Spreadsheet (.xlsx or .csv) <span class="text-red-400">*</span>
           </label>
-          <label
-            for="excel-import-file"
-            class="flex flex-col items-center justify-center gap-1.5 p-5 rounded-xl border-2 border-dashed border-line hover:border-accent/60 bg-canvas cursor-pointer transition-colors text-center"
-          >
-            <i class="bi bi-cloud-arrow-up text-2xl text-accent"></i>
-            <span v-if="form.file" class="font-semibold text-emerald-300 break-all">
-              {{ form.file.name }} ({{ formatFileSize(form.file.size) }})
-            </span>
-            <span v-else class="text-zinc-300 font-semibold">Click to choose .xlsx or .csv file</span>
-            <span class="text-[10px] text-zinc-500">Maximum file size: 5 MB</span>
-            <input
-              id="excel-import-file"
-              ref="fileInputRef"
-              type="file"
-              accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-              class="sr-only"
-              @change="handleFileChange"
-            />
-          </label>
+          <SpreadsheetDropzone
+            input-id="excel-import-file"
+            :file="form.file"
+            @update:file="handleFileSelected"
+            @validation-error="handleFileValidationError"
+          />
         </div>
 
         <!-- Options -->
@@ -93,9 +80,15 @@
           </div>
         </label>
 
-        <!-- Error Box -->
+        <!-- Error / Import Report Box -->
+        <ImportReportPanel
+          v-if="modalReport"
+          :report="modalReport"
+          :compact="true"
+          :dismissible="false"
+        />
         <div
-          v-if="displayError"
+          v-else-if="displayError"
           class="p-3 rounded-xl bg-red-950/30 border border-red-500/35 text-red-300 text-[11px] whitespace-pre-line max-h-40 overflow-y-auto leading-relaxed"
         >
           {{ displayError }}
@@ -127,7 +120,9 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
+import ImportReportPanel from './ImportReportPanel.vue';
+import SpreadsheetDropzone from './SpreadsheetDropzone.vue';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -138,8 +133,9 @@ const props = defineProps({
 
 const emit = defineEmits(['close']);
 
-const fileInputRef = ref(null);
+const page = usePage();
 const localError = ref('');
+const submittedInModal = ref(false);
 
 const form = useForm({
   tournament_id: props.tournamentId,
@@ -154,32 +150,52 @@ watch(
   },
 );
 
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (isOpen) {
+      submittedInModal.value = false;
+    }
+  },
+);
+
+const modalReport = computed(() => {
+  if (!submittedInModal.value) return null;
+  const r = page.props.flash?.import_report;
+  return r && r.scope === 'teams' && Number(r.failed || 0) > 0 ? r : null;
+});
+
 const displayError = computed(() => localError.value || form.errors.file || form.errors.tournament_id || '');
 
-const handleFileChange = (event) => {
+const handleFileSelected = (file) => {
   localError.value = '';
   form.clearErrors();
-  const file = event.target?.files?.[0] || null;
   form.file = file;
+};
+
+const handleFileValidationError = (message) => {
+  localError.value = message;
+  if (message) {
+    form.file = null;
+  }
 };
 
 const closeModal = () => {
   localError.value = '';
+  submittedInModal.value = false;
   form.clearErrors();
   form.file = null;
-  if (fileInputRef.value) {
-    fileInputRef.value.value = '';
-  }
   emit('close');
 };
 
 const submitImport = () => {
   if (!form.file) {
-    localError.value = 'Please select an Excel (.xlsx) or CSV (.csv) file first.';
+    localError.value = 'Please select or drop an Excel (.xlsx) or CSV (.csv) file first.';
     return;
   }
 
   localError.value = '';
+  submittedInModal.value = true;
   form.tournament_id = props.tournamentId;
 
   form.post('/organizer/teams/import', {
@@ -187,13 +203,6 @@ const submitImport = () => {
     preserveScroll: true,
     onSuccess: () => closeModal(),
   });
-};
-
-const formatFileSize = (bytes) => {
-  if (!bytes) return '0 B';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
 </script>
 

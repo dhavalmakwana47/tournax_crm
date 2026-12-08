@@ -18,6 +18,8 @@ interface RoundRepositoryInterface
 
     public function findById(int $roundId): Round;
 
+    public function findWithSeedingRelations(int $roundId): Round;
+
     public function update(Round $round, array $data): Round;
 
     public function delete(Round $round): void;

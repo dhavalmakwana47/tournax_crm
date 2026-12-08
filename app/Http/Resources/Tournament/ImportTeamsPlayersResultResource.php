@@ -14,7 +14,7 @@ class ImportTeamsPlayersResultResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var array<string, int> $summary */
+        /** @var array<string, mixed> $summary */
         $summary = is_array($this->resource) ? $this->resource : [];
 
         return [
@@ -22,6 +22,7 @@ class ImportTeamsPlayersResultResource extends JsonResource
             'players_created' => (int) ($summary['players_created'] ?? 0),
             'teams_skipped'   => (int) ($summary['teams_skipped'] ?? 0),
             'rows_processed'  => (int) ($summary['rows_processed'] ?? 0),
+            'report'          => $summary['report'] ?? null,
         ];
     }
 }

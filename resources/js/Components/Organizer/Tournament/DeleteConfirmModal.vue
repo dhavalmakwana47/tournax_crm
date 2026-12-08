@@ -10,10 +10,10 @@
 
       <div class="space-y-1">
         <h4 class="text-sm font-bold text-white capitalize">
-          Delete {{ target?.type?.replace('_', ' ') }}?
+          {{ modalTitle }}
         </h4>
         <p class="text-xs text-zinc-400">
-          Are you sure you want to remove <strong class="text-white">"{{ target?.name }}"</strong>?
+          {{ actionPrompt }} <strong class="text-white">"{{ target?.name }}"</strong>?
           <span class="block mt-1.5 text-red-400/90 text-[11px]">
             {{ warningText }}
           </span>
@@ -35,7 +35,7 @@
           class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-bold transition-all shadow-lg shadow-red-600/20 cursor-pointer flex items-center gap-1.5"
         >
           <span v-if="isDeleting" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-          <span>Confirm Delete</span>
+          <span>{{ confirmButtonLabel }}</span>
         </button>
       </div>
     </div>
@@ -53,6 +53,23 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'confirm']);
 
+const modalTitle = computed(() => {
+  if (props.target?.type === 'group_seeding') {
+    return 'Reset Group Seeding?';
+  }
+  return `Delete ${props.target?.type?.replace('_', ' ')}?`;
+});
+
+const actionPrompt = computed(() =>
+  props.target?.type === 'group_seeding'
+    ? 'Are you sure you want to clear all seeded squads from'
+    : 'Are you sure you want to remove'
+);
+
+const confirmButtonLabel = computed(() =>
+  props.target?.type === 'group_seeding' ? 'Confirm Reset' : 'Confirm Delete'
+);
+
 const warningText = computed(() => {
   switch (props.target?.type) {
     case 'stage':
@@ -67,6 +84,8 @@ const warningText = computed(() => {
       return 'This player will be removed from the squad roster.';
     case 'group_team':
       return `This squad will be unassigned from ${props.target?.parentName || 'the lobby'}.`;
+    case 'group_seeding':
+      return 'All squads in this lobby group will return to Unassigned Squads and be cleared from unscored match lineups.';
     case 'point_system':
       return 'This custom scoring rule will be removed and the lobby will fall back to default scoring.';
     case 'match_results':

@@ -10,6 +10,7 @@ use App\DTOs\ImportTeamsPlayersDTO;
 use App\Enums\PlayerRole;
 use App\Enums\RoleEnum;
 use App\Enums\TournamentTeamStatus;
+use App\Exceptions\SpreadsheetImportValidationException;
 use App\Http\Requests\Tournament\ImportTeamsPlayersRequest;
 use App\Models\Player;
 use App\Models\Team;
@@ -17,6 +18,7 @@ use App\Models\Tournament;
 use App\Models\User;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\Tournament\SpreadsheetWorkbookService;
 use App\Services\Tournament\TeamExcelImportService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\UploadedFile;
@@ -207,7 +209,7 @@ class TeamExcelImportTest extends TestCase
             ->withArgs(static fn (CreatePlayerDTO $dto): bool => in_array($dto->teamId, [101, 102], true))
             ->andReturn(new Player(['name' => 'MockPlayer']));
 
-        $service = new TeamExcelImportService($tournamentRepo, $teamRepo);
+        $service = new TeamExcelImportService($tournamentRepo, $teamRepo, $this->app->make(SpreadsheetWorkbookService::class));
 
         try {
             $result = $service->import(new ImportTeamsPlayersDTO(
@@ -217,12 +219,16 @@ class TeamExcelImportTest extends TestCase
                 skipExisting: true,
             ));
 
-            $this->assertSame([
-                'teams_created'   => 2,
-                'players_created' => 3,
-                'teams_skipped'   => 1,
-                'rows_processed'  => 4,
-            ], $result);
+            $this->assertSame(2, $result['teams_created']);
+            $this->assertSame(3, $result['players_created']);
+            $this->assertSame(1, $result['teams_skipped']);
+            $this->assertSame(4, $result['rows_processed']);
+            $this->assertSame(4, $result['report']['processed']);
+            $this->assertSame(2, $result['report']['succeeded']);
+            $this->assertSame(1, $result['report']['skipped']);
+            $this->assertSame(0, $result['report']['failed']);
+            $this->assertCount(3, $result['report']['logs']);
+            $this->assertSame('skipped', $result['report']['logs'][2]['status']);
         } finally {
             @unlink($uploadedFile->getRealPath());
         }
@@ -258,7 +264,7 @@ class TeamExcelImportTest extends TestCase
         $teamRepo->shouldReceive('countTournamentTeams')->once()->with(15)->andReturn(0);
         $teamRepo->shouldNotReceive('create');
 
-        $service = new TeamExcelImportService($tournamentRepo, $teamRepo);
+        $service = new TeamExcelImportService($tournamentRepo, $teamRepo, $this->app->make(SpreadsheetWorkbookService::class));
 
         try {
             $service->import(new ImportTeamsPlayersDTO(
@@ -275,6 +281,11 @@ class TeamExcelImportTest extends TestCase
             $this->assertStringContainsString('must contain 2 to 18 digits', $message);
             $this->assertStringContainsString('exceeds maximum 2 players per team', $message);
             $this->assertStringContainsString('exceeds 40 characters', $message);
+            $this->assertInstanceOf(SpreadsheetImportValidationException::class, $e);
+            $this->assertSame(4, $e->report['processed']);
+            $this->assertSame(0, $e->report['succeeded']);
+            $this->assertSame(3, $e->report['failed']);
+            $this->assertNotEmpty($e->report['logs']);
         } finally {
             @unlink($uploadedFile->getRealPath());
         }

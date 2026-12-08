@@ -10,20 +10,14 @@ use App\DTOs\ImportedTeamPlayerRowDTO;
 use App\DTOs\ImportTeamsPlayersDTO;
 use App\Enums\PlayerRole;
 use App\Enums\TournamentTeamStatus;
+use App\Exceptions\SpreadsheetImportValidationException;
 use App\Exceptions\TeamException;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Reader\CSV\Reader as CsvReader;
-use OpenSpout\Reader\ReaderInterface;
-use OpenSpout\Reader\XLSX\Reader as XlsxReader;
-use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
-use Throwable;
 
 class TeamExcelImportService
 {
@@ -45,6 +39,7 @@ class TeamExcelImportService
     public function __construct(
         private readonly TournamentRepositoryInterface $tournamentRepository,
         private readonly TeamRepositoryInterface $teamRepository,
+        private readonly SpreadsheetWorkbookService $workbookService,
     ) {}
 
     private const SAMPLE_HEADER_ROW = ['team_name', 'short_name', 'country', 'player_name', 'game_uid', 'role'];
@@ -124,19 +119,7 @@ class TeamExcelImportService
      */
     private function writeTeamsWorkbook(string $filenamePrefix, array $rows): string
     {
-        $tempPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $filenamePrefix . Str::random(10) . '.xlsx';
-        $writer   = new XlsxWriter();
-        $writer->openToFile($tempPath);
-
-        $writer->addRow(Row::fromValues(self::SAMPLE_HEADER_ROW));
-
-        foreach ($rows as $rowValues) {
-            $writer->addRow(Row::fromValues($rowValues));
-        }
-
-        $writer->close();
-
-        return $tempPath;
+        return $this->workbookService->writeXlsx($filenamePrefix, self::SAMPLE_HEADER_ROW, $rows);
     }
 
     /**
@@ -152,9 +135,20 @@ class TeamExcelImportService
         $rows = $this->readSpreadsheetRows($dto);
 
         if ($rows === []) {
-            throw ValidationException::withMessages([
+            $report = $this->workbookService->buildImportReport(
+                scope:     'teams',
+                title:     'Squads & Players Import Report',
+                processed: 0,
+                succeeded: 0,
+                skipped:   0,
+                failed:    1,
+                details:   ['teams_created' => 0, 'players_created' => 0],
+                logs:      [['row' => 'File', 'status' => 'failed', 'label' => 'Spreadsheet', 'message' => 'No team rows were found in the uploaded spreadsheet.']],
+            );
+
+            throw SpreadsheetImportValidationException::withReport([
                 'file' => 'No team rows were found in the uploaded spreadsheet.',
-            ]);
+            ], $report);
         }
 
         return DB::transaction(function () use ($dto, $rows): array {
@@ -165,6 +159,7 @@ class TeamExcelImportService
 
             $teamsCreated   = 0;
             $playersCreated = 0;
+            $successLogs    = [];
 
             foreach ($grouped['teams_to_create'] as $teamGroup) {
                 $team = $this->teamRepository->create(new CreateTeamDTO(
@@ -193,7 +188,27 @@ class TeamExcelImportService
                     ));
                     $playersCreated++;
                 }
+
+                $playerCount   = count($teamGroup['players']);
+                $successLogs[] = [
+                    'row'     => $teamGroup['row_label'],
+                    'status'  => 'success',
+                    'label'   => $teamGroup['name'],
+                    'message' => "Imported squad with {$playerCount} player(s).",
+                ];
             }
+
+            $logs   = array_merge($successLogs, $grouped['skipped_logs']);
+            $report = $this->workbookService->buildImportReport(
+                scope:     'teams',
+                title:     'Squads & Players Import Report',
+                processed: count($rows),
+                succeeded: $teamsCreated,
+                skipped:   $grouped['teams_skipped'],
+                failed:    0,
+                details:   ['teams_created' => $teamsCreated, 'players_created' => $playersCreated],
+                logs:      $logs,
+            );
 
             Log::info('Organizer imported teams and players from spreadsheet', [
                 'organizer_id'    => $dto->organizerId,
@@ -209,6 +224,7 @@ class TeamExcelImportService
                 'players_created' => $playersCreated,
                 'teams_skipped'   => $grouped['teams_skipped'],
                 'rows_processed'  => count($rows),
+                'report'          => $report,
             ];
         });
     }
@@ -220,102 +236,38 @@ class TeamExcelImportService
      */
     private function readSpreadsheetRows(ImportTeamsPlayersDTO $dto): array
     {
-        $extension = strtolower($dto->file->getClientOriginalExtension());
-        $reader    = $this->createReader($extension);
+        $sheetData = $this->workbookService->readSpreadsheet(
+            file:                 $dto->file,
+            headerAliases:        self::HEADER_ALIASES,
+            requiredColumns:      ['team_name'],
+            missingHeaderMessage: 'The spreadsheet must include a header row with a "team_name" column.',
+        );
 
-        try {
-            $reader->open($dto->file->getRealPath());
-        } catch (Throwable $e) {
-            throw ValidationException::withMessages([
-                'file' => 'Unable to read spreadsheet file: ' . $e->getMessage(),
-            ]);
-        }
-
-        $columnMap = null;
+        $columnMap = $sheetData['column_map'];
         $parsed    = [];
 
-        try {
-            foreach ($reader->getSheetIterator() as $sheet) {
-                foreach ($sheet->getRowIterator() as $rowIndex => $row) {
-                    $cells = array_map(fn ($value): string => $this->normalizeCell($value), $row->toArray());
-
-                    if ($this->isBlankRow($cells)) {
-                        continue;
-                    }
-
-                    if ($columnMap === null) {
-                        $columnMap = $this->resolveHeaderMap($cells);
-                        continue;
-                    }
-
-                    $parsed[] = new ImportedTeamPlayerRowDTO(
-                        rowNumber:  $rowIndex,
-                        teamName:   $this->pickCell($cells, $columnMap, 'team_name') ?? '',
-                        shortName:  $this->pickNullableCell($cells, $columnMap, 'short_name'),
-                        country:    $this->uppercaseOrNull($this->pickNullableCell($cells, $columnMap, 'country')),
-                        playerName: $this->pickNullableCell($cells, $columnMap, 'player_name'),
-                        gameUid:    $this->pickNullableCell($cells, $columnMap, 'game_uid'),
-                        role:       $this->parseRoleValue($this->pickNullableCell($cells, $columnMap, 'role')),
-                    );
-                }
-                break; // First worksheet only
-            }
-        } finally {
-            $reader->close();
-        }
-
-        if ($columnMap === null) {
-            throw ValidationException::withMessages([
-                'file' => 'The spreadsheet must include a header row with a "team_name" column.',
-            ]);
+        foreach ($sheetData['rows'] as $row) {
+            $cells    = $row['cells'];
+            $parsed[] = new ImportedTeamPlayerRowDTO(
+                rowNumber:  $row['row_number'],
+                teamName:   $this->workbookService->pickCell($cells, $columnMap, 'team_name') ?? '',
+                shortName:  $this->workbookService->pickNullableCell($cells, $columnMap, 'short_name'),
+                country:    $this->uppercaseOrNull($this->workbookService->pickNullableCell($cells, $columnMap, 'country')),
+                playerName: $this->workbookService->pickNullableCell($cells, $columnMap, 'player_name'),
+                gameUid:    $this->workbookService->pickNullableCell($cells, $columnMap, 'game_uid'),
+                role:       $this->parseRoleValue($this->workbookService->pickNullableCell($cells, $columnMap, 'role')),
+            );
         }
 
         return $parsed;
     }
 
-    private function createReader(string $extension): ReaderInterface
-    {
-        return match ($extension) {
-            'csv', 'txt' => new CsvReader(),
-            default      => new XlsxReader(),
-        };
-    }
-
-    /**
-     * @param list<string> $headerCells
-     * @return array<string, int>
-     *
-     * @throws ValidationException
-     */
-    private function resolveHeaderMap(array $headerCells): array
-    {
-        $map = [];
-
-        foreach ($headerCells as $idx => $rawHeader) {
-            $normalized = strtolower((string) preg_replace('/[^a-z0-9]+/i', '_', trim($rawHeader)));
-            $normalized = trim($normalized, '_');
-
-            foreach (self::HEADER_ALIASES as $canonical => $aliases) {
-                if (in_array($normalized, $aliases, true) && ! isset($map[$canonical])) {
-                    $map[$canonical] = $idx;
-                }
-            }
-        }
-
-        if (! isset($map['team_name'])) {
-            throw ValidationException::withMessages([
-                'file' => 'Missing required "team_name" column in the header row.',
-            ]);
-        }
-
-        return $map;
-    }
-
     /**
      * @param list<ImportedTeamPlayerRowDTO> $rows
      * @return array{
-     *     teams_to_create: list<array{name: string, short_name: ?string, country: ?string, players: list<ImportedTeamPlayerRowDTO>}>,
-     *     teams_skipped: int
+     *     teams_to_create: list<array{name: string, short_name: ?string, country: ?string, row_label: string, players: list<ImportedTeamPlayerRowDTO>}>,
+     *     teams_skipped: int,
+     *     skipped_logs: list<array{row: string, status: string, label: string, message: string}>
      * }
      *
      * @throws TeamException
@@ -324,6 +276,9 @@ class TeamExcelImportService
     private function validateAndGroupRows(array $rows, Tournament $tournament, bool $skipExisting): array
     {
         $errors            = [];
+        $failedLogs        = [];
+        $failedRowNumbers  = [];
+        $skippedLogs       = [];
         $existingTeamNames = array_flip($this->teamRepository->getRegisteredTeamNamesInTournament($tournament->id));
         $existingUids      = array_flip($this->teamRepository->getRegisteredGameUidsInTournament($tournament->id));
         $seenUidsInSheet   = [];
@@ -333,29 +288,48 @@ class TeamExcelImportService
         $validRoles = array_map(static fn (PlayerRole $r): string => $r->value, PlayerRole::cases());
         $maxPlayers = max(1, (int) ($tournament->max_players_per_team ?: 4));
 
+        $recordFailure = static function (int $rowNumber, string $label, string $message) use (&$errors, &$failedLogs, &$failedRowNumbers): void {
+            $errors[]                       = "Row {$rowNumber}: {$message}";
+            $failedRowNumbers[$rowNumber]   = true;
+            $failedLogs[]                   = [
+                'row'     => "Row {$rowNumber}",
+                'status'  => 'failed',
+                'label'   => $label !== '' ? $label : 'Unknown Squad',
+                'message' => $message,
+            ];
+        };
+
         foreach ($rows as $row) {
             if ($row->teamName === '') {
-                $errors[] = "Row {$row->rowNumber}: team_name is required.";
+                $recordFailure($row->rowNumber, '', 'team_name is required.');
                 continue;
             }
             if (mb_strlen($row->teamName) > self::MAX_TEAM_NAME_LENGTH) {
-                $errors[] = "Row {$row->rowNumber}: team_name '{$row->teamName}' exceeds " . self::MAX_TEAM_NAME_LENGTH . ' characters.';
+                $recordFailure($row->rowNumber, $row->teamName, "team_name '{$row->teamName}' exceeds " . self::MAX_TEAM_NAME_LENGTH . ' characters.');
             }
             if ($row->shortName !== null && mb_strlen($row->shortName) > 6) {
-                $errors[] = "Row {$row->rowNumber}: short_name '{$row->shortName}' exceeds 6 characters.";
+                $recordFailure($row->rowNumber, $row->teamName, "short_name '{$row->shortName}' exceeds 6 characters.");
             }
             if ($row->country !== null && mb_strlen($row->country) > 3) {
-                $errors[] = "Row {$row->rowNumber}: country '{$row->country}' exceeds 3 characters.";
+                $recordFailure($row->rowNumber, $row->teamName, "country '{$row->country}' exceeds 3 characters.");
             }
 
             $teamKey = mb_strtolower($row->teamName);
 
             if (isset($existingTeamNames[$teamKey])) {
                 if ($skipExisting) {
-                    $skippedTeamKeys[$teamKey] = true;
+                    if (! isset($skippedTeamKeys[$teamKey])) {
+                        $skippedTeamKeys[$teamKey] = true;
+                        $skippedLogs[] = [
+                            'row'     => "Row {$row->rowNumber}",
+                            'status'  => 'skipped',
+                            'label'   => $row->teamName,
+                            'message' => 'Skipped (already registered in this tournament).',
+                        ];
+                    }
                     continue;
                 }
-                $errors[] = "Row {$row->rowNumber}: Squad '{$row->teamName}' is already registered in this tournament.";
+                $recordFailure($row->rowNumber, $row->teamName, "Squad '{$row->teamName}' is already registered in this tournament.");
                 continue;
             }
 
@@ -364,28 +338,34 @@ class TeamExcelImportService
                     'name'       => $row->teamName,
                     'short_name' => $row->shortName,
                     'country'    => $row->country,
+                    'first_row'  => $row->rowNumber,
+                    'last_row'   => $row->rowNumber,
+                    'row_label'  => "Row {$row->rowNumber}",
                     'players'    => [],
                 ];
+            } else {
+                $groupedTeams[$teamKey]['last_row']  = $row->rowNumber;
+                $groupedTeams[$teamKey]['row_label'] = "Rows {$groupedTeams[$teamKey]['first_row']}–{$row->rowNumber}";
             }
 
             if ($row->playerName !== null) {
                 if (mb_strlen($row->playerName) > 20) {
-                    $errors[] = "Row {$row->rowNumber}: player_name '{$row->playerName}' exceeds 20 characters.";
+                    $recordFailure($row->rowNumber, $row->teamName, "player_name '{$row->playerName}' exceeds 20 characters.");
                 }
 
                 if ($row->role !== null && ! in_array($row->role, $validRoles, true)) {
-                    $errors[] = "Row {$row->rowNumber}: Invalid role '{$row->role}'. Allowed: " . implode(', ', $validRoles) . '.';
+                    $recordFailure($row->rowNumber, $row->teamName, "Invalid role '{$row->role}'. Allowed: " . implode(', ', $validRoles) . '.');
                 }
 
                 if ($row->gameUid !== null) {
                     if (! preg_match('/^\d{2,18}$/', $row->gameUid)) {
-                        $errors[] = "Row {$row->rowNumber}: game_uid '{$row->gameUid}' must contain 2 to 18 digits.";
+                        $recordFailure($row->rowNumber, $row->teamName, "game_uid '{$row->gameUid}' must contain 2 to 18 digits.");
                     } else {
                         $uidKey = strtolower($row->gameUid);
                         if (isset($existingUids[$uidKey])) {
-                            $errors[] = "Row {$row->rowNumber}: Game UID '{$row->gameUid}' is already registered in this tournament.";
+                            $recordFailure($row->rowNumber, $row->teamName, "Game UID '{$row->gameUid}' is already registered in this tournament.");
                         } elseif (isset($seenUidsInSheet[$uidKey])) {
-                            $errors[] = "Row {$row->rowNumber}: Duplicate Game UID '{$row->gameUid}' in spreadsheet (first seen at row {$seenUidsInSheet[$uidKey]}).";
+                            $recordFailure($row->rowNumber, $row->teamName, "Duplicate Game UID '{$row->gameUid}' in spreadsheet (first seen at row {$seenUidsInSheet[$uidKey]}).");
                         } else {
                             $seenUidsInSheet[$uidKey] = $row->rowNumber;
                         }
@@ -395,10 +375,10 @@ class TeamExcelImportService
                 $groupedTeams[$teamKey]['players'][] = $row;
 
                 if (count($groupedTeams[$teamKey]['players']) > $maxPlayers) {
-                    $errors[] = "Row {$row->rowNumber}: Squad '{$row->teamName}' exceeds maximum {$maxPlayers} players per team.";
+                    $recordFailure($row->rowNumber, $row->teamName, "Squad '{$row->teamName}' exceeds maximum {$maxPlayers} players per team.");
                 }
             } elseif ($row->gameUid !== null) {
-                $errors[] = "Row {$row->rowNumber}: player_name is required when game_uid is provided.";
+                $recordFailure($row->rowNumber, $row->teamName, 'player_name is required when game_uid is provided.');
             }
         }
 
@@ -407,11 +387,25 @@ class TeamExcelImportService
         $availableSlots = max(0, (int) $tournament->max_teams - $currentTeams);
 
         if (count($teamsToCreate) > $availableSlots) {
-            $errors[] = "Import contains " . count($teamsToCreate) . " new squad(s), but only {$availableSlots} team slot(s) remain (Max {$tournament->max_teams}).";
+            $capacityMessage = 'Import contains ' . count($teamsToCreate) . " new squad(s), but only {$availableSlots} team slot(s) remain (Max {$tournament->max_teams}).";
+            $errors[]        = $capacityMessage;
+            $failedLogs[]    = [
+                'row'     => 'Tournament',
+                'status'  => 'failed',
+                'label'   => 'Slot Capacity',
+                'message' => $capacityMessage,
+            ];
         }
 
         if ($teamsToCreate === [] && $skippedTeamKeys === [] && $errors === []) {
-            $errors[] = 'No valid squads found to import.';
+            $emptyMessage = 'No valid squads found to import.';
+            $errors[]     = $emptyMessage;
+            $failedLogs[] = [
+                'row'     => 'File',
+                'status'  => 'failed',
+                'label'   => 'Spreadsheet',
+                'message' => $emptyMessage,
+            ];
         }
 
         if ($errors !== []) {
@@ -421,14 +415,27 @@ class TeamExcelImportService
                 $truncated[] = "...and {$remaining} more error(s).";
             }
 
-            throw ValidationException::withMessages([
+            $failedCount = $failedRowNumbers !== [] ? count($failedRowNumbers) : count($failedLogs);
+            $report      = $this->workbookService->buildImportReport(
+                scope:     'teams',
+                title:     'Squads & Players Import Report',
+                processed: count($rows),
+                succeeded: 0,
+                skipped:   count($skippedTeamKeys),
+                failed:    $failedCount,
+                details:   ['teams_created' => 0, 'players_created' => 0],
+                logs:      array_merge($failedLogs, $skippedLogs),
+            );
+
+            throw SpreadsheetImportValidationException::withReport([
                 'file' => implode("\n", $truncated),
-            ]);
+            ], $report);
         }
 
         return [
             'teams_to_create' => $teamsToCreate,
             'teams_skipped'   => count($skippedTeamKeys),
+            'skipped_logs'    => $skippedLogs,
         ];
     }
 
@@ -437,69 +444,6 @@ class TeamExcelImportService
         if ((int) $tournament->created_by !== $userId) {
             throw new TeamException('Only the tournament organizer can perform this action.', 403);
         }
-    }
-
-    private function normalizeCell(mixed $value): string
-    {
-        if ($value === null) {
-            return '';
-        }
-
-        if (is_float($value)) {
-            if (floor($value) === $value) {
-                return sprintf('%.0f', $value);
-            }
-
-            return trim((string) $value);
-        }
-
-        if (is_int($value)) {
-            return (string) $value;
-        }
-
-        if ($value instanceof \DateTimeInterface) {
-            return $value->format('Y-m-d');
-        }
-
-        return trim((string) $value);
-    }
-
-    /**
-     * @param list<string> $cells
-     */
-    private function isBlankRow(array $cells): bool
-    {
-        foreach ($cells as $cell) {
-            if ($cell !== '') {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * @param list<string> $cells
-     * @param array<string, int> $columnMap
-     */
-    private function pickCell(array $cells, array $columnMap, string $key): ?string
-    {
-        if (! isset($columnMap[$key])) {
-            return null;
-        }
-
-        return $cells[$columnMap[$key]] ?? null;
-    }
-
-    /**
-     * @param list<string> $cells
-     * @param array<string, int> $columnMap
-     */
-    private function pickNullableCell(array $cells, array $columnMap, string $key): ?string
-    {
-        $val = $this->pickCell($cells, $columnMap, $key);
-
-        return ($val === null || $val === '') ? null : $val;
     }
 
     private function uppercaseOrNull(?string $value): ?string

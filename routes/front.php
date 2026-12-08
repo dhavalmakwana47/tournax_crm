@@ -178,6 +178,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/organizer/groups/remove-team', [OrganizerTeamController::class, 'removeFromGroup'])->name('organizer.groups.remove-team');
         Route::post('/organizer/groups/bulk-assign', [OrganizerSeedingController::class, 'bulkAssign'])->name('organizer.groups.bulk-assign');
         Route::post('/organizer/groups/auto-distribute', [OrganizerSeedingController::class, 'autoDistribute'])->name('organizer.groups.auto-distribute');
+        Route::post('/organizer/groups/reset-seeding', [OrganizerSeedingController::class, 'resetGroup'])->name('organizer.groups.reset-seeding');
+        Route::get('/organizer/rounds/{round}/seeding/import-template', [OrganizerSeedingController::class, 'template'])
+            ->whereNumber('round')
+            ->name('organizer.seeding.import-template');
+        Route::get('/organizer/rounds/{round}/seeding/export', [OrganizerSeedingController::class, 'export'])
+            ->whereNumber('round')
+            ->name('organizer.seeding.export');
+        Route::post('/organizer/rounds/seeding/import', [OrganizerSeedingController::class, 'import'])->name('organizer.seeding.import');
 
         // Point Systems management
         Route::post('/organizer/point-systems', [OrganizerPointSystemController::class, 'store'])->name('organizer.point-systems.store');

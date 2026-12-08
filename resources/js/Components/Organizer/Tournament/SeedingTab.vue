@@ -22,6 +22,25 @@
           </option>
         </select>
 
+        <a
+          v-if="selectedRoundId && totalAssignedInRound > 0"
+          :href="`/organizer/rounds/${selectedRoundId}/seeding/export`"
+          class="bg-elevated hover:bg-line text-zinc-200 border border-line text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5"
+        >
+          <i class="bi bi-download text-accent"></i>
+          <span>Export Excel</span>
+        </a>
+
+        <button
+          v-if="selectedRoundId && activeGroups.length > 0"
+          type="button"
+          @click="showImportModal = true"
+          class="bg-elevated hover:bg-line text-emerald-300 border border-emerald-500/30 text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i class="bi bi-file-earmark-spreadsheet"></i>
+          <span>Import Excel</span>
+        </button>
+
         <label class="flex items-center gap-2 text-xs text-zinc-300 bg-canvas border border-line px-3 py-2 rounded-xl cursor-pointer select-none">
           <input v-model="shuffleOnAuto" type="checkbox" class="rounded bg-surface border-line text-zinc-300 focus:ring-0" />
           <span>Randomize</span>
@@ -38,6 +57,13 @@
         </button>
       </div>
     </div>
+
+    <!-- Import Report Banner -->
+    <ImportReportPanel
+      v-if="visibleImportReport"
+      :report="visibleImportReport"
+      @dismiss="reportDismissed = true"
+    />
 
     <!-- Empty Prerequisites -->
     <div
@@ -162,14 +188,27 @@
               </div>
             </div>
 
-            <button
-              v-if="selectedTeamIds.length > 0"
-              type="button"
-              @click="assignSelectedTo(group.id)"
-              class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-elevated hover:bg-line text-zinc-200 border border-line cursor-pointer"
-            >
-              + Drop {{ selectedTeamIds.length }} here
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button
+                v-if="selectedTeamIds.length > 0"
+                type="button"
+                @click="assignSelectedTo(group.id)"
+                class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-elevated hover:bg-line text-zinc-200 border border-line cursor-pointer"
+              >
+                + Drop {{ selectedTeamIds.length }} here
+              </button>
+
+              <button
+                v-if="getGroupTeams(group).length > 0"
+                type="button"
+                @click="emit('reset-group', { groupId: group.id, groupName: group.name })"
+                class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-red-950/30 hover:bg-red-950/60 text-red-300 border border-red-500/30 cursor-pointer flex items-center gap-1"
+                title="Reset all seeded squads in this group"
+              >
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>Reset</span>
+              </button>
+            </div>
           </div>
 
           <div class="p-3 space-y-1.5 flex-1">
@@ -201,13 +240,24 @@
         </div>
       </div>
     </div>
+
+    <SeedingImportModal
+      :open="showImportModal"
+      :round-id="selectedRoundId"
+      :round-label="activeRoundLabel"
+      :group-count="activeGroups.length"
+      :unassigned-count="unassignedTeams.length"
+      @close="showImportModal = false"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { formatGroupBadge, getGroups, getGroupTeams, getRounds, getTeamPlayers } from './tournamentHelpers';
+import ImportReportPanel from './ImportReportPanel.vue';
+import SeedingImportModal from './SeedingImportModal.vue';
 
 const props = defineProps({
   stages: { type: Array, default: () => [] },
@@ -215,8 +265,9 @@ const props = defineProps({
   initialRoundId: { type: Number, default: null },
 });
 
-const emit = defineEmits(['navigate-tab', 'unassign-team']);
+const emit = defineEmits(['navigate-tab', 'unassign-team', 'reset-group']);
 
+const page = usePage();
 const selectedRoundId = ref(props.initialRoundId || null);
 const searchUnassigned = ref('');
 const selectedTeamIds = ref([]);
@@ -224,6 +275,21 @@ const bulkTargetGroupId = ref(null);
 const shuffleOnAuto = ref(false);
 const isBulkAssigning = ref(false);
 const isDistributing = ref(false);
+const showImportModal = ref(false);
+const reportDismissed = ref(false);
+
+const seedingImportReport = computed(() => {
+  const r = page.props.flash?.import_report;
+  return r && r.scope === 'seeding' ? r : null;
+});
+
+watch(seedingImportReport, () => {
+  reportDismissed.value = false;
+});
+
+const visibleImportReport = computed(() =>
+  !reportDismissed.value && !showImportModal.value ? seedingImportReport.value : null,
+);
 
 const allRounds = computed(() => {
   const list = [];
@@ -260,7 +326,14 @@ const activeRound = computed(() =>
   allRounds.value.find((r) => r.id === selectedRoundId.value)?.round || null
 );
 
+const activeRoundLabel = computed(() => {
+  const item = allRounds.value.find((r) => r.id === selectedRoundId.value);
+  return item ? `${item.stageName} → ${item.round.name}` : '';
+});
+
 const activeGroups = computed(() => getGroups(activeRound.value));
+
+const totalAssignedInRound = computed(() => assignedIdsInRound.value.size);
 
 watch(
   activeGroups,

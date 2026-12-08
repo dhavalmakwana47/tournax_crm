@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\DTOs\ImportTeamsPlayersDTO;
+use App\Exceptions\SpreadsheetImportValidationException;
 use App\Exceptions\TeamException;
 use App\Http\Requests\Tournament\ImportTeamsPlayersRequest;
 use App\Http\Resources\Tournament\ImportTeamsPlayersResultResource;
@@ -62,6 +63,18 @@ class OrganizerTeamImportController extends Controller
 
         try {
             $summary = $this->importService->import($dto);
+        } catch (SpreadsheetImportValidationException $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success'       => false,
+                    'message'       => $e->getMessage(),
+                    'errors'        => $e->errors(),
+                    'import_report' => $e->report,
+                ], 422);
+            }
+
+            $request->session()->flash('import_report', $e->report);
+            throw $e;
         } catch (TeamException $e) {
             return back()->withErrors(['file' => $e->getMessage()]);
         }
@@ -75,15 +88,17 @@ class OrganizerTeamImportController extends Controller
         if ($request->expectsJson()) {
             return (new ImportTeamsPlayersResultResource($summary))
                 ->additional([
-                    'success' => true,
-                    'message' => $message,
+                    'success'       => true,
+                    'message'       => $message,
+                    'import_report' => $summary['report'] ?? null,
                 ])
                 ->response();
         }
 
         return redirect()
             ->route('organizer.tournaments.show', ['tournament' => $dto->tournamentId, 'tab' => 'teams'])
-            ->with('success', $message);
+            ->with('success', $message)
+            ->with('import_report', $summary['report'] ?? null);
     }
 }
 

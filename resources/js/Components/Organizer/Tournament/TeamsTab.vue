@@ -38,6 +38,13 @@
     </div>
 
     <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
+    <!-- Import Report Banner -->
+    <ImportReportPanel
+      v-if="visibleImportReport"
+      :report="visibleImportReport"
+      @dismiss="reportDismissed = true"
+    />
+
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
       <div>
@@ -266,8 +273,9 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import ImportReportPanel from './ImportReportPanel.vue';
 import OpenRegistrationCard from './OpenRegistrationCard.vue';
 import TeamImportModal from './TeamImportModal.vue';
 import { getGroups, getGroupTeams, getRounds, getTeamPlayers } from './tournamentHelpers';
@@ -289,9 +297,24 @@ const emit = defineEmits([
   'open-seeding',
 ]);
 
+const page = usePage();
 const searchQuery = ref('');
 const statusFilter = ref('all');
 const showImportModal = ref(false);
+const reportDismissed = ref(false);
+
+const teamsImportReport = computed(() => {
+  const r = page.props.flash?.import_report;
+  return r && r.scope === 'teams' ? r : null;
+});
+
+watch(teamsImportReport, () => {
+  reportDismissed.value = false;
+});
+
+const visibleImportReport = computed(() =>
+  !reportDismissed.value && !showImportModal.value ? teamsImportReport.value : null,
+);
 
 const pendingCount = computed(() => props.participationRequests.filter((r) => r.status === 'pending').length);
 
