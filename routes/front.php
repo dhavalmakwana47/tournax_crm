@@ -17,6 +17,7 @@ use App\Http\Controllers\OrganizerRoundController;
 use App\Http\Controllers\OrganizerSeedingController;
 use App\Http\Controllers\OrganizerStageController;
 use App\Http\Controllers\OrganizerTeamController;
+use App\Http\Controllers\OrganizerTeamImportController;
 use App\Http\Controllers\OrganizerTournamentController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\PlayerCheckInController;
@@ -158,6 +159,13 @@ Route::middleware('auth')->group(function () {
 
         // Team & Player Roster management
         Route::post('/organizer/teams', [OrganizerTeamController::class, 'storeTeam'])->name('organizer.teams.store');
+        Route::get('/organizer/tournaments/{tournament}/teams/import-template', [OrganizerTeamImportController::class, 'template'])
+            ->whereNumber('tournament')
+            ->name('organizer.teams.import-template');
+        Route::get('/organizer/tournaments/{tournament}/teams/export', [OrganizerTeamImportController::class, 'export'])
+            ->whereNumber('tournament')
+            ->name('organizer.teams.export');
+        Route::post('/organizer/teams/import', [OrganizerTeamImportController::class, 'store'])->name('organizer.teams.import');
         Route::put('/organizer/teams', [OrganizerTeamController::class, 'updateTeam'])->name('organizer.teams.update');
         Route::delete('/organizer/teams', [OrganizerTeamController::class, 'destroyTeam'])->name('organizer.teams.destroy');
 

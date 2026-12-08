@@ -26,7 +26,7 @@ class StoreWebTeamRequest extends FormRequest
     {
         return [
             'tournament_id' => ['required', 'integer', 'exists:tournaments,id'],
-            'name' => ['required', 'string', 'max:20'],
+            'name' => ['required', 'string', 'max:40'],
             'short_name' => ['nullable', 'string', 'max:6'],
             'country' => ['nullable', 'string', 'max:3'],
         ];

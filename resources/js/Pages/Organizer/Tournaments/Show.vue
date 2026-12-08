@@ -207,7 +207,7 @@
         <form @submit.prevent="submitTeamForm" novalidate class="space-y-4 text-xs">
           <div class="space-y-1.5">
             <label class="block font-bold text-zinc-300">Squad Name <span class="text-red-400">*</span></label>
-            <input v-model="teamForm.name" type="text" required maxlength="20" placeholder="e.g. Team Soul" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent" />
+            <input v-model="teamForm.name" type="text" required maxlength="40" placeholder="e.g. Team Soul" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent" />
             <p v-if="teamForm.errors.name" class="text-red-400 text-[11px]">{{ teamForm.errors.name }}</p>
           </div>
 
@@ -533,9 +533,9 @@ const openEditTeamModal = (team) => {
 const submitTeamForm = () => {
   const errors = {};
   const trimmedName = teamForm.name.trim();
-  if (!trimmedName || trimmedName.length > 20) {
+  if (!trimmedName || trimmedName.length > 40) {
     errors.name = trimmedName
-      ? 'Squad name cannot exceed 20 characters.'
+      ? 'Squad name cannot exceed 40 characters.'
       : 'Squad name is required.';
   }
   if (teamForm.short_name && teamForm.short_name.trim().length > 6) {

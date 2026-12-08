@@ -28,7 +28,7 @@ class SubmitPublicParticipationRequest extends FormRequest
 
         return [
             'website'            => ['nullable', 'max:0'], // Honeypot anti-bot guard
-            'team_name'          => ['required', 'string', 'min:2', 'max:20'],
+            'team_name'          => ['required', 'string', 'min:2', 'max:40'],
             'short_name'         => ['nullable', 'string', 'max:6'],
             'country'            => ['nullable', 'string', 'max:3'],
             'captain_name'       => ['required', 'string', 'min:2', 'max:20'],
@@ -48,7 +48,7 @@ class SubmitPublicParticipationRequest extends FormRequest
         return [
             'website.max'                 => 'Invalid form submission.',
             'team_name.required'          => 'Please enter your team or squad name.',
-            'team_name.max'               => 'Team name must not exceed 20 characters.',
+            'team_name.max'               => 'Team name must not exceed 40 characters.',
             'short_name.max'              => 'Short tag must not exceed 6 characters.',
             'captain_name.required'       => 'Please enter the captain or manager name.',
             'captain_name.max'            => 'Captain name must not exceed 20 characters.',

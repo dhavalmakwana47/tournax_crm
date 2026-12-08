@@ -47,6 +47,18 @@ interface TeamRepositoryInterface
 
     public function countTournamentTeamsByOrganizer(int $organizerId): int;
 
+    public function countTournamentTeams(int $tournamentId): int;
+
+    /**
+     * @return list<string>
+     */
+    public function getRegisteredTeamNamesInTournament(int $tournamentId): array;
+
+    /**
+     * @return list<string>
+     */
+    public function getRegisteredGameUidsInTournament(int $tournamentId): array;
+
     /**
      * @return array<array{group_id:int,round_id:int,stage_id:int,tournament_id:int}>
      */

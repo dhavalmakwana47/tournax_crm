@@ -96,7 +96,7 @@
                 v-model="presetForm.name"
                 type="text"
                 required
-                maxlength="20"
+                maxlength="40"
                 placeholder="e.g. Apex Phantoms"
                 class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
               />
@@ -548,7 +548,7 @@ function editPreset(preset) {
 function cloneTeamToPreset(team) {
   editingPresetId.value = null;
   presetForm.clearErrors();
-  presetForm.name = String(team.name || '').slice(0, 20);
+  presetForm.name = String(team.name || '').slice(0, 40);
   presetForm.short_name = String(team.shortName || '').slice(0, 6);
   presetForm.country = team.country || '';
   presetForm.captain_name = String(authUser.value?.name || '').slice(0, 20);
@@ -649,8 +649,8 @@ function submitPreset() {
   const trimmedName = presetForm.name.trim();
   if (!editingPresetId.value && isPresetLimitReached.value) {
     errors.name = `You can save a maximum of ${maxPresets.value} squad presets. Edit or delete an existing preset first.`;
-  } else if (trimmedName.length < 2 || trimmedName.length > 20) {
-    errors.name = 'Team / preset name must be between 2 and 20 characters.';
+  } else if (trimmedName.length < 2 || trimmedName.length > 40) {
+    errors.name = 'Team / preset name must be between 2 and 40 characters.';
   } else {
     const duplicatePreset = presets.value.find((preset) => (
       Number(preset.id) !== Number(editingPresetId.value || 0)
