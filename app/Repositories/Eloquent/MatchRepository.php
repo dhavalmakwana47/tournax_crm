@@ -56,6 +56,18 @@ class MatchRepository implements MatchRepositoryInterface
         return GameMatch::with('teams')->findOrFail($matchId);
     }
 
+    public function findWithResultRelations(int $matchId): GameMatch
+    {
+        return GameMatch::with([
+            'group.round.stage.tournament',
+            'group.teams',
+            'teams.players',
+            'results.team',
+            'playerResults.team',
+            'playerResults.player',
+        ])->findOrFail($matchId);
+    }
+
     public function update(GameMatch $match, array $data): GameMatch
     {
         $match->update($data);

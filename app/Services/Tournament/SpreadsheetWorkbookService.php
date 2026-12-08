@@ -58,19 +58,97 @@ class SpreadsheetWorkbookService
      */
     public function writeXlsx(string $filenamePrefix, array $headerRow, array $rows): string
     {
+        return $this->writeMultiSheetXlsx($filenamePrefix, [
+            [
+                'name'   => 'Sheet1',
+                'header' => $headerRow,
+                'rows'   => $rows,
+            ],
+        ]);
+    }
+
+    /**
+     * Write a multi-sheet plain .xlsx workbook to a temporary file and return its path.
+     *
+     * @param list<array{name: string, header: list<string>, rows: list<list<string>>}> $sheets
+     */
+    public function writeMultiSheetXlsx(string $filenamePrefix, array $sheets): string
+    {
         $tempPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $filenamePrefix . Str::random(10) . '.xlsx';
         $writer   = new XlsxWriter();
         $writer->openToFile($tempPath);
 
-        $writer->addRow(Row::fromValues($headerRow));
+        foreach ($sheets as $index => $sheetSpec) {
+            $sheet = $index === 0 ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
+            $sheet->setName(substr($sheetSpec['name'], 0, 31));
 
-        foreach ($rows as $rowValues) {
-            $writer->addRow(Row::fromValues($rowValues));
+            $writer->addRow(Row::fromValues($sheetSpec['header']));
+
+            foreach ($sheetSpec['rows'] as $rowValues) {
+                $writer->addRow(Row::fromValues($rowValues));
+            }
         }
 
         $writer->close();
 
         return $tempPath;
+    }
+
+    /**
+     * Read all non-blank rows across all worksheets of an uploaded .xlsx or .csv file.
+     *
+     * @return list<array{
+     *     index: int,
+     *     name: string,
+     *     rows: list<array{row_number: int, cells: list<string>}>
+     * }>
+     *
+     * @throws ValidationException
+     */
+    public function readAllSheets(UploadedFile $file): array
+    {
+        $extension = strtolower($file->getClientOriginalExtension());
+        $reader    = $this->createReader($extension);
+
+        try {
+            $reader->open($file->getRealPath());
+        } catch (Throwable $e) {
+            throw ValidationException::withMessages([
+                'file' => 'Unable to read spreadsheet file: ' . $e->getMessage(),
+            ]);
+        }
+
+        $sheets = [];
+        $index  = 0;
+
+        try {
+            foreach ($reader->getSheetIterator() as $sheet) {
+                $sheetRows = [];
+                foreach ($sheet->getRowIterator() as $rowIndex => $row) {
+                    $cells = array_map(fn ($value): string => $this->normalizeCell($value), $row->toArray());
+
+                    if ($this->isBlankRow($cells)) {
+                        continue;
+                    }
+
+                    $sheetRows[] = [
+                        'row_number' => (int) $rowIndex,
+                        'cells'      => $cells,
+                    ];
+                }
+
+                $sheets[] = [
+                    'index' => $index,
+                    'name'  => method_exists($sheet, 'getName') ? (string) $sheet->getName() : "Sheet" . ($index + 1),
+                    'rows'  => $sheetRows,
+                ];
+                $index++;
+            }
+        } finally {
+            $reader->close();
+        }
+
+        return $sheets;
     }
 
     /**
@@ -183,8 +261,12 @@ class SpreadsheetWorkbookService
      *
      * @throws ValidationException
      */
-    private function resolveHeaderMap(array $headerCells, array $headerAliases, array $requiredColumns): array
-    {
+    public function resolveHeaderMap(
+        array $headerCells,
+        array $headerAliases,
+        array $requiredColumns,
+        string $sheetLabel = '',
+    ): array {
         $map = [];
 
         foreach ($headerCells as $idx => $rawHeader) {
@@ -198,10 +280,11 @@ class SpreadsheetWorkbookService
             }
         }
 
+        $prefix = $sheetLabel !== '' ? "{$sheetLabel}: " : '';
         foreach ($requiredColumns as $required) {
             if (! isset($map[$required])) {
                 throw ValidationException::withMessages([
-                    'file' => "Missing required \"{$required}\" column in the header row.",
+                    'file' => "{$prefix}Missing required \"{$required}\" column in the header row.",
                 ]);
             }
         }

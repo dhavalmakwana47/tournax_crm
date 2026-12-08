@@ -8,6 +8,7 @@ use App\Http\Controllers\OrganizerGroupController;
 use App\Http\Controllers\OrganizerLiveMatchController;
 use App\Http\Controllers\OrganizerMatchController;
 use App\Http\Controllers\OrganizerMatchResultController;
+use App\Http\Controllers\OrganizerMatchResultImportController;
 use App\Http\Controllers\OrganizerMatchTeamController;
 use App\Http\Controllers\OrganizerMyPlanController;
 use App\Http\Controllers\OrganizerOrganizationController;
@@ -148,6 +149,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/organizer/matches/import-group-teams', [OrganizerMatchTeamController::class, 'importGroupTeams'])->name('organizer.matches.import-group-teams');
         Route::post('/organizer/matches/results', [OrganizerMatchResultController::class, 'store'])->name('organizer.matches.results.store');
         Route::delete('/organizer/matches/results', [OrganizerMatchResultController::class, 'destroy'])->name('organizer.matches.results.destroy');
+        Route::get('/organizer/matches/{match}/results/import-template', [OrganizerMatchResultImportController::class, 'template'])
+            ->whereNumber('match')
+            ->name('organizer.matches.results.import-template');
+        Route::get('/organizer/matches/{match}/results/export', [OrganizerMatchResultImportController::class, 'export'])
+            ->whereNumber('match')
+            ->name('organizer.matches.results.export');
+        Route::post('/organizer/matches/results/import', [OrganizerMatchResultImportController::class, 'store'])->name('organizer.matches.results.import');
 
         // Live match scoring & OBS broadcast control
         Route::get('/organizer/matches/{match}/live', [OrganizerLiveMatchController::class, 'show'])->name('organizer.matches.live');

@@ -43,12 +43,32 @@
           </button>
         </div>
 
-        <div class="flex items-center justify-between sm:justify-end gap-2">
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <a
+            v-if="hasSubmittedResults"
+            :href="`/organizer/matches/${match.id}/results/export`"
+            class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold flex items-center gap-1.5"
+            title="Export Team & Player results to 2-sheet Excel"
+          >
+            <i class="bi bi-download text-accent"></i>
+            <span>Export Excel</span>
+          </a>
+
+          <button
+            type="button"
+            @click="showImportModal = true"
+            class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-emerald-500/30 text-emerald-300 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+            title="Import Team & Player results from 2-sheet Excel"
+          >
+            <i class="bi bi-file-earmark-spreadsheet"></i>
+            <span>Import Excel</span>
+          </button>
+
           <button
             v-if="hasSubmittedResults"
             type="button"
             @click="emit('reset-results', { match, group })"
-            class="w-full sm:w-auto justify-center px-3 py-1.5 rounded-lg bg-red-950/30 hover:bg-red-950/60 border border-red-500/20 text-red-400 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+            class="px-3 py-1.5 rounded-lg bg-red-950/30 hover:bg-red-950/60 border border-red-500/20 text-red-400 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
           >
             <i class="bi bi-arrow-counterclockwise"></i>
             <span>Reset Results</span>
@@ -74,6 +94,12 @@
           <span class="w-4 h-4 border-2 border-accent/30 border-t-accent rounded-full animate-spin shrink-0"></span>
           <span>Saving official match results &amp; recalculating all leaderboards... Please wait.</span>
         </div>
+
+        <ImportReportPanel
+          v-if="visibleImportReport"
+          :report="visibleImportReport"
+          @dismiss="reportDismissed = true"
+        />
         <!-- Empty Teams State -->
         <div
           v-if="rows.length === 0"
@@ -359,12 +385,21 @@
         </button>
       </div>
     </div>
+
+    <MatchResultsImportModal
+      :match="showImportModal ? match : null"
+      :group-name="group?.name || ''"
+      :slotted-count="rows.length"
+      @close="showImportModal = false"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
+import ImportReportPanel from './ImportReportPanel.vue';
+import MatchResultsImportModal from './MatchResultsImportModal.vue';
 import { getGroupPointSystems, getTeamPlayers, unwrapList } from './tournamentHelpers';
 
 const props = defineProps({
@@ -376,10 +411,26 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'reset-results', 'open-lineup', 'open-seeding', 'open-teams']);
 
+const page = usePage();
 const isSubmitting = ref(false);
 const submitError = ref('');
+const showImportModal = ref(false);
+const reportDismissed = ref(false);
 const rows = ref([]);
 const lastMatchId = ref(null);
+
+const matchResultsReport = computed(() => {
+  const r = page.props.flash?.import_report;
+  return r && r.scope === 'match_results' ? r : null;
+});
+
+watch(matchResultsReport, () => {
+  reportDismissed.value = false;
+});
+
+const visibleImportReport = computed(() =>
+  !reportDismissed.value && !showImportModal.value ? matchResultsReport.value : null,
+);
 
 const existingResults = computed(() => unwrapList(props.match?.results));
 const hasSubmittedResults = computed(() => existingResults.value.length > 0);
@@ -435,10 +486,14 @@ watch(
     if (!m) {
       rows.value = [];
       lastMatchId.value = null;
+      showImportModal.value = false;
       return;
     }
 
     const sameMatch = Number(lastMatchId.value) === Number(m.id);
+    if (!sameMatch) {
+      showImportModal.value = false;
+    }
     const expandedByTeam = sameMatch
       ? new Map(rows.value.map((r) => [Number(r.team_id), Boolean(r.expanded)]))
       : new Map();

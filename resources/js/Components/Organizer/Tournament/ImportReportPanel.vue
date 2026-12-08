@@ -138,6 +138,9 @@ const successSubtitle = computed(() => {
   if (props.report?.scope === 'seeding') {
     return `${details.assigned ?? 0} assigned • ${details.updated ?? 0} moved`;
   }
+  if (props.report?.scope === 'match_results') {
+    return `${details.teams_recorded ?? 0} squad(s) • ${details.players_recorded ?? 0} player(s)`;
+  }
   return 'Imported records';
 });
 
