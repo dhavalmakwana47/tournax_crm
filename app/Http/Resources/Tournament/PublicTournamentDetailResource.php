@@ -131,6 +131,7 @@ class PublicTournamentDetailResource extends JsonResource
                                                 'id'         => $team->id,
                                                 'name'       => $team->name,
                                                 'short_name' => $team->short_name,
+                                                'seed'       => $team->pivot?->seed,
                                             ])->values()->all()
                                             : [],
                                         'matches'       => $group->relationLoaded('matches')

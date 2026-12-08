@@ -401,7 +401,7 @@
                   v-model="form.team_name"
                   type="text"
                   required
-                  maxlength="20"
+                  maxlength="40"
                   placeholder="e.g. Team Phoenix"
                   class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
                 />
@@ -1056,8 +1056,8 @@ const removePlayer = (index) => {
 const submit = () => {
   const errors = {};
   const trimmedTeamName = form.team_name.trim();
-  if (trimmedTeamName.length < 2 || trimmedTeamName.length > 20) {
-    errors.team_name = 'Team / squad name must be between 2 and 20 characters.';
+  if (trimmedTeamName.length < 2 || trimmedTeamName.length > 40) {
+    errors.team_name = 'Team / squad name must be between 2 and 40 characters.';
   }
   if (form.short_name && form.short_name.trim().length > 6) {
     errors.short_name = 'Short tag cannot exceed 6 characters.';

@@ -193,9 +193,12 @@ class PublicTournamentsTest extends TestCase
         $match = new GameMatch(['match_number' => 1, 'name' => 'Match 1', 'map' => 'Erangel', 'status' => MatchStatus::Scheduled]);
         $match->id = 301;
 
+        $groupTeam = clone $team;
+        $groupTeam->setRelation('pivot', (object) ['seed' => 3]);
+
         $group = new Group(['name' => 'Group A', 'display_order' => 1]);
         $group->id = 201;
-        $group->setRelation('teams', new EloquentCollection([$team]));
+        $group->setRelation('teams', new EloquentCollection([$groupTeam]));
         $group->setRelation('matches', new EloquentCollection([$match]));
         $group->setRelation('pointSystems', new EloquentCollection([$pointSystem]));
 
@@ -270,6 +273,8 @@ class PublicTournamentsTest extends TestCase
             ->where('tournament.participants.0.players.0.name', 'ScoutOP')
             ->where('tournament.stages.0.name', 'Group Stage')
             ->where('tournament.stages.0.qualification_rules.0.top_n', 8)
+            ->where('tournament.stages.0.rounds.0.groups.0.teams.0.name', 'Team 4TRO')
+            ->where('tournament.stages.0.rounds.0.groups.0.teams.0.seed', 3)
             ->where('tournament.stages.0.rounds.0.groups.0.point_system.name', '10-Point BGMI')
             ->where('leaderboards.tournament.0.team_name', 'Team 4TRO')
             ->where('leaderboards.tournament.0.points', 25)

@@ -64,6 +64,13 @@ class GroupRepository implements GroupRepositoryInterface
         ]);
     }
 
+    public function updateTeamSeed(Group $group, int $teamId, int $seed): void
+    {
+        $group->teams()->updateExistingPivot($teamId, [
+            'seed' => $seed,
+        ]);
+    }
+
     public function hasTeam(Group $group, int $teamId): bool
     {
         return $group->teams()->where('team_id', $teamId)->exists();
@@ -75,6 +82,14 @@ class GroupRepository implements GroupRepositoryInterface
             ->join('matches', 'matches.id', '=', 'match_results.match_id')
             ->where('matches.group_id', $groupId)
             ->where('match_results.team_id', $teamId)
+            ->exists();
+    }
+
+    public function hasMatchResults(int $groupId): bool
+    {
+        return DB::table('match_results')
+            ->join('matches', 'matches.id', '=', 'match_results.match_id')
+            ->where('matches.group_id', $groupId)
             ->exists();
     }
 
@@ -95,6 +110,20 @@ class GroupRepository implements GroupRepositoryInterface
             }
 
             $group->teams()->detach($teamId);
+        });
+    }
+
+    public function clearTeams(Group $group): int
+    {
+        return DB::transaction(function () use ($group): int {
+            $matchIds = GameMatch::where('group_id', $group->id)->pluck('id');
+
+            if ($matchIds->isNotEmpty()) {
+                LiveMatchScore::whereIn('match_id', $matchIds)->delete();
+                DB::table('match_team')->whereIn('match_id', $matchIds)->delete();
+            }
+
+            return $group->teams()->detach();
         });
     }
 }

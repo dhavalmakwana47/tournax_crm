@@ -18,6 +18,8 @@ interface MatchRepositoryInterface
 
     public function findById(int $matchId): GameMatch;
 
+    public function findWithResultRelations(int $matchId): GameMatch;
+
     public function update(GameMatch $match, array $data): GameMatch;
 
     public function delete(GameMatch $match): void;

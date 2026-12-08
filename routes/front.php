@@ -8,6 +8,7 @@ use App\Http\Controllers\OrganizerGroupController;
 use App\Http\Controllers\OrganizerLiveMatchController;
 use App\Http\Controllers\OrganizerMatchController;
 use App\Http\Controllers\OrganizerMatchResultController;
+use App\Http\Controllers\OrganizerMatchResultImportController;
 use App\Http\Controllers\OrganizerMatchTeamController;
 use App\Http\Controllers\OrganizerMyPlanController;
 use App\Http\Controllers\OrganizerOrganizationController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\OrganizerRoundController;
 use App\Http\Controllers\OrganizerSeedingController;
 use App\Http\Controllers\OrganizerStageController;
 use App\Http\Controllers\OrganizerTeamController;
+use App\Http\Controllers\OrganizerTeamImportController;
 use App\Http\Controllers\OrganizerTournamentController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\PlayerCheckInController;
@@ -147,6 +149,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/organizer/matches/import-group-teams', [OrganizerMatchTeamController::class, 'importGroupTeams'])->name('organizer.matches.import-group-teams');
         Route::post('/organizer/matches/results', [OrganizerMatchResultController::class, 'store'])->name('organizer.matches.results.store');
         Route::delete('/organizer/matches/results', [OrganizerMatchResultController::class, 'destroy'])->name('organizer.matches.results.destroy');
+        Route::get('/organizer/matches/{match}/results/import-template', [OrganizerMatchResultImportController::class, 'template'])
+            ->whereNumber('match')
+            ->name('organizer.matches.results.import-template');
+        Route::get('/organizer/matches/{match}/results/export', [OrganizerMatchResultImportController::class, 'export'])
+            ->whereNumber('match')
+            ->name('organizer.matches.results.export');
+        Route::post('/organizer/matches/results/import', [OrganizerMatchResultImportController::class, 'store'])->name('organizer.matches.results.import');
 
         // Live match scoring & OBS broadcast control
         Route::get('/organizer/matches/{match}/live', [OrganizerLiveMatchController::class, 'show'])->name('organizer.matches.live');
@@ -158,6 +167,13 @@ Route::middleware('auth')->group(function () {
 
         // Team & Player Roster management
         Route::post('/organizer/teams', [OrganizerTeamController::class, 'storeTeam'])->name('organizer.teams.store');
+        Route::get('/organizer/tournaments/{tournament}/teams/import-template', [OrganizerTeamImportController::class, 'template'])
+            ->whereNumber('tournament')
+            ->name('organizer.teams.import-template');
+        Route::get('/organizer/tournaments/{tournament}/teams/export', [OrganizerTeamImportController::class, 'export'])
+            ->whereNumber('tournament')
+            ->name('organizer.teams.export');
+        Route::post('/organizer/teams/import', [OrganizerTeamImportController::class, 'store'])->name('organizer.teams.import');
         Route::put('/organizer/teams', [OrganizerTeamController::class, 'updateTeam'])->name('organizer.teams.update');
         Route::delete('/organizer/teams', [OrganizerTeamController::class, 'destroyTeam'])->name('organizer.teams.destroy');
 
@@ -170,6 +186,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/organizer/groups/remove-team', [OrganizerTeamController::class, 'removeFromGroup'])->name('organizer.groups.remove-team');
         Route::post('/organizer/groups/bulk-assign', [OrganizerSeedingController::class, 'bulkAssign'])->name('organizer.groups.bulk-assign');
         Route::post('/organizer/groups/auto-distribute', [OrganizerSeedingController::class, 'autoDistribute'])->name('organizer.groups.auto-distribute');
+        Route::post('/organizer/groups/reset-seeding', [OrganizerSeedingController::class, 'resetGroup'])->name('organizer.groups.reset-seeding');
+        Route::get('/organizer/rounds/{round}/seeding/import-template', [OrganizerSeedingController::class, 'template'])
+            ->whereNumber('round')
+            ->name('organizer.seeding.import-template');
+        Route::get('/organizer/rounds/{round}/seeding/export', [OrganizerSeedingController::class, 'export'])
+            ->whereNumber('round')
+            ->name('organizer.seeding.export');
+        Route::post('/organizer/rounds/seeding/import', [OrganizerSeedingController::class, 'import'])->name('organizer.seeding.import');
 
         // Point Systems management
         Route::post('/organizer/point-systems', [OrganizerPointSystemController::class, 'store'])->name('organizer.point-systems.store');

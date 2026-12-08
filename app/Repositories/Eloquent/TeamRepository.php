@@ -133,6 +133,34 @@ class TeamRepository implements TeamRepositoryInterface
         )->count();
     }
 
+    public function countTournamentTeams(int $tournamentId): int
+    {
+        return TournamentTeam::where('tournament_id', $tournamentId)->count();
+    }
+
+    public function getRegisteredTeamNamesInTournament(int $tournamentId): array
+    {
+        return Team::whereHas(
+            'tournamentTeams',
+            fn ($q) => $q->where('tournament_id', $tournamentId),
+        )
+            ->pluck('name')
+            ->map(static fn (string $name): string => mb_strtolower(trim($name)))
+            ->values()
+            ->all();
+    }
+
+    public function getRegisteredGameUidsInTournament(int $tournamentId): array
+    {
+        return Player::whereNotNull('game_uid')
+            ->where('game_uid', '!=', '')
+            ->whereHas('team.tournamentTeams', fn ($q) => $q->where('tournament_id', $tournamentId))
+            ->pluck('game_uid')
+            ->map(static fn (string $uid): string => strtolower(trim($uid)))
+            ->values()
+            ->all();
+    }
+
     /**
      * @return array<array{group_id:int,round_id:int,stage_id:int,tournament_id:int}>
      */

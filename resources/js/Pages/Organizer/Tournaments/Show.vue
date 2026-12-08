@@ -157,6 +157,7 @@
         :initial-round-id="seedingRoundId"
         @navigate-tab="switchTab"
         @unassign-team="({ groupId, teamId, groupName, teamName }) => openDelete('group_team', teamId, teamName, groupName, groupId)"
+        @reset-group="({ groupId, groupName }) => openDelete('group_seeding', groupId, groupName)"
       />
 
       <!-- TAB 5: MATCH SCHEDULE -->
@@ -207,7 +208,7 @@
         <form @submit.prevent="submitTeamForm" novalidate class="space-y-4 text-xs">
           <div class="space-y-1.5">
             <label class="block font-bold text-zinc-300">Squad Name <span class="text-red-400">*</span></label>
-            <input v-model="teamForm.name" type="text" required maxlength="20" placeholder="e.g. Team Soul" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent" />
+            <input v-model="teamForm.name" type="text" required maxlength="40" placeholder="e.g. Team Soul" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent" />
             <p v-if="teamForm.errors.name" class="text-red-400 text-[11px]">{{ teamForm.errors.name }}</p>
           </div>
 
@@ -533,9 +534,9 @@ const openEditTeamModal = (team) => {
 const submitTeamForm = () => {
   const errors = {};
   const trimmedName = teamForm.name.trim();
-  if (!trimmedName || trimmedName.length > 20) {
+  if (!trimmedName || trimmedName.length > 40) {
     errors.name = trimmedName
-      ? 'Squad name cannot exceed 20 characters.'
+      ? 'Squad name cannot exceed 40 characters.'
       : 'Squad name is required.';
   }
   if (teamForm.short_name && teamForm.short_name.trim().length > 6) {
@@ -586,6 +587,7 @@ const executeDelete = () => {
   else if (t.type === 'team') router.delete('/organizer/teams', { data: { team_id: t.id, tournament_id: tournamentData.value.id }, ...opts });
   else if (t.type === 'player') router.delete('/organizer/players', { data: { player_id: t.id, tournament_id: tournamentData.value.id }, ...opts });
   else if (t.type === 'group_team') router.post('/organizer/groups/remove-team', { group_id: t.groupId, team_id: t.id }, opts);
+  else if (t.type === 'group_seeding') router.post('/organizer/groups/reset-seeding', { group_id: t.id }, opts);
   else if (t.type === 'point_system') router.delete('/organizer/point-systems', { data: { point_system_id: t.id }, ...opts });
   else if (t.type === 'match_results') router.delete('/organizer/matches/results', { data: { match_id: t.id }, ...opts });
 };

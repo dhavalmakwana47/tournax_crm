@@ -21,7 +21,7 @@ class SaveSquadPresetRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'               => ['required', 'string', 'min:2', 'max:20'],
+            'name'               => ['required', 'string', 'min:2', 'max:40'],
             'short_name'         => ['nullable', 'string', 'max:6'],
             'country'            => ['nullable', 'string', 'max:3'],
             'captain_name'       => ['nullable', 'string', 'max:20'],
@@ -45,7 +45,7 @@ class SaveSquadPresetRequest extends FormRequest
     {
         return [
             'name.required'               => 'Please enter a squad or preset name.',
-            'name.max'                    => 'Team / preset name must not exceed 20 characters.',
+            'name.max'                    => 'Team / preset name must not exceed 40 characters.',
             'short_name.max'              => 'Short tag must not exceed 6 characters.',
             'captain_name.max'            => 'Captain name must not exceed 20 characters.',
             'captain_email.max'           => 'Captain email must not exceed 30 characters.',

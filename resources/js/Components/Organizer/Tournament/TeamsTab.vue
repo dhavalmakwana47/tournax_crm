@@ -38,6 +38,13 @@
     </div>
 
     <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
+    <!-- Import Report Banner -->
+    <ImportReportPanel
+      v-if="visibleImportReport"
+      :report="visibleImportReport"
+      @dismiss="reportDismissed = true"
+    />
+
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
       <div>
@@ -51,6 +58,25 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <a
+          v-if="tournament && teams.length > 0"
+          :href="`/organizer/tournaments/${tournament.id}/teams/export`"
+          class="bg-elevated hover:bg-line text-zinc-200 border border-line text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
+        >
+          <i class="bi bi-download text-accent"></i>
+          <span>Export Excel</span>
+        </a>
+
+        <button
+          v-if="tournament"
+          type="button"
+          @click="showImportModal = true"
+          class="bg-elevated hover:bg-line text-emerald-300 border border-emerald-500/30 text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i class="bi bi-file-earmark-spreadsheet"></i>
+          <span>Import Excel</span>
+        </button>
+
         <button
           type="button"
           @click="emit('open-seeding')"
@@ -234,13 +260,24 @@
       </div>
     </div>
     </div>
+
+    <TeamImportModal
+      v-if="tournament"
+      :open="showImportModal"
+      :tournament-id="Number(tournament.id)"
+      :max-players="maxPlayers"
+      :remaining-slots="Math.max(0, maxTeams - teams.length)"
+      @close="showImportModal = false"
+    />
   </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import ImportReportPanel from './ImportReportPanel.vue';
 import OpenRegistrationCard from './OpenRegistrationCard.vue';
+import TeamImportModal from './TeamImportModal.vue';
 import { getGroups, getGroupTeams, getRounds, getTeamPlayers } from './tournamentHelpers';
 
 const props = defineProps({
@@ -260,8 +297,24 @@ const emit = defineEmits([
   'open-seeding',
 ]);
 
+const page = usePage();
 const searchQuery = ref('');
 const statusFilter = ref('all');
+const showImportModal = ref(false);
+const reportDismissed = ref(false);
+
+const teamsImportReport = computed(() => {
+  const r = page.props.flash?.import_report;
+  return r && r.scope === 'teams' ? r : null;
+});
+
+watch(teamsImportReport, () => {
+  reportDismissed.value = false;
+});
+
+const visibleImportReport = computed(() =>
+  !reportDismissed.value && !showImportModal.value ? teamsImportReport.value : null,
+);
 
 const pendingCount = computed(() => props.participationRequests.filter((r) => r.status === 'pending').length);
 

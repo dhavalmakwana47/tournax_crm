@@ -64,6 +64,7 @@ class HandleInertiaRequests extends Middleware
                 'success'          => fn () => $request->session()->get('success'),
                 'error'            => fn () => $request->session()->get('error'),
                 'upgrade_required' => fn (): bool => (bool) $request->session()->get('upgrade_required', false),
+                'import_report'    => fn () => $request->session()->get('import_report'),
             ],
             'pusher' => fn (): array => $this->resolvePusherConfig(),
         ]);
