@@ -26,6 +26,7 @@
             type="button"
             v-for="(step, idx) in steps" 
             :key="step.id"
+            :data-tour="`create-tab-${idx}`"
             @click="currentStep = idx"
             :class="[
               'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
@@ -75,7 +76,7 @@
 
           <!-- STEP 1: Basic Info & Format -->
           <div v-show="currentStep === 0" class="space-y-6 animate-fadeIn">
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5">
+            <div data-tour="create-general-card" class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-card-text text-accent"></i>
                 General Information
@@ -140,7 +141,7 @@
             </div>
 
             <!-- Game Mode -->
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+            <div data-tour="create-mode-card" class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-controller text-accent"></i>
                 Game Mode <span class="text-accent">*</span>
@@ -224,7 +225,7 @@
 
           <!-- STEP 2: Slots & Team Roster Rules -->
           <div v-show="currentStep === 1" class="space-y-6 animate-fadeIn">
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
+            <div data-tour="create-capacity-card" class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-people text-accent"></i>
                 Team Capacity & Squad Rules
@@ -362,7 +363,7 @@
 
           <!-- STEP 3: Dates & Schedule -->
           <div v-show="currentStep === 2" class="space-y-6 animate-fadeIn">
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
+            <div data-tour="create-schedule-card" class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-calendar-event text-accent"></i>
                 Tournament Dates & Schedule
@@ -566,7 +567,7 @@
             </div>
 
             <!-- Initial Status / Publication -->
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+            <div data-tour="create-publish-card" class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-flag text-accent"></i>
                 Initial Publication Status
@@ -619,6 +620,7 @@
 
               <button 
                 type="submit" 
+                data-tour="create-submit-btn"
                 :disabled="form.processing"
                 class="bg-accent hover:bg-accent-hover text-white text-xs font-bold px-8 py-3.5 rounded-xl transition-all flex items-center gap-2  cursor-pointer disabled:opacity-50"
               >

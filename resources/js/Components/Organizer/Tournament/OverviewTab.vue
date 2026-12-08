@@ -1,78 +1,11 @@
 <template>
   <div class="space-y-6">
-    <!-- Guided Setup Checklist -->
-    <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
-            <i class="bi bi-check2-circle text-zinc-200"></i>
-            Tournament Setup Checklist
-          </h3>
-          <p class="text-xs text-zinc-400 mt-0.5">
-            Follow these steps in order to get your lobbies and matches ready without confusion.
-          </p>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <div class="text-right">
-            <span class="text-xs font-black text-white">{{ completedCount }} / {{ checklistSteps.length }}</span>
-            <span class="text-[10px] text-zinc-400 block">Steps Ready</span>
-          </div>
-          <div class="w-24 h-2 rounded-full bg-elevated overflow-hidden">
-            <div
-              class="h-full bg-accent transition-all duration-500"
-              :style="{ width: `${Math.round((completedCount / checklistSteps.length) * 100)}%` }"
-            ></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div
-          v-for="(step, idx) in checklistSteps"
-          :key="step.key"
-          :class="[
-            'p-4 rounded-xl border flex flex-col justify-between gap-3 transition-all',
-            step.done
-              ? 'bg-canvas border-emerald-500/25'
-              : 'bg-canvas border-line hover:border-line'
-          ]"
-        >
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span
-                :class="[
-                  'w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black',
-                  step.done ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-elevated text-zinc-300'
-                ]"
-              >
-                <i v-if="step.done" class="bi bi-check-lg"></i>
-                <span v-else>{{ idx + 1 }}</span>
-              </span>
-              <span :class="['text-[10px] font-bold uppercase tracking-wider', step.done ? 'text-emerald-400' : 'text-zinc-400']">
-                {{ step.done ? 'Complete' : 'Pending' }}
-              </span>
-            </div>
-            <h4 class="text-xs font-bold text-white">{{ step.title }}</h4>
-            <p class="text-[11px] text-zinc-400 leading-snug">{{ step.hint }}</p>
-          </div>
-
-          <button
-            type="button"
-            @click="emit('navigate-tab', step.targetTab)"
-            :class="[
-              'w-full py-2 px-3 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5',
-              step.done
-                ? 'bg-elevated hover:bg-elevated text-zinc-300'
-                : 'bg-elevated hover:bg-line text-zinc-200 border border-line'
-            ]"
-          >
-            <span>{{ step.cta }}</span>
-            <i class="bi bi-arrow-right"></i>
-          </button>
-        </div>
-      </div>
-    </div>
+    <!-- Interactive Step-by-Step Tournament Walkthrough & Summary -->
+    <TournamentTutorialGuide
+      context="workspace"
+      :progress="workspaceTutorialProgress"
+      @navigate-tab="emit('navigate-tab', $event)"
+    />
 
     <!-- Open Participation Link Control -->
     <OpenRegistrationCard :tournament="tournament" />
@@ -168,8 +101,9 @@
 
 <script setup>
 import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import OpenRegistrationCard from './OpenRegistrationCard.vue';
+import TournamentTutorialGuide from '../TournamentTutorialGuide.vue';
 import {
   formatDate,
   getGroups,
@@ -213,6 +147,7 @@ const allMatches = computed(() => {
 
 const totalMatchesCount = computed(() => allMatches.value.length);
 const liveMatchesCount = computed(() => allMatches.value.filter((m) => m.status === 'live').length);
+const completedMatchesCount = computed(() => allMatches.value.filter((m) => m.status === 'completed').length);
 
 const totalPlayersCount = computed(() =>
   props.teams.reduce((acc, t) => acc + getTeamPlayers(t).length, 0)
@@ -230,49 +165,23 @@ const assignedTeamsCount = computed(() => {
   return ids.size;
 });
 
-const checklistSteps = computed(() => [
-  {
-    key: 'teams',
-    title: 'Squads & Rosters',
-    done: props.teams.length >= 2,
-    hint: props.teams.length > 0
-      ? `${props.teams.length} squad(s) registered with ${totalPlayersCount.value} players.`
-      : 'Register participating squads and their players.',
-    cta: props.teams.length > 0 ? 'View Squads' : 'Add Squads',
-    targetTab: 'teams',
-  },
-  {
-    key: 'structure',
-    title: 'Stages & Lobbies',
-    done: totalGroupsCount.value > 0,
-    hint: totalGroupsCount.value > 0
-      ? `${props.stages.length} stage(s), ${totalGroupsCount.value} lobby group(s) configured.`
-      : 'Create at least 1 stage, round, and lobby group.',
-    cta: totalGroupsCount.value > 0 ? 'Manage Lobbies' : 'Build Structure',
-    targetTab: 'structure',
-  },
-  {
-    key: 'seeding',
-    title: 'Assign Squads to Lobbies',
-    done: assignedTeamsCount.value > 0 && totalGroupsCount.value > 0,
-    hint: assignedTeamsCount.value > 0
-      ? `${assignedTeamsCount.value} of ${props.teams.length} squad(s) placed into lobbies.`
-      : 'Place registered squads into lobby groups (or auto-distribute).',
-    cta: 'Open Seeding Board',
-    targetTab: 'seeding',
-  },
-  {
-    key: 'matches',
-    title: 'Schedule Matches',
-    done: totalMatchesCount.value > 0,
-    hint: totalMatchesCount.value > 0
-      ? `${totalMatchesCount.value} match(es) scheduled across your lobbies.`
-      : 'Generate match schedule & maps for your lobbies.',
-    cta: totalMatchesCount.value > 0 ? 'View Schedule' : 'Schedule Matches',
-    targetTab: 'matches',
-  },
-]);
+const page = usePage();
 
-const completedCount = computed(() => checklistSteps.value.filter((s) => s.done).length);
+const workspaceTutorialProgress = computed(() => ({
+  orgConfigured: Boolean(page.props.auth?.user?.organization_name),
+  hasTournament: true,
+  tournamentId: props.tournament?.id ?? null,
+  tournamentName: props.tournament?.name ?? null,
+  hasPublished: Boolean(props.tournament?.status && props.tournament.status !== 'draft'),
+  hasGroups: totalGroupsCount.value > 0,
+  groupsCount: totalGroupsCount.value,
+  hasTeams: props.teams.length > 0,
+  teamsCount: props.teams.length,
+  hasSeededTeams: assignedTeamsCount.value > 0 && totalGroupsCount.value > 0,
+  hasMatches: totalMatchesCount.value > 0,
+  matchesCount: totalMatchesCount.value,
+  hasCompletedMatch: completedMatchesCount.value > 0,
+  hasCompletedTournament: props.tournament?.status === 'completed',
+}));
 </script>
 

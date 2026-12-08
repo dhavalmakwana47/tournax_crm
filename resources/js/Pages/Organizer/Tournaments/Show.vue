@@ -36,7 +36,7 @@
 
           <!-- Quick Actions & Direct Status Switcher -->
           <div class="flex flex-wrap items-center gap-2.5">
-            <div class="flex items-center gap-2 bg-canvas border border-line rounded-xl px-3 py-1.5">
+            <div data-tour="workspace-status" class="flex items-center gap-2 bg-canvas border border-line rounded-xl px-3 py-1.5">
               <span class="text-[10px] font-bold uppercase text-zinc-500">Status</span>
               <select
                 :value="tournamentData.status"
@@ -80,6 +80,7 @@
             v-for="tab in tabs"
             :key="tab.id"
             type="button"
+            :data-tour="`tab-${tab.id}`"
             @click="switchTab(tab.id)"
             :class="[
               'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer border',

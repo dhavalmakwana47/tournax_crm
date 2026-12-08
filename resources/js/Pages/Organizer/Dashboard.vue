@@ -29,6 +29,7 @@
         <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
           <Link
             href="/organizer/tournaments/create"
+            data-tour="dashboard-create-btn"
             class="bg-accent hover:bg-accent-hover text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
           >
             <i class="bi bi-plus-lg"></i>
@@ -36,6 +37,7 @@
           </Link>
           <Link
             href="/organizer/participation-requests"
+            data-tour="dashboard-requests-btn"
             class="bg-elevated hover:bg-line/70 border border-line text-zinc-200 text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-2"
           >
             <i class="bi bi-inbox"></i>
@@ -49,6 +51,7 @@
           </Link>
           <Link
             href="/organizer/organization"
+            data-tour="dashboard-org-btn"
             class="bg-elevated hover:bg-line/70 border border-line text-zinc-300 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
           >
             <i class="bi bi-building"></i>
@@ -56,6 +59,12 @@
           </Link>
         </div>
       </div>
+
+      <!-- Interactive Step-by-Step Organizer Tutorial Guide -->
+      <TournamentTutorialGuide
+        context="dashboard"
+        :progress="tutorialProgress"
+      />
 
       <!-- Scoped KPI Widgets -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -85,7 +94,10 @@
       </div>
 
       <!-- Tournament Status Scope Strip -->
-      <div class="bg-surface border border-line rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div
+        data-tour="dashboard-status-strip"
+        class="bg-surface border border-line rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+      >
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mr-1">
             Events by Stage:
@@ -114,7 +126,7 @@
         <!-- Left Column (2/3): Match Operations & Recent Tournaments -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Live & Upcoming Matches -->
-          <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6">
+          <div data-tour="dashboard-matches-card" class="bg-surface border border-line rounded-2xl p-4 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h4 class="text-sm font-bold text-zinc-100 flex items-center gap-2">
@@ -228,7 +240,7 @@
           </div>
 
           <!-- Recent Tournaments -->
-          <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6">
+          <div data-tour="dashboard-recent-tournaments" class="bg-surface border border-line rounded-2xl p-4 sm:p-6">
             <div class="flex items-center justify-between mb-4 sm:mb-5">
               <div>
                 <h4 class="text-sm font-bold text-zinc-100">Recent Tournaments</h4>
@@ -591,9 +603,11 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import OrganizerLayout from '../../Layouts/OrganizerLayout.vue';
+import TournamentTutorialGuide from '../../Components/Organizer/TournamentTutorialGuide.vue';
+import { useOrganizerTour } from '../../Composables/useOrganizerTour';
 
 const props = defineProps({
   tournaments: {
@@ -649,6 +663,25 @@ const byStatus = computed(() => ({
   published: Number(props.stats?.byStatus?.published ?? 0),
   draft: Number(props.stats?.byStatus?.draft ?? 0),
   completed: Number(props.stats?.byStatus?.completed ?? 0),
+}));
+
+const primaryTournament = computed(() => recentTournaments.value[0] || null);
+const tutorialProgress = computed(() => ({
+  orgConfigured: Boolean(props.organizationSummary?.configured),
+  hasTournament: Number(props.stats?.totalTournaments ?? recentTournaments.value.length) > 0,
+  tournamentId: primaryTournament.value?.id ?? null,
+  tournamentName: primaryTournament.value?.name ?? null,
+  hasPublished: (byStatus.value.published + byStatus.value.live + byStatus.value.completed) > 0,
+  hasGroups: recentTournaments.value.some((t) => Array.isArray(t.stages) && t.stages.length > 0)
+    || matchStats.value.total > 0,
+  hasTeams: Number(props.stats?.totalEnrolledTeams ?? 0) > 0,
+  teamsCount: Number(props.stats?.totalEnrolledTeams ?? 0),
+  hasSeededTeams: matchStats.value.total > 0
+    || (Number(props.stats?.totalEnrolledTeams ?? 0) > 0 && byStatus.value.live > 0),
+  hasMatches: matchStats.value.total > 0,
+  matchesCount: matchStats.value.total,
+  hasCompletedMatch: matchStats.value.completed > 0,
+  hasCompletedTournament: byStatus.value.completed > 0,
 }));
 
 const statsSummaryHeadline = computed(() => {
@@ -798,4 +831,18 @@ const formatShortDate = (iso) => {
     minute: '2-digit',
   });
 };
+const { active: tourActive, temporarilyDismissed, hasSeenTour, startTour } = useOrganizerTour();
+
+onMounted(() => {
+  if (
+    !tourActive.value
+    && !temporarilyDismissed.value
+    && !hasSeenTour()
+    && Number(props.stats?.totalTournaments ?? recentTournaments.value.length) === 0
+  ) {
+    window.setTimeout(() => {
+      startTour('dashboard', { enableAutoPlay: false });
+    }, 450);
+  }
+});
 </script>
