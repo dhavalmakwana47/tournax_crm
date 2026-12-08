@@ -56,6 +56,7 @@
       <div class="px-4 pt-4">
         <Link
           href="/organizer/tournaments/create"
+          data-tour="sidebar-create-btn"
           class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent-hover text-white transition-colors cursor-pointer"
         >
           <i class="bi bi-plus-lg text-xs"></i>
@@ -113,6 +114,7 @@
 
         <Link
           href="/organizer/organization"
+          data-tour="sidebar-org"
           :class="isCurrent('/organizer/organization')
             ? 'bg-accent/15 text-blue-400 border border-blue-500/20'
             : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60'"
@@ -388,6 +390,17 @@
             <span class="text-zinc-400 font-medium">Online</span>
           </div>
 
+          <button
+            type="button"
+            @click="launchSpotlightTour"
+            class="inline-flex items-center gap-1.5 bg-accent/15 hover:bg-accent/25 border border-accent/35 text-accent px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+            title="Start Interactive Step-by-Step Tour"
+          >
+            <i class="bi bi-stars"></i>
+            <span class="hidden sm:inline">Tour Guide</span>
+            <span class="sm:hidden">Tour</span>
+          </button>
+
           <Link
             href="/organizer/tournaments/create"
             class="inline-flex items-center gap-1.5 bg-elevated hover:bg-line/70 border border-line text-zinc-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors"
@@ -404,15 +417,36 @@
         <slot />
       </main>
     </div>
+
+    <OrganizerSpotlightTour />
   </div>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import OrganizerSpotlightTour from '../Components/Organizer/OrganizerSpotlightTour.vue';
+import { useOrganizerTour } from '../Composables/useOrganizerTour';
 
 const page = usePage();
 const mobileNavOpen = ref(false);
+const { startTour } = useOrganizerTour();
+
+const launchSpotlightTour = () => {
+  const cleanPath = page.url.split('?')[0];
+  const isSupported = cleanPath === '/organizer/dashboard'
+    || cleanPath === '/organizer/tournaments/create'
+    || cleanPath === '/organizer/tournaments'
+    || /^\/organizer\/tournaments\/\d+$/.test(cleanPath);
+
+  if (!isSupported) {
+    startTour('dashboard', { enableAutoPlay: false });
+    router.visit('/organizer/dashboard');
+    return;
+  }
+
+  startTour(null, { enableAutoPlay: false });
+};
 
 const userName = computed(() => page.props.auth?.user?.name || 'Organizer');
 const organizationName = computed(() => page.props.auth?.user?.organization_name || '');

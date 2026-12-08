@@ -9,6 +9,7 @@ use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
 use App\Enums\ParticipationRequestStatusEnum;
 use App\Enums\TournamentStatus;
+use App\Models\Team;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -342,7 +343,27 @@ class TournamentRepository implements TournamentRepositoryInterface
     public function delete(Tournament $tournament): void
     {
         DB::transaction(static function () use ($tournament): void {
+            $teamIds = $tournament->tournamentTeams()
+                ->pluck('team_id')
+                ->merge(
+                    $tournament->participationRequests()
+                        ->whereNotNull('approved_team_id')
+                        ->pluck('approved_team_id')
+                )
+                ->map(static fn ($id): int => (int) $id)
+                ->unique()
+                ->values()
+                ->all();
+
+            $tournament->notifications()->delete();
             $tournament->delete();
+
+            if ($teamIds !== []) {
+                Team::query()
+                    ->whereIn('id', $teamIds)
+                    ->whereDoesntHave('tournamentTeams')
+                    ->delete();
+            }
         });
     }
 }

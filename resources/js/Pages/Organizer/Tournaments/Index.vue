@@ -190,6 +190,7 @@
           <Link
             v-else
             href="/organizer/tournaments/create"
+            data-tour="tournaments-empty-create"
             class="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-colors"
           >
             <i class="bi bi-plus-lg"></i>
@@ -218,7 +219,7 @@
             </thead>
             <tbody class="divide-y divide-line text-xs">
               <tr
-                v-for="t in tournamentList"
+                v-for="(t, idx) in tournamentList"
                 :key="t.id"
                 class="hover:bg-elevated/35 transition-colors"
               >
@@ -397,6 +398,7 @@
                     </Link>
                     <Link
                       :href="`/organizer/tournaments/${t.id}`"
+                      :data-tour="idx === 0 ? 'tournaments-first-hub' : undefined"
                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
                     >
                       <span>Hub</span>
@@ -413,7 +415,7 @@
       <!-- CARDS VIEW (Responsive 1-2-3 Column Cards) -->
       <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <div
-          v-for="t in tournamentList"
+          v-for="(t, idx) in tournamentList"
           :key="t.id"
           class="bg-surface border border-line rounded-2xl p-5 hover:border-zinc-700 transition-colors flex flex-col justify-between gap-4"
         >
@@ -571,6 +573,7 @@
 
             <Link
               :href="`/organizer/tournaments/${t.id}`"
+              :data-tour="idx === 0 ? 'tournaments-first-hub' : undefined"
               class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
             >
               <span>Open Hub</span>
