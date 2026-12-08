@@ -610,24 +610,78 @@
 
             <!-- TAB 3: PARTICIPANTS (SQUADS & ROSTERS) -->
             <div v-else-if="activeTab === 'participants'" class="space-y-4 min-w-0">
-              <div class="bg-surface border border-line rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h2 class="text-sm font-bold text-zinc-100">
-                    Registered Squads ({{ participantsList.length }})
-                  </h2>
-                  <p class="text-xs text-zinc-500">
-                    Competing teams and active player rosters entered in this tournament.
-                  </p>
+              <div class="bg-surface border border-line rounded-2xl p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div>
+                    <h2 class="text-sm font-bold text-zinc-100">
+                      {{ participantsScopeHeading }} ({{ scopedParticipants.length }})
+                    </h2>
+                    <p class="text-xs text-zinc-500">
+                      {{ participantsScopeSubtitle }}
+                    </p>
+                  </div>
+
+                  <span
+                    v-if="participantsScope !== 'all'"
+                    class="text-[11px] text-zinc-400 font-mono"
+                  >
+                    {{ filteredParticipants.length }} of {{ participantsList.length }} Registered
+                  </span>
                 </div>
 
-                <div class="relative w-full sm:w-64">
-                  <i class="bi bi-search text-zinc-500 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                  <input
-                    v-model="participantSearch"
-                    type="text"
-                    placeholder="Search team or player..."
-                    class="w-full pl-8 pr-3 py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors"
-                  />
+                <!-- View By Scope Pills: All / Stage / Round / Group -->
+                <div v-if="participantScopeTabs.length > 1" class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <button
+                    v-for="tab in participantScopeTabs"
+                    :key="tab.value"
+                    type="button"
+                    @click="selectParticipantsScope(tab.value)"
+                    :class="[
+                      'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                      participantsScope === tab.value
+                        ? 'bg-accent/15 border-accent text-zinc-100'
+                        : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                    ]"
+                  >
+                    {{ tab.label }}
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0.5">
+                  <div v-if="participantsScope !== 'all'" class="min-w-0">
+                    <label for="participants-target" class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
+                      Select {{ participantsScope }}
+                    </label>
+                    <select
+                      id="participants-target"
+                      v-model="participantsTargetId"
+                      class="w-full px-3 py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent"
+                    >
+                      <option v-for="opt in participantTargetOptions" :key="opt.id" :value="opt.id">
+                        {{ opt.label }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <div :class="participantsScope === 'all' ? 'sm:col-span-2' : ''" class="min-w-0">
+                    <label
+                      v-if="participantsScope !== 'all'"
+                      for="participants-search"
+                      class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1"
+                    >
+                      Find Squad or Player
+                    </label>
+                    <div class="relative">
+                      <i class="bi bi-search text-zinc-500 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                      <input
+                        id="participants-search"
+                        v-model="participantSearch"
+                        type="text"
+                        placeholder="Search team or player..."
+                        class="w-full pl-8 pr-3 py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -643,7 +697,7 @@
                   <div class="flex items-start justify-between gap-2.5">
                     <div class="flex items-center gap-3 min-w-0 flex-1">
                       <div class="w-10 h-10 rounded-xl bg-elevated border border-line flex items-center justify-center text-xs font-mono font-bold text-blue-300 flex-shrink-0 overflow-hidden">
-                        <span>#{{ team.seed || index + 1 }}</span>
+                        <span>#{{ team.display_seed || team.seed || index + 1 }}</span>
                       </div>
                       <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -661,6 +715,15 @@
                           <span v-if="team.country">{{ team.country }} · </span>
                           <span>{{ team.players?.length || 0 }} Players</span>
                         </p>
+                        <div v-if="team.group_badges?.length" class="flex flex-wrap gap-1 mt-1.5">
+                          <span
+                            v-for="(badge, bIdx) in team.group_badges"
+                            :key="bIdx"
+                            class="px-1.5 py-0.5 rounded bg-accent/10 border border-accent/25 text-[10px] font-medium text-blue-200"
+                          >
+                            {{ badge }}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -696,10 +759,22 @@
               >
                 <i class="bi bi-people text-2xl text-zinc-500"></i>
                 <h3 class="text-sm font-bold text-zinc-200">
-                  {{ participantSearch ? 'No matching participants' : 'No squads registered yet' }}
+                  {{
+                    participantSearch
+                      ? 'No matching participants'
+                      : participantsScope === 'all'
+                        ? 'No squads registered yet'
+                        : `No squads seeded in this ${participantsScope} yet`
+                  }}
                 </h3>
                 <p class="text-xs text-zinc-400">
-                  {{ participantSearch ? 'Try clearing your search filter.' : 'Teams joining this tournament will be listed here.' }}
+                  {{
+                    participantSearch
+                      ? 'Try clearing your search filter.'
+                      : participantsScope === 'all'
+                        ? 'Teams joining this tournament will be listed here.'
+                        : 'Teams will appear here once assigned to lobby groups by the organiser.'
+                  }}
                 </p>
               </div>
             </div>
@@ -1048,6 +1123,9 @@ const standingsScope = ref('tournament');
 const standingsTargetId = ref(String(props.tournament.id));
 const standingsSearch = ref('');
 
+const participantsScope = ref('all');
+const participantsTargetId = ref('');
+
 const stagesList = computed(() => props.tournament?.stages || []);
 const participantsList = computed(() => props.tournament?.participants || []);
 
@@ -1134,9 +1212,9 @@ const filteredStandingsRows = computed(() => {
 
 const filteredParticipants = computed(() => {
   const query = participantSearch.value.trim().toLowerCase();
-  if (!query) return participantsList.value;
+  if (!query) return scopedParticipants.value;
 
-  return participantsList.value.filter((team) => {
+  return scopedParticipants.value.filter((team) => {
     const matchesTeam =
       (team.name || '').toLowerCase().includes(query) ||
       (team.short_name || '').toLowerCase().includes(query);
@@ -1147,6 +1225,142 @@ const filteredParticipants = computed(() => {
 
     return matchesTeam || matchesPlayer;
   });
+});
+
+const participantScopeTabs = computed(() => {
+  const tabs = [{ value: 'all', label: 'All' }];
+  if (scopeOptionsByLevel.value.stage.length) tabs.push({ value: 'stage', label: 'Stage' });
+  if (scopeOptionsByLevel.value.round.length) tabs.push({ value: 'round', label: 'Round' });
+  if (scopeOptionsByLevel.value.group.length) tabs.push({ value: 'group', label: 'Group' });
+  return tabs;
+});
+
+const participantTargetOptions = computed(() =>
+  participantsScope.value === 'all' ? [] : scopeOptionsByLevel.value[participantsScope.value] || [],
+);
+
+const selectParticipantsScope = (newScope) => {
+  participantsScope.value = newScope;
+  if (newScope === 'all') {
+    participantsTargetId.value = '';
+    return;
+  }
+  const options = scopeOptionsByLevel.value[newScope] || [];
+  participantsTargetId.value = options[0]?.id || '';
+};
+
+const participantsById = computed(() => {
+  const map = new Map();
+  participantsList.value.forEach((team) => {
+    map.set(Number(team.id), team);
+  });
+  return map;
+});
+
+const collectTeamsFromGroups = (groupEntries, showRoundInBadge = false, useGroupSeedOrder = false) => {
+  const evaluated = new Map();
+
+  groupEntries.forEach(({ roundName, group }) => {
+    (group.teams || []).forEach((gTeam) => {
+      const teamId = Number(gTeam.id);
+      const base = participantsById.value.get(teamId) || {};
+      const seedLabel = gTeam.seed ? ` · #${gTeam.seed}` : '';
+      const badge = showRoundInBadge
+        ? `${roundName} · ${group.name}${seedLabel}`
+        : `${group.name}${seedLabel}`;
+
+      if (!evaluated.has(teamId)) {
+        evaluated.set(teamId, {
+          ...base,
+          id: teamId,
+          name: base.name || gTeam.name,
+          short_name: base.short_name || gTeam.short_name,
+          status: base.status || 'approved',
+          players: base.players || [],
+          display_seed: useGroupSeedOrder ? gTeam.seed : base.seed,
+          _group_seed: gTeam.seed ?? Number.MAX_SAFE_INTEGER,
+          group_badges: [badge],
+        });
+      } else {
+        const existing = evaluated.get(teamId);
+        if (!existing.group_badges.includes(badge)) {
+          existing.group_badges.push(badge);
+        }
+      }
+    });
+  });
+
+  const list = Array.from(evaluated.values());
+  if (useGroupSeedOrder) {
+    list.sort((a, b) => (a._group_seed - b._group_seed) || String(a.name).localeCompare(String(b.name)));
+  }
+  return list;
+};
+
+const scopedParticipants = computed(() => {
+  if (participantsScope.value === 'all') {
+    return participantsList.value;
+  }
+
+  const targetId = String(participantsTargetId.value);
+  const groupEntries = [];
+
+  if (participantsScope.value === 'stage') {
+    const stage = stagesList.value.find((s) => String(s.id) === targetId);
+    (stage?.rounds || []).forEach((round) => {
+      const rName = round.name || `Round ${round.round_number}`;
+      (round.groups || []).forEach((group) => {
+        groupEntries.push({ roundName: rName, group });
+      });
+    });
+    return collectTeamsFromGroups(groupEntries, true, false);
+  }
+
+  if (participantsScope.value === 'round') {
+    for (const stage of stagesList.value) {
+      const round = (stage.rounds || []).find((r) => String(r.id) === targetId);
+      if (round) {
+        const rName = round.name || `Round ${round.round_number}`;
+        (round.groups || []).forEach((group) => {
+          groupEntries.push({ roundName: rName, group });
+        });
+        break;
+      }
+    }
+    return collectTeamsFromGroups(groupEntries, false, false);
+  }
+
+  if (participantsScope.value === 'group') {
+    for (const stage of stagesList.value) {
+      for (const round of stage.rounds || []) {
+        const group = (round.groups || []).find((g) => String(g.id) === targetId);
+        if (group) {
+          groupEntries.push({ roundName: round.name || `Round ${round.round_number}`, group });
+          return collectTeamsFromGroups(groupEntries, false, true);
+        }
+      }
+    }
+  }
+
+  return [];
+});
+
+const participantsScopeHeading = computed(() => {
+  if (participantsScope.value === 'all') {
+    return 'Registered Squads';
+  }
+  const selected = participantTargetOptions.value.find((opt) => opt.id === String(participantsTargetId.value));
+  return selected ? `${selected.label} — Squads` : 'Competing Squads';
+});
+
+const participantsScopeSubtitle = computed(() => {
+  if (participantsScope.value === 'all') {
+    return 'Competing teams and active player rosters entered in this tournament.';
+  }
+  if (participantsScope.value === 'group') {
+    return 'Teams seeded into this lobby group.';
+  }
+  return `Unique teams evaluated across lobby groups in this ${participantsScope.value}.`;
 });
 
 const totalRoundsCount = computed(() =>
