@@ -8,4 +8,5 @@ enum PaymentProvider: string
 {
     case Razorpay = 'razorpay';
     case Free     = 'free';
+    case Manual   = 'manual';
 }

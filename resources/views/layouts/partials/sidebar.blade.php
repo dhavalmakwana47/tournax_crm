@@ -47,6 +47,9 @@
         @canany(['subscriptions.view'])
         <div class="nav-section">Subscriptions</div>
         @can('subscriptions.view')
+        <a href="{{ route('admin.subscriptions.index') }}" class="{{ request()->routeIs('admin.subscriptions.*') ? 'active' : '' }}">
+            <i class="bi bi-receipt-cutoff"></i> Purchased Plans
+        </a>
         <a href="{{ url('/subscription-plans') }}" class="{{ request()->is('subscription-plans*') ? 'active' : '' }}">
             <i class="bi bi-layers"></i> Plans
         </a>

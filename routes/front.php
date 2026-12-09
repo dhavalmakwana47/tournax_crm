@@ -156,6 +156,7 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('match')
             ->name('organizer.matches.results.export');
         Route::post('/organizer/matches/results/import', [OrganizerMatchResultImportController::class, 'store'])->name('organizer.matches.results.import');
+        Route::post('/organizer/matches/results/ocr-parse', [OrganizerMatchResultImportController::class, 'ocrParse'])->name('organizer.matches.results.ocr-parse');
 
         // Live match scoring & OBS broadcast control
         Route::get('/organizer/matches/{match}/live', [OrganizerLiveMatchController::class, 'show'])->name('organizer.matches.live');

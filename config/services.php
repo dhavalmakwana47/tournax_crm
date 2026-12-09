@@ -50,4 +50,9 @@ return [
         'tokeninfo_timeout' => (int) env('GOOGLE_TOKENINFO_TIMEOUT', 10),
     ],
 
+    'ocr' => [
+        'tesseract_binary' => env('TESSERACT_BINARY', 'tesseract'),
+        'language'         => env('TESSERACT_LANGUAGE', 'eng'),
+    ],
+
 ];

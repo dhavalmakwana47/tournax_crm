@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\DTOs\ImportMatchResultsDTO;
+use App\DTOs\ParseMatchResultsOcrDTO;
 use App\Exceptions\MatchException;
 use App\Exceptions\SpreadsheetImportValidationException;
 use App\Http\Requests\Tournament\ImportMatchResultsRequest;
+use App\Http\Requests\Tournament\ParseMatchResultsOcrRequest;
 use App\Http\Resources\Tournament\ImportMatchResultsResource;
+use App\Http\Resources\Tournament\ParseMatchResultsOcrResource;
 use App\Models\GameMatch;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use App\Services\Tournament\MatchResultsExcelService;
+use App\Services\Tournament\MatchResultsOcrService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +25,7 @@ class OrganizerMatchResultImportController extends Controller
 {
     public function __construct(
         private readonly MatchResultsExcelService $excelService,
+        private readonly MatchResultsOcrService $ocrService,
         private readonly MatchRepositoryInterface $matchRepository,
     ) {}
 
@@ -86,6 +91,30 @@ class OrganizerMatchResultImportController extends Controller
             ->route('organizer.tournaments.show', ['tournament' => $summary['tournament_id'], 'tab' => 'matches'])
             ->with('success', $message)
             ->with('import_report', $summary['report'] ?? null);
+    }
+
+    public function ocrParse(ParseMatchResultsOcrRequest $request): JsonResponse
+    {
+        $dto = ParseMatchResultsOcrDTO::fromRequest(
+            $request->validated(),
+            array_values($request->file('images', [])),
+            (int) $request->user()->id,
+        );
+
+        try {
+            $result = $this->ocrService->parse($dto);
+        } catch (MatchException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], $e->getStatusCode());
+        }
+
+        return (new ParseMatchResultsOcrResource($result))
+            ->additional([
+                'success' => true,
+            ])
+            ->response();
     }
 
     private function resolveAuthorizedMatch(Request $request, int $matchId): GameMatch
