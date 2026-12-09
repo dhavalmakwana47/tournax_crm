@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminBlogController;
 use App\Http\Controllers\AdminCommandController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminPushNotificationSettingsController;
+use App\Http\Controllers\AdminSubscriptionController;
 use App\Http\Controllers\AdminTournamentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
@@ -158,6 +159,20 @@ Route::middleware(['auth', 'admin'])->group(function () {
         ->group(fn() => Route::resource('subscription-features', SubscriptionFeatureController::class)->only(['edit', 'update']));
     Route::middleware('permission:' . PermissionEnum::SubscriptionsDelete->value)
         ->group(fn() => Route::resource('subscription-features', SubscriptionFeatureController::class)->only(['destroy']));
+
+    // Purchased User Subscriptions
+    Route::middleware('permission:' . PermissionEnum::SubscriptionsView->value)->group(function () {
+        Route::get('/admin/subscriptions', [AdminSubscriptionController::class, 'index'])->name('admin.subscriptions.index');
+        Route::get('/admin/subscriptions/datatable', [AdminSubscriptionController::class, 'datatable'])->name('admin.subscriptions.datatable');
+        Route::get('/admin/subscriptions/users/search', [AdminSubscriptionController::class, 'usersSearch'])->name('admin.subscriptions.users-search');
+    });
+    Route::middleware('permission:' . PermissionEnum::SubscriptionsEdit->value . '|' . PermissionEnum::SubscriptionsCreate->value)
+        ->post('/admin/subscriptions', [AdminSubscriptionController::class, 'store'])
+        ->name('admin.subscriptions.store');
+    Route::middleware('permission:' . PermissionEnum::SubscriptionsEdit->value)
+        ->patch('/admin/subscriptions/{subscription}/status', [AdminSubscriptionController::class, 'updateStatus'])
+        ->whereNumber('subscription')
+        ->name('admin.subscriptions.status');
 
     // Editorial Blog & News Management (Admin & Super Admin)
     Route::middleware('role:' . RoleEnum::SuperAdmin->value . '|' . RoleEnum::Admin->value)->group(function () {

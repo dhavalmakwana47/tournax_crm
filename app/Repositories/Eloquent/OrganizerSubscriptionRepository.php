@@ -117,6 +117,7 @@ class OrganizerSubscriptionRepository implements OrganizerSubscriptionRepository
     public function allActivePlans(): Collection
     {
         return SubscriptionPlan::where('is_active', true)
+            ->where('is_custom', false)
             ->with('features')
             ->orderBy('price')
             ->get();

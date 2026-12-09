@@ -21,7 +21,7 @@ class PricingController extends Controller
     public function __invoke(Request $request): InertiaResponse
     {
         $plans       = $this->planRepository->all()->load('features');
-        $activePlans = $plans->where('is_active', true)->values();
+        $activePlans = $plans->where('is_active', true)->where('is_custom', false)->values();
 
         $currentPlanSlug = null;
         $user            = $request->user();
