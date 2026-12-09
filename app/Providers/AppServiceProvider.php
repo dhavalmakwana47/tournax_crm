@@ -43,6 +43,8 @@ use App\Repositories\Eloquent\SubscriptionFeatureRepository;
 use App\Repositories\Eloquent\SubscriptionPlanRepository;
 use App\Repositories\Contracts\StageRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
+use App\Services\Ocr\Contracts\MatchScoreboardOcrDriverInterface;
+use App\Services\Ocr\TesseractScoreboardOcrDriver;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use App\Repositories\Contracts\RoundRepositoryInterface;
 use App\Repositories\Contracts\GroupRepositoryInterface;
@@ -118,6 +120,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(BlogRepositoryInterface::class, BlogRepository::class);
         $this->app->bind(AdminDashboardRepositoryInterface::class, AdminDashboardRepository::class);
         $this->app->bind(AdminSubscriptionRepositoryInterface::class, AdminSubscriptionRepository::class);
+        $this->app->bind(MatchScoreboardOcrDriverInterface::class, TesseractScoreboardOcrDriver::class);
         $this->app->bind(PlayerCheckInRepositoryInterface::class, PlayerCheckInRepository::class);
         $this->app->bind(PlayerDashboardRepositoryInterface::class, PlayerDashboardRepository::class);
         $this->app->bind(PlayerSquadRepositoryInterface::class, PlayerSquadRepository::class);

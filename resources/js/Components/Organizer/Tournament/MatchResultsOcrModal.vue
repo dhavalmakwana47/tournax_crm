@@ -1,0 +1,417 @@
+<template>
+  <div v-if="match" class="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Header -->
+      <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 flex items-center justify-center">
+            <i class="bi bi-camera-fill text-base"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">
+              Scan Scoreboard Screenshots (OCR) — Match #{{ match.match_number }}
+            </h3>
+            <p class="text-[11px] text-zinc-400">
+              {{ match.name || `Match ${match.match_number}` }} • <span class="text-zinc-200 font-semibold">{{ groupName }}</span>
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          @click="closeModal"
+          class="p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-elevated cursor-pointer"
+          aria-label="Close OCR modal"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs">
+        <div
+          v-if="slottedCount === 0"
+          class="p-3 rounded-xl bg-amber-950/30 border border-amber-500/35 text-amber-200 text-[11px]"
+        >
+          No squads have been assigned slots in this match yet. Assign squads in <strong>Lineup &amp; Slots</strong> before scanning screenshots.
+        </div>
+
+        <div class="p-3 rounded-xl bg-canvas border border-line text-[11px] text-zinc-300 flex items-start gap-2.5">
+          <i class="bi bi-info-circle-fill text-sky-400 shrink-0 mt-0.5"></i>
+          <div class="space-y-1">
+            <div class="font-semibold text-zinc-100">How screenshot OCR pre-fill works</div>
+            <p class="text-zinc-400 leading-relaxed">
+              Upload 1–6 end-of-match scoreboard screenshots (for example Ranks 1–5, 6–10, 11–16). We extract player IGNs and finish counts locally via Tesseract OCR, fuzzy-match them to your match roster, and fill the draft scoreboard for your review before submitting.
+            </p>
+          </div>
+        </div>
+
+        <!-- Settings & Dropzone -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+          <div class="space-y-1.5">
+            <label for="ocr-starting-rank" class="block font-bold text-zinc-200">
+              Starting Rank
+            </label>
+            <input
+              id="ocr-starting-rank"
+              v-model.number="startingRank"
+              type="number"
+              min="1"
+              max="100"
+              class="w-full h-10 bg-canvas border border-line rounded-xl px-3 font-mono font-bold text-zinc-100 focus:outline-none focus:border-accent"
+            />
+            <p class="text-[10px] text-zinc-500">
+              Use <span class="font-mono text-zinc-300">1</span> if your first screenshot begins at #1.
+            </p>
+          </div>
+
+          <div class="sm:col-span-2 space-y-1.5">
+            <label class="block font-bold text-zinc-200">
+              Scoreboard Screenshots (JPG, PNG, WEBP • max 6) <span class="text-red-400">*</span>
+            </label>
+            <div
+              @dragover.prevent="isDragging = true"
+              @dragleave.prevent="isDragging = false"
+              @drop.prevent="handleDrop"
+              @click="fileInput?.click()"
+              :class="[
+                'rounded-xl border-2 border-dashed p-4 text-center cursor-pointer transition',
+                isDragging
+                  ? 'border-sky-400 bg-sky-500/10'
+                  : 'border-line bg-canvas hover:border-zinc-500',
+              ]"
+            >
+              <input
+                ref="fileInput"
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                multiple
+                class="hidden"
+                @change="handleInputChange"
+              />
+              <i class="bi bi-images text-2xl text-sky-400"></i>
+              <p class="text-xs font-semibold text-zinc-200 mt-1">
+                Drop match screenshots here or click to browse
+              </p>
+              <p class="text-[10px] text-zinc-500 mt-0.5">
+                {{ files.length }} / 6 selected (max 6 MB each)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thumbnail Strip -->
+        <div v-if="files.length > 0" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div
+            v-for="(item, idx) in files"
+            :key="item.id"
+            class="relative group rounded-xl overflow-hidden border border-line bg-canvas"
+          >
+            <img :src="item.url" :alt="item.name" class="w-full h-24 object-cover opacity-90" />
+            <div class="p-1.5 flex items-center justify-between gap-1 text-[10px] bg-surface/90 border-t border-line">
+              <span class="truncate text-zinc-200 font-medium">#{{ idx + 1 }} {{ item.name }}</span>
+              <span class="text-zinc-500 shrink-0">{{ item.sizeLabel }}</span>
+            </div>
+            <button
+              type="button"
+              @click.stop="removeFile(idx)"
+              class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-canvas/85 text-zinc-200 hover:bg-red-500 hover:text-white flex items-center justify-center cursor-pointer border border-line"
+              title="Remove screenshot"
+            >
+              <i class="bi bi-x text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div
+          v-if="errorMessage"
+          class="p-3 rounded-xl bg-red-950/30 border border-red-500/35 text-red-300 text-[11px] whitespace-pre-line"
+        >
+          {{ errorMessage }}
+        </div>
+
+        <!-- Extracted Preview -->
+        <div v-if="scanResult" class="space-y-3 pt-1">
+          <!-- Stats -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="p-2.5 rounded-xl bg-canvas border border-line">
+              <div class="text-[10px] text-zinc-400">Images Scanned</div>
+              <div class="text-sm font-bold text-white font-mono">{{ scanResult.stats?.images_scanned ?? 0 }}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-canvas border border-emerald-500/30">
+              <div class="text-[10px] text-emerald-300">Squads Matched</div>
+              <div class="text-sm font-bold text-emerald-200 font-mono">{{ scanResult.stats?.teams_matched ?? 0 }}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-canvas border border-sky-500/30">
+              <div class="text-[10px] text-sky-300">Players Matched</div>
+              <div class="text-sm font-bold text-sky-200 font-mono">{{ scanResult.stats?.players_matched ?? 0 }}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-canvas border border-amber-500/30">
+              <div class="text-[10px] text-amber-300">Unmatched Lines</div>
+              <div class="text-sm font-bold text-amber-200 font-mono">{{ scanResult.stats?.unmatched_count ?? 0 }}</div>
+            </div>
+          </div>
+
+          <!-- Warnings -->
+          <div
+            v-if="scanResult.warnings?.length"
+            class="p-3 rounded-xl bg-amber-950/25 border border-amber-500/35 text-amber-200 text-[11px] space-y-1"
+          >
+            <div v-for="(warning, idx) in scanResult.warnings" :key="idx" class="flex items-start gap-1.5">
+              <i class="bi bi-exclamation-triangle-fill text-amber-400 shrink-0 mt-0.5"></i>
+              <span>{{ warning }}</span>
+            </div>
+          </div>
+
+          <!-- Matched Squads Preview -->
+          <div v-if="scanResult.matched_teams?.length" class="space-y-2">
+            <div class="font-bold text-zinc-200">Matched Squads Draft</div>
+            <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <div
+                v-for="team in scanResult.matched_teams"
+                :key="team.team_id"
+                class="p-2.5 rounded-xl bg-canvas border border-line space-y-1.5"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="px-2 py-0.5 rounded bg-accent/15 border border-accent/30 text-accent font-mono font-bold">
+                      #{{ team.rank }}
+                    </span>
+                    <span class="font-bold text-white truncate">{{ team.team_name }}</span>
+                    <span v-if="team.short_name" class="text-[10px] font-mono text-zinc-500">{{ team.short_name }}</span>
+                  </div>
+                  <span class="font-mono font-bold text-emerald-300 shrink-0">{{ team.kills }} kills</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span
+                    v-for="player in team.players"
+                    :key="player.player_id"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface border border-line text-[10px] text-zinc-200"
+                    :title="`OCR: ${player.matched_from} (${player.confidence}% match)`"
+                  >
+                    <span>{{ player.name }}</span>
+                    <span class="font-mono text-sky-300 font-bold">{{ player.kills }}</span>
+                    <span class="text-zinc-500">{{ player.confidence }}%</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unmatched OCR Lines -->
+          <div v-if="scanResult.unmatched_lines?.length" class="space-y-1.5">
+            <div class="font-bold text-amber-300 text-[11px]">Unmatched OCR Lines (review manually)</div>
+            <div class="max-h-32 overflow-y-auto rounded-xl bg-canvas border border-line divide-y divide-line">
+              <div
+                v-for="(line, idx) in scanResult.unmatched_lines"
+                :key="idx"
+                class="px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]"
+              >
+                <div class="min-w-0 truncate text-zinc-300">
+                  <span class="text-zinc-500 font-mono mr-1.5">[Img {{ line.image_index + 1 }} • {{ line.column }}]</span>
+                  <span>{{ line.ign_guess || line.raw_text }}</span>
+                </div>
+                <span class="font-mono text-zinc-400 shrink-0">
+                  {{ line.finishes !== null ? `${line.finishes} kills` : 'kills ?' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-4 sm:p-5 border-t border-line flex flex-wrap items-center justify-between gap-2 shrink-0 bg-surface">
+        <button
+          type="button"
+          @click="resetAll"
+          :disabled="isScanning || (files.length === 0 && !scanResult)"
+          class="px-3 py-2 rounded-lg bg-elevated hover:bg-line text-zinc-300 text-xs font-semibold cursor-pointer disabled:opacity-40"
+        >
+          Clear
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            @click="closeModal"
+            class="px-3.5 py-2 rounded-lg bg-elevated hover:bg-line text-zinc-300 text-xs font-semibold cursor-pointer"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            @click="scanScreenshots"
+            :disabled="isScanning || files.length === 0 || slottedCount === 0"
+            class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+          >
+            <i v-if="isScanning" class="bi bi-arrow-repeat animate-spin"></i>
+            <i v-else class="bi bi-cpu"></i>
+            <span>{{ isScanning ? 'Scanning...' : (scanResult ? 'Rescan Screenshots' : 'Scan Screenshots') }}</span>
+          </button>
+
+          <button
+            v-if="scanResult?.matched_teams?.length"
+            type="button"
+            @click="applyToScoreboard"
+            class="px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"
+          >
+            <i class="bi bi-check2-circle"></i>
+            <span>Apply to Scoreboard</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, onBeforeUnmount, ref } from 'vue';
+import axios from 'axios';
+
+const props = defineProps({
+  match: { type: Object, default: null },
+  group: { type: Object, default: null },
+  slottedCount: { type: Number, default: 0 },
+});
+
+const emit = defineEmits(['close', 'apply-ocr']);
+
+const MAX_FILES = 6;
+const MAX_SIZE_BYTES = 6 * 1024 * 1024;
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+const fileInput = ref(null);
+const files = ref([]);
+const startingRank = ref(1);
+const isDragging = ref(false);
+const isScanning = ref(false);
+const errorMessage = ref('');
+const scanResult = ref(null);
+
+const groupName = computed(() => props.group?.name || 'Lobby');
+
+function formatSize(bytes) {
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function addFiles(fileList) {
+  errorMessage.value = '';
+  const incoming = Array.from(fileList || []);
+
+  for (const file of incoming) {
+    if (files.value.length >= MAX_FILES) {
+      errorMessage.value = `Maximum ${MAX_FILES} screenshots can be uploaded per scan.`;
+      break;
+    }
+
+    if (!ALLOWED_TYPES.includes(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+      errorMessage.value = `${file.name}: Only JPG, PNG, or WEBP images are supported.`;
+      continue;
+    }
+
+    if (file.size > MAX_SIZE_BYTES) {
+      errorMessage.value = `${file.name}: Exceeds 6 MB size limit.`;
+      continue;
+    }
+
+    files.value.push({
+      id: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
+      file,
+      url: URL.createObjectURL(file),
+      name: file.name,
+      sizeLabel: formatSize(file.size),
+    });
+  }
+}
+
+function handleInputChange(event) {
+  addFiles(event.target.files);
+  event.target.value = '';
+}
+
+function handleDrop(event) {
+  isDragging.value = false;
+  addFiles(event.dataTransfer?.files);
+}
+
+function removeFile(index) {
+  const [removed] = files.value.splice(index, 1);
+  if (removed?.url) {
+    URL.revokeObjectURL(removed.url);
+  }
+}
+
+function clearFiles() {
+  for (const item of files.value) {
+    if (item.url) {
+      URL.revokeObjectURL(item.url);
+    }
+  }
+  files.value = [];
+}
+
+function resetAll() {
+  clearFiles();
+  scanResult.value = null;
+  errorMessage.value = '';
+  startingRank.value = 1;
+}
+
+function closeModal() {
+  resetAll();
+  emit('close');
+}
+
+async function scanScreenshots() {
+  if (!props.match || files.value.length === 0 || isScanning.value) {
+    return;
+  }
+
+  isScanning.value = true;
+  errorMessage.value = '';
+
+  try {
+    const formData = new FormData();
+    formData.append('match_id', String(props.match.id));
+    formData.append('starting_rank', String(Math.max(1, Number(startingRank.value) || 1)));
+    for (const item of files.value) {
+      formData.append('images[]', item.file);
+    }
+
+    const response = await axios.post('/organizer/matches/results/ocr-parse', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
+    scanResult.value = response.data?.data ?? response.data;
+  } catch (err) {
+    const data = err?.response?.data;
+    if (data?.errors) {
+      errorMessage.value = Object.values(data.errors).flat().join('\n');
+    } else {
+      errorMessage.value = data?.message || 'Failed to scan screenshots. Please check image quality and try again.';
+    }
+  } finally {
+    isScanning.value = false;
+  }
+}
+
+function applyToScoreboard() {
+  if (!scanResult.value) {
+    return;
+  }
+  const payload = scanResult.value;
+  resetAll();
+  emit('apply-ocr', payload);
+}
+
+onBeforeUnmount(() => {
+  clearFiles();
+});
+</script>
+

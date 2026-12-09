@@ -65,6 +65,16 @@
           </button>
 
           <button
+            type="button"
+            @click="showOcrModal = true"
+            class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-sky-500/30 text-sky-300 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+            title="Scan match scoreboard screenshots using OCR to auto-fill draft results"
+          >
+            <i class="bi bi-camera-fill"></i>
+            <span>Scan Screenshots</span>
+          </button>
+
+          <button
             v-if="hasSubmittedResults"
             type="button"
             @click="emit('reset-results', { match, group })"
@@ -164,6 +174,43 @@
           <p v-if="submitError" class="p-3 rounded-xl bg-red-950/30 border border-red-500/30 text-red-300 text-xs">
             {{ submitError }}
           </p>
+
+          <!-- OCR Pre-fill Review Banner -->
+          <div
+            v-if="ocrNotice"
+            class="p-3 rounded-xl bg-sky-950/30 border border-sky-500/35 text-xs space-y-2"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 text-sky-200 font-semibold">
+                <i class="bi bi-camera-fill text-sky-400"></i>
+                <span>
+                  OCR Draft Applied: {{ ocrNotice.stats?.teams_matched ?? 0 }} squad(s) &amp; {{ ocrNotice.stats?.players_matched ?? 0 }} player(s) pre-filled. Review values below and click Submit Results to save.
+                </span>
+              </div>
+              <button
+                type="button"
+                @click="ocrNotice = null"
+                class="text-zinc-400 hover:text-zinc-100 cursor-pointer shrink-0"
+                aria-label="Dismiss OCR notice"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div v-if="ocrNotice.unmatched_lines?.length" class="text-[11px] text-amber-200 space-y-1">
+              <div class="font-semibold text-amber-300">
+                Unmatched OCR Lines ({{ ocrNotice.unmatched_lines.length }}):
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span
+                  v-for="(line, idx) in ocrNotice.unmatched_lines"
+                  :key="idx"
+                  class="px-2 py-0.5 rounded bg-canvas border border-amber-500/30 text-amber-200 font-mono"
+                >
+                  {{ line.ign_guess || line.raw_text }} ({{ line.finishes ?? '?' }})
+                </span>
+              </div>
+            </div>
+          </div>
 
           <!-- Scoreboard Rows -->
           <div class="space-y-2.5">
@@ -392,6 +439,14 @@
       :slotted-count="rows.length"
       @close="showImportModal = false"
     />
+
+    <MatchResultsOcrModal
+      :match="showOcrModal ? match : null"
+      :group="group"
+      :slotted-count="rows.length"
+      @close="showOcrModal = false"
+      @apply-ocr="applyOcrDraft"
+    />
   </div>
 </template>
 
@@ -400,6 +455,7 @@ import { computed, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import ImportReportPanel from './ImportReportPanel.vue';
 import MatchResultsImportModal from './MatchResultsImportModal.vue';
+import MatchResultsOcrModal from './MatchResultsOcrModal.vue';
 import { getGroupPointSystems, getTeamPlayers, unwrapList } from './tournamentHelpers';
 
 const props = defineProps({
@@ -415,6 +471,8 @@ const page = usePage();
 const isSubmitting = ref(false);
 const submitError = ref('');
 const showImportModal = ref(false);
+const showOcrModal = ref(false);
+const ocrNotice = ref(null);
 const reportDismissed = ref(false);
 const rows = ref([]);
 const lastMatchId = ref(null);
@@ -487,12 +545,16 @@ watch(
       rows.value = [];
       lastMatchId.value = null;
       showImportModal.value = false;
+      showOcrModal.value = false;
+      ocrNotice.value = null;
       return;
     }
 
     const sameMatch = Number(lastMatchId.value) === Number(m.id);
     if (!sameMatch) {
       showImportModal.value = false;
+      showOcrModal.value = false;
+      ocrNotice.value = null;
     }
     const expandedByTeam = sameMatch
       ? new Map(rows.value.map((r) => [Number(r.team_id), Boolean(r.expanded)]))
@@ -572,6 +634,45 @@ const syncKillsFromPlayers = (row) => {
   if (submitError.value) {
     submitError.value = '';
   }
+};
+
+const applyOcrDraft = (payload) => {
+  const matchedTeamsMap = new Map(
+    (payload?.matched_teams || []).map((t) => [Number(t.team_id), t]),
+  );
+
+  rows.value.forEach((row) => {
+    const draft = matchedTeamsMap.get(Number(row.team_id));
+    if (!draft) {
+      return;
+    }
+
+    if (Number(draft.rank) > 0) {
+      row.rank = Number(draft.rank);
+    }
+
+    const playerKillMap = new Map(
+      (draft.players || []).map((p) => [Number(p.player_id), Number(p.kills) || 0]),
+    );
+
+    row.players.forEach((player) => {
+      if (playerKillMap.has(Number(player.player_id))) {
+        player.kills = playerKillMap.get(Number(player.player_id));
+      }
+    });
+
+    row.kills = Math.max(Number(draft.kills) || 0, sumPlayerKills(row));
+    row.expanded = true;
+  });
+
+  rows.value.sort((a, b) => (Number(a.rank) || 999) - (Number(b.rank) || 999));
+  ocrNotice.value = {
+    stats: payload?.stats || {},
+    unmatched_lines: payload?.unmatched_lines || [],
+    warnings: payload?.warnings || [],
+  };
+  showOcrModal.value = false;
+  submitError.value = '';
 };
 
 const submitResults = () => {
