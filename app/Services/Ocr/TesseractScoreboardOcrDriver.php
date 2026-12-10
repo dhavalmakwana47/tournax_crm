@@ -13,6 +13,7 @@ class TesseractScoreboardOcrDriver implements MatchScoreboardOcrDriverInterface
 {
     public function __construct(
         private readonly ScoreboardImagePreprocessor $preprocessor,
+        private readonly PubgSummaryOcrParser $summaryParser,
     ) {}
 
     public function extractFromImages(array $imagePaths): array
@@ -22,6 +23,15 @@ class TesseractScoreboardOcrDriver implements MatchScoreboardOcrDriverInterface
         $results  = [];
 
         foreach ($imagePaths as $index => $path) {
+            $summaryLines = $this->summaryParser->tryParse($path, $binary, $language);
+            if ($summaryLines !== null && $summaryLines !== []) {
+                $results[] = [
+                    'image_index' => $index,
+                    'lines'       => $summaryLines,
+                ];
+                continue;
+            }
+
             $columnFiles = $this->preprocessor->prepareColumnImages($path);
             $lines       = [];
 

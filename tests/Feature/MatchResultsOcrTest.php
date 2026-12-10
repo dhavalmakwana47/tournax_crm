@@ -260,5 +260,57 @@ class MatchResultsOcrTest extends TestCase
         $this->assertArrayHasKey('lines', $extracted[0]);
         $this->assertNotEmpty($extracted[0]['lines']);
     }
+
+    public function test_tesseract_driver_extracts_pubg_summary_table_layout(): void
+    {
+        $tmpPath = tempnam(sys_get_temp_dir(), 'tournax-summary-') . '.png';
+        $img     = imagecreatetruecolor(1024, 768);
+        $bg      = imagecolorallocate($img, 24, 30, 38);
+        $white   = imagecolorallocate($img, 245, 245, 245);
+        $gold    = imagecolorallocate($img, 235, 190, 50);
+        $dark    = imagecolorallocate($img, 18, 20, 22);
+        imagefill($img, 0, 0, $bg);
+
+        // Top rank shield "#3 /52"
+        imagefilledrectangle($img, 410, 4, 610, 72, $gold);
+        $ttfPath = '/usr/share/fonts/truetype/gentium-basic/GenBasBI.ttf';
+        if (is_file($ttfPath) && function_exists('imagettftext')) {
+            imagettftext($img, 28, 0, 455, 50, $dark, $ttfPath, '#3 /52');
+        } else {
+            imagestring($img, 5, 480, 22, '#3 /52', $dark);
+        }
+
+        // Summary table header row
+        imagestring($img, 5, 225, 255, 'Player', $white);
+        imagestring($img, 5, 485, 255, 'Eliminations', $white);
+        imagestring($img, 5, 610, 255, 'Assists', $white);
+        imagestring($img, 5, 700, 255, 'Damage', $white);
+
+        // Squad rows
+        $rows = [
+            ['MES_SHAH', '9', 300],
+            ['REX_IGL', '11', 352],
+            ['MURTAZA', '8', 404],
+            ['uFKRock', '2', 456],
+        ];
+        foreach ($rows as [$name, $kills, $y]) {
+            imagestring($img, 5, 242, $y, $name, $white);
+            imagestring($img, 5, 515, $y, $kills, $white);
+        }
+
+        imagepng($img, $tmpPath);
+        imagedestroy($img);
+
+        /** @var TesseractScoreboardOcrDriver $driver */
+        $driver    = $this->app->make(TesseractScoreboardOcrDriver::class);
+        $extracted = $driver->extractFromImages([$tmpPath]);
+        @unlink($tmpPath);
+
+        $this->assertCount(1, $extracted);
+        $lines = $extracted[0]['lines'];
+        $this->assertNotEmpty($lines);
+        $this->assertSame('summary', $lines[0]['column']);
+        $this->assertSame(3, $lines[0]['detected_rank']);
+    }
 }
 

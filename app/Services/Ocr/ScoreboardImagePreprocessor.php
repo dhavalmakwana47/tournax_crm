@@ -26,7 +26,6 @@ class ScoreboardImagePreprocessor
         }
 
         try {
-            // Wide landscape scoreboard uses 2 side-by-side columns; portrait/tight crops use single column.
             if ($width > ($height * 1.35)) {
                 return [
                     'left'  => $this->renderEnhancedColumn($source, (int) round($width * 0.02), 0, (int) round($width * 0.43), $height, false),
@@ -42,6 +41,87 @@ class ScoreboardImagePreprocessor
         }
     }
 
+    /**
+     * Prepare lightweight header and top-rank probe PNGs to detect PUBG/BGMI summary screenshots.
+     *
+     * @return array{width: int, height: int, header_png: string, rank_png: string, header_x: int, header_y: int}
+     */
+    public function prepareSummaryProbeImages(string $sourcePath): array
+    {
+        $source = $this->loadGdImage($sourcePath);
+        $width  = imagesx($source);
+        $height = imagesy($source);
+
+        if ($width < 20 || $height < 20) {
+            imagedestroy($source);
+            throw new RuntimeException('Uploaded screenshot dimensions are too small for OCR.');
+        }
+
+        $headerX = (int) round($width * 0.14);
+        $headerY = (int) round($height * 0.24);
+        $headerW = (int) round($width * 0.80);
+        $headerH = (int) round($height * 0.18);
+
+        $rankX = (int) round($width * 0.36);
+        $rankW = (int) round($width * 0.28);
+        $rankH = (int) round($height * 0.14);
+
+        try {
+            return [
+                'width'      => $width,
+                'height'     => $height,
+                'header_x'   => $headerX,
+                'header_y'   => $headerY,
+                'header_png' => $this->renderFilteredCrop($source, $headerX, $headerY, $headerW, $headerH, 3, negate: true, contrast: -40),
+                'rank_png'   => $this->renderFilteredCrop($source, $rankX, 0, $rankW, $rankH, 2, negate: false, contrast: -50),
+            ];
+        } finally {
+            imagedestroy($source);
+        }
+    }
+
+    /**
+     * Prepare calibrated Player IGN and Eliminations column strips for a detected summary table.
+     *
+     * @param array{player_x: int, player_w: int, elim_x: int, elim_w: int, body_y: int, body_h: int} $bounds
+     * @return array{players_png: string, elims_png: string}
+     */
+    public function prepareSummaryTableColumns(string $sourcePath, array $bounds): array
+    {
+        $source = $this->loadGdImage($sourcePath);
+
+        try {
+            $playersPng = $this->renderThresholdCrop(
+                $source,
+                $bounds['player_x'],
+                $bounds['body_y'],
+                $bounds['player_w'],
+                $bounds['body_h'],
+                scale: 3,
+                thresh: 110,
+                soft: true,
+            );
+
+            $elimsPng = $this->renderThresholdCrop(
+                $source,
+                $bounds['elim_x'],
+                $bounds['body_y'],
+                $bounds['elim_w'],
+                $bounds['body_h'],
+                scale: 3,
+                thresh: 122,
+                soft: false,
+            );
+
+            return [
+                'players_png' => $playersPng,
+                'elims_png'   => $elimsPng,
+            ];
+        } finally {
+            imagedestroy($source);
+        }
+    }
+
     private function renderEnhancedColumn(
         GdImage $source,
         int $x,
@@ -50,32 +130,12 @@ class ScoreboardImagePreprocessor
         int $cropHeight,
         bool $blueWeighted,
     ): string {
-        $crop = imagecrop($source, [
-            'x'      => max(0, $x),
-            'y'      => max(0, $y),
-            'width'  => max(1, $cropWidth),
-            'height' => max(1, $cropHeight),
-        ]);
+        $canvas = $this->upscaleCrop($source, $x, $y, $cropWidth, $cropHeight, 3);
+        $upW    = imagesx($canvas);
+        $upH    = imagesy($canvas);
 
-        if ($crop === false) {
-            throw new RuntimeException('Unable to crop scoreboard column from image.');
-        }
-
-        $scale    = 3;
-        $upWidth  = $cropWidth * $scale;
-        $upHeight = $cropHeight * $scale;
-        $canvas   = imagecreatetruecolor($upWidth, $upHeight);
-
-        if ($canvas === false) {
-            imagedestroy($crop);
-            throw new RuntimeException('Unable to allocate temporary OCR image buffer.');
-        }
-
-        imagecopyresampled($canvas, $crop, 0, 0, 0, 0, $upWidth, $upHeight, $cropWidth, $cropHeight);
-        imagedestroy($crop);
-
-        for ($py = 0; $py < $upHeight; $py++) {
-            for ($px = 0; $px < $upWidth; $px++) {
+        for ($py = 0; $py < $upH; $py++) {
+            for ($px = 0; $px < $upW; $px++) {
                 $rgb = imagecolorat($canvas, $px, $py);
                 $r   = ($rgb >> 16) & 0xFF;
                 $g   = ($rgb >> 8) & 0xFF;
@@ -91,6 +151,95 @@ class ScoreboardImagePreprocessor
             }
         }
 
+        return $this->saveTempPng($canvas);
+    }
+
+    private function renderFilteredCrop(
+        GdImage $source,
+        int $x,
+        int $y,
+        int $cropWidth,
+        int $cropHeight,
+        int $scale,
+        bool $negate,
+        int $contrast,
+    ): string {
+        $canvas = $this->upscaleCrop($source, $x, $y, $cropWidth, $cropHeight, $scale);
+        imagefilter($canvas, IMG_FILTER_GRAYSCALE);
+        if ($negate) {
+            imagefilter($canvas, IMG_FILTER_NEGATE);
+        }
+        imagefilter($canvas, IMG_FILTER_CONTRAST, $contrast);
+
+        return $this->saveTempPng($canvas);
+    }
+
+    private function renderThresholdCrop(
+        GdImage $source,
+        int $x,
+        int $y,
+        int $cropWidth,
+        int $cropHeight,
+        int $scale,
+        int $thresh,
+        bool $soft,
+    ): string {
+        $canvas = $this->upscaleCrop($source, $x, $y, $cropWidth, $cropHeight, $scale);
+        $upW    = imagesx($canvas);
+        $upH    = imagesy($canvas);
+
+        for ($py = 0; $py < $upH; $py++) {
+            for ($px = 0; $px < $upW; $px++) {
+                $rgb = imagecolorat($canvas, $px, $py);
+                $r   = ($rgb >> 16) & 0xFF;
+                $g   = ($rgb >> 8) & 0xFF;
+                $b   = $rgb & 0xFF;
+
+                // Weight R+G so gold/orange MVP rows preserve luminance equal to white text.
+                $lum = (int) round(($r * 0.40) + ($g * 0.45) + ($b * 0.15));
+                if ($soft) {
+                    $val = $lum > $thresh ? max(0, (int) round((215 - $lum) * 1.5)) : 255;
+                } else {
+                    $val = $lum > $thresh ? 0 : 255;
+                }
+                $val = max(0, min(255, $val));
+                imagesetpixel($canvas, $px, $py, ($val << 16) | ($val << 8) | $val);
+            }
+        }
+
+        return $this->saveTempPng($canvas);
+    }
+
+    private function upscaleCrop(GdImage $source, int $x, int $y, int $cropWidth, int $cropHeight, int $scale): GdImage
+    {
+        $maxW   = imagesx($source);
+        $maxH   = imagesy($source);
+        $safeX  = max(0, min($maxW - 1, $x));
+        $safeY  = max(0, min($maxH - 1, $y));
+        $safeW  = max(1, min($maxW - $safeX, $cropWidth));
+        $safeH  = max(1, min($maxH - $safeY, $cropHeight));
+
+        $crop = imagecrop($source, ['x' => $safeX, 'y' => $safeY, 'width' => $safeW, 'height' => $safeH]);
+        if ($crop === false) {
+            throw new RuntimeException('Unable to crop scoreboard region from image.');
+        }
+
+        $upWidth  = $safeW * $scale;
+        $upHeight = $safeH * $scale;
+        $canvas   = imagecreatetruecolor($upWidth, $upHeight);
+        if ($canvas === false) {
+            imagedestroy($crop);
+            throw new RuntimeException('Unable to allocate temporary OCR image buffer.');
+        }
+
+        imagecopyresampled($canvas, $crop, 0, 0, 0, 0, $upWidth, $upHeight, $safeW, $safeH);
+        imagedestroy($crop);
+
+        return $canvas;
+    }
+
+    private function saveTempPng(GdImage $canvas): string
+    {
         $tempPath = tempnam(sys_get_temp_dir(), 'tournax_ocr_') . '.png';
         imagepng($canvas, $tempPath);
         imagedestroy($canvas);
@@ -117,4 +266,3 @@ class ScoreboardImagePreprocessor
         return $image;
     }
 }
-
