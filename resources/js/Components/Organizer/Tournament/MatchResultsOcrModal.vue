@@ -164,10 +164,19 @@
             </div>
           </div>
 
+          <!-- Duplicate Rank Warning -->
+          <div
+            v-if="duplicateRanks.size > 0"
+            class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/40 text-amber-200 text-[11px] flex items-center gap-2"
+          >
+            <i class="bi bi-exclamation-diamond-fill text-amber-400 shrink-0"></i>
+            <span>Duplicate rank(s) detected ({{ Array.from(duplicateRanks).join(', ') }}). Adjust team ranks below before applying.</span>
+          </div>
+
           <!-- Matched Squads Preview -->
           <div v-if="scanResult.matched_teams?.length" class="space-y-2">
             <div class="font-bold text-zinc-200">Matched Squads Draft</div>
-            <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
               <div
                 v-for="team in scanResult.matched_teams"
                 :key="team.team_id"
@@ -175,9 +184,21 @@
               >
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-2 py-0.5 rounded bg-accent/15 border border-accent/30 text-accent font-mono font-bold">
-                      #{{ team.rank }}
-                    </span>
+                    <label class="inline-flex items-center gap-1 shrink-0" title="Edit squad rank">
+                      <span class="text-[10px] text-zinc-500 font-mono">#</span>
+                      <input
+                        v-model.number="team.rank"
+                        type="number"
+                        min="1"
+                        max="100"
+                        :class="[
+                          'w-12 h-7 rounded px-1.5 font-mono font-bold text-xs text-center border focus:outline-none',
+                          duplicateRanks.has(Number(team.rank))
+                            ? 'bg-amber-950/40 border-amber-500/60 text-amber-200'
+                            : 'bg-accent/15 border-accent/30 text-accent',
+                        ]"
+                      />
+                    </label>
                     <span class="font-bold text-white truncate">{{ team.team_name }}</span>
                     <span v-if="team.short_name" class="text-[10px] font-mono text-zinc-500">{{ team.short_name }}</span>
                   </div>
@@ -187,11 +208,23 @@
                   <span
                     v-for="player in team.players"
                     :key="player.player_id"
-                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface border border-line text-[10px] text-zinc-200"
+                    :class="[
+                      'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px]',
+                      player.ambiguous || player.confidence < 75
+                        ? 'bg-amber-950/30 border-amber-500/40 text-amber-200'
+                        : 'bg-surface border-line text-zinc-200',
+                    ]"
                     :title="`OCR: ${player.matched_from} (${player.confidence}% match)`"
                   >
                     <span>{{ player.name }}</span>
-                    <span class="font-mono text-sky-300 font-bold">{{ player.kills }}</span>
+                    <input
+                      :value="player.kills"
+                      type="number"
+                      min="0"
+                      max="99"
+                      @input="updatePlayerKills(team, player, $event.target.value)"
+                      class="w-9 bg-canvas border border-line rounded px-1 py-0.5 text-center font-mono text-sky-300 font-bold focus:outline-none focus:border-accent"
+                    />
                     <span class="text-zinc-500">{{ player.confidence }}%</span>
                   </span>
                 </div>
@@ -201,20 +234,50 @@
 
           <!-- Unmatched OCR Lines -->
           <div v-if="scanResult.unmatched_lines?.length" class="space-y-1.5">
-            <div class="font-bold text-amber-300 text-[11px]">Unmatched OCR Lines (review manually)</div>
-            <div class="max-h-32 overflow-y-auto rounded-xl bg-canvas border border-line divide-y divide-line">
+            <div class="font-bold text-amber-300 text-[11px]">Unmatched OCR Lines — Assign to Player or Dismiss</div>
+            <div class="max-h-44 overflow-y-auto rounded-xl bg-canvas border border-line divide-y divide-line">
               <div
                 v-for="(line, idx) in scanResult.unmatched_lines"
                 :key="idx"
-                class="px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]"
+                class="px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]"
               >
                 <div class="min-w-0 truncate text-zinc-300">
                   <span class="text-zinc-500 font-mono mr-1.5">[Img {{ line.image_index + 1 }} • {{ line.column }}]</span>
-                  <span>{{ line.ign_guess || line.raw_text }}</span>
+                  <span class="font-medium">{{ line.ign_guess || line.raw_text }}</span>
                 </div>
-                <span class="font-mono text-zinc-400 shrink-0">
-                  {{ line.finishes !== null ? `${line.finishes} kills` : 'kills ?' }}
-                </span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <input
+                    v-model.number="line.finishes"
+                    type="number"
+                    min="0"
+                    max="99"
+                    placeholder="0"
+                    class="w-12 h-7 bg-surface border border-line rounded px-1.5 text-center font-mono text-zinc-200"
+                    title="Kills for this line"
+                  />
+                  <select
+                    v-if="unassignedPlayers.length > 0"
+                    @change="assignUnmatchedLine(idx, $event.target.value); $event.target.value = ''"
+                    class="h-7 max-w-[190px] bg-surface border border-line rounded px-2 text-[11px] text-zinc-200 focus:outline-none focus:border-accent"
+                  >
+                    <option value="">Assign player...</option>
+                    <option
+                      v-for="p in unassignedPlayers"
+                      :key="p.player_id"
+                      :value="p.player_id"
+                    >
+                      {{ p.team_name }} — {{ p.player_name }}
+                    </option>
+                  </select>
+                  <button
+                    type="button"
+                    @click="dismissUnmatchedLine(idx)"
+                    class="p-1 text-zinc-500 hover:text-zinc-200 cursor-pointer"
+                    title="Dismiss line"
+                  >
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -275,6 +338,7 @@ const props = defineProps({
   match: { type: Object, default: null },
   group: { type: Object, default: null },
   slottedCount: { type: Number, default: 0 },
+  rosterRows: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits(['close', 'apply-ocr']);
@@ -292,6 +356,42 @@ const errorMessage = ref('');
 const scanResult = ref(null);
 
 const groupName = computed(() => props.group?.name || 'Lobby');
+
+const duplicateRanks = computed(() => {
+  const counts = new Map();
+  const dupes = new Set();
+  for (const team of scanResult.value?.matched_teams || []) {
+    const r = Number(team.rank);
+    if (!r) continue;
+    counts.set(r, (counts.get(r) || 0) + 1);
+    if (counts.get(r) > 1) dupes.add(r);
+  }
+  return dupes;
+});
+
+const unassignedPlayers = computed(() => {
+  const assigned = new Set();
+  for (const team of scanResult.value?.matched_teams || []) {
+    for (const p of team.players || []) {
+      assigned.add(Number(p.player_id));
+    }
+  }
+  const out = [];
+  for (const row of props.rosterRows || []) {
+    for (const p of row.players || []) {
+      if (!assigned.has(Number(p.player_id))) {
+        out.push({
+          player_id: Number(p.player_id),
+          player_name: p.name,
+          team_id: Number(row.team_id),
+          team_name: row.name,
+          short_name: row.short_name || '',
+        });
+      }
+    }
+  }
+  return out;
+});
 
 function formatSize(bytes) {
   if (bytes < 1024 * 1024) {
@@ -399,6 +499,64 @@ async function scanScreenshots() {
   } finally {
     isScanning.value = false;
   }
+}
+
+function updatePlayerKills(team, player, rawVal) {
+  player.kills = Math.max(0, Number(rawVal) || 0);
+  team.kills = (team.players || []).reduce((sum, p) => sum + (Number(p.kills) || 0), 0);
+}
+
+function assignUnmatchedLine(lineIndex, rawPlayerId) {
+  const playerId = Number(rawPlayerId);
+  if (!playerId || !scanResult.value) return;
+
+  const line = scanResult.value.unmatched_lines?.[lineIndex];
+  const target = unassignedPlayers.value.find((p) => p.player_id === playerId);
+  if (!line || !target) return;
+
+  const kills = Math.max(0, Number(line.finishes) || 0);
+  let team = (scanResult.value.matched_teams || []).find((t) => Number(t.team_id) === target.team_id);
+
+  if (!team) {
+    const usedRanks = (scanResult.value.matched_teams || []).map((t) => Number(t.rank) || 0);
+    const nextRank = usedRanks.length > 0 ? Math.max(...usedRanks) + 1 : Math.max(1, Number(startingRank.value) || 1);
+    team = {
+      team_id: target.team_id,
+      team_name: target.team_name,
+      short_name: target.short_name,
+      rank: Number(line.detected_rank) > 0 ? Number(line.detected_rank) : nextRank,
+      kills: 0,
+      players: [],
+    };
+    scanResult.value.matched_teams.push(team);
+  }
+
+  team.players.push({
+    player_id: target.player_id,
+    name: target.player_name,
+    kills,
+    matched_from: line.ign_guess || line.raw_text,
+    confidence: 100,
+    ambiguous: false,
+  });
+  team.kills = team.players.reduce((sum, p) => sum + (Number(p.kills) || 0), 0);
+
+  scanResult.value.unmatched_lines.splice(lineIndex, 1);
+  syncStats();
+}
+
+function dismissUnmatchedLine(lineIndex) {
+  if (!scanResult.value?.unmatched_lines) return;
+  scanResult.value.unmatched_lines.splice(lineIndex, 1);
+  syncStats();
+}
+
+function syncStats() {
+  if (!scanResult.value?.stats) return;
+  const teams = scanResult.value.matched_teams || [];
+  scanResult.value.stats.teams_matched = teams.length;
+  scanResult.value.stats.players_matched = teams.reduce((sum, t) => sum + (t.players?.length || 0), 0);
+  scanResult.value.stats.unmatched_count = (scanResult.value.unmatched_lines || []).length;
 }
 
 function applyToScoreboard() {
