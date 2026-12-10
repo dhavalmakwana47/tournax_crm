@@ -27,9 +27,15 @@ class ScoreboardImagePreprocessor
 
         try {
             if ($width > ($height * 1.35)) {
+                $splitX = $this->detectVerticalGutter($source, $width, $height);
+                $leftX  = (int) round($width * 0.02);
+                $leftW  = max(20, $splitX - $leftX);
+                $rightX = max($leftX + 10, $splitX - (int) round($width * 0.01));
+                $rightW = max(20, min($width - $rightX, (int) round($width * 0.44)));
+
                 return [
-                    'left'  => $this->renderEnhancedColumn($source, (int) round($width * 0.02), 0, (int) round($width * 0.43), $height, false),
-                    'right' => $this->renderEnhancedColumn($source, (int) round($width * 0.44), 0, (int) round($width * 0.42), $height, true),
+                    'left'  => $this->renderEnhancedColumn($source, $leftX, 0, $leftW, $height, false),
+                    'right' => $this->renderEnhancedColumn($source, $rightX, 0, $rightW, $height, true),
                 ];
             }
 
@@ -120,6 +126,29 @@ class ScoreboardImagePreprocessor
         } finally {
             imagedestroy($source);
         }
+    }
+
+    private function detectVerticalGutter(GdImage $source, int $width, int $height): int
+    {
+        $minX      = (int) round($width * 0.38);
+        $maxX      = (int) round($width * 0.56);
+        $stepY     = max(4, (int) floor($height / 40));
+        $bestX     = (int) round($width * 0.45);
+        $lowestLum = PHP_INT_MAX;
+
+        for ($x = $minX; $x <= $maxX; $x += 2) {
+            $sum = 0;
+            for ($y = (int) round($height * 0.10); $y < (int) round($height * 0.90); $y += $stepY) {
+                $rgb = imagecolorat($source, $x, $y);
+                $sum += (($rgb >> 16) & 0xFF) + (($rgb >> 8) & 0xFF) + ($rgb & 0xFF);
+            }
+            if ($sum < $lowestLum) {
+                $lowestLum = $sum;
+                $bestX     = $x;
+            }
+        }
+
+        return $bestX;
     }
 
     private function renderEnhancedColumn(

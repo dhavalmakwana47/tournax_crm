@@ -444,6 +444,7 @@
       :match="showOcrModal ? match : null"
       :group="group"
       :slotted-count="rows.length"
+      :roster-rows="rows"
       @close="showOcrModal = false"
       @apply-ocr="applyOcrDraft"
     />

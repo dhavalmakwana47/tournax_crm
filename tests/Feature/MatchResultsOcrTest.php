@@ -18,6 +18,7 @@ use App\Models\Tournament;
 use App\Models\User;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use App\Services\Ocr\Contracts\MatchScoreboardOcrDriverInterface;
+use App\Services\Ocr\RosterIgnMatcher;
 use App\Services\Ocr\TesseractScoreboardOcrDriver;
 use App\Services\Tournament\MatchResultsOcrService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -202,7 +203,7 @@ class MatchResultsOcrTest extends TestCase
                 ],
             ]);
 
-        $service = new MatchResultsOcrService($matchRepo, $driver);
+        $service = new MatchResultsOcrService($matchRepo, $driver, new RosterIgnMatcher());
         $dto     = new ParseMatchResultsOcrDTO(matchId: 55, organizerId: 10, images: [$upload], startingRank: 1);
 
         $result = $service->parse($dto);
@@ -234,7 +235,7 @@ class MatchResultsOcrTest extends TestCase
         $matchRepo->shouldReceive('findWithResultRelations')->once()->with(55)->andReturn($match);
 
         $driver  = Mockery::mock(MatchScoreboardOcrDriverInterface::class);
-        $service = new MatchResultsOcrService($matchRepo, $driver);
+        $service = new MatchResultsOcrService($matchRepo, $driver, new RosterIgnMatcher());
         $upload  = $this->makeFakePngUpload();
 
         $this->expectException(MatchException::class);
@@ -311,6 +312,114 @@ class MatchResultsOcrTest extends TestCase
         $this->assertNotEmpty($lines);
         $this->assertSame('summary', $lines[0]['column']);
         $this->assertSame(3, $lines[0]['detected_rank']);
+    }
+
+    public function test_roster_matcher_strips_border_noise_applies_clan_boost_and_flags_close_matches(): void
+    {
+        $tournament = new Tournament(['name' => 'Clans Cup', 'created_by' => 10]);
+        $tournament->id = 44;
+        $stage = new Stage(['name' => 'Finals', 'tournament_id' => 44]);
+        $stage->setRelation('tournament', $tournament);
+        $round = new Round(['name' => 'Round 1']);
+        $round->setRelation('stage', $stage);
+
+        $teamA = new Team(['name' => 'Soul India', 'short_name' => 'SOUL']);
+        $teamA->id = 10;
+        $teamA->setRelation('pivot', (object) ['slot' => 1]);
+        $teamA->setRelation('players', new EloquentCollection([
+            $this->makePlayer(1, 'SOUL_Karan'),
+            $this->makePlayer(2, 'ShadowX'),
+        ]));
+
+        $teamB = new Team(['name' => 'Alpha Clan', 'short_name' => 'ALPH']);
+        $teamB->id = 11;
+        $teamB->setRelation('pivot', (object) ['slot' => 2]);
+        $teamB->setRelation('players', new EloquentCollection([
+            $this->makePlayer(3, 'ALPH_Karan'),
+            $this->makePlayer(4, 'ShadowZ'),
+        ]));
+
+        $group = new Group(['name' => 'Lobby']);
+        $group->setRelation('round', $round);
+        $group->setRelation('teams', new EloquentCollection([$teamA, $teamB]));
+
+        $match = new GameMatch(['match_number' => 1]);
+        $match->id = 77;
+        $match->setRelation('group', $group);
+        $match->setRelation('teams', new EloquentCollection([$teamA, $teamB]));
+
+        $matchRepo = Mockery::mock(MatchRepositoryInterface::class);
+        $matchRepo->shouldReceive('findWithResultRelations')->once()->with(77)->andReturn($match);
+
+        $driver = Mockery::mock(MatchScoreboardOcrDriverInterface::class);
+        $driver->shouldReceive('extractFromImages')->once()->andReturn([
+            [
+                'image_index' => 0,
+                'lines'       => [
+                    ['column' => 'summary', 'raw_text' => '” 7SOUL_Katan ‘ 5 eliminations', 'ign_guess' => '” 7SOUL_Katan ‘', 'finishes' => 5, 'detected_rank' => 2],
+                    ['column' => 'summary', 'raw_text' => 'Shad0wQ 2 eliminations', 'ign_guess' => 'Shad0wQ', 'finishes' => 2, 'detected_rank' => null],
+                ],
+            ],
+        ]);
+
+        $upload  = $this->makeFakePngUpload('noisy-clan.png');
+        $service = new MatchResultsOcrService($matchRepo, $driver, new RosterIgnMatcher());
+        $result  = $service->parse(new ParseMatchResultsOcrDTO(77, 10, [$upload], 1));
+        @unlink($upload->getPathname());
+
+        $this->assertSame(10, $result['matched_teams'][0]['team_id']);
+        $this->assertSame(1, $result['matched_teams'][0]['players'][0]['player_id']);
+        $this->assertNotEmpty($result['warnings']);
+    }
+
+    public function test_roster_matcher_handles_in_game_symbols_when_db_name_has_no_symbols(): void
+    {
+        $tournament = new Tournament(['name' => 'Symbol Test', 'created_by' => 10]);
+        $tournament->id = 44;
+        $stage = new Stage(['name' => 'Stage 1', 'tournament_id' => 44]);
+        $stage->setRelation('tournament', $tournament);
+        $round = new Round(['name' => 'Round 1']);
+        $round->setRelation('stage', $stage);
+
+        $team = new Team(['name' => 'MES Esports', 'short_name' => 'MES']);
+        $team->id = 33;
+        $team->setRelation('pivot', (object) ['slot' => 1]);
+        $team->setRelation('players', new EloquentCollection([
+            $this->makePlayer(1, 'REXIGL'),
+            $this->makePlayer(2, 'uFKRock'),
+        ]));
+
+        $group = new Group(['name' => 'Lobby']);
+        $group->setRelation('round', $round);
+        $group->setRelation('teams', new EloquentCollection([$team]));
+        $match = new GameMatch(['match_number' => 1]);
+        $match->id = 78;
+        $match->setRelation('group', $group);
+        $match->setRelation('teams', new EloquentCollection([$team]));
+
+        $matchRepo = Mockery::mock(MatchRepositoryInterface::class);
+        $matchRepo->shouldReceive('findWithResultRelations')->once()->with(78)->andReturn($match);
+
+        $driver = Mockery::mock(MatchScoreboardOcrDriverInterface::class);
+        $driver->shouldReceive('extractFromImages')->once()->andReturn([
+            [
+                'image_index' => 0,
+                'lines'       => [
+                    ['column' => 'summary', 'raw_text' => 'REXeIGL 11 eliminations', 'ign_guess' => 'REX sc IGL', 'finishes' => 11, 'detected_rank' => 3],
+                    ['column' => 'summary', 'raw_text' => 'uF KSC Rock 2 eliminations', 'ign_guess' => 'uF KSC Rock', 'finishes' => 2, 'detected_rank' => null],
+                ],
+            ],
+        ]);
+
+        $upload  = $this->makeFakePngUpload('symbols.png');
+        $service = new MatchResultsOcrService($matchRepo, $driver, new RosterIgnMatcher());
+        $result  = $service->parse(new ParseMatchResultsOcrDTO(78, 10, [$upload], 1));
+        @unlink($upload->getPathname());
+
+        $this->assertCount(1, $result['matched_teams']);
+        $this->assertSame(13, $result['matched_teams'][0]['kills']);
+        $this->assertSame(1, $result['matched_teams'][0]['players'][0]['player_id']);
+        $this->assertSame(2, $result['matched_teams'][0]['players'][1]['player_id']);
     }
 }
 

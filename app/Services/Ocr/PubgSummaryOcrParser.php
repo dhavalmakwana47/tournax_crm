@@ -156,7 +156,7 @@ class PubgSummaryOcrParser
                 $finishes = $this->parseElimToken($elimLines[$matchedElimIdx]['text']);
             }
 
-            $ignGuess = trim((string) preg_replace('/^[^a-zA-Z0-9]{1,2}\s+/', '', $pLine['text']));
+            $ignGuess = $this->cleanSummaryIgn($pLine['text']);
             $rows[]   = [
                 'column'        => 'summary',
                 'raw_text'      => trim($ignGuess . ($finishes !== null ? " {$finishes} eliminations" : '')),
@@ -167,6 +167,14 @@ class PubgSummaryOcrParser
         }
 
         return $rows;
+    }
+
+    private function cleanSummaryIgn(string $raw): string
+    {
+        $clean = trim((string) preg_replace('/^(?:["\'”`‘’.*]+|\d(?=[A-Z]{2,})|[^a-zA-Z0-9]{1,2})\s*/u', '', trim($raw)));
+        $clean = trim((string) preg_replace('/\s*(?:["\'”`‘’]+|\s[0-9a-z])$/u', '', $clean));
+
+        return $clean !== '' ? $clean : trim($raw);
     }
 
     /**
