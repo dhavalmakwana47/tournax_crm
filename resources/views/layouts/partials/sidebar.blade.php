@@ -86,6 +86,9 @@
         </a>
 
         <div class="nav-section">System</div>
+        <a href="{{ route('admin.ai-usage.index') }}" class="{{ request()->routeIs('admin.ai-usage.*') ? 'active' : '' }}">
+            <i class="bi bi-cpu"></i> AI OCR Usage
+        </a>
         <a href="{{ route('admin.settings.notifications') }}" class="{{ request()->routeIs('admin.settings.notifications*') ? 'active' : '' }}">
             <i class="bi bi-broadcast-pin"></i> Push Notifications
         </a>

@@ -171,6 +171,67 @@
                     <div class="form-text">3–50 characters using letters, numbers, dots, underscores, or hyphens.</div>
                 </div>
 
+                {{-- Personal Gemini API Key --}}
+                <div class="mb-4 pt-3 border-top border-secondary">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="adminGeminiApiKey" class="form-label mb-0">
+                                Google Gemini API Key <span style="color:var(--text-muted);">(optional)</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-info rounded-circle p-0 d-inline-flex align-items-center justify-content-center"
+                                style="width:20px;height:20px;"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#adminGeminiKeyGuide"
+                                aria-expanded="false"
+                                title="How to get a Google Gemini API key"
+                            >
+                                <i class="bi bi-info"></i>
+                            </button>
+                        </div>
+                        @if(!empty($profile['has_gemini_api_key']))
+                            <span class="badge bg-success bg-opacity-25 text-success">
+                                Saved ({{ $profile['gemini_api_key_masked'] }})
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="collapse mb-2" id="adminGeminiKeyGuide">
+                        <div class="p-3 rounded border border-info border-opacity-25 small" style="background:rgba(14,165,233,.08);">
+                            <div class="fw-bold text-info mb-1"><i class="bi bi-stars me-1"></i>How to get a free Google Gemini API Key</div>
+                            <ol class="mb-0 ps-3">
+                                <li>Visit <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-info">Google AI Studio</a> and sign in with Google.</li>
+                                <li>Click <strong>Create API Key</strong> and pick or create a Google Cloud project.</li>
+                                <li>Copy the generated key (<code>AIza...</code>) and paste it here.</li>
+                                <li>Click <strong>Save Profile</strong>. TournaX encrypts your key and uses it instead of <code>.env</code>.</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <input
+                        id="adminGeminiApiKey"
+                        type="password"
+                        name="gemini_api_key"
+                        maxlength="255"
+                        autocomplete="off"
+                        class="form-control font-monospace @error('gemini_api_key') is-invalid @enderror"
+                        placeholder="{{ !empty($profile['has_gemini_api_key']) ? 'Leave blank to keep saved key, or paste new key' : 'AIza... (optional)' }}"
+                    >
+                    @error('gemini_api_key')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+
+                    @if(!empty($profile['has_gemini_api_key']))
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" name="clear_gemini_api_key" value="1" id="adminClearGeminiKey">
+                            <label class="form-check-label small text-secondary" for="adminClearGeminiKey">
+                                Remove saved Gemini API key (fall back to .env key)
+                            </label>
+                        </div>
+                    @endif
+                </div>
+
                 <div class="d-flex justify-content-end">
                     <button type="submit" class="btn btn-accent fw-semibold px-4">
                         <i class="bi bi-check2-circle me-1"></i> Save Profile Changes

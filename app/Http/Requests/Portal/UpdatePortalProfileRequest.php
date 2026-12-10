@@ -17,10 +17,12 @@ class UpdatePortalProfileRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $username = $this->input('username');
+        $apiKey   = $this->input('gemini_api_key');
 
         $this->merge([
-            'name'     => is_string($this->input('name')) ? trim($this->input('name')) : $this->input('name'),
-            'username' => is_string($username) && trim($username) !== '' ? trim($username) : null,
+            'name'           => is_string($this->input('name')) ? trim($this->input('name')) : $this->input('name'),
+            'username'       => is_string($username) && trim($username) !== '' ? trim($username) : null,
+            'gemini_api_key' => is_string($apiKey) && trim($apiKey) !== '' ? trim($apiKey) : null,
         ]);
     }
 
@@ -41,7 +43,9 @@ class UpdatePortalProfileRequest extends FormRequest
                 'regex:/^[a-zA-Z0-9_.-]+$/',
                 Rule::unique('users', 'username')->ignore($userId),
             ],
-            'email'    => ['prohibited'],
+            'email'                => ['prohibited'],
+            'gemini_api_key'       => ['sometimes', 'nullable', 'string', 'min:20', 'max:255'],
+            'clear_gemini_api_key' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -51,12 +55,13 @@ class UpdatePortalProfileRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required'     => 'Full name is required.',
-            'name.min'          => 'Full name must be at least 2 characters.',
-            'username.min'      => 'Username must be at least 3 characters.',
-            'username.regex'    => 'Username may only contain letters, numbers, dots, underscores, and hyphens.',
-            'username.unique'   => 'This username is already taken.',
-            'email.prohibited'  => 'Email address cannot be changed.',
+            'name.required'      => 'Full name is required.',
+            'name.min'           => 'Full name must be at least 2 characters.',
+            'username.min'       => 'Username must be at least 3 characters.',
+            'username.regex'     => 'Username may only contain letters, numbers, dots, underscores, and hyphens.',
+            'username.unique'    => 'This username is already taken.',
+            'email.prohibited'   => 'Email address cannot be changed.',
+            'gemini_api_key.min' => 'Gemini API key looks too short (should start with AIza... and be at least 20 characters).',
         ];
     }
 
@@ -66,9 +71,10 @@ class UpdatePortalProfileRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name'     => 'full name',
-            'username' => 'username',
-            'email'    => 'email address',
+            'name'           => 'full name',
+            'username'       => 'username',
+            'email'          => 'email address',
+            'gemini_api_key' => 'Gemini API key',
         ];
     }
 }

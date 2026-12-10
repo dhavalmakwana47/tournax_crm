@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace App\Services\Tournament;
 
+use App\DTOs\Ocr\LogOcrUsageDTO;
 use App\DTOs\ParseMatchResultsOcrDTO;
+use App\Enums\OcrDriver;
+use App\Enums\OcrUsageStatus;
 use App\Exceptions\MatchException;
 use App\Repositories\Contracts\MatchRepositoryInterface;
+use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Services\Admin\AiUsageService;
 use App\Services\Ocr\Contracts\MatchScoreboardOcrDriverInterface;
+use App\Services\Ocr\GeminiScoreboardOcrDriver;
+use App\Services\Ocr\OcrDriverManager;
 use App\Services\Ocr\RosterIgnMatcher;
+use Throwable;
 
 class MatchResultsOcrService
 {
@@ -16,6 +24,9 @@ class MatchResultsOcrService
         private readonly MatchRepositoryInterface $matchRepository,
         private readonly MatchScoreboardOcrDriverInterface $ocrDriver,
         private readonly RosterIgnMatcher $rosterMatcher,
+        private readonly OcrDriverManager $driverManager,
+        private readonly AiUsageService $aiUsageService,
+        private readonly UserRepositoryInterface $userRepository,
     ) {}
 
     /**
@@ -34,10 +45,132 @@ class MatchResultsOcrService
             throw new MatchException('No slotted teams or players found in this match to match against screenshots.', 422);
         }
 
-        $imagePaths = array_map(static fn ($file): string => $file->getRealPath() ?: $file->getPathname(), $dto->images);
-        $ocrPages   = $this->ocrDriver->extractFromImages($imagePaths);
+        $imagePaths  = array_map(static fn ($file): string => $file->getRealPath() ?: $file->getPathname(), $dto->images);
+        $startedAt   = microtime(true);
+        $modelName   = $this->resolveModelLabel($dto->driver);
+        $personalKey = $dto->driver === OcrDriver::Gemini ? $this->resolvePersonalApiKey($dto->organizerId) : null;
+        $keySource   = $personalKey !== null ? 'personal' : 'system';
 
-        return $this->assembleMatchDraft($ocrPages, $rosterPlayers, $dto->startingRank);
+        try {
+            if ($dto->driver === OcrDriver::Gemini) {
+                $this->aiUsageService->ensureGeminiAllowed($dto->organizerId, $personalKey !== null);
+            }
+
+            $driver   = $this->resolveDriver($dto->driver);
+            $ocrPages = $driver->extractFromImages($imagePaths, [
+                'roster_names' => array_column($rosterPlayers, 'player_name'),
+                'api_key'      => $personalKey,
+            ]);
+        } catch (Throwable $e) {
+            $this->logFailure($dto, $modelName, $keySource, count($imagePaths), $startedAt, $e);
+            throw $e;
+        }
+
+        $tokens = $this->sumPageTokens($ocrPages);
+        $this->aiUsageService->recordScan(new LogOcrUsageDTO(
+            userId:           $dto->organizerId,
+            matchId:          $dto->matchId,
+            driver:           $dto->driver,
+            model:            $modelName,
+            imagesCount:      count($imagePaths),
+            promptTokens:     $tokens['prompt'],
+            candidatesTokens: $tokens['candidates'],
+            totalTokens:      $tokens['total'],
+            status:           OcrUsageStatus::Success,
+            durationMs:       $this->elapsedMs($startedAt),
+            keySource:        $keySource,
+        ));
+
+        return $this->assembleMatchDraft($ocrPages, $rosterPlayers, $dto->startingRank, $dto->driver, $keySource);
+    }
+
+    private function resolvePersonalApiKey(int $organizerId): ?string
+    {
+        $organizer = $this->userRepository->findById($organizerId);
+        if ($organizer === null || ! $organizer->hasGeminiApiKey()) {
+            return null;
+        }
+
+        return trim((string) $organizer->gemini_api_key);
+    }
+
+    private function resolveModelLabel(OcrDriver $driver): string
+    {
+        return $driver === OcrDriver::Gemini
+            ? (string) config('services.ocr.gemini_model', 'gemini-3.5-flash-lite')
+            : 'tesseract';
+    }
+
+    /**
+     * @param list<array<string, mixed>> $ocrPages
+     * @return array{prompt: int, candidates: int, total: int}
+     */
+    private function sumPageTokens(array $ocrPages): array
+    {
+        $prompt = 0;
+        $cand   = 0;
+        $total  = 0;
+
+        foreach ($ocrPages as $page) {
+            $usage = $page['usage'] ?? null;
+            if (! is_array($usage)) {
+                continue;
+            }
+            $prompt += (int) ($usage['prompt_tokens'] ?? 0);
+            $cand   += (int) ($usage['candidates_tokens'] ?? 0);
+            $total  += (int) ($usage['total_tokens'] ?? 0);
+        }
+
+        return ['prompt' => $prompt, 'candidates' => $cand, 'total' => $total];
+    }
+
+    private function logFailure(
+        ParseMatchResultsOcrDTO $dto,
+        string $modelName,
+        string $keySource,
+        int $imageCount,
+        float $startedAt,
+        Throwable $e,
+    ): void {
+        $msg       = strtolower($e->getMessage());
+        $isLimited = ($e instanceof MatchException && $e->getStatusCode() === 429)
+            || str_contains($msg, 'quota')
+            || str_contains($msg, 'rate limit')
+            || str_contains($msg, 'resource_exhausted')
+            || str_contains($msg, '429');
+
+        $this->aiUsageService->recordScan(new LogOcrUsageDTO(
+            userId:           $dto->organizerId,
+            matchId:          $dto->matchId,
+            driver:           $dto->driver,
+            model:            $modelName,
+            imagesCount:      $imageCount,
+            promptTokens:     0,
+            candidatesTokens: 0,
+            totalTokens:      0,
+            status:           $isLimited ? OcrUsageStatus::RateLimited : OcrUsageStatus::Failed,
+            errorMessage:     $e->getMessage(),
+            durationMs:       $this->elapsedMs($startedAt),
+            keySource:        $keySource,
+        ));
+    }
+
+    private function elapsedMs(float $startedAt): int
+    {
+        return max(0, (int) round((microtime(true) - $startedAt) * 1000));
+    }
+
+    private function resolveDriver(OcrDriver $requested): MatchScoreboardOcrDriverInterface
+    {
+        if ($requested === OcrDriver::Gemini) {
+            return $this->driverManager->resolve(OcrDriver::Gemini);
+        }
+
+        if ($this->ocrDriver instanceof GeminiScoreboardOcrDriver) {
+            return $this->driverManager->resolve(OcrDriver::Tesseract);
+        }
+
+        return $this->ocrDriver;
     }
 
     /**
@@ -45,7 +178,7 @@ class MatchResultsOcrService
      * @param list<array<string, mixed>> $rosterPlayers
      * @return array<string, mixed>
      */
-    private function assembleMatchDraft(array $ocrPages, array $rosterPlayers, int $startingRank): array
+    private function assembleMatchDraft(array $ocrPages, array $rosterPlayers, int $startingRank, OcrDriver $engine, string $keySource): array
     {
         $state = [
             'matchedTeams'     => [],
@@ -75,6 +208,8 @@ class MatchResultsOcrService
             'unmatched_lines' => $state['unmatchedLines'],
             'warnings'        => array_values(array_unique($state['warnings'])),
             'stats'           => [
+                'engine'          => $engine->value,
+                'key_source'      => $keySource,
                 'images_scanned'  => count($ocrPages),
                 'lines_extracted' => $state['linesExtracted'],
                 'teams_matched'   => count($teamsList),

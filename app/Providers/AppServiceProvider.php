@@ -43,7 +43,9 @@ use App\Repositories\Eloquent\SubscriptionFeatureRepository;
 use App\Repositories\Eloquent\SubscriptionPlanRepository;
 use App\Repositories\Contracts\StageRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
+use App\Enums\OcrDriver;
 use App\Services\Ocr\Contracts\MatchScoreboardOcrDriverInterface;
+use App\Services\Ocr\GeminiScoreboardOcrDriver;
 use App\Services\Ocr\TesseractScoreboardOcrDriver;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use App\Repositories\Contracts\RoundRepositoryInterface;
@@ -60,6 +62,8 @@ use App\Repositories\Eloquent\PointSystemRepository;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Eloquent\UserRepository;
 use App\Repositories\Contracts\MatchResultRepositoryInterface;
+use App\Repositories\Contracts\OcrUsageRepositoryInterface;
+use App\Repositories\Eloquent\OcrUsageRepository;
 use App\Repositories\Eloquent\MatchResultRepository;
 use App\Repositories\Contracts\LeaderboardRepositoryInterface;
 use App\Repositories\Eloquent\LeaderboardRepository;
@@ -120,7 +124,14 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(BlogRepositoryInterface::class, BlogRepository::class);
         $this->app->bind(AdminDashboardRepositoryInterface::class, AdminDashboardRepository::class);
         $this->app->bind(AdminSubscriptionRepositoryInterface::class, AdminSubscriptionRepository::class);
-        $this->app->bind(MatchScoreboardOcrDriverInterface::class, TesseractScoreboardOcrDriver::class);
+        $this->app->bind(OcrUsageRepositoryInterface::class, OcrUsageRepository::class);
+        $this->app->bind(MatchScoreboardOcrDriverInterface::class, function ($app): MatchScoreboardOcrDriverInterface {
+            $default = OcrDriver::tryFrom((string) config('services.ocr.default_driver', 'tesseract')) ?? OcrDriver::Tesseract;
+
+            return $default === OcrDriver::Gemini
+                ? $app->make(GeminiScoreboardOcrDriver::class)
+                : $app->make(TesseractScoreboardOcrDriver::class);
+        });
         $this->app->bind(PlayerCheckInRepositoryInterface::class, PlayerCheckInRepository::class);
         $this->app->bind(PlayerDashboardRepositoryInterface::class, PlayerDashboardRepository::class);
         $this->app->bind(PlayerSquadRepositoryInterface::class, PlayerSquadRepository::class);

@@ -155,6 +155,104 @@
           </p>
         </div>
 
+        <!-- Optional Personal Google Gemini API Key (Organizer) -->
+        <div v-if="variant === 'organizer'" class="pt-1 border-t border-line/70 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <label for="profile-gemini-key" :class="['block text-xs font-semibold', labelTextClass]">
+                Google Gemini API Key <span :class="['font-normal', subtleTextClass]">(optional)</span>
+              </label>
+              <button
+                type="button"
+                @click="showGeminiGuide = !showGeminiGuide"
+                class="w-5 h-5 rounded-full bg-elevated hover:bg-line border border-line text-sky-400 hover:text-sky-300 flex items-center justify-center cursor-pointer transition-colors"
+                title="How to get a Google Gemini API key"
+                aria-label="How to get a Google Gemini API key"
+              >
+                <i class="bi bi-info text-xs font-bold"></i>
+              </button>
+            </div>
+            <span
+              v-if="profile.has_gemini_api_key"
+              class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+            >
+              <i class="bi bi-shield-lock-fill"></i>
+              Saved ({{ profile.gemini_api_key_masked }})
+            </span>
+          </div>
+
+          <!-- Clickable "i" Instructions Panel -->
+          <div
+            v-if="showGeminiGuide"
+            class="p-3.5 rounded-xl bg-sky-950/30 border border-sky-500/35 text-[11px] text-zinc-200 space-y-2"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sky-300 flex items-center gap-1.5">
+                <i class="bi bi-stars"></i>
+                How to get your free Google Gemini API Key
+              </span>
+              <button
+                type="button"
+                @click="showGeminiGuide = false"
+                class="text-zinc-400 hover:text-zinc-100 cursor-pointer"
+                aria-label="Close instructions"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <ol class="list-decimal list-inside space-y-1 text-zinc-300 leading-relaxed">
+              <li>
+                Open
+                <a
+                  href="https://aistudio.google.com/apikey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sky-400 underline hover:text-sky-300"
+                >Google AI Studio (aistudio.google.com/apikey)</a>
+                and sign in with your Google account.
+              </li>
+              <li>Click <strong>Create API Key</strong> and select or create a Google Cloud project.</li>
+              <li>Copy the generated key (starts with <code class="text-sky-300">AIza...</code>) and paste it below.</li>
+              <li>Click <strong>Save Profile</strong>. Your key is stored encrypted and will be used instead of the shared server key.</li>
+            </ol>
+          </div>
+
+          <div class="relative">
+            <input
+              id="profile-gemini-key"
+              v-model="profileForm.gemini_api_key"
+              :type="showGeminiKey ? 'text' : 'password'"
+              maxlength="255"
+              autocomplete="off"
+              :placeholder="profile.has_gemini_api_key ? 'Leave blank to keep saved key, or paste a new key' : 'AIza... (paste your Gemini API key)'"
+              :class="['w-full rounded-xl px-3.5 py-2.5 pr-10 text-sm font-mono border focus:outline-none transition-colors', inputClass]"
+            />
+            <button
+              type="button"
+              @click="showGeminiKey = !showGeminiKey"
+              :class="['absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer', subtleTextClass]"
+              :title="showGeminiKey ? 'Hide key' : 'Show key'"
+            >
+              <i :class="['bi', showGeminiKey ? 'bi-eye-slash' : 'bi-eye']"></i>
+            </button>
+          </div>
+          <p v-if="profileForm.errors.gemini_api_key" class="text-xs text-red-400 mt-1">
+            {{ profileForm.errors.gemini_api_key }}
+          </p>
+
+          <label
+            v-if="profile.has_gemini_api_key"
+            class="inline-flex items-center gap-2 text-[11px] text-zinc-400 hover:text-red-300 cursor-pointer select-none pt-0.5"
+          >
+            <input
+              v-model="profileForm.clear_gemini_api_key"
+              type="checkbox"
+              class="rounded border-line bg-canvas text-red-500 focus:ring-0"
+            />
+            <span>Remove my saved Gemini API key (fall back to platform AI quota)</span>
+          </label>
+        </div>
+
         <div class="pt-2 flex items-center justify-end gap-3">
           <button
             type="submit"
@@ -341,19 +439,28 @@ const props = defineProps({
 const profileForm = useForm({
   name: props.profile?.name || '',
   username: props.profile?.username || '',
+  gemini_api_key: '',
+  clear_gemini_api_key: false,
 });
 
 watch(
-  () => [props.profile?.name, props.profile?.username],
+  () => [props.profile?.name, props.profile?.username, props.profile?.has_gemini_api_key],
   ([newName, newUsername]) => {
     profileForm.defaults({
       name: newName || '',
       username: newUsername || '',
+      gemini_api_key: '',
+      clear_gemini_api_key: false,
     });
     profileForm.name = newName || '';
     profileForm.username = newUsername || '';
+    profileForm.gemini_api_key = '';
+    profileForm.clear_gemini_api_key = false;
   },
 );
+
+const showGeminiKey = ref(false);
+const showGeminiGuide = ref(false);
 
 const passwordForm = useForm({
   current_password: '',
@@ -405,6 +512,11 @@ const submitProfile = () => {
 
   profileForm.put(props.updateUrl, {
     preserveScroll: true,
+    onSuccess: () => {
+      profileForm.gemini_api_key = '';
+      profileForm.clear_gemini_api_key = false;
+      showGeminiKey.value = false;
+    },
   });
 };
 

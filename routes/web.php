@@ -3,6 +3,7 @@
 use App\Http\Controllers\RazorpayWebhookController;
 use App\Enums\PermissionEnum;
 use App\Enums\RoleEnum;
+use App\Http\Controllers\AdminAiUsageController;
 use App\Http\Controllers\AdminBlogController;
 use App\Http\Controllers\AdminCommandController;
 use App\Http\Controllers\AdminDashboardController;
@@ -195,5 +196,12 @@ Route::middleware(['auth', 'admin'])->group(function () {
             ->name('admin.settings.notifications');
         Route::put('/admin/settings/notifications', [AdminPushNotificationSettingsController::class, 'update'])
             ->name('admin.settings.notifications.update');
+
+        Route::get('/admin/ai-usage', [AdminAiUsageController::class, 'index'])
+            ->name('admin.ai-usage.index');
+        Route::get('/admin/ai-usage/datatable', [AdminAiUsageController::class, 'datatable'])
+            ->name('admin.ai-usage.datatable');
+        Route::put('/admin/ai-usage/settings', [AdminAiUsageController::class, 'updateSettings'])
+            ->name('admin.ai-usage.settings');
     });
 });

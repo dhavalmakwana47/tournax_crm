@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Tournament;
 
+use App\Enums\OcrDriver;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class ParseMatchResultsOcrRequest extends FormRequest
@@ -36,6 +38,7 @@ class ParseMatchResultsOcrRequest extends FormRequest
             'images'        => ['required', 'array', 'min:1', 'max:6'],
             'images.*'      => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
             'starting_rank' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100'],
+            'driver'        => ['sometimes', 'nullable', 'string', Rule::enum(OcrDriver::class)],
         ];
     }
 
@@ -52,6 +55,7 @@ class ParseMatchResultsOcrRequest extends FormRequest
             'images.*.max'      => 'Each screenshot must not exceed 6 MB.',
             'starting_rank.min' => 'Starting rank must be at least 1.',
             'starting_rank.max' => 'Starting rank cannot exceed 100.',
+            'driver'            => 'Selected OCR engine must be tesseract or gemini.',
         ];
     }
 
@@ -65,6 +69,7 @@ class ParseMatchResultsOcrRequest extends FormRequest
             'images'        => 'scoreboard screenshots',
             'images.*'      => 'scoreboard screenshot',
             'starting_rank' => 'starting rank',
+            'driver'        => 'OCR engine',
         ];
     }
 }
