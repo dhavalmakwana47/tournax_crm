@@ -86,5 +86,10 @@ interface TournamentRepositoryInterface
      */
     public function countAllGroupedByStatus(): array;
 
+    /**
+     * @param array<string> $allowedStatuses
+     */
+    public function getPublicForSitemap(array $allowedStatuses): Collection;
+
     public function delete(Tournament $tournament): void;
 }

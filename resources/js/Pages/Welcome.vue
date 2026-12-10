@@ -1,4 +1,6 @@
 <template>
+  <Head title="TournaX — BGMI & Free Fire Esports Tournament & Scrims Platform" />
+
   <PublicLayout>
     <div class="bg-canvas text-zinc-100">
       <!-- Hero Section (Clean, Fast, Esports Tactical Look) -->
@@ -8,16 +10,16 @@
           <div class="lg:col-span-7 space-y-6">
             <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-zinc-300 text-[11px] font-semibold uppercase tracking-wider rounded-full">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Esports Tournament Platform
+              BGMI &amp; Free Fire Esports Platform
             </div>
 
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-zinc-100 leading-tight tracking-tight">
-              Compete. Organize.
+              Host Scrims. Track Standings.
               <span class="text-accent block sm:inline">Win Together.</span>
             </h1>
 
             <p class="text-zinc-400 text-sm sm:text-base max-w-xl leading-relaxed">
-              TournaX helps esports organizers and squads run clean brackets, custom lobby point systems, drop-slot seeding, and live leaderboards—fast and without clutter.
+              TournaX helps BGMI, Free Fire MAX, COD Mobile, and Valorant organizers run brackets, custom room ID lobbies, drop-slot seeding, Excel/OCR scoring, OBS broadcast overlays, and live points tables without clutter.
             </p>
 
             <div class="flex flex-wrap gap-3 pt-1">
@@ -344,7 +346,7 @@
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import PublicLayout from '../Layouts/PublicLayout.vue';
 import EsportsSticker from '../Components/Public/EsportsSticker.vue';
 import { useDashboardDestination } from '@/Composables/useDashboardDestination';

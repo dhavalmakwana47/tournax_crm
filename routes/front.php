@@ -35,10 +35,12 @@ use App\Http\Controllers\PortalGoogleAuthController;
 use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\PublicBlogController;
+use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicTournamentController;
 use App\Http\Controllers\PublicTournamentParticipationController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 // Guest-only
 Route::middleware('guest')->group(function () {
@@ -61,9 +63,13 @@ Route::middleware('guest')->group(function () {
     });
 });
 
-// Public pages
-Route::get('/', fn () => Inertia::render('Welcome'))->name('home');
+// Public pages & Technical SEO
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', RobotsController::class)->name('robots');
+
+Route::get('/', [PublicPageController::class, 'home'])->name('home');
 Route::get('/tournaments', [PublicTournamentController::class, 'index'])->name('tournaments.index');
+Route::get('/tournaments/game/{slug}', [PublicTournamentController::class, 'byGame'])->name('tournaments.by-game');
 Route::get('/tournaments/{slug}', [PublicTournamentController::class, 'show'])->name('tournaments.show');
 Route::get('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'show'])->name('tournaments.register');
 Route::post('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'store'])
@@ -77,10 +83,10 @@ Route::get('/blog/category/{slug}', [PublicBlogController::class, 'category'])->
 Route::get('/blog/tag/{slug}', [PublicBlogController::class, 'tag'])->name('blog.tag');
 Route::get('/blog/{slug}', [PublicBlogController::class, 'show'])->name('blog.show');
 Route::get('/news/{slug}', [PublicBlogController::class, 'redirectNewsShow'])->name('news.show');
-Route::get('/privacy-policy', fn () => Inertia::render('PrivacyPolicy'))->name('privacy-policy');
-Route::get('/faq', fn () => Inertia::render('FAQ'))->name('faq');
+Route::get('/privacy-policy', [PublicPageController::class, 'privacyPolicy'])->name('privacy-policy');
+Route::get('/faq', [PublicPageController::class, 'faq'])->name('faq');
 Route::get('/pricing', PricingController::class)->name('pricing');
-Route::get('/download-beta', fn () => Inertia::render('DownloadBeta'))->name('download-beta');
+Route::get('/download-beta', [PublicPageController::class, 'downloadBeta'])->name('download-beta');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 

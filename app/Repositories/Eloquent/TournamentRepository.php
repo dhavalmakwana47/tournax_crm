@@ -340,6 +340,15 @@ class TournamentRepository implements TournamentRepositoryInterface
         ];
     }
 
+    public function getPublicForSitemap(array $allowedStatuses): Collection
+    {
+        return Tournament::query()
+            ->select(['id', 'slug', 'status', 'updated_at'])
+            ->whereIn('status', $allowedStatuses)
+            ->orderByDesc('updated_at')
+            ->get();
+    }
+
     public function delete(Tournament $tournament): void
     {
         DB::transaction(static function () use ($tournament): void {

@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\DTOs\ContactSubmissionDTO;
 use App\Http\Requests\SubmitContactRequest;
 use App\Services\ContactService;
+use App\Services\Seo\SeoService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -15,11 +16,13 @@ class ContactController extends Controller
 {
     public function __construct(
         private readonly ContactService $service,
+        private readonly SeoService $seoService,
     ) {}
 
     public function index(): InertiaResponse
     {
-        return Inertia::render('Contact');
+        return Inertia::render('Contact')
+            ->withViewData('seo', $this->seoService->forContact());
     }
 
     public function store(SubmitContactRequest $request): RedirectResponse

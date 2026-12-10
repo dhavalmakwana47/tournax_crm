@@ -271,6 +271,15 @@ class BlogRepository implements BlogRepositoryInterface
         return BlogTag::where('slug', $slug)->firstOrFail();
     }
 
+    public function getPublishedForSitemap(): Collection
+    {
+        return BlogPost::query()
+            ->published()
+            ->select(['id', 'slug', 'published_at', 'updated_at'])
+            ->orderByDesc('published_at')
+            ->get();
+    }
+
     /**
      * @param array<int, string> $tagNames
      */

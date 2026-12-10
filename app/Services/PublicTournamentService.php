@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\DTOs\Public\PublicTournamentFilterDTO;
 use App\Enums\TournamentStatus;
+use App\Models\Game;
 use App\Models\Tournament;
 use App\Repositories\Contracts\GameRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
@@ -64,6 +65,11 @@ class PublicTournamentService
             slug: $slug,
             allowedStatuses: $this->allowedStatuses(),
         );
+    }
+
+    public function findActiveGameBySlug(string $slug): Game
+    {
+        return $this->gameRepository->findActiveBySlug($slug);
     }
 }
 

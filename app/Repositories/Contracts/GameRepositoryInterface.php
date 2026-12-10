@@ -16,6 +16,8 @@ interface GameRepositoryInterface
 
     public function findById(string|int $id): Game;
 
+    public function findActiveBySlug(string $slug): Game;
+
     public function create(GameDTO $dto): Game;
 
     public function update(Game $game, GameDTO $dto): Game;
