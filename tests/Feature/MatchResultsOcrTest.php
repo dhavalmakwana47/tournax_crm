@@ -9,6 +9,7 @@ use App\DTOs\UpdateProfileDTO;
 use App\Enums\OcrDriver;
 use App\Enums\RoleEnum;
 use App\Exceptions\MatchException;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Requests\Tournament\ParseMatchResultsOcrRequest;
 use App\Http\Resources\ProfileResource;
 use App\Models\GameMatch;
@@ -23,6 +24,7 @@ use App\Models\User;
 use App\Repositories\Contracts\AppSettingRepositoryInterface;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use App\Repositories\Contracts\OcrUsageRepositoryInterface;
+use App\Repositories\Contracts\ProfileRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Services\Ocr\Contracts\MatchScoreboardOcrDriverInterface;
 use App\Services\Ocr\GeminiScoreboardOcrDriver;
@@ -653,6 +655,81 @@ class MatchResultsOcrTest extends TestCase
         $this->assertStringStartsWith('AIzaSy', (string) $resource['gemini_api_key_masked']);
         $this->assertStringEndsWith('9876', (string) $resource['gemini_api_key_masked']);
         $this->assertArrayNotHasKey('gemini_api_key', $resource);
+    }
+
+    public function test_organizer_can_save_personal_gemini_key_via_modal_endpoint(): void
+    {
+        $this->withoutMiddleware([RoleMiddleware::class]);
+
+        $organizer = new User(['name' => 'Org Owner', 'email' => 'owner@tournax.gg']);
+        $organizer->id = 42;
+        $organizer->setRelation('roles', new EloquentCollection());
+
+        $updatedOrganizer = new User([
+            'name'           => 'Org Owner',
+            'email'          => 'owner@tournax.gg',
+            'gemini_api_key' => 'AIzaSyModalShortcutKey1234',
+        ]);
+        $updatedOrganizer->id = 42;
+
+        $profileRepo = Mockery::mock(ProfileRepositoryInterface::class);
+        $profileRepo->shouldReceive('update')
+            ->once()
+            ->with(42, ['gemini_api_key' => 'AIzaSyModalShortcutKey1234'])
+            ->andReturn($updatedOrganizer);
+        $this->app->instance(ProfileRepositoryInterface::class, $profileRepo);
+
+        // Guest should be rejected
+        $this->putJson('/organizer/profile/gemini-key', [
+            'gemini_api_key' => 'AIzaSySecretTestKeyValue9876',
+        ])->assertStatus(401);
+
+        // Short key fails validation cleanly
+        $this->actingAs($organizer)
+            ->putJson('/organizer/profile/gemini-key', [
+                'gemini_api_key' => 'short-key',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['gemini_api_key']);
+
+        $response = $this->actingAs($organizer)
+            ->putJson('/organizer/profile/gemini-key', [
+                'gemini_api_key' => '  AIzaSyModalShortcutKey1234  ',
+            ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'success'            => true,
+                'has_gemini_api_key' => true,
+            ]);
+
+        $masked = (string) $response->json('gemini_api_key_masked');
+        $this->assertStringStartsWith('AIzaSy', $masked);
+        $this->assertStringEndsWith('1234', $masked);
+        $this->assertStringNotContainsString('AIzaSyModalShortcutKey1234', (string) $response->getContent());
+    }
+
+    public function test_inertia_auth_user_shares_gemini_key_status_without_secret(): void
+    {
+        $userWithKey = new User([
+            'name'           => 'Org Key User',
+            'email'          => 'key@tournax.gg',
+            'gemini_api_key' => 'AIzaSySharedAuthKey9988',
+        ]);
+        $userWithKey->id = 77;
+        $userWithKey->setRelation('roles', new EloquentCollection());
+
+        $request = \Illuminate\Http\Request::create('/organizer/tournaments/1', 'GET');
+        $request->setUserResolver(static fn () => $userWithKey);
+
+        $shared = (new HandleInertiaRequests())->share($request);
+        $authUser = $shared['auth']['user'];
+
+        $this->assertTrue(($authUser['has_gemini_api_key'])());
+        $masked = ($authUser['gemini_api_key_masked'])();
+        $this->assertStringStartsWith('AIzaSy', (string) $masked);
+        $this->assertStringEndsWith('9988', (string) $masked);
+        $this->assertArrayNotHasKey('gemini_api_key', $authUser);
     }
 }
 

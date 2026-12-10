@@ -78,11 +78,138 @@
               ]"
             >
               <i class="bi bi-stars text-base text-purple-400 shrink-0 mt-0.5"></i>
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-zinc-100">AI Vision (Google Gemini)</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1.5">
+                  <div class="text-xs font-bold text-zinc-100">AI Vision (Google Gemini)</div>
+                  <span
+                    v-if="hasGeminiKey"
+                    class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"
+                  >
+                    Personal Key
+                  </span>
+                  <span
+                    v-else
+                    class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"
+                  >
+                    No Key
+                  </span>
+                </div>
                 <div class="text-[10px] text-zinc-400 mt-0.5">Best accuracy for stylized IGNs &amp; any game UI.</div>
               </div>
             </button>
+          </div>
+
+          <!-- Personal Gemini API Key Shortcut -->
+          <div
+            v-if="selectedDriver === 'gemini'"
+            class="mt-2.5 rounded-xl border p-3 transition"
+            :class="hasGeminiKey ? 'bg-emerald-500/5 border-emerald-500/25' : 'bg-amber-500/5 border-amber-500/30'"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <i
+                  class="bi text-sm shrink-0"
+                  :class="hasGeminiKey ? 'bi-key-fill text-emerald-400' : 'bi-exclamation-triangle-fill text-amber-400'"
+                ></i>
+                <div class="text-[11px] leading-snug">
+                  <template v-if="hasGeminiKey">
+                    <span class="font-semibold text-emerald-300">Personal Gemini key active</span>
+                    <span v-if="maskedGeminiKey" class="ml-1.5 font-mono text-[10px] text-zinc-400">({{ maskedGeminiKey }})</span>
+                  </template>
+                  <template v-else>
+                    <span class="font-semibold text-amber-200">No personal Gemini API key saved.</span>
+                    <span class="text-zinc-400 ml-1">Add your own free key to scan using your personal quota.</span>
+                  </template>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  @click="showKeyGuide = !showKeyGuide"
+                  title="How to get a Gemini API key"
+                  class="w-6 h-6 rounded-lg border border-line bg-canvas text-zinc-300 hover:text-white hover:border-zinc-500 inline-flex items-center justify-center text-[11px] transition cursor-pointer"
+                >
+                  <i class="bi bi-info-circle"></i>
+                </button>
+                <button
+                  type="button"
+                  @click="toggleKeySetup"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
+                  :class="hasGeminiKey
+                    ? 'border border-line bg-canvas text-zinc-300 hover:text-white hover:border-zinc-500'
+                    : 'bg-amber-500 hover:bg-amber-400 text-zinc-950'"
+                >
+                  <i class="bi" :class="showKeySetup ? 'bi-x-lg' : 'bi-key'"></i>
+                  {{ showKeySetup ? 'Close' : (hasGeminiKey ? 'Change Key' : 'Set API Key') }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Step-by-step instructions -->
+            <div v-if="showKeyGuide" class="mt-2.5 p-2.5 rounded-lg bg-canvas border border-line text-[11px] text-zinc-300 space-y-1">
+              <div class="font-semibold text-zinc-100 flex items-center gap-1.5">
+                <i class="bi bi-lightbulb text-amber-400"></i>
+                How to get your free Gemini API key:
+              </div>
+              <ol class="list-decimal list-inside space-y-0.5 text-zinc-400">
+                <li>
+                  Open
+                  <a
+                    href="https://aistudio.google.com/apikey"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-purple-400 hover:text-purple-300 underline"
+                  >Google AI Studio (aistudio.google.com/apikey)</a>.
+                </li>
+                <li>Sign in with your Google account and click <strong class="text-zinc-200">Create API key</strong>.</li>
+                <li>Copy the generated key (starts with <code class="text-zinc-200">AIza...</code>).</li>
+                <li>Paste it below and save — your key is stored encrypted and stays private to your account.</li>
+              </ol>
+            </div>
+
+            <!-- Inline API key input -->
+            <div v-if="showKeySetup" class="mt-2.5 pt-2.5 border-t border-line/60 space-y-2">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-1">
+                  <input
+                    v-model="geminiKeyInput"
+                    :type="showKeyPlain ? 'text' : 'password'"
+                    autocomplete="off"
+                    placeholder="Paste your Gemini API key (AIza...)"
+                    class="w-full pl-3 pr-9 py-1.5 rounded-lg bg-canvas border border-line text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400 font-mono"
+                    @keyup.enter="saveGeminiKey"
+                  />
+                  <button
+                    type="button"
+                    @click="showKeyPlain = !showKeyPlain"
+                    :title="showKeyPlain ? 'Hide key' : 'Show key'"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 text-xs cursor-pointer"
+                  >
+                    <i class="bi" :class="showKeyPlain ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  @click="saveGeminiKey"
+                  :disabled="isSavingKey || !geminiKeyInput.trim()"
+                  class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold transition cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
+                >
+                  <i v-if="isSavingKey" class="bi bi-arrow-repeat animate-spin"></i>
+                  <i v-else class="bi bi-check2-circle"></i>
+                  {{ isSavingKey ? 'Saving...' : 'Save Key' }}
+                </button>
+              </div>
+              <p v-if="keyError" class="text-[11px] text-rose-400 flex items-center gap-1">
+                <i class="bi bi-exclamation-circle"></i>
+                {{ keyError }}
+              </p>
+            </div>
+
+            <p v-if="keySuccess" class="mt-2 text-[11px] text-emerald-400 flex items-center gap-1">
+              <i class="bi bi-check-circle-fill"></i>
+              {{ keySuccess }}
+            </p>
           </div>
         </div>
 
@@ -400,7 +527,10 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
+
+const page = usePage();
 
 const props = defineProps({
   match: { type: Object, default: null },
@@ -423,6 +553,71 @@ const isDragging = ref(false);
 const isScanning = ref(false);
 const errorMessage = ref('');
 const scanResult = ref(null);
+
+const localKeyOverride = ref(null);
+const showKeySetup = ref(false);
+const showKeyGuide = ref(false);
+const geminiKeyInput = ref('');
+const showKeyPlain = ref(false);
+const isSavingKey = ref(false);
+const keyError = ref('');
+const keySuccess = ref('');
+
+const hasGeminiKey = computed(() => {
+  if (localKeyOverride.value !== null) {
+    return localKeyOverride.value.hasKey;
+  }
+  return Boolean(page.props.auth?.user?.has_gemini_api_key);
+});
+
+const maskedGeminiKey = computed(() => {
+  if (localKeyOverride.value !== null) {
+    return localKeyOverride.value.maskedKey;
+  }
+  return page.props.auth?.user?.gemini_api_key_masked || null;
+});
+
+function toggleKeySetup() {
+  showKeySetup.value = !showKeySetup.value;
+  keyError.value = '';
+  keySuccess.value = '';
+}
+
+async function saveGeminiKey() {
+  const trimmed = geminiKeyInput.value.trim();
+  if (!trimmed || isSavingKey.value) return;
+
+  isSavingKey.value = true;
+  keyError.value = '';
+  keySuccess.value = '';
+
+  try {
+    const response = await axios.put('/organizer/profile/gemini-key', {
+      gemini_api_key: trimmed,
+    });
+
+    localKeyOverride.value = {
+      hasKey: Boolean(response.data?.has_gemini_api_key),
+      maskedKey: response.data?.gemini_api_key_masked || null,
+    };
+
+    geminiKeyInput.value = '';
+    showKeySetup.value = false;
+    showKeyPlain.value = false;
+    keySuccess.value = response.data?.message || 'Personal Gemini API key saved successfully.';
+
+    router.reload({ only: ['auth'] });
+  } catch (err) {
+    const validationErrors = err.response?.data?.errors;
+    if (validationErrors?.gemini_api_key?.[0]) {
+      keyError.value = validationErrors.gemini_api_key[0];
+    } else {
+      keyError.value = err.response?.data?.message || 'Failed to save Gemini API key.';
+    }
+  } finally {
+    isSavingKey.value = false;
+  }
+}
 
 const groupName = computed(() => props.group?.name || 'Lobby');
 

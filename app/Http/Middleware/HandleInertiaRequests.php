@@ -57,6 +57,8 @@ class HandleInertiaRequests extends Middleware
                     'unread_notifications_count'           => fn (): int => $this->resolveUnreadNotificationsCount($user),
                     'live_matches_count'                   => fn (): int => $this->resolveLiveMatchesCount($user),
                     'organizer_plan'                       => fn (): ?array => $this->resolveOrganizerPlan($user),
+                    'has_gemini_api_key'                   => fn (): bool => $user->hasGeminiApiKey(),
+                    'gemini_api_key_masked'                => fn (): ?string => $user->maskedGeminiApiKey(),
                     'roles'                                => $user->getRoleNames(),
                 ] : null,
             ],

@@ -7,7 +7,9 @@ namespace App\Http\Controllers;
 use App\DTOs\UpdatePasswordDTO;
 use App\DTOs\UpdateProfileDTO;
 use App\Http\Requests\Portal\UpdatePortalPasswordRequest;
+use App\Http\Requests\Portal\UpdateGeminiApiKeyRequest;
 use App\Http\Requests\Portal\UpdatePortalProfileRequest;
+use Illuminate\Http\JsonResponse;
 use App\Http\Resources\ProfileResource;
 use App\Services\Player\PlayerStatsService;
 use App\Services\ProfileService;
@@ -76,6 +78,21 @@ class PortalProfileController extends Controller
             : 'Password set successfully. You can now log in with your email and password.';
 
         return back()->with('success', $message);
+    }
+
+    public function updateGeminiKey(UpdateGeminiApiKeyRequest $request): JsonResponse
+    {
+        $user = $this->profileService->updateProfile(
+            (int) $request->user()->id,
+            UpdateProfileDTO::fromRequest($request->validated()),
+        );
+
+        return response()->json([
+            'success'               => true,
+            'message'               => 'Personal Gemini API key saved successfully.',
+            'has_gemini_api_key'    => $user->hasGeminiApiKey(),
+            'gemini_api_key_masked' => $user->maskedGeminiApiKey(),
+        ]);
     }
 
     private function renderProfilePage(Request $request, string $component): InertiaResponse
