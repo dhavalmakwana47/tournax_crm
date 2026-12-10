@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface UserRepositoryInterface
 {
+    public function findById(int $id): ?User;
+
     public function searchPlayers(string $q): Collection;
 
     public function findByEmail(string $email): ?User;

@@ -39,11 +39,13 @@ class User extends Authenticatable
         'last_activity_date',
         'web_last_activity_date',
         'email_verified_at',
+        'gemini_api_key',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'gemini_api_key',
     ];
 
     protected function casts(): array
@@ -51,6 +53,7 @@ class User extends Authenticatable
         return [
             'email_verified_at'      => 'datetime',
             'password'               => 'hashed',
+            'gemini_api_key'         => 'encrypted',
             'locked_until'           => 'datetime',
             'last_login_at'          => 'datetime',
             'last_activity_date'     => 'datetime',
@@ -88,6 +91,25 @@ class User extends Authenticatable
     public function gameProfiles(): HasMany
     {
         return $this->hasMany(PlayerGameProfile::class);
+    }
+
+    public function hasGeminiApiKey(): bool
+    {
+        return is_string($this->gemini_api_key) && trim($this->gemini_api_key) !== '';
+    }
+
+    public function maskedGeminiApiKey(): ?string
+    {
+        if (! $this->hasGeminiApiKey()) {
+            return null;
+        }
+
+        $key = trim((string) $this->gemini_api_key);
+        if (strlen($key) <= 10) {
+            return str_repeat('•', strlen($key));
+        }
+
+        return substr($key, 0, 6) . str_repeat('•', max(4, strlen($key) - 10)) . substr($key, -4);
     }
 
     public function subscriptions(): HasMany

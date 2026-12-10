@@ -41,8 +41,48 @@
           <div class="space-y-1">
             <div class="font-semibold text-zinc-100">How screenshot OCR pre-fill works</div>
             <p class="text-zinc-400 leading-relaxed">
-              Upload 1–6 end-of-match scoreboard screenshots (for example Ranks 1–5, 6–10, 11–16). We extract player IGNs and finish counts locally via Tesseract OCR, fuzzy-match them to your match roster, and fill the draft scoreboard for your review before submitting.
+              Upload 1–6 scoreboard screenshots, pick either <strong>Offline Tesseract OCR</strong> or <strong>AI Vision (Google Gemini)</strong>, and apply the matched squads &amp; kills directly to your match scoreboard for final review.
             </p>
+          </div>
+        </div>
+
+        <!-- OCR Engine Selector -->
+        <div class="space-y-1.5">
+          <label class="block font-bold text-zinc-200">OCR Engine</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              @click="selectedDriver = 'tesseract'"
+              :class="[
+                'p-2.5 rounded-xl border text-left transition cursor-pointer flex items-start gap-2.5',
+                selectedDriver === 'tesseract'
+                  ? 'bg-sky-500/15 border-sky-400 text-white'
+                  : 'bg-canvas border-line text-zinc-400 hover:border-zinc-500',
+              ]"
+            >
+              <i class="bi bi-cpu text-base text-sky-400 shrink-0 mt-0.5"></i>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-zinc-100">Offline OCR (Tesseract)</div>
+                <div class="text-[10px] text-zinc-400 mt-0.5">Free local server engine. No API key needed.</div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              @click="selectedDriver = 'gemini'"
+              :class="[
+                'p-2.5 rounded-xl border text-left transition cursor-pointer flex items-start gap-2.5',
+                selectedDriver === 'gemini'
+                  ? 'bg-purple-500/15 border-purple-400 text-white'
+                  : 'bg-canvas border-line text-zinc-400 hover:border-zinc-500',
+              ]"
+            >
+              <i class="bi bi-stars text-base text-purple-400 shrink-0 mt-0.5"></i>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-zinc-100">AI Vision (Google Gemini)</div>
+                <div class="text-[10px] text-zinc-400 mt-0.5">Best accuracy for stylized IGNs &amp; any game UI.</div>
+              </div>
+            </button>
           </div>
         </div>
 
@@ -133,6 +173,34 @@
 
         <!-- Extracted Preview -->
         <div v-if="scanResult" class="space-y-3 pt-1">
+          <div v-if="scanResult.stats?.engine" class="flex items-center justify-between text-[11px] text-zinc-400">
+            <span>
+              Engine used:
+              <span
+                :class="[
+                  'inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold ml-1',
+                  scanResult.stats.engine === 'gemini'
+                    ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
+                    : 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
+                ]"
+              >
+                <i :class="scanResult.stats.engine === 'gemini' ? 'bi bi-stars' : 'bi bi-cpu'"></i>
+                {{ scanResult.stats.engine === 'gemini' ? 'Google Gemini AI Vision' : 'Tesseract Offline OCR' }}
+              </span>
+              <span
+                v-if="scanResult.stats.engine === 'gemini' && scanResult.stats.key_source"
+                :class="[
+                  'inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold ml-1',
+                  scanResult.stats.key_source === 'personal'
+                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : 'bg-surface text-zinc-400 border border-line',
+                ]"
+              >
+                <i :class="scanResult.stats.key_source === 'personal' ? 'bi bi-person-check-fill' : 'bi bi-hdd'"></i>
+                {{ scanResult.stats.key_source === 'personal' ? 'Your Profile Key' : 'Platform Key' }}
+              </span>
+            </span>
+          </div>
           <!-- Stats -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="p-2.5 rounded-xl bg-canvas border border-line">
@@ -350,6 +418,7 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const fileInput = ref(null);
 const files = ref([]);
 const startingRank = ref(1);
+const selectedDriver = ref('tesseract');
 const isDragging = ref(false);
 const isScanning = ref(false);
 const errorMessage = ref('');
@@ -480,6 +549,7 @@ async function scanScreenshots() {
     const formData = new FormData();
     formData.append('match_id', String(props.match.id));
     formData.append('starting_rank', String(Math.max(1, Number(startingRank.value) || 1)));
+    formData.append('driver', selectedDriver.value);
     for (const item of files.value) {
       formData.append('images[]', item.file);
     }

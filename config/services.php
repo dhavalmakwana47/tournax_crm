@@ -51,8 +51,10 @@ return [
     ],
 
     'ocr' => [
+        'default_driver'   => env('OCR_DRIVER', 'tesseract'),
         'tesseract_binary' => env('TESSERACT_BINARY', 'tesseract'),
         'language'         => env('TESSERACT_LANGUAGE', 'eng'),
+        'gemini_model'     => env('GEMINI_OCR_MODEL', 'gemini-3.5-flash-lite'),
     ],
 
 ];

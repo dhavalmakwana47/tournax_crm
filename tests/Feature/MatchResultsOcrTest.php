@@ -5,22 +5,34 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\DTOs\ParseMatchResultsOcrDTO;
+use App\DTOs\UpdateProfileDTO;
+use App\Enums\OcrDriver;
 use App\Enums\RoleEnum;
 use App\Exceptions\MatchException;
 use App\Http\Requests\Tournament\ParseMatchResultsOcrRequest;
+use App\Http\Resources\ProfileResource;
 use App\Models\GameMatch;
 use App\Models\Group;
+use App\Models\OcrUsageLog;
 use App\Models\Player;
 use App\Models\Round;
 use App\Models\Stage;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\User;
+use App\Repositories\Contracts\AppSettingRepositoryInterface;
 use App\Repositories\Contracts\MatchRepositoryInterface;
+use App\Repositories\Contracts\OcrUsageRepositoryInterface;
+use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Services\Ocr\Contracts\MatchScoreboardOcrDriverInterface;
+use App\Services\Ocr\GeminiScoreboardOcrDriver;
+use App\Services\Ocr\OcrDriverManager;
 use App\Services\Ocr\RosterIgnMatcher;
 use App\Services\Ocr\TesseractScoreboardOcrDriver;
 use App\Services\Tournament\MatchResultsOcrService;
+use Gemini\Contracts\ClientContract;
+use Gemini\Responses\GenerativeModel\GenerateContentResponse;
+use Gemini\Testing\ClientFake;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -31,6 +43,25 @@ use Tests\TestCase;
 
 class MatchResultsOcrTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $settingRepo = Mockery::mock(AppSettingRepositoryInterface::class);
+        $settingRepo->shouldReceive('getValue')->andReturnUsing(static fn (string $k, ?string $default = null): ?string => $default);
+        $this->app->instance(AppSettingRepositoryInterface::class, $settingRepo);
+
+        $usageRepo = Mockery::mock(OcrUsageRepositoryInterface::class);
+        $usageRepo->shouldReceive('countSuccessfulRequestsSince')->andReturn(0);
+        $usageRepo->shouldReceive('sumTokensSince')->andReturn(0);
+        $usageRepo->shouldReceive('create')->andReturn(new OcrUsageLog());
+        $this->app->instance(OcrUsageRepositoryInterface::class, $usageRepo);
+
+        $userRepo = Mockery::mock(UserRepositoryInterface::class);
+        $userRepo->shouldReceive('findById')->andReturn(null)->byDefault();
+        $this->app->instance(UserRepositoryInterface::class, $userRepo);
+    }
+
     private function fakeOrganizer(int $id = 10): User
     {
         $user = new class extends User {
@@ -203,7 +234,11 @@ class MatchResultsOcrTest extends TestCase
                 ],
             ]);
 
-        $service = new MatchResultsOcrService($matchRepo, $driver, new RosterIgnMatcher());
+        $this->app->instance(MatchRepositoryInterface::class, $matchRepo);
+        $this->app->instance(MatchScoreboardOcrDriverInterface::class, $driver);
+
+        /** @var MatchResultsOcrService $service */
+        $service = $this->app->make(MatchResultsOcrService::class);
         $dto     = new ParseMatchResultsOcrDTO(matchId: 55, organizerId: 10, images: [$upload], startingRank: 1);
 
         $result = $service->parse($dto);
@@ -234,8 +269,12 @@ class MatchResultsOcrTest extends TestCase
         $matchRepo = Mockery::mock(MatchRepositoryInterface::class);
         $matchRepo->shouldReceive('findWithResultRelations')->once()->with(55)->andReturn($match);
 
-        $driver  = Mockery::mock(MatchScoreboardOcrDriverInterface::class);
-        $service = new MatchResultsOcrService($matchRepo, $driver, new RosterIgnMatcher());
+        $driver = Mockery::mock(MatchScoreboardOcrDriverInterface::class);
+        $this->app->instance(MatchRepositoryInterface::class, $matchRepo);
+        $this->app->instance(MatchScoreboardOcrDriverInterface::class, $driver);
+
+        /** @var MatchResultsOcrService $service */
+        $service = $this->app->make(MatchResultsOcrService::class);
         $upload  = $this->makeFakePngUpload();
 
         $this->expectException(MatchException::class);
@@ -362,8 +401,12 @@ class MatchResultsOcrTest extends TestCase
             ],
         ]);
 
-        $upload  = $this->makeFakePngUpload('noisy-clan.png');
-        $service = new MatchResultsOcrService($matchRepo, $driver, new RosterIgnMatcher());
+        $upload = $this->makeFakePngUpload('noisy-clan.png');
+        $this->app->instance(MatchRepositoryInterface::class, $matchRepo);
+        $this->app->instance(MatchScoreboardOcrDriverInterface::class, $driver);
+
+        /** @var MatchResultsOcrService $service */
+        $service = $this->app->make(MatchResultsOcrService::class);
         $result  = $service->parse(new ParseMatchResultsOcrDTO(77, 10, [$upload], 1));
         @unlink($upload->getPathname());
 
@@ -411,8 +454,12 @@ class MatchResultsOcrTest extends TestCase
             ],
         ]);
 
-        $upload  = $this->makeFakePngUpload('symbols.png');
-        $service = new MatchResultsOcrService($matchRepo, $driver, new RosterIgnMatcher());
+        $upload = $this->makeFakePngUpload('symbols.png');
+        $this->app->instance(MatchRepositoryInterface::class, $matchRepo);
+        $this->app->instance(MatchScoreboardOcrDriverInterface::class, $driver);
+
+        /** @var MatchResultsOcrService $service */
+        $service = $this->app->make(MatchResultsOcrService::class);
         $result  = $service->parse(new ParseMatchResultsOcrDTO(78, 10, [$upload], 1));
         @unlink($upload->getPathname());
 
@@ -420,6 +467,192 @@ class MatchResultsOcrTest extends TestCase
         $this->assertSame(13, $result['matched_teams'][0]['kills']);
         $this->assertSame(1, $result['matched_teams'][0]['players'][0]['player_id']);
         $this->assertSame(2, $result['matched_teams'][0]['players'][1]['player_id']);
+    }
+
+    public function test_request_validates_ocr_driver_enum(): void
+    {
+        $request = new ParseMatchResultsOcrRequest();
+        $rules   = $request->rules();
+        unset($rules['match_id']);
+
+        $png       = $this->makeFakePngUpload();
+        $validator = Validator::make([
+            'images' => [$png],
+            'driver' => 'unknown_engine',
+        ], $rules, $request->messages(), $request->attributes());
+
+        $failed = $validator->fails();
+        @unlink($png->getPathname());
+        $this->assertTrue($failed);
+        $this->assertArrayHasKey('driver', $validator->errors()->toArray());
+    }
+
+    public function test_gemini_ocr_driver_parses_structured_vision_json_via_service(): void
+    {
+        $payload = json_encode([
+            'rows' => [
+                ['column' => 'summary', 'ign_guess' => 'MES | SHAH', 'finishes' => 9, 'detected_rank' => 3],
+                ['column' => 'summary', 'ign_guess' => 'REX ๛ IGL', 'finishes' => 11, 'detected_rank' => null],
+            ],
+        ], JSON_THROW_ON_ERROR);
+
+        $fakeResponse = GenerateContentResponse::fake([
+            'candidates' => [[
+                'content' => [
+                    'parts' => [['text' => $payload]],
+                    'role'  => 'model',
+                ],
+                'finishReason' => 'STOP',
+                'index'        => 0,
+            ]],
+            'usageMetadata' => [
+                'promptTokenCount'     => 312,
+                'candidatesTokenCount' => 64,
+                'totalTokenCount'      => 376,
+            ],
+        ]);
+
+        $this->app->instance(ClientContract::class, new ClientFake([$fakeResponse]));
+
+        $tournament = new Tournament(['name' => 'Gemini Cup', 'created_by' => 10]);
+        $tournament->id = 44;
+        $stage = new Stage(['name' => 'Finals', 'tournament_id' => 44]);
+        $stage->setRelation('tournament', $tournament);
+        $round = new Round(['name' => 'Round 1']);
+        $round->setRelation('stage', $stage);
+
+        $team = new Team(['name' => 'MES Esports', 'short_name' => 'MES']);
+        $team->id = 33;
+        $team->setRelation('pivot', (object) ['slot' => 1]);
+        $team->setRelation('players', new EloquentCollection([
+            $this->makePlayer(1, 'MES SHAH'),
+            $this->makePlayer(2, 'REXIGL'),
+        ]));
+
+        $group = new Group(['name' => 'Lobby']);
+        $group->setRelation('round', $round);
+        $group->setRelation('teams', new EloquentCollection([$team]));
+        $match = new GameMatch(['match_number' => 1]);
+        $match->id = 88;
+        $match->setRelation('group', $group);
+        $match->setRelation('teams', new EloquentCollection([$team]));
+
+        $matchRepo = Mockery::mock(MatchRepositoryInterface::class);
+        $matchRepo->shouldReceive('findWithResultRelations')->once()->with(88)->andReturn($match);
+        $this->app->instance(MatchRepositoryInterface::class, $matchRepo);
+
+        $upload = $this->makeFakePngUpload('gemini-summary.png');
+
+        /** @var MatchResultsOcrService $service */
+        $service = $this->app->make(MatchResultsOcrService::class);
+        $result  = $service->parse(new ParseMatchResultsOcrDTO(88, 10, [$upload], 1, OcrDriver::Gemini));
+        @unlink($upload->getPathname());
+
+        $this->assertSame('gemini', $result['stats']['engine']);
+        $this->assertCount(1, $result['matched_teams']);
+        $this->assertSame(3, $result['matched_teams'][0]['rank']);
+        $this->assertSame(20, $result['matched_teams'][0]['kills']);
+    }
+
+    public function test_gemini_driver_throws_clear_exception_when_api_key_missing(): void
+    {
+        config(['gemini.api_key' => null]);
+        app()->forgetInstance(ClientContract::class);
+
+        $driver = new GeminiScoreboardOcrDriver();
+        $upload = $this->makeFakePngUpload('missing-key.png');
+
+        $this->expectException(MatchException::class);
+        $this->expectExceptionMessage('Google Gemini API key is not configured');
+
+        try {
+            $driver->extractFromImages([$upload->getPathname()]);
+        } finally {
+            @unlink($upload->getPathname());
+        }
+    }
+
+    public function test_organizer_personal_gemini_key_is_passed_to_driver_and_bypasses_system_quota(): void
+    {
+        $organizer = new User(['name' => 'Org With Key', 'gemini_api_key' => 'AIzaSyTestPersonalKey1234567890']);
+        $organizer->id = 10;
+
+        $userRepo = Mockery::mock(UserRepositoryInterface::class);
+        $userRepo->shouldReceive('findById')->once()->with(10)->andReturn($organizer);
+        $this->app->instance(UserRepositoryInterface::class, $userRepo);
+
+        // Even when system daily limit is 0-allowance (full), personal key still works!
+        $settingRepo = Mockery::mock(AppSettingRepositoryInterface::class);
+        $settingRepo->shouldReceive('getValue')->andReturnUsing(static fn (string $k, ?string $d = null): ?string => $k === 'ai_gemini_daily_limit' ? '1' : $d);
+        $this->app->instance(AppSettingRepositoryInterface::class, $settingRepo);
+
+        $usageRepo = Mockery::mock(OcrUsageRepositoryInterface::class);
+        $usageRepo->shouldReceive('countSuccessfulRequestsSince')->andReturn(999);
+        $usageRepo->shouldReceive('create')->once()->andReturn(new OcrUsageLog());
+        $this->app->instance(OcrUsageRepositoryInterface::class, $usageRepo);
+
+        $match = $this->buildMatchGraph(matchId: 55, ownerId: 10);
+        $matchRepo = Mockery::mock(MatchRepositoryInterface::class);
+        $matchRepo->shouldReceive('findWithResultRelations')->once()->with(55)->andReturn($match);
+        $this->app->instance(MatchRepositoryInterface::class, $matchRepo);
+
+        $geminiMock = Mockery::mock(GeminiScoreboardOcrDriver::class);
+        $geminiMock->shouldReceive('extractFromImages')
+            ->once()
+            ->withArgs(static function (array $paths, array $ctx): bool {
+                return ($ctx['api_key'] ?? null) === 'AIzaSyTestPersonalKey1234567890';
+            })
+            ->andReturn([[
+                'image_index' => 0,
+                'lines'       => [
+                    ['column' => 'left', 'raw_text' => 'RaZaOP 4 finishes', 'ign_guess' => 'RaZaOP', 'finishes' => 4, 'detected_rank' => 1],
+                ],
+                'usage'       => ['prompt_tokens' => 100, 'candidates_tokens' => 20, 'total_tokens' => 120],
+            ]]);
+        $this->app->instance(GeminiScoreboardOcrDriver::class, $geminiMock);
+
+        $upload = $this->makeFakePngUpload('personal-key.png');
+
+        /** @var MatchResultsOcrService $service */
+        $service = $this->app->make(MatchResultsOcrService::class);
+        $result  = $service->parse(new ParseMatchResultsOcrDTO(55, 10, [$upload], 1, OcrDriver::Gemini));
+        @unlink($upload->getPathname());
+
+        $this->assertSame('personal', $result['stats']['key_source']);
+        $this->assertCount(1, $result['matched_teams']);
+    }
+
+    public function test_profile_dto_and_resource_handle_gemini_key_without_exposing_secret(): void
+    {
+        $dtoSet = UpdateProfileDTO::fromRequest([
+            'name'           => 'Org User',
+            'username'       => 'org_user',
+            'gemini_api_key' => 'AIzaSySecretTestKeyValue9876',
+        ]);
+        $this->assertSame('AIzaSySecretTestKeyValue9876', $dtoSet->toArray()['gemini_api_key']);
+
+        $dtoBlank = UpdateProfileDTO::fromRequest([
+            'name'           => 'Org User',
+            'gemini_api_key' => '',
+        ]);
+        $this->assertArrayNotHasKey('gemini_api_key', $dtoBlank->toArray());
+
+        $dtoClear = UpdateProfileDTO::fromRequest([
+            'name'                 => 'Org User',
+            'clear_gemini_api_key' => true,
+        ]);
+        $this->assertArrayHasKey('gemini_api_key', $dtoClear->toArray());
+        $this->assertNull($dtoClear->toArray()['gemini_api_key']);
+
+        $user = new User(['name' => 'Org User', 'email' => 'o@x.gg', 'gemini_api_key' => 'AIzaSySecretTestKeyValue9876']);
+        $user->id = 1;
+        $user->setRelation('roles', new EloquentCollection());
+        $resource = (new ProfileResource($user))->resolve();
+
+        $this->assertTrue($resource['has_gemini_api_key']);
+        $this->assertStringStartsWith('AIzaSy', (string) $resource['gemini_api_key_masked']);
+        $this->assertStringEndsWith('9876', (string) $resource['gemini_api_key_masked']);
+        $this->assertArrayNotHasKey('gemini_api_key', $resource);
     }
 }
 

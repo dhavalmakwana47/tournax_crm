@@ -13,6 +13,11 @@ use Illuminate\Database\Eloquent\Collection;
 
 class UserRepository implements UserRepositoryInterface
 {
+    public function findById(int $id): ?User
+    {
+        return User::find($id);
+    }
+
     public function searchPlayers(string $q): Collection
     {
         return User::role(RoleEnum::Player->value)

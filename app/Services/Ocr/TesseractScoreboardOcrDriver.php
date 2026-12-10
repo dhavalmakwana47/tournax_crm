@@ -16,7 +16,7 @@ class TesseractScoreboardOcrDriver implements MatchScoreboardOcrDriverInterface
         private readonly PubgSummaryOcrParser $summaryParser,
     ) {}
 
-    public function extractFromImages(array $imagePaths): array
+    public function extractFromImages(array $imagePaths, array $context = []): array
     {
         $binary   = (string) config('services.ocr.tesseract_binary', 'tesseract');
         $language = (string) config('services.ocr.language', 'eng');
