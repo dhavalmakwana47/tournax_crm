@@ -109,6 +109,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/organizer/profile', [PortalProfileController::class, 'editOrganizer'])->name('organizer.profile.edit');
         Route::put('/organizer/profile', [PortalProfileController::class, 'update'])->name('organizer.profile.update');
         Route::put('/organizer/profile/password', [PortalProfileController::class, 'updatePassword'])->name('organizer.profile.password');
+        Route::put('/organizer/profile/gemini-key', [PortalProfileController::class, 'updateGeminiKey'])->name('organizer.profile.gemini-key');
         Route::get('/organizer/organization', [OrganizerOrganizationController::class, 'edit'])->name('organizer.organization.edit');
         Route::put('/organizer/organization', [OrganizerOrganizationController::class, 'update'])->name('organizer.organization.update');
         Route::get('/organizer/tournaments', [OrganizerTournamentController::class, 'index'])->name('organizer.tournaments.index');
