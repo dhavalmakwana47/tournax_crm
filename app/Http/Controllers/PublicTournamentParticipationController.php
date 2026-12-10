@@ -11,6 +11,7 @@ use App\Http\Requests\Tournament\SubmitPublicParticipationRequest;
 use App\Http\Resources\Tournament\PublicTournamentDetailResource;
 use App\Services\Player\PlayerSquadService;
 use App\Services\Player\PlayerStatsService;
+use App\Services\Seo\SeoService;
 use App\Services\TournamentRegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,7 @@ class PublicTournamentParticipationController extends Controller
         private readonly TournamentRegistrationService $registrationService,
         private readonly PlayerSquadService $playerSquadService,
         private readonly PlayerStatsService $playerStatsService,
+        private readonly SeoService $seoService,
     ) {}
 
     public function show(Request $request, string $slug): InertiaResponse
@@ -52,7 +54,7 @@ class PublicTournamentParticipationController extends Controller
             'lookupResult'        => $lookupResult,
             'savedLineups'        => $savedLineups,
             'defaultGameProfile'  => $defaultGameProfile,
-        ]);
+        ])->withViewData('seo', $this->seoService->forTournamentRegistration($tournament));
     }
 
     public function store(SubmitPublicParticipationRequest $request, string $slug): RedirectResponse

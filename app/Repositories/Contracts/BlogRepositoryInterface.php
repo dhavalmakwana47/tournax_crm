@@ -58,5 +58,7 @@ interface BlogRepositoryInterface
     public function allTagsWithPublishedCount(): Collection;
 
     public function findTagBySlugOrFail(string $slug): BlogTag;
+
+    public function getPublishedForSitemap(): Collection;
 }
 

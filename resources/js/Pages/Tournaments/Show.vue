@@ -1,5 +1,5 @@
 <template>
-  <Head :title="`${tournament.name} - Tournaments - TournaX`" />
+  <Head :title="`${tournament.name} — ${tournament.game?.name || 'Esports'} Tournament & Standings | TournaX`" />
 
   <PublicLayout>
     <div class="bg-canvas text-zinc-100 min-h-full overflow-x-hidden">

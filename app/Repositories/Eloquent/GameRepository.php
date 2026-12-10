@@ -36,6 +36,13 @@ class GameRepository implements GameRepositoryInterface
         return $game;
     }
 
+    public function findActiveBySlug(string $slug): Game
+    {
+        return Game::where('slug', $slug)
+            ->where('is_active', true)
+            ->firstOrFail();
+    }
+
     public function create(GameDTO $dto): Game
     {
         return Game::create([

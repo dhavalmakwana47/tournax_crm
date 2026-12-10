@@ -1,5 +1,5 @@
 <template>
-  <Head title="Tournaments - TournaX" />
+  <Head :title="pageTitle" />
 
   <PublicLayout>
     <div class="bg-canvas text-zinc-100 min-h-full">
@@ -14,11 +14,15 @@
               </div>
 
               <h1 class="text-3xl sm:text-4xl font-bold text-zinc-100 tracking-tight">
-                Active &amp; Upcoming <span class="text-accent">Tournaments</span>
+                {{ activeGame ? `${activeGame.name} Tournaments` : 'Active & Upcoming' }}
+                <span v-if="!activeGame" class="text-accent">Tournaments &amp; Scrims</span>
               </h1>
 
               <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
-                Explore published lobbies open for squad entry, follow live championship brackets in real time, or review completed circuits across games.
+                {{ activeGame
+                  ? `Explore live, upcoming, and completed ${activeGame.name} lobbies, register your squad roster online, and track verified points tables.`
+                  : 'Explore published BGMI, Free Fire MAX, COD Mobile & Valorant lobbies open for squad registration, follow live brackets, or check completed standings.'
+                }}
               </p>
             </div>
 
@@ -193,6 +197,35 @@
                 <i class="bi bi-arrow-counterclockwise"></i>
               </button>
             </div>
+          </div>
+
+          <!-- Crawlable SEO Game Directory Pills -->
+          <div v-if="games.length > 0" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-line/70">
+            <span class="text-[11px] font-medium text-zinc-500 mr-1">Browse by Game:</span>
+            <Link
+              href="/tournaments"
+              :class="[
+                'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors',
+                !activeGame && !filters.game_id
+                  ? 'bg-accent/15 border-accent/50 text-zinc-100'
+                  : 'bg-canvas border-line text-zinc-400 hover:text-zinc-100 hover:border-zinc-600',
+              ]"
+            >
+              All Games
+            </Link>
+            <Link
+              v-for="game in games"
+              :key="`seo-pill-${game.id}`"
+              :href="game.slug ? `/tournaments/game/${game.slug}` : `/tournaments?game_id=${game.id}`"
+              :class="[
+                'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors',
+                Number(activeGame?.id ?? filters.game_id) === Number(game.id)
+                  ? 'bg-accent/15 border-accent/50 text-zinc-100'
+                  : 'bg-canvas border-line text-zinc-400 hover:text-zinc-100 hover:border-zinc-600',
+              ]"
+            >
+              {{ game.name }}
+            </Link>
           </div>
         </form>
 
@@ -426,6 +459,10 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  activeGame: {
+    type: Object,
+    default: null,
+  },
   filters: {
     type: Object,
     default: () => ({ status: 'published', search: '', game_id: '' }),
@@ -459,6 +496,11 @@ const statusTabs = [
 ];
 
 const activeStatus = computed(() => props.filters?.status || 'published');
+const pageTitle = computed(() =>
+  props.activeGame
+    ? `${props.activeGame.name} Tournaments & Scrims — TournaX`
+    : 'BGMI & Free Fire Tournaments, Scrims & Live Brackets — TournaX',
+);
 const tournamentItems = computed(() => props.tournaments?.data || []);
 const meta = computed(() => props.tournaments?.meta || {});
 const paginationLinks = computed(() => meta.value?.links || []);
@@ -494,7 +536,15 @@ const applyFilters = () => {
     query.game_id = formFilters.game_id;
   }
 
-  router.get('/tournaments', query, {
+  const targetUrl = props.activeGame && String(formFilters.game_id) === String(props.activeGame.id)
+    ? `/tournaments/game/${props.activeGame.slug}`
+    : '/tournaments';
+
+  if (targetUrl !== '/tournaments') {
+    delete query.game_id;
+  }
+
+  router.get(targetUrl, query, {
     preserveState: true,
     preserveScroll: true,
     onFinish: () => {
