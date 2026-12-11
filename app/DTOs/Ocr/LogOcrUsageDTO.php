@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Ocr;
 
+use App\Enums\AiFeature;
 use App\Enums\OcrDriver;
 use App\Enums\OcrUsageStatus;
 
@@ -22,6 +23,6 @@ final readonly class LogOcrUsageDTO
         public ?string $errorMessage = null,
         public int $durationMs = 0,
         public string $keySource = 'system',
+        public AiFeature $feature = AiFeature::Ocr,
     ) {}
 }
-

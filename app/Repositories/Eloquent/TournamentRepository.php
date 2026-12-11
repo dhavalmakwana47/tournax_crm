@@ -24,28 +24,28 @@ class TournamentRepository implements TournamentRepositoryInterface
     {
         return \DB::transaction(function () use ($dto): Tournament {
             $tournament = Tournament::create([
-                'game_id'              => $dto->gameId,
-                'name'                 => $dto->name,
-                'slug'                 => Str::slug($dto->name) . '-' . Str::random(6),
-                'description'          => $dto->description,
-                'mode'                 => $dto->mode,
-                'tournament_type'      => $dto->tournamentType,
-                'status'               => $dto->status,
-                'max_teams'            => $dto->maxTeams,
+                'game_id' => $dto->gameId,
+                'name' => $dto->name,
+                'slug' => Str::slug($dto->name).'-'.Str::random(6),
+                'description' => $dto->description,
+                'mode' => $dto->mode,
+                'tournament_type' => $dto->tournamentType,
+                'status' => $dto->status,
+                'max_teams' => $dto->maxTeams,
                 'max_players_per_team' => $dto->maxPlayersPerTeam,
-                'start_date'           => $dto->startDate,
-                'end_date'             => $dto->endDate,
-                'created_by'           => $dto->createdBy,
+                'start_date' => $dto->startDate,
+                'end_date' => $dto->endDate,
+                'created_by' => $dto->createdBy,
             ]);
 
             $tournament->settings()->create([
                 'registration_start' => $dto->registrationStart,
-                'registration_end'   => $dto->registrationEnd,
-                'check_in_enabled'   => $dto->checkInEnabled,
-                'allow_substitute'   => $dto->allowSubstitute,
-                'auto_qualify'       => $dto->autoQualify,
-                'leaderboard_type'   => $dto->leaderboardType,
-                'rules'              => $dto->rules,
+                'registration_end' => $dto->registrationEnd,
+                'check_in_enabled' => $dto->checkInEnabled,
+                'allow_substitute' => $dto->allowSubstitute,
+                'auto_qualify' => $dto->autoQualify,
+                'leaderboard_type' => $dto->leaderboardType,
+                'rules' => $dto->rules,
             ]);
 
             return $tournament->refresh()->load('settings', 'game');
@@ -80,7 +80,7 @@ class TournamentRepository implements TournamentRepositoryInterface
             ->when($filters->status !== null, fn ($q) => $q->where('status', $filters->status))
             ->when($filters->gameId !== null, fn ($q) => $q->where('game_id', $filters->gameId))
             ->when($filters->search !== null, function ($q) use ($filters): void {
-                $term = '%' . $filters->search . '%';
+                $term = '%'.$filters->search.'%';
                 $q->where(function ($inner) use ($term): void {
                     $inner->where('name', 'like', $term)
                         ->orWhere('slug', 'like', $term)
@@ -93,11 +93,11 @@ class TournamentRepository implements TournamentRepositoryInterface
             'start_date' => $query->orderByRaw('CASE WHEN start_date IS NULL THEN 1 ELSE 0 END')
                 ->orderBy('start_date')
                 ->latest('id'),
-            'capacity'   => $query->orderByDesc('tournament_teams_count')
+            'capacity' => $query->orderByDesc('tournament_teams_count')
                 ->orderByDesc('max_teams')
                 ->latest('id'),
-            'name'       => $query->orderBy('name')->latest('id'),
-            default      => $query->latest('id'),
+            'name' => $query->orderBy('name')->latest('id'),
+            default => $query->latest('id'),
         };
 
         return $query->paginate($perPage)->withQueryString();
@@ -106,6 +106,35 @@ class TournamentRepository implements TournamentRepositoryInterface
     public function findById(int $id): Tournament
     {
         return Tournament::with(['game', 'settings'])->findOrFail($id);
+    }
+
+    public function listOwnedNameIndex(int $organizerId): Collection
+    {
+        return Tournament::query()
+            ->select(['id', 'name', 'created_by', 'max_teams', 'mode', 'tournament_type', 'game_id'])
+            ->where('created_by', $organizerId)
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    public function findOwnedById(int $organizerId, int $tournamentId): ?Tournament
+    {
+        return Tournament::query()
+            ->with([
+                'game',
+                'settings',
+                'stages' => static fn ($q) => $q->orderBy('order')->with([
+                    'rounds' => static fn ($r) => $r->orderBy('round_number')->with([
+                        'groups' => static fn ($g) => $g->orderBy('display_order')->with([
+                            'matches',
+                            'pointSystems.rules',
+                        ]),
+                    ]),
+                ]),
+            ])
+            ->where('created_by', $organizerId)
+            ->whereKey($tournamentId)
+            ->first();
     }
 
     public function findPublicRegistrationBySlug(string $slug): Tournament
@@ -140,7 +169,7 @@ class TournamentRepository implements TournamentRepositoryInterface
     }
 
     /**
-     * @param array<string> $allowedStatuses
+     * @param  array<string>  $allowedStatuses
      */
     public function paginatePublicShowcase(
         int $perPage,
@@ -171,7 +200,7 @@ class TournamentRepository implements TournamentRepositoryInterface
     }
 
     /**
-     * @param array<string> $allowedStatuses
+     * @param  array<string>  $allowedStatuses
      * @return array<string, int>
      */
     public function countPublicByStatus(array $allowedStatuses): array
@@ -198,7 +227,7 @@ class TournamentRepository implements TournamentRepositoryInterface
     }
 
     /**
-     * @param array<string> $allowedStatuses
+     * @param  array<string>  $allowedStatuses
      */
     public function findPublicShowcaseBySlug(string $slug, array $allowedStatuses): Tournament
     {
@@ -240,28 +269,28 @@ class TournamentRepository implements TournamentRepositoryInterface
     {
         return \DB::transaction(function () use ($tournament, $dto): Tournament {
             $tournament->update(array_filter([
-                'game_id'              => $dto->gameId,
-                'name'                 => $dto->name,
-                'description'          => $dto->description,
-                'mode'                 => $dto->mode,
-                'tournament_type'      => $dto->tournamentType,
-                'status'               => $dto->status,
-                'max_teams'            => $dto->maxTeams,
+                'game_id' => $dto->gameId,
+                'name' => $dto->name,
+                'description' => $dto->description,
+                'mode' => $dto->mode,
+                'tournament_type' => $dto->tournamentType,
+                'status' => $dto->status,
+                'max_teams' => $dto->maxTeams,
                 'max_players_per_team' => $dto->maxPlayersPerTeam,
-                'start_date'           => $dto->startDate,
-                'end_date'             => $dto->endDate,
+                'start_date' => $dto->startDate,
+                'end_date' => $dto->endDate,
             ], fn ($v) => $v !== null));
 
             $settingsData = array_filter([
                 'check_in_enabled' => $dto->checkInEnabled,
                 'allow_substitute' => $dto->allowSubstitute,
-                'auto_qualify'     => $dto->autoQualify,
+                'auto_qualify' => $dto->autoQualify,
                 'leaderboard_type' => $dto->leaderboardType,
-                'rules'            => $dto->rules,
+                'rules' => $dto->rules,
             ], fn ($v) => $v !== null);
 
             $settingsData['registration_start'] = $dto->registrationStart;
-            $settingsData['registration_end']   = $dto->registrationEnd;
+            $settingsData['registration_end'] = $dto->registrationEnd;
 
             $tournament->settings()->update($settingsData);
 
@@ -292,9 +321,9 @@ class TournamentRepository implements TournamentRepositoryInterface
             ->pluck('aggregate', 'status');
 
         return [
-            TournamentStatus::Draft->value     => (int) ($counts[TournamentStatus::Draft->value] ?? 0),
+            TournamentStatus::Draft->value => (int) ($counts[TournamentStatus::Draft->value] ?? 0),
             TournamentStatus::Published->value => (int) ($counts[TournamentStatus::Published->value] ?? 0),
-            TournamentStatus::Live->value      => (int) ($counts[TournamentStatus::Live->value] ?? 0),
+            TournamentStatus::Live->value => (int) ($counts[TournamentStatus::Live->value] ?? 0),
             TournamentStatus::Completed->value => (int) ($counts[TournamentStatus::Completed->value] ?? 0),
         ];
     }
@@ -326,16 +355,16 @@ class TournamentRepository implements TournamentRepositoryInterface
             ->toBase()
             ->pluck('aggregate', 'status');
 
-        $draft     = (int) ($counts[TournamentStatus::Draft->value] ?? 0);
+        $draft = (int) ($counts[TournamentStatus::Draft->value] ?? 0);
         $published = (int) ($counts[TournamentStatus::Published->value] ?? 0);
-        $live      = (int) ($counts[TournamentStatus::Live->value] ?? 0);
+        $live = (int) ($counts[TournamentStatus::Live->value] ?? 0);
         $completed = (int) ($counts[TournamentStatus::Completed->value] ?? 0);
 
         return [
-            'all'                              => $draft + $published + $live + $completed,
-            TournamentStatus::Draft->value     => $draft,
+            'all' => $draft + $published + $live + $completed,
+            TournamentStatus::Draft->value => $draft,
             TournamentStatus::Published->value => $published,
-            TournamentStatus::Live->value      => $live,
+            TournamentStatus::Live->value => $live,
             TournamentStatus::Completed->value => $completed,
         ];
     }

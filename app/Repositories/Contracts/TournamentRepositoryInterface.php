@@ -20,7 +20,7 @@ interface TournamentRepositoryInterface
     public function paginateByUser(int $userId, int $perPage, ?string $status = null, array $with = []): LengthAwarePaginator;
 
     /**
-     * @param array<string> $with
+     * @param  array<string>  $with
      */
     public function paginateOrganizerFiltered(
         int $userId,
@@ -32,7 +32,7 @@ interface TournamentRepositoryInterface
     public function paginatePublic(int $perPage, ?string $status = null, ?string $search = null): LengthAwarePaginator;
 
     /**
-     * @param array<string> $allowedStatuses
+     * @param  array<string>  $allowedStatuses
      */
     public function paginatePublicShowcase(
         int $perPage,
@@ -43,19 +43,26 @@ interface TournamentRepositoryInterface
     ): LengthAwarePaginator;
 
     /**
-     * @param array<string> $allowedStatuses
+     * @param  array<string>  $allowedStatuses
      * @return array<string, int>
      */
     public function countPublicByStatus(array $allowedStatuses): array;
 
     /**
-     * @param array<string> $allowedStatuses
+     * @param  array<string>  $allowedStatuses
      */
     public function findPublicShowcaseBySlug(string $slug, array $allowedStatuses): Tournament;
 
     public function paginateParticipated(int $userId, int $perPage, ?string $status = null): LengthAwarePaginator;
 
     public function findById(int $id): Tournament;
+
+    /**
+     * @return Collection<int, Tournament>
+     */
+    public function listOwnedNameIndex(int $organizerId): Collection;
+
+    public function findOwnedById(int $organizerId, int $tournamentId): ?Tournament;
 
     public function findPublicRegistrationBySlug(string $slug): Tournament;
 
@@ -68,7 +75,7 @@ interface TournamentRepositoryInterface
     public function updateStatus(Tournament $tournament, TournamentStatus $status): Tournament;
 
     /**
-     * @param array<string>|null $statuses
+     * @param  array<string>|null  $statuses
      */
     public function countByUser(int $userId, ?array $statuses = null): int;
 
@@ -87,7 +94,7 @@ interface TournamentRepositoryInterface
     public function countAllGroupedByStatus(): array;
 
     /**
-     * @param array<string> $allowedStatuses
+     * @param  array<string>  $allowedStatuses
      */
     public function getPublicForSitemap(array $allowedStatuses): Collection;
 

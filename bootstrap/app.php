@@ -2,39 +2,50 @@
 
 use App\Enums\RoleEnum;
 use App\Exceptions\AuthException;
-use App\Exceptions\OtpException;
-use App\Exceptions\SubscriptionPlanException;
-use App\Exceptions\TeamException;
 use App\Exceptions\GroupException;
 use App\Exceptions\MatchException;
+use App\Exceptions\OtpException;
 use App\Exceptions\PlanQuotaException;
 use App\Exceptions\PointSystemException;
+use App\Exceptions\SubscriptionPlanException;
+use App\Exceptions\TeamException;
+use App\Exceptions\TournamentCopilotException;
+use App\Http\Middleware\ApiKeyMiddleware;
+use App\Http\Middleware\EnsureAdminRole;
+use App\Http\Middleware\EnsureOrganizerRole;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\UpdateLastActivity;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Middleware\HandleCors;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__ . '/../routes/web.php',
-        api: __DIR__ . '/../routes/api.php',
-        commands: __DIR__ . '/../routes/console.php',
-        channels: __DIR__ . '/../routes/channels.php',
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
+        channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->use([
-            \Illuminate\Http\Middleware\HandleCors::class,
+            HandleCors::class,
         ]);
 
         $middleware->web(append: [
-            \App\Http\Middleware\HandleInertiaRequests::class,
-            \App\Http\Middleware\UpdateLastActivity::class . ':web_last_activity_date',
+            HandleInertiaRequests::class,
+            UpdateLastActivity::class.':web_last_activity_date',
         ]);
 
         $middleware->redirectGuestsTo(function (Request $request): string {
@@ -68,38 +79,53 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $middleware->alias([
-            'role'               => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission'         => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
-            'api_key'            => \App\Http\Middleware\ApiKeyMiddleware::class,
-            'admin'              => \App\Http\Middleware\EnsureAdminRole::class,
-            'update_activity'    => \App\Http\Middleware\UpdateLastActivity::class,
-            'organizer'          => \App\Http\Middleware\EnsureOrganizerRole::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'api_key' => ApiKeyMiddleware::class,
+            'admin' => EnsureAdminRole::class,
+            'update_activity' => UpdateLastActivity::class,
+            'organizer' => EnsureOrganizerRole::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (AuthenticationException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if (! $request->expectsJson()) return null;
+        $exceptions->render(function (AuthenticationException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
             return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
         });
 
-        $exceptions->render(function (AuthException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if (! $request->expectsJson()) return null;
+        $exceptions->render(function (AuthException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (OtpException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if (! $request->expectsJson()) return null;
+        $exceptions->render(function (OtpException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (TeamException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if (! $request->expectsJson()) return null;
+        $exceptions->render(function (TeamException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (GroupException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if (! $request->expectsJson()) return null;
+        $exceptions->render(function (GroupException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
@@ -107,13 +133,27 @@ return Application::configure(basePath: dirname(__DIR__))
             ], $e->getStatusCode());
         });
 
-        $exceptions->render(function (MatchException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if (! $request->expectsJson()) return null;
+        $exceptions->render(function (MatchException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (PointSystemException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if (! $request->expectsJson()) return null;
+        $exceptions->render(function (TournamentCopilotException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (PointSystemException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
@@ -121,31 +161,40 @@ return Application::configure(basePath: dirname(__DIR__))
             ], $e->getStatusCode());
         });
 
-        $exceptions->render(function (PlanQuotaException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if (! $request->expectsJson()) return null;
+        $exceptions->render(function (PlanQuotaException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
             return response()->json([
-                'success'          => false,
-                'message'          => $e->getMessage(),
-                'feature'          => $e->getFeatureKey(),
+                'success' => false,
+                'message' => $e->getMessage(),
+                'feature' => $e->getFeatureKey(),
                 'upgrade_required' => true,
             ], $e->getStatusCode());
         });
 
-        $exceptions->render(function (SubscriptionPlanException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if (! $request->expectsJson()) return null;
+        $exceptions->render(function (SubscriptionPlanException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         });
 
-        $exceptions->render(function (ValidationException $e, Request $request): ?\Illuminate\Http\JsonResponse {
-            if (! $request->expectsJson()) return null;
-            Log::error('Validation error: ' . $e->getMessage(), [
+        $exceptions->render(function (ValidationException $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+            Log::error('Validation error: '.$e->getMessage(), [
                 'errors' => $e->errors(),
                 'request' => $request->all(),
             ]);
+
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
-                'errors'  => $e->errors(),
+                'errors' => $e->errors(),
             ], 422);
         });
     })

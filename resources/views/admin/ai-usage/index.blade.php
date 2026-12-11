@@ -190,6 +190,22 @@
                     <label class="form-check-label fw-semibold" for="geminiEnabledSwitch">
                         Enable AI Vision OCR (Google Gemini) for Organizers
                     </label>
+                    <div class="form-text text-secondary" style="font-size:.75rem;">Match result screenshot OCR only.</div>
+                </div>
+
+                <div class="form-check form-switch mb-3">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="tournamentCopilotEnabledSwitch"
+                        name="tournament_copilot_enabled"
+                        value="1"
+                        @checked($settings['tournamentCopilotEnabled'] ?? true)
+                    >
+                    <label class="form-check-label fw-semibold" for="tournamentCopilotEnabledSwitch">
+                        Enable AI Tournament Setup Copilot for Organizers
+                    </label>
+                    <div class="form-text text-secondary" style="font-size:.75rem;">Plain-English tournament setup, clone, roster seed, and stage blueprints.</div>
                 </div>
 
                 <div class="row g-3">
@@ -350,7 +366,10 @@ $(function () {
                     const sourceBadge = isGemini
                         ? `<span class="badge ${row.key_source === 'personal' ? 'bg-success bg-opacity-25 text-success' : 'bg-secondary bg-opacity-25 text-secondary'} ms-1">${row.key_source === 'personal' ? 'Personal Key' : 'System .env'}</span>`
                         : '';
-                    return `<span class="badge ${badgeCls}">${escapeAiHtml(isGemini ? 'Gemini AI' : 'Tesseract')}</span>${sourceBadge}<div class="small text-secondary font-monospace mt-1">${escapeAiHtml(row.model || '')}</div>`;
+                    const featureBadge = row.feature === 'tournament_copilot'
+                        ? '<span class="badge bg-primary bg-opacity-25 text-primary ms-1">Setup Copilot</span>'
+                        : '';
+                    return `<span class="badge ${badgeCls}">${escapeAiHtml(isGemini ? 'Gemini AI' : 'Tesseract')}</span>${sourceBadge}${featureBadge}<div class="small text-secondary font-monospace mt-1">${escapeAiHtml(row.model || '')}</div>`;
                 },
             },
             {

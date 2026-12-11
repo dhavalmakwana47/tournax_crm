@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\DTOs\Ocr\LogOcrUsageDTO;
+use App\Enums\AiFeature;
 use App\Enums\OcrDriver;
 use App\Enums\OcrUsageStatus;
 use App\Enums\RoleEnum;
@@ -98,22 +99,24 @@ class AdminAiUsageTest extends TestCase
 
         $settingRepo = Mockery::mock(AppSettingRepositoryInterface::class);
         $settingRepo->shouldReceive('getValue')->andReturnUsing(static fn (string $k, ?string $default = null): ?string => $default);
-        $settingRepo->shouldReceive('setValue')->times(5);
+        $settingRepo->shouldReceive('setValue')->times(6);
         $this->app->instance(AppSettingRepositoryInterface::class, $settingRepo);
 
         $this->actingAs($admin)
             ->get('/admin/ai-usage')
             ->assertOk()
             ->assertSee('AI OCR Usage', false)
+            ->assertSee('Tournament Setup Copilot', false)
             ->assertSee('7,400', false);
 
         $this->actingAs($admin)
             ->put('/admin/ai-usage/settings', [
-                'gemini_enabled'            => '1',
-                'daily_global_limit'        => 150,
-                'monthly_global_limit'      => 3000,
+                'gemini_enabled' => '1',
+                'tournament_copilot_enabled' => '1',
+                'daily_global_limit' => 150,
+                'monthly_global_limit' => 3000,
                 'daily_per_organizer_limit' => 25,
-                'monthly_token_limit'       => 5000000,
+                'monthly_token_limit' => 5000000,
             ])
             ->assertRedirect();
     }
@@ -152,6 +155,28 @@ class AdminAiUsageTest extends TestCase
         $this->expectException(MatchException::class);
         $this->expectExceptionMessage('currently disabled by Admin');
         $service->ensureGeminiAllowed(organizerId: 5);
+    }
+
+    public function test_tournament_copilot_can_be_disabled_independently_of_ocr(): void
+    {
+        $usageRepo = Mockery::mock(OcrUsageRepositoryInterface::class);
+        $settingRepo = Mockery::mock(AppSettingRepositoryInterface::class);
+        $settingRepo->shouldReceive('getValue')->andReturnUsing(static function (string $key, ?string $default = null): ?string {
+            return match ($key) {
+                AiUsageService::KEY_GEMINI_ENABLED => '1',
+                AiUsageService::KEY_TOURNAMENT_COPILOT_ENABLED => '0',
+                default => $default,
+            };
+        });
+
+        $service = new AiUsageService($usageRepo, $settingRepo);
+
+        $this->assertFalse($service->isTournamentCopilotEnabled());
+        $service->ensureFeatureEnabled(AiFeature::Ocr);
+
+        $this->expectException(MatchException::class);
+        $this->expectExceptionMessage('Tournament Setup Copilot is currently disabled by Admin');
+        $service->ensureFeatureEnabled(AiFeature::TournamentCopilot);
     }
 
     public function test_ai_usage_service_records_scan_tokens(): void

@@ -19,18 +19,19 @@ class OcrUsageRepository implements OcrUsageRepositoryInterface
     public function create(LogOcrUsageDTO $dto): OcrUsageLog
     {
         return OcrUsageLog::create([
-            'user_id'           => $dto->userId,
-            'match_id'          => $dto->matchId,
-            'driver'            => $dto->driver->value,
-            'model'             => $dto->model,
-            'key_source'        => $dto->keySource,
-            'images_count'      => max(0, $dto->imagesCount),
-            'prompt_tokens'     => max(0, $dto->promptTokens),
+            'user_id' => $dto->userId,
+            'match_id' => $dto->matchId,
+            'driver' => $dto->driver->value,
+            'feature' => $dto->feature->value,
+            'model' => $dto->model,
+            'key_source' => $dto->keySource,
+            'images_count' => max(0, $dto->imagesCount),
+            'prompt_tokens' => max(0, $dto->promptTokens),
             'candidates_tokens' => max(0, $dto->candidatesTokens),
-            'total_tokens'      => max(0, $dto->totalTokens),
-            'status'            => $dto->status->value,
-            'error_message'     => $dto->errorMessage ? Str::limit($dto->errorMessage, 490) : null,
-            'duration_ms'       => max(0, $dto->durationMs),
+            'total_tokens' => max(0, $dto->totalTokens),
+            'status' => $dto->status->value,
+            'error_message' => $dto->errorMessage ? Str::limit($dto->errorMessage, 490) : null,
+            'duration_ms' => max(0, $dto->durationMs),
         ]);
     }
 
@@ -78,16 +79,16 @@ class OcrUsageRepository implements OcrUsageRepositoryInterface
             ->count();
 
         return [
-            'today_requests'          => (int) ($geminiMonth->today_requests ?? 0),
-            'month_requests'          => (int) ($geminiMonth->month_requests ?? 0),
-            'today_images'            => (int) ($geminiMonth->today_images ?? 0),
-            'month_images'            => (int) ($geminiMonth->month_images ?? 0),
-            'today_tokens'            => (int) ($geminiMonth->today_tokens ?? 0),
-            'month_prompt_tokens'     => (int) ($geminiMonth->month_prompt_tokens ?? 0),
+            'today_requests' => (int) ($geminiMonth->today_requests ?? 0),
+            'month_requests' => (int) ($geminiMonth->month_requests ?? 0),
+            'today_images' => (int) ($geminiMonth->today_images ?? 0),
+            'month_images' => (int) ($geminiMonth->month_images ?? 0),
+            'today_tokens' => (int) ($geminiMonth->today_tokens ?? 0),
+            'month_prompt_tokens' => (int) ($geminiMonth->month_prompt_tokens ?? 0),
             'month_candidates_tokens' => (int) ($geminiMonth->month_candidates_tokens ?? 0),
-            'month_tokens'            => (int) ($geminiMonth->month_tokens ?? 0),
-            'month_errors'            => (int) ($geminiMonth->month_errors ?? 0),
-            'tesseract_month'         => $tesseractMonth,
+            'month_tokens' => (int) ($geminiMonth->month_tokens ?? 0),
+            'month_errors' => (int) ($geminiMonth->month_errors ?? 0),
+            'tesseract_month' => $tesseractMonth,
         ];
     }
 
@@ -118,4 +119,3 @@ class OcrUsageRepository implements OcrUsageRepositoryInterface
             ->latest('id');
     }
 }
-

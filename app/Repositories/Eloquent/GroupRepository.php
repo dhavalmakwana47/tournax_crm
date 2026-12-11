@@ -17,10 +17,10 @@ class GroupRepository implements GroupRepositoryInterface
     public function create(CreateGroupDTO $dto): Group
     {
         return Group::create([
-            'round_id'      => $dto->roundId,
-            'name'          => $dto->name,
+            'round_id' => $dto->roundId,
+            'name' => $dto->name,
             'display_order' => $dto->displayOrder,
-            'status'        => $dto->status,
+            'status' => $dto->status,
         ]);
     }
 
@@ -58,7 +58,7 @@ class GroupRepository implements GroupRepositoryInterface
     {
         $group->teams()->syncWithoutDetaching([
             $teamId => [
-                'seed'      => $seed,
+                'seed' => $seed,
                 'joined_at' => now(),
             ],
         ]);
@@ -125,5 +125,42 @@ class GroupRepository implements GroupRepositoryInterface
 
             return $group->teams()->detach();
         });
+    }
+
+    public function firstAssignmentsByTeamForTournament(int $tournamentId): array
+    {
+        $rows = DB::table('group_team')
+            ->join('groups', 'groups.id', '=', 'group_team.group_id')
+            ->join('rounds', 'rounds.id', '=', 'groups.round_id')
+            ->join('stages', 'stages.id', '=', 'rounds.stage_id')
+            ->where('stages.tournament_id', $tournamentId)
+            ->orderBy('stages.order')
+            ->orderBy('rounds.round_number')
+            ->orderBy('groups.display_order')
+            ->orderBy('group_team.seed')
+            ->get([
+                'group_team.team_id',
+                'groups.name as group_name',
+                'stages.order as stage_order',
+                'rounds.round_number',
+                'group_team.seed',
+            ]);
+
+        $map = [];
+        foreach ($rows as $row) {
+            $teamId = (int) $row->team_id;
+            if (isset($map[$teamId])) {
+                continue;
+            }
+
+            $map[$teamId] = [
+                'group_name' => (string) $row->group_name,
+                'stage_order' => (int) $row->stage_order,
+                'round_number' => (int) $row->round_number,
+                'seed' => $row->seed !== null ? (int) $row->seed : null,
+            ];
+        }
+
+        return $map;
     }
 }

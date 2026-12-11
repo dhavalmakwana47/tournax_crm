@@ -20,11 +20,12 @@ class UpdateAiSettingsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'gemini_enabled'            => ['sometimes', 'boolean'],
-            'daily_global_limit'        => ['required', 'integer', 'min:0', 'max:1000000'],
-            'monthly_global_limit'      => ['required', 'integer', 'min:0', 'max:10000000'],
+            'gemini_enabled' => ['sometimes', 'boolean'],
+            'tournament_copilot_enabled' => ['sometimes', 'boolean'],
+            'daily_global_limit' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'monthly_global_limit' => ['required', 'integer', 'min:0', 'max:10000000'],
             'daily_per_organizer_limit' => ['required', 'integer', 'min:0', 'max:100000'],
-            'monthly_token_limit'       => ['required', 'integer', 'min:0', 'max:1000000000'],
+            'monthly_token_limit' => ['required', 'integer', 'min:0', 'max:1000000000'],
         ];
     }
 
@@ -47,11 +48,12 @@ class UpdateAiSettingsRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'gemini_enabled'            => 'Google Gemini AI OCR toggle',
-            'daily_global_limit'        => 'daily AI scan limit',
-            'monthly_global_limit'      => 'monthly AI scan limit',
+            'gemini_enabled' => 'Google Gemini AI OCR toggle',
+            'tournament_copilot_enabled' => 'Tournament Setup Copilot toggle',
+            'daily_global_limit' => 'daily AI scan limit',
+            'monthly_global_limit' => 'monthly AI scan limit',
             'daily_per_organizer_limit' => 'per-organizer daily limit',
-            'monthly_token_limit'       => 'monthly token limit',
+            'monthly_token_limit' => 'monthly token limit',
         ];
     }
 }

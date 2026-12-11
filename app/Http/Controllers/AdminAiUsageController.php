@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\DTOs\Admin\UpdateAiSettingsDTO;
+use App\Enums\AiFeature;
 use App\Http\Requests\Admin\UpdateAiSettingsRequest;
 use App\Models\OcrUsageLog;
 use App\Services\Admin\AiUsageService;
@@ -37,9 +38,10 @@ class AdminAiUsageController extends Controller
             ->addColumn('organizer_email', static fn (OcrUsageLog $log): string => $log->user?->email ?? '')
             ->addColumn('organization_name', static fn (OcrUsageLog $log): string => $log->user?->organization?->name ?? '')
             ->addColumn('match_label', static fn (OcrUsageLog $log): string => $log->match
-                ? ($log->match->name ?: "Match #{$log->match->match_number}") . " (#{$log->match->id})"
+                ? ($log->match->name ?: "Match #{$log->match->match_number}")." (#{$log->match->id})"
                 : ($log->match_id ? "Match #{$log->match_id}" : '—'))
             ->addColumn('driver_value', static fn (OcrUsageLog $log): string => $log->driver?->value ?? (string) $log->driver)
+            ->addColumn('feature', static fn (OcrUsageLog $log): string => $log->feature instanceof AiFeature ? $log->feature->value : AiFeature::Ocr->value)
             ->addColumn('key_source', static fn (OcrUsageLog $log): string => (string) ($log->key_source ?: 'system'))
             ->addColumn('status_value', static fn (OcrUsageLog $log): string => $log->status?->value ?? (string) $log->status)
             ->addColumn('status_label', static fn (OcrUsageLog $log): string => $log->status?->label() ?? ucfirst((string) $log->status))
@@ -61,4 +63,3 @@ class AdminAiUsageController extends Controller
         return back()->with('success', 'AI OCR usage limits and status saved successfully.');
     }
 }
-
