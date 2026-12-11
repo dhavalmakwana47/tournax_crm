@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\AiFeature;
 use App\Enums\OcrDriver;
 use App\Enums\OcrUsageStatus;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +16,7 @@ class OcrUsageLog extends Model
         'user_id',
         'match_id',
         'driver',
+        'feature',
         'model',
         'key_source',
         'images_count',
@@ -29,13 +31,14 @@ class OcrUsageLog extends Model
     protected function casts(): array
     {
         return [
-            'driver'            => OcrDriver::class,
-            'status'            => OcrUsageStatus::class,
-            'images_count'      => 'integer',
-            'prompt_tokens'     => 'integer',
+            'driver' => OcrDriver::class,
+            'feature' => AiFeature::class,
+            'status' => OcrUsageStatus::class,
+            'images_count' => 'integer',
+            'prompt_tokens' => 'integer',
             'candidates_tokens' => 'integer',
-            'total_tokens'      => 'integer',
-            'duration_ms'       => 'integer',
+            'total_tokens' => 'integer',
+            'duration_ms' => 'integer',
         ];
     }
 
@@ -49,4 +52,3 @@ class OcrUsageLog extends Model
         return $this->belongsTo(GameMatch::class, 'match_id');
     }
 }
-

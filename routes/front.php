@@ -12,14 +12,15 @@ use App\Http\Controllers\OrganizerMatchResultImportController;
 use App\Http\Controllers\OrganizerMatchTeamController;
 use App\Http\Controllers\OrganizerMyPlanController;
 use App\Http\Controllers\OrganizerOrganizationController;
-use App\Http\Controllers\OrganizerSubscriptionController;
 use App\Http\Controllers\OrganizerPointSystemController;
 use App\Http\Controllers\OrganizerRoundController;
 use App\Http\Controllers\OrganizerSeedingController;
 use App\Http\Controllers\OrganizerStageController;
+use App\Http\Controllers\OrganizerSubscriptionController;
 use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTeamImportController;
 use App\Http\Controllers\OrganizerTournamentController;
+use App\Http\Controllers\OrganizerTournamentCopilotController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\PlayerCheckInController;
 use App\Http\Controllers\PlayerDashboardController;
@@ -101,11 +102,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/organizer/my-plan', OrganizerMyPlanController::class)->name('organizer.my-plan');
 
         // Subscription purchase (web session auth — called from Inertia pages via axios)
-        Route::get('/organizer/subscription/plans',     [OrganizerSubscriptionController::class, 'plans'])->name('organizer.subscription.plans');
-        Route::get('/organizer/subscription/current',   [OrganizerSubscriptionController::class, 'current'])->name('organizer.subscription.current');
+        Route::get('/organizer/subscription/plans', [OrganizerSubscriptionController::class, 'plans'])->name('organizer.subscription.plans');
+        Route::get('/organizer/subscription/current', [OrganizerSubscriptionController::class, 'current'])->name('organizer.subscription.current');
         Route::post('/organizer/subscription/initiate', [OrganizerSubscriptionController::class, 'initiate'])->name('organizer.subscription.initiate');
-        Route::post('/organizer/subscription/verify',   [OrganizerSubscriptionController::class, 'verify'])->name('organizer.subscription.verify');
-        Route::post('/organizer/subscription/cancel',    [OrganizerMyPlanController::class, 'cancel'])->name('organizer.subscription.cancel');
+        Route::post('/organizer/subscription/verify', [OrganizerSubscriptionController::class, 'verify'])->name('organizer.subscription.verify');
+        Route::post('/organizer/subscription/cancel', [OrganizerMyPlanController::class, 'cancel'])->name('organizer.subscription.cancel');
         Route::get('/organizer/profile', [PortalProfileController::class, 'editOrganizer'])->name('organizer.profile.edit');
         Route::put('/organizer/profile', [PortalProfileController::class, 'update'])->name('organizer.profile.update');
         Route::put('/organizer/profile/password', [PortalProfileController::class, 'updatePassword'])->name('organizer.profile.password');
@@ -114,6 +115,10 @@ Route::middleware('auth')->group(function () {
         Route::put('/organizer/organization', [OrganizerOrganizationController::class, 'update'])->name('organizer.organization.update');
         Route::get('/organizer/tournaments', [OrganizerTournamentController::class, 'index'])->name('organizer.tournaments.index');
         Route::get('/organizer/tournaments/create', [OrganizerTournamentController::class, 'create'])->name('organizer.tournaments.create');
+        Route::post('/organizer/tournaments/copilot/generate', [OrganizerTournamentCopilotController::class, 'generate'])
+            ->name('organizer.tournaments.copilot.generate');
+        Route::post('/organizer/tournaments/copilot/apply', [OrganizerTournamentCopilotController::class, 'applyBlueprint'])
+            ->name('organizer.tournaments.copilot.apply');
         Route::post('/organizer/tournaments', [OrganizerTournamentController::class, 'store'])->name('organizer.tournaments.store');
         Route::get('/organizer/tournaments/{tournament}', [OrganizerTournamentController::class, 'show'])->name('organizer.tournaments.show');
         Route::get('/organizer/tournaments/{tournament}/edit', [OrganizerTournamentController::class, 'edit'])->name('organizer.tournaments.edit');

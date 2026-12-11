@@ -68,6 +68,26 @@
         </Link>
       </div>
 
+      <TournamentCopilotPanel
+        v-if="tournamentCopilotEnabled"
+        :games="metadata.games || []"
+        :errors="form.errors"
+        @apply-fields="applyCopilotFields"
+        @update:blueprint="copilotBlueprint = $event"
+      />
+      <div
+        v-else
+        class="bg-surface border border-line rounded-2xl px-4 sm:px-6 py-4 flex items-start gap-3"
+      >
+        <i class="bi bi-stars text-zinc-500 text-base mt-0.5"></i>
+        <div>
+          <p class="text-sm font-extrabold text-white">AI Setup &amp; Rules Copilot</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5">
+            This feature is currently disabled by Admin. You can still create tournaments manually below.
+          </p>
+        </div>
+      </div>
+
       <!-- Main Form Grid (2 Columns: Form Fields on Left, Live Card Preview on Right) -->
       <form @submit.prevent="submit" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
@@ -626,7 +646,7 @@
               >
                 <i v-if="form.processing" class="bi bi-arrow-repeat animate-spin text-sm"></i>
                 <i v-else class="bi bi-check-lg text-sm"></i>
-                <span>{{ form.processing ? 'Creating Tournament...' : 'Finish & Launch Tournament' }}</span>
+                <span>{{ form.processing ? 'Creating Tournament...' : (copilotBlueprint?.enabled ? 'Finish & Launch with Blueprint' : 'Finish & Launch Tournament') }}</span>
               </button>
             </div>
           </div>
@@ -732,6 +752,7 @@
 import { computed, ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import OrganizerLayout from '../../../Layouts/OrganizerLayout.vue';
+import TournamentCopilotPanel from '../../../Components/Organizer/Tournament/TournamentCopilotPanel.vue';
 
 const page = usePage();
 const organizerPlan = computed(() => page.props.auth?.user?.organizer_plan || null);
@@ -740,8 +761,12 @@ const planMaxTeams = computed(() => Number(organizerPlan.value?.max_teams || 100
 const props = defineProps({
   metadata: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
+  tournamentCopilotEnabled: {
+    type: Boolean,
+    default: true,
+  },
 });
 
 const steps = [
@@ -752,6 +777,17 @@ const steps = [
 ];
 
 const currentStep = ref(0);
+const copilotBlueprint = ref(null);
+
+const applyCopilotFields = (fields) => {
+  Object.entries(fields).forEach(([key, value]) => {
+    if (key === 'game_id' && !value) {
+      return;
+    }
+    form[key] = value;
+  });
+  currentStep.value = 0;
+};
 
 // Default fallback options matching the backend API
 const defaultModes = [
@@ -900,7 +936,17 @@ const submit = () => {
   if (!payload.registration_start) payload.registration_start = null;
   if (!payload.registration_end) payload.registration_end = null;
 
-  form.transform(() => payload).post('/organizer/tournaments', {
+  let submitUrl = '/organizer/tournaments';
+  if (copilotBlueprint.value?.enabled && copilotBlueprint.value.stages_blueprint?.length) {
+    payload.stages_blueprint = copilotBlueprint.value.stages_blueprint;
+    payload.point_system = copilotBlueprint.value.point_system;
+    payload.teams_seed = Array.isArray(copilotBlueprint.value.teams_seed)
+      ? copilotBlueprint.value.teams_seed
+      : [];
+    submitUrl = '/organizer/tournaments/copilot/apply';
+  }
+
+  form.transform(() => payload).post(submitUrl, {
     onError: (errors) => {
       if (errors.game_id || errors.name || errors.description || errors.mode || errors.tournament_type) {
         currentStep.value = 0;

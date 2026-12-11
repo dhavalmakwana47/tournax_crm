@@ -28,6 +28,7 @@ use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
 use App\Repositories\Contracts\PointSystemRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\Admin\AiUsageService;
 use App\Services\TournamentRegistrationService;
 use App\Services\TournamentService;
 use Illuminate\Http\RedirectResponse;
@@ -48,6 +49,7 @@ class OrganizerTournamentController extends Controller
         private readonly PointSystemRepositoryInterface $pointSystemRepository,
         private readonly LiveMatchScoreRepositoryInterface $liveMatchScoreRepository,
         private readonly TournamentRegistrationService $registrationService,
+        private readonly AiUsageService $aiUsageService,
         private readonly TournamentService $tournamentService,
         private readonly GameRepositoryInterface $gameRepository,
     ) {}
@@ -89,6 +91,7 @@ class OrganizerTournamentController extends Controller
     {
         return Inertia::render('Organizer/Tournaments/Create', [
             'metadata' => $this->metaAction->handle(),
+            'tournamentCopilotEnabled' => $this->aiUsageService->isTournamentCopilotEnabled(),
         ]);
     }
 
