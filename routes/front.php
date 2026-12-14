@@ -24,6 +24,7 @@ use App\Http\Controllers\OrganizerTeamImportController;
 use App\Http\Controllers\OrganizerTournamentController;
 use App\Http\Controllers\OrganizerTournamentCopilotController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
+use App\Http\Controllers\OrganizerTournamentPollController;
 use App\Http\Controllers\PlayerCalendarController;
 use App\Http\Controllers\PlayerCheckInController;
 use App\Http\Controllers\PlayerDashboardController;
@@ -44,6 +45,7 @@ use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicPlayerController;
 use App\Http\Controllers\PublicTournamentController;
 use App\Http\Controllers\PublicTournamentParticipationController;
+use App\Http\Controllers\PublicTournamentPollController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -81,6 +83,10 @@ Route::get('/tournaments/{slug}/register', [PublicTournamentParticipationControl
 Route::post('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'store'])
     ->middleware('throttle:15,1')
     ->name('tournaments.register.store');
+Route::post('/tournaments/{slug}/polls/{poll}/vote', [PublicTournamentPollController::class, 'vote'])
+    ->whereNumber('poll')
+    ->middleware('throttle:30,1')
+    ->name('tournaments.polls.vote');
 
 Route::get('/players/{username}', [PublicPlayerController::class, 'show'])
     ->where('username', '[a-zA-Z0-9_.-]+')
@@ -138,6 +144,18 @@ Route::middleware('auth')->group(function () {
         Route::patch('/organizer/tournaments/{tournament}/status', [OrganizerTournamentController::class, 'updateStatus'])->name('organizer.tournaments.status');
         Route::patch('/organizer/tournaments/{tournament}/registration-toggle', [OrganizerTournamentParticipationController::class, 'toggle'])
             ->name('organizer.tournaments.registration-toggle');
+        Route::post('/organizer/tournaments/{tournament}/polls', [OrganizerTournamentPollController::class, 'store'])
+            ->whereNumber('tournament')
+            ->name('organizer.tournaments.polls.store');
+        Route::put('/organizer/tournaments/{tournament}/polls/{poll}', [OrganizerTournamentPollController::class, 'update'])
+            ->whereNumber(['tournament', 'poll'])
+            ->name('organizer.tournaments.polls.update');
+        Route::patch('/organizer/tournaments/{tournament}/polls/{poll}/status', [OrganizerTournamentPollController::class, 'toggleStatus'])
+            ->whereNumber(['tournament', 'poll'])
+            ->name('organizer.tournaments.polls.status');
+        Route::delete('/organizer/tournaments/{tournament}/polls/{poll}', [OrganizerTournamentPollController::class, 'destroy'])
+            ->whereNumber(['tournament', 'poll'])
+            ->name('organizer.tournaments.polls.destroy');
         Route::get('/organizer/participation-requests', [OrganizerTournamentParticipationController::class, 'index'])
             ->name('organizer.participation-requests.index');
         Route::post('/organizer/participation-requests/approve', [OrganizerTournamentParticipationController::class, 'approve'])

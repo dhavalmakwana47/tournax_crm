@@ -18,6 +18,7 @@ use App\Repositories\Contracts\BlogRepositoryInterface;
 use App\Repositories\Contracts\GameRepositoryInterface;
 use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionPlanRepositoryInterface;
+use App\Repositories\Contracts\TournamentPollRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -133,6 +134,11 @@ class PublicSeoTest extends TestCase
         $lbAction = Mockery::mock(GetTournamentLeaderboardsAction::class);
         $lbAction->shouldReceive('handle')->once()->with($tournament)->andReturn([]);
         $this->app->instance(GetTournamentLeaderboardsAction::class, $lbAction);
+
+        $pollRepo = Mockery::mock(TournamentPollRepositoryInterface::class);
+        $pollRepo->shouldReceive('listByTournament')->once()->with(77)->andReturn(new \Illuminate\Support\Collection());
+        $pollRepo->shouldReceive('getVoterChoiceMap')->once()->with([], Mockery::type('string'))->andReturn([]);
+        $this->app->instance(TournamentPollRepositoryInterface::class, $pollRepo);
 
         $this->get('/tournaments/bgmi-autumn-cup')
             ->assertOk()

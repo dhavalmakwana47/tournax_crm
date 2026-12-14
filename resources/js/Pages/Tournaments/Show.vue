@@ -127,7 +127,7 @@
           <!-- Left Main Content (Format & Participants Tabs) -->
           <div id="tournament-tabs-bar" class="lg:col-span-8 min-w-0 space-y-5 sm:space-y-6">
             <!-- View Selector Tabs -->
-            <div class="bg-surface border border-line rounded-2xl p-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto sm:flex-wrap">
+            <div class="bg-surface border border-line rounded-2xl p-2 flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 @click="activeTab = 'format'"
@@ -181,6 +181,29 @@
 
               <button
                 type="button"
+                @click="switchPublicTab('polls')"
+                :class="[
+                  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0',
+                  activeTab === 'polls'
+                    ? 'bg-accent/15 border-accent text-zinc-100'
+                    : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
+                ]"
+              >
+                <i class="bi bi-check2-square"></i>
+                <span>Polls</span>
+                <span
+                  v-if="pollsList.length > 0"
+                  :class="[
+                    'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                    activePollsCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-elevated text-zinc-300'
+                  ]"
+                >
+                  {{ activePollsCount > 0 ? `${activePollsCount} Live` : pollsList.length }}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 @click="activeTab = 'rules'"
                 :class="[
                   'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0',
@@ -210,6 +233,29 @@
 
             <!-- TAB 1: CONFIGURED FORMAT & SCHEDULE -->
             <div v-if="activeTab === 'format'" class="space-y-5 min-w-0">
+              <!-- Live Poll Banner inside Summary -->
+              <div
+                v-if="activePollsCount > 0"
+                class="bg-surface border border-accent/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div class="space-y-1 min-w-0">
+                  <div class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Live Community Polls ({{ activePollsCount }})</span>
+                  </div>
+                  <p class="text-xs sm:text-sm font-bold text-zinc-100 truncate">
+                    {{ firstActivePoll?.title }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  @click="switchPublicTab('polls')"
+                  class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                >
+                  Open Polls →
+                </button>
+              </div>
+
               <!-- Easy Stage Roadmap Flow -->
               <div
                 v-if="stagesList.length > 0"
@@ -1108,6 +1154,267 @@
                 />
               </div>
             </div>
+
+            <!-- TAB 6: COMMUNITY POLLS (LIVE & CLOSED SUB-TABS) -->
+            <div v-else-if="activeTab === 'polls'" class="space-y-4 min-w-0">
+              <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 class="text-sm sm:text-base font-bold text-zinc-100 flex items-center gap-2">
+                      <i class="bi bi-check2-square text-accent"></i>
+                      <span>Community Polls</span>
+                    </h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">
+                      Participate in live tournament, stage, round, and match polls or review closed poll results.
+                    </p>
+                  </div>
+
+                  <!-- Two Sub-Tabs: Live vs Closed -->
+                  <div class="inline-flex items-center gap-1.5 p-1 rounded-xl bg-canvas border border-line self-start sm:self-auto">
+                    <button
+                      type="button"
+                      @click="pollStatusTab = 'live'"
+                      :class="[
+                        'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5',
+                        pollStatusTab === 'live'
+                          ? 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-300'
+                          : 'border border-transparent text-zinc-400 hover:text-zinc-200'
+                      ]"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                      <span>Live</span>
+                      <span class="px-1.5 py-0.2 rounded bg-elevated text-[10px] font-mono text-zinc-200">
+                        {{ activePollsCount }}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      @click="pollStatusTab = 'closed'"
+                      :class="[
+                        'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5',
+                        pollStatusTab === 'closed'
+                          ? 'bg-accent/15 border border-accent text-zinc-100'
+                          : 'border border-transparent text-zinc-400 hover:text-zinc-200'
+                      ]"
+                    >
+                      <i class="bi bi-lock text-[11px]"></i>
+                      <span>Closed</span>
+                      <span class="px-1.5 py-0.2 rounded bg-elevated text-[10px] font-mono text-zinc-300">
+                        {{ closedPollsCount }}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <div v-if="statusFilteredPolls.length > 1" class="flex flex-wrap gap-1.5 pt-3 border-t border-line">
+                  <button
+                    v-for="filter in pollScopeFilters"
+                    :key="filter.id"
+                    type="button"
+                    @click="pollScopeFilter = filter.id"
+                    :class="[
+                      'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer',
+                      pollScopeFilter === filter.id
+                        ? 'bg-accent/15 border-accent text-zinc-100'
+                        : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200'
+                    ]"
+                  >
+                    {{ filter.label }}
+                  </button>
+                </div>
+              </div>
+
+              <div
+                v-if="voteError"
+                class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs flex items-center gap-2"
+              >
+                <i class="bi bi-exclamation-triangle-fill text-rose-400 shrink-0"></i>
+                <span>{{ voteError }}</span>
+              </div>
+
+              <div v-if="filteredPolls.length > 0" class="space-y-4">
+                <div
+                  v-for="poll in filteredPolls"
+                  :key="poll.id"
+                  class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4"
+                >
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-md bg-elevated border border-line text-[10px] font-semibold text-zinc-300">
+                          {{ poll.scope_label }}
+                        </span>
+                        <span class="px-2 py-0.5 rounded-md bg-canvas border border-line text-[10px] text-zinc-400">
+                          {{ poll.voter_scope_label }}
+                        </span>
+                        <span class="px-2 py-0.5 rounded-md bg-canvas border border-line text-[10px] text-blue-300">
+                          {{
+                            poll.allow_multiple
+                              ? (poll.max_selections ? `Multi-Select (up to ${poll.max_selections})` : 'Multi-Select')
+                              : 'Single Choice'
+                          }}
+                        </span>
+                        <span
+                          :class="[
+                            'px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase',
+                            poll.is_open
+                              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                              : 'bg-zinc-800 border-zinc-700 text-zinc-400'
+                          ]"
+                        >
+                          {{ poll.is_open ? 'Voting Open' : 'Closed' }}
+                        </span>
+                      </div>
+                      <h3 class="text-sm sm:text-base font-bold text-zinc-100">{{ poll.title }}</h3>
+                      <p v-if="poll.description" class="text-xs text-zinc-400">{{ poll.description }}</p>
+                    </div>
+
+                    <div class="text-xs font-mono text-zinc-400 shrink-0">
+                      {{ poll.total_votes }} total {{ poll.total_votes === 1 ? 'vote' : 'votes' }}
+                    </div>
+                  </div>
+
+                  <div class="space-y-2.5">
+                    <button
+                      v-for="option in poll.options"
+                      :key="option.id"
+                      type="button"
+                      :disabled="!poll.can_vote || votingPollId === poll.id"
+                      @click="toggleOptionSelection(poll, option.id)"
+                      :class="[
+                        'w-full text-left relative overflow-hidden rounded-xl border px-4 py-3 transition-all',
+                        hasUserVotedForOption(poll, option.id) || isOptionSelected(poll.id, option.id)
+                          ? 'bg-accent/15 border-accent text-white'
+                          : poll.can_vote
+                            ? 'bg-canvas border-line hover:border-accent text-zinc-200 cursor-pointer'
+                            : 'bg-canvas border-line text-zinc-300 cursor-default'
+                      ]"
+                    >
+                      <div
+                        class="absolute inset-y-0 left-0 bg-accent/15 transition-all duration-300"
+                        :style="{ width: `${option.percentage}%` }"
+                      ></div>
+                      <div class="relative flex items-center justify-between gap-3 text-xs sm:text-sm">
+                        <span class="font-semibold flex items-center gap-2.5 min-w-0">
+                          <i
+                            v-if="hasUserVotedForOption(poll, option.id)"
+                            class="bi bi-check-circle-fill text-emerald-400 shrink-0"
+                          ></i>
+                          <template v-else-if="poll.can_vote">
+                            <i
+                              v-if="poll.allow_multiple"
+                              :class="[
+                                'bi shrink-0',
+                                isOptionSelected(poll.id, option.id) ? 'bi-check-square-fill text-accent' : 'bi-square text-zinc-500'
+                              ]"
+                            ></i>
+                            <i
+                              v-else
+                              :class="[
+                                'bi shrink-0',
+                                isOptionSelected(poll.id, option.id) ? 'bi-record-circle-fill text-accent' : 'bi-circle text-zinc-500'
+                              ]"
+                            ></i>
+                          </template>
+                          <span class="truncate">{{ option.label }}</span>
+                          <span
+                            v-if="option.team_tag"
+                            class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-elevated text-zinc-400 shrink-0"
+                          >
+                            {{ option.team_tag }}
+                          </span>
+                        </span>
+
+                        <span class="font-mono text-xs text-zinc-300 shrink-0">
+                          {{ option.percentage }}% ({{ option.votes_count }})
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+
+                  <!-- Explicit Submit Vote Footer -->
+                  <div
+                    v-if="poll.can_vote"
+                    class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line"
+                  >
+                    <span class="text-[11px] text-zinc-400">
+                      {{
+                        getSelectedOptions(poll.id).length > 0
+                          ? `${getSelectedOptions(poll.id).length} option(s) selected`
+                          : (poll.allow_multiple
+                              ? (poll.max_selections ? `Choose up to ${poll.max_selections} options, then submit` : 'Choose one or more options, then submit')
+                              : 'Choose an option, then click Submit Vote')
+                      }}
+                    </span>
+
+                    <button
+                      type="button"
+                      :disabled="getSelectedOptions(poll.id).length === 0 || votingPollId === poll.id"
+                      @click="submitVote(poll)"
+                      class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <span
+                        v-if="votingPollId === poll.id"
+                        class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                      ></span>
+                      <i v-else class="bi bi-check2-circle"></i>
+                      <span>
+                        {{
+                          votingPollId === poll.id
+                            ? 'Submitting...'
+                            : (poll.allow_multiple && getSelectedOptions(poll.id).length > 1
+                                ? `Submit Vote (${getSelectedOptions(poll.id).length})`
+                                : 'Submit Vote')
+                        }}
+                      </span>
+                    </button>
+                  </div>
+
+                  <div
+                    v-if="poll.cannot_vote_reason"
+                    class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-zinc-400"
+                  >
+                    <span class="inline-flex items-center gap-1.5">
+                      <i class="bi bi-info-circle text-accent"></i>
+                      <span>{{ poll.cannot_vote_reason }}</span>
+                    </span>
+                    <Link
+                      v-if="!page.props.auth?.user && poll.voter_scope !== 'public'"
+                      href="/portal/login"
+                      class="text-accent hover:underline font-semibold"
+                    >
+                      Sign in to vote →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                v-else
+                class="bg-surface border border-line rounded-2xl p-8 text-center space-y-2.5"
+              >
+                <i class="bi bi-check2-square text-2xl text-zinc-500"></i>
+                <h3 class="text-sm font-semibold text-zinc-200">
+                  {{ pollStatusTab === 'live' ? 'No Live Polls Right Now' : 'No Closed Polls' }}
+                </h3>
+                <p class="text-xs text-zinc-400">
+                  {{
+                    pollStatusTab === 'live'
+                      ? 'There are currently no open polls for this tournament.'
+                      : 'Closed or completed polls will appear here once ended.'
+                  }}
+                </p>
+                <button
+                  v-if="pollStatusTab === 'live' && closedPollsCount > 0"
+                  type="button"
+                  @click="pollStatusTab = 'closed'"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+                >
+                  <span>View Closed Polls ({{ closedPollsCount }})</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Right Sidebar: Hosted By Organisation -->
@@ -1313,6 +1620,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
+import axios from 'axios';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
 import RichTextContent from '../../Components/Common/RichTextContent.vue';
 import { extractPlainText } from '../../Utils/richText';
@@ -1326,10 +1634,119 @@ const props = defineProps({
     type: Object,
     default: () => ({ tournament: [], stages: {}, rounds: {}, groups: {}, matches: {} }),
   },
+  polls: {
+    type: Array,
+    default: () => [],
+  },
+  initialTab: {
+    type: String,
+    default: 'format',
+  },
 });
 
 const page = usePage();
-const activeTab = ref('format');
+const validPublicTabs = ['format', 'standings', 'participants', 'polls', 'rules', 'organiser'];
+const normalizedInitialTab = props.initialTab === 'voting' ? 'polls' : props.initialTab;
+const activeTab = ref(validPublicTabs.includes(normalizedInitialTab) ? normalizedInitialTab : 'format');
+
+const pollsList = ref([...(props.polls || [])]);
+const pollStatusTab = ref('live');
+const pollScopeFilter = ref('all');
+const votingPollId = ref(null);
+const voteError = ref('');
+const selectedPollOptions = ref({});
+
+const getSelectedOptions = (pollId) => selectedPollOptions.value[pollId] || [];
+
+const isOptionSelected = (pollId, optionId) => getSelectedOptions(pollId).includes(optionId);
+
+const hasUserVotedForOption = (poll, optionId) => {
+  const ids = Array.isArray(poll.user_voted_option_ids) ? poll.user_voted_option_ids : [];
+  if (ids.length > 0) return ids.includes(optionId);
+  return poll.user_voted_option_id === optionId;
+};
+
+const toggleOptionSelection = (poll, optionId) => {
+  if (!poll.can_vote || votingPollId.value === poll.id) return;
+  voteError.value = '';
+  const current = [...getSelectedOptions(poll.id)];
+
+  if (!poll.allow_multiple) {
+    selectedPollOptions.value = {
+      ...selectedPollOptions.value,
+      [poll.id]: current.includes(optionId) ? [] : [optionId],
+    };
+    return;
+  }
+
+  const idx = current.indexOf(optionId);
+  if (idx >= 0) {
+    current.splice(idx, 1);
+  } else {
+    if (poll.max_selections && current.length >= poll.max_selections) {
+      voteError.value = `You can select up to ${poll.max_selections} options in "${poll.title}".`;
+      return;
+    }
+    current.push(optionId);
+  }
+
+  selectedPollOptions.value = {
+    ...selectedPollOptions.value,
+    [poll.id]: current,
+  };
+};
+
+const pollScopeFilters = [
+  { id: 'all', label: 'All Polls' },
+  { id: 'tournament', label: 'Tournament' },
+  { id: 'stage', label: 'Stage' },
+  { id: 'round', label: 'Round' },
+  { id: 'match', label: 'Match' },
+];
+
+const activePollsCount = computed(() => pollsList.value.filter((p) => p.is_open).length);
+const closedPollsCount = computed(() => pollsList.value.filter((p) => !p.is_open).length);
+const firstActivePoll = computed(() => pollsList.value.find((p) => p.is_open) || null);
+const statusFilteredPolls = computed(() =>
+  pollsList.value.filter((p) => (pollStatusTab.value === 'live' ? Boolean(p.is_open) : !p.is_open))
+);
+const filteredPolls = computed(() => {
+  if (pollScopeFilter.value === 'all') return statusFilteredPolls.value;
+  return statusFilteredPolls.value.filter((p) => p.scope === pollScopeFilter.value);
+});
+
+const switchPublicTab = (tab) => {
+  activeTab.value = tab;
+  if (typeof window !== 'undefined') {
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tab);
+    window.history.replaceState({}, '', url.toString());
+  }
+};
+
+const submitVote = async (poll) => {
+  const selectedIds = getSelectedOptions(poll.id);
+  if (!poll.can_vote || votingPollId.value === poll.id || selectedIds.length === 0) return;
+  votingPollId.value = poll.id;
+  voteError.value = '';
+
+  try {
+    const res = await axios.post(`/tournaments/${props.tournament.slug}/polls/${poll.id}/vote`, {
+      option_ids: selectedIds,
+    });
+
+    if (res.data?.data) {
+      pollsList.value = pollsList.value.map((p) => (p.id === poll.id ? res.data.data : p));
+      const next = { ...selectedPollOptions.value };
+      delete next[poll.id];
+      selectedPollOptions.value = next;
+    }
+  } catch (err) {
+    voteError.value = err?.response?.data?.message || 'Unable to submit your vote.';
+  } finally {
+    votingPollId.value = null;
+  }
+};
 const participantSearch = ref('');
 const isOrgBioExpanded = ref(false);
 const showOrgBioModal = ref(false);

@@ -12,6 +12,9 @@ use App\Http\Resources\Tournament\PublicTournamentResource;
 use App\Models\Game;
 use App\Services\PublicTournamentService;
 use App\Services\Seo\SeoService;
+use App\Services\TournamentPollService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
@@ -21,6 +24,7 @@ class PublicTournamentController extends Controller
         private readonly PublicTournamentService $publicTournamentService,
         private readonly GetTournamentLeaderboardsAction $leaderboardsAction,
         private readonly SeoService $seoService,
+        private readonly TournamentPollService $pollService,
     ) {}
 
     public function index(ListPublicTournamentsRequest $request): InertiaResponse
@@ -39,13 +43,37 @@ class PublicTournamentController extends Controller
         return $this->renderShowcase($filter, $activeGame);
     }
 
-    public function show(string $slug): InertiaResponse
+    public function show(Request $request, string $slug): InertiaResponse
     {
         $tournament = $this->publicTournamentService->getPublicDetailsBySlug($slug);
+        $guestToken = $request->cookie(PublicTournamentPollController::VOTER_COOKIE_NAME);
+
+        if ($request->user() === null && empty($guestToken)) {
+            $guestToken = Str::random(32);
+            cookie()->queue(
+                PublicTournamentPollController::VOTER_COOKIE_NAME,
+                $guestToken,
+                60 * 24 * 90,
+                '/',
+                null,
+                false,
+                true,
+                false,
+                'lax',
+            );
+        }
+
+        $voterKey = $this->pollService->resolveVoterKey(
+            $request->user()?->id,
+            is_string($guestToken) ? $guestToken : null,
+            $request->ip(),
+        );
 
         return Inertia::render('Tournaments/Show', [
             'tournament'   => (new PublicTournamentDetailResource($tournament))->resolve(),
             'leaderboards' => $this->leaderboardsAction->handle($tournament),
+            'polls'        => $this->pollService->listForPublic($tournament, $request->user()?->id, $voterKey),
+            'initialTab'   => $request->query('tab', 'format'),
         ])->withViewData('seo', $this->seoService->forTournamentDetail($tournament));
     }
 
