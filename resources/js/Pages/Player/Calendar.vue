@@ -8,105 +8,107 @@
     <template #actions>
       <Link
         href="/player/matches"
-        class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
+        class="w-full sm:w-auto justify-center bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
       >
         <i class="bi bi-controller text-cyan-400"></i>
         <span>Match Lobbies</span>
       </Link>
     </template>
 
-    <div class="space-y-6">
+    <div class="space-y-5 sm:space-y-6">
       <!-- KPI Summary Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Live Now</p>
-            <p class="text-2xl font-black text-emerald-400 mt-0.5 tabular-nums">{{ summary.liveCount }}</p>
+        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Live Now</p>
+            <p class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5 tabular-nums">{{ summary.liveCount }}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
             <i class="bi bi-broadcast"></i>
           </div>
         </div>
 
-        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Upcoming</p>
-            <p class="text-2xl font-black text-cyan-400 mt-0.5 tabular-nums">{{ summary.upcomingCount }}</p>
+        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Upcoming</p>
+            <p class="text-xl sm:text-2xl font-black text-cyan-400 mt-0.5 tabular-nums">{{ summary.upcomingCount }}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
             <i class="bi bi-calendar-event"></i>
           </div>
         </div>
 
-        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Completed</p>
-            <p class="text-2xl font-black text-white mt-0.5 tabular-nums">{{ summary.completedCount }}</p>
+        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Completed</p>
+            <p class="text-xl sm:text-2xl font-black text-white mt-0.5 tabular-nums">{{ summary.completedCount }}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center shrink-0">
             <i class="bi bi-check2-all"></i>
           </div>
         </div>
 
-        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">This Month</p>
-            <p class="text-2xl font-black text-amber-300 mt-0.5 tabular-nums">{{ currentMonthMatchCount }}</p>
+        <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">This Month</p>
+            <p class="text-xl sm:text-2xl font-black text-amber-300 mt-0.5 tabular-nums">{{ currentMonthMatchCount }}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 flex items-center justify-center">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
             <i class="bi bi-calendar3"></i>
           </div>
         </div>
       </div>
 
       <!-- Calendar Workspace: Month / Week / Day Grid + Selected Day Agenda -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
         <!-- Main Calendar Panel -->
-        <div class="xl:col-span-8 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="xl:col-span-8 min-w-0 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-5 space-y-4 overflow-hidden">
           <!-- Toolbar -->
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                @click="navigatePeriod(-1)"
-                class="w-9 h-9 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition"
-                :aria-label="`Previous ${viewMode}`"
-              >
-                <i class="bi bi-chevron-left text-xs"></i>
-              </button>
+            <div class="flex items-center justify-between gap-2 w-full lg:w-auto min-w-0">
+              <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                <button
+                  type="button"
+                  @click="navigatePeriod(-1)"
+                  class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition shrink-0"
+                  :aria-label="`Previous ${viewMode}`"
+                >
+                  <i class="bi bi-chevron-left text-xs"></i>
+                </button>
 
-              <h2 class="text-sm sm:text-base font-extrabold text-white min-w-[165px] text-center">
-                {{ headerPeriodLabel }}
-              </h2>
+                <h2 class="text-xs sm:text-base font-extrabold text-white flex-1 min-w-0 text-center truncate px-1">
+                  {{ headerPeriodLabel }}
+                </h2>
 
-              <button
-                type="button"
-                @click="navigatePeriod(1)"
-                class="w-9 h-9 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition"
-                :aria-label="`Next ${viewMode}`"
-              >
-                <i class="bi bi-chevron-right text-xs"></i>
-              </button>
+                <button
+                  type="button"
+                  @click="navigatePeriod(1)"
+                  class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition shrink-0"
+                  :aria-label="`Next ${viewMode}`"
+                >
+                  <i class="bi bi-chevron-right text-xs"></i>
+                </button>
+              </div>
 
               <button
                 type="button"
                 @click="jumpToToday"
-                class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-bold cursor-pointer transition"
+                class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-bold cursor-pointer transition shrink-0"
               >
                 Today
               </button>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between lg:justify-end gap-2 w-full lg:w-auto">
               <!-- Month / Week / Day View Switcher -->
-              <div class="inline-flex items-center rounded-xl border border-slate-800 bg-slate-950/90 p-1">
+              <div class="grid grid-cols-3 sm:inline-flex items-center rounded-xl border border-slate-800 bg-slate-950/90 p-1 w-full sm:w-auto">
                 <button
                   v-for="mode in viewModes"
                   :key="mode.key"
                   type="button"
                   @click="viewMode = mode.key"
                   :class="[
-                    'px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer',
+                    'px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold transition cursor-pointer text-center whitespace-nowrap',
                     viewMode === mode.key
                       ? 'bg-cyan-500 text-slate-950'
                       : 'text-slate-400 hover:text-white',
@@ -117,14 +119,14 @@
               </div>
 
               <!-- Status Filter Pills -->
-              <div class="flex flex-wrap items-center gap-1">
+              <div class="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1 w-full sm:w-auto">
                 <button
                   v-for="pill in statusFilters"
                   :key="pill.key"
                   type="button"
                   @click="statusFilter = pill.key"
                   :class="[
-                    'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer',
+                    'px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-bold border transition cursor-pointer text-center truncate',
                     statusFilter === pill.key
                       ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
                       : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white',
@@ -143,9 +145,10 @@
               <div
                 v-for="dayName in weekDays"
                 :key="dayName"
-                class="text-[10px] font-black uppercase tracking-widest text-slate-500 py-1"
+                class="text-[10px] font-black uppercase sm:tracking-widest text-slate-500 py-1"
               >
-                {{ dayName }}
+                <span class="sm:hidden">{{ dayName.slice(0, 1) }}</span>
+                <span class="hidden sm:inline">{{ dayName }}</span>
               </div>
             </div>
 
@@ -157,7 +160,7 @@
                 type="button"
                 @click="selectDay(cell)"
                 :class="[
-                  'min-h-[72px] sm:min-h-[104px] p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer overflow-hidden',
+                  'min-h-[56px] sm:min-h-[104px] p-1 sm:p-2 rounded-lg sm:rounded-xl border text-left flex flex-col items-center sm:items-stretch justify-between transition cursor-pointer overflow-hidden min-w-0',
                   cell.dateKey === selectedDateKey
                     ? 'border-cyan-400 bg-cyan-500/10 ring-1 ring-cyan-400/30'
                     : cell.isToday
@@ -167,10 +170,10 @@
                         : 'border-slate-900/70 bg-slate-950/25 opacity-45 hover:opacity-75',
                 ]"
               >
-                <div class="flex items-center justify-between gap-1 w-full">
+                <div class="flex items-center justify-center sm:justify-between gap-1 w-full">
                   <span
                     :class="[
-                      'w-6 h-6 rounded-lg text-[11px] font-extrabold inline-flex items-center justify-center tabular-nums',
+                      'w-6 h-6 rounded-md sm:rounded-lg text-[11px] font-extrabold inline-flex items-center justify-center tabular-nums',
                       cell.isToday
                         ? 'bg-emerald-500 text-slate-950'
                         : cell.dateKey === selectedDateKey
@@ -180,17 +183,10 @@
                   >
                     {{ cell.dayNumber }}
                   </span>
-
-                  <span
-                    v-if="cell.events.length > 0"
-                    class="sm:hidden px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[9px] font-black tabular-nums"
-                  >
-                    {{ cell.events.length }}
-                  </span>
                 </div>
 
                 <!-- Match Badges inside Calendar Cell (Desktop/Tablet) -->
-                <div class="hidden sm:flex flex-col gap-1 mt-1.5 w-full">
+                <div class="hidden sm:flex flex-col gap-1 mt-1.5 w-full min-w-0">
                   <div
                     v-for="ev in cell.events.slice(0, 3)"
                     :key="ev.id"
@@ -218,16 +214,21 @@
                   </div>
                 </div>
 
-                <!-- Compact Colored Dots on Mobile -->
-                <div v-if="cell.events.length > 0" class="flex sm:hidden flex-wrap gap-1 mt-1">
-                  <span
-                    v-for="ev in cell.events.slice(0, 4)"
-                    :key="ev.id"
-                    :class="[
-                      'w-2 h-2 rounded-full',
-                      ev.isLive ? 'bg-emerald-400' : ev.isCompleted ? 'bg-slate-400' : 'bg-cyan-400',
-                    ]"
-                  ></span>
+                <!-- Mobile Match Indicators: dots + count cleanly centered below day number -->
+                <div v-if="cell.events.length > 0" class="flex sm:hidden flex-col items-center gap-0.5 mt-1 w-full">
+                  <div class="flex items-center justify-center gap-0.5 flex-wrap">
+                    <span
+                      v-for="ev in cell.events.slice(0, 3)"
+                      :key="ev.id"
+                      :class="[
+                        'w-1.5 h-1.5 rounded-full',
+                        ev.isLive ? 'bg-emerald-400' : ev.isCompleted ? 'bg-slate-400' : 'bg-cyan-400',
+                      ]"
+                    ></span>
+                  </div>
+                  <span class="text-[9px] font-black text-cyan-300 leading-none tabular-nums">
+                    {{ cell.events.length }}
+                  </span>
                 </div>
               </button>
             </div>
@@ -241,7 +242,8 @@
                 :key="day.dateKey"
                 @click="selectDay(day)"
                 :class="[
-                  'rounded-xl border p-2.5 flex flex-col gap-2 min-h-[140px] lg:min-h-[320px] cursor-pointer transition',
+                  'rounded-xl border p-2.5 flex flex-col gap-2 min-w-0 cursor-pointer transition',
+                  day.events.length > 0 ? 'min-h-[110px] lg:min-h-[300px]' : 'lg:min-h-[300px]',
                   day.dateKey === selectedDateKey
                     ? 'border-cyan-400 bg-cyan-500/10'
                     : day.isToday
@@ -249,9 +251,9 @@
                       : 'border-slate-800/90 bg-slate-950/65 hover:border-slate-700',
                 ]"
               >
-                <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
-                  <div>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800/80 gap-2">
+                  <div class="flex items-center gap-2 lg:block">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 lg:block">
                       {{ day.shortDay }}
                     </span>
                     <span
@@ -267,21 +269,21 @@
                   <button
                     type="button"
                     @click.stop="openDay24h(day)"
-                    class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300 cursor-pointer"
+                    class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300 cursor-pointer shrink-0"
                     title="Open 24h Day Timeline"
                   >
                     24h
                   </button>
                 </div>
 
-                <div v-if="day.events.length > 0" class="space-y-1.5">
+                <div v-if="day.events.length > 0" class="space-y-1.5 min-w-0">
                   <button
                     v-for="ev in day.events"
                     :key="ev.id"
                     type="button"
                     @click.stop="selectMatchEvent(ev)"
                     :class="[
-                      'w-full text-left p-2 rounded-lg border space-y-1 transition cursor-pointer',
+                      'w-full text-left p-2 rounded-lg border space-y-1 transition cursor-pointer min-w-0',
                       selectedMatchId === ev.id ? 'ring-1 ring-white/60' : '',
                       eventBadgeClass(ev),
                     ]"
@@ -298,7 +300,7 @@
                   </button>
                 </div>
 
-                <div v-else class="flex-1 flex items-center justify-center text-[10px] text-slate-600">
+                <div v-else class="flex-1 flex items-center justify-center py-1 text-[10px] text-slate-600">
                   No matches
                 </div>
               </div>
@@ -307,29 +309,29 @@
 
           <!-- DAY VIEW (24-HOUR FORMAT 00:00 - 23:00) -->
           <template v-else>
-            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/75 border border-slate-800 text-xs">
-              <div class="flex items-center gap-2 text-slate-300 font-semibold">
-                <i class="bi bi-clock text-cyan-400"></i>
-                <span>24-Hour Match Timeline ({{ selectedDateLabel }})</span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-950/75 border border-slate-800 text-xs">
+              <div class="flex items-center gap-2 text-slate-300 font-semibold min-w-0">
+                <i class="bi bi-clock text-cyan-400 shrink-0"></i>
+                <span class="truncate">24-Hour Timeline &middot; {{ selectedDateLabel }}</span>
               </div>
-              <span class="text-[11px] font-bold text-cyan-300">
+              <span class="text-[11px] font-bold text-cyan-300 shrink-0">
                 {{ selectedDayEvents.length }} {{ selectedDayEvents.length === 1 ? 'match' : 'matches' }} scheduled
               </span>
             </div>
 
-            <div class="max-h-[580px] overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60 divide-y divide-slate-800/70">
+            <div class="max-h-[540px] overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60 divide-y divide-slate-800/70">
               <div
                 v-for="slot in day24HourSlots"
                 :key="slot.hour"
                 :class="[
-                  'flex items-stretch min-h-[54px] transition-colors',
+                  'flex items-stretch min-h-[46px] sm:min-h-[54px] transition-colors',
                   slot.isCurrentHour ? 'bg-emerald-500/10' : slot.events.length > 0 ? 'bg-slate-900/50' : '',
                 ]"
               >
                 <!-- 24-Hour Time Label Gutter -->
                 <div
                   :class="[
-                    'w-16 sm:w-20 shrink-0 px-2.5 py-2.5 border-r border-slate-800/80 flex flex-col items-end justify-start font-mono text-xs tabular-nums',
+                    'w-14 sm:w-20 shrink-0 px-1.5 sm:px-2.5 py-2 sm:py-2.5 border-r border-slate-800/80 flex flex-col items-end justify-start font-mono text-[11px] sm:text-xs tabular-nums',
                     slot.isCurrentHour ? 'text-emerald-300 font-black' : 'text-slate-400 font-semibold',
                   ]"
                 >
@@ -343,22 +345,22 @@
                 </div>
 
                 <!-- Hour Slot Events -->
-                <div class="flex-1 p-2 flex flex-col gap-2 min-w-0">
+                <div class="flex-1 p-1.5 sm:p-2 flex flex-col gap-2 min-w-0">
                   <div v-if="slot.events.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div
                       v-for="ev in slot.events"
                       :key="ev.id"
                       @click="selectMatchEvent(ev)"
                       :class="[
-                        'p-2.5 rounded-xl border cursor-pointer transition space-y-1.5',
+                        'p-2.5 rounded-xl border cursor-pointer transition space-y-1.5 min-w-0',
                         selectedMatchId === ev.id ? 'ring-1 ring-white/60' : '',
                         eventBadgeClass(ev),
                       ]"
                     >
-                      <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center justify-between gap-2 min-w-0">
                         <div class="flex items-center gap-1.5 min-w-0">
                           <span v-if="ev.isLive" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                          <span class="font-mono text-[11px] font-black">{{ formatTime24(ev) }}</span>
+                          <span class="font-mono text-[11px] font-black shrink-0">{{ formatTime24(ev) }}</span>
                           <span class="text-xs font-extrabold text-white truncate">{{ ev.name }}</span>
                         </div>
                         <Link
@@ -403,13 +405,13 @@
         </div>
 
         <!-- Selected Day Agenda Panel -->
-        <div class="xl:col-span-4 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="xl:col-span-4 min-w-0 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
-            <div>
+            <div class="min-w-0">
               <p class="text-[10px] font-bold uppercase tracking-widest text-cyan-400">Selected Date</p>
-              <h3 class="text-base font-extrabold text-white mt-0.5">{{ selectedDateLabel }}</h3>
+              <h3 class="text-sm sm:text-base font-extrabold text-white mt-0.5 truncate">{{ selectedDateLabel }}</h3>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 tabular-nums">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 tabular-nums shrink-0">
               {{ selectedDayEvents.length }} {{ selectedDayEvents.length === 1 ? 'Match' : 'Matches' }}
             </span>
           </div>
@@ -419,7 +421,7 @@
               v-for="ev in selectedDayEvents"
               :key="ev.id"
               :class="[
-                'p-4 rounded-xl border space-y-3 transition',
+                'p-3.5 sm:p-4 rounded-xl border space-y-3 transition min-w-0',
                 selectedMatchId === ev.id
                   ? 'bg-cyan-950/25 border-cyan-500/50'
                   : 'bg-slate-950/75 border-slate-800',
@@ -435,25 +437,25 @@
                     <span v-if="ev.tournament?.game" class="text-[10px] text-slate-400">&middot; {{ ev.tournament.game }}</span>
                   </div>
 
-                  <h4 class="text-sm font-extrabold text-white">{{ ev.name }}</h4>
+                  <h4 class="text-sm font-extrabold text-white break-words">{{ ev.name }}</h4>
                   <p v-if="ev.tournament?.name" class="text-xs font-semibold text-cyan-400 truncate">
                     {{ ev.tournament.name }}
                   </p>
-                  <p class="text-[11px] text-slate-400">
+                  <p class="text-[11px] text-slate-400 break-words">
                     {{ ev.hierarchy.stage }} &rarr; {{ ev.hierarchy.round }} &rarr; {{ ev.hierarchy.group }}
                   </p>
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-2 text-[11px]">
-                <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800">
+                <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800 min-w-0">
                   <span class="text-[9px] uppercase tracking-wider text-slate-500 block font-bold">Squad &amp; Slot</span>
                   <span class="font-bold text-white truncate block">
                     {{ ev.team?.name || 'Squad' }}
                     <span v-if="ev.team?.slot" class="text-cyan-400">(#{{ ev.team.slot }})</span>
                   </span>
                 </div>
-                <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800">
+                <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800 min-w-0">
                   <span class="text-[9px] uppercase tracking-wider text-slate-500 block font-bold">Map</span>
                   <span class="font-bold text-white truncate block">{{ ev.map }}</span>
                 </div>
@@ -509,7 +511,7 @@
         v-if="tbdMatches.length > 0"
         class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-3"
       >
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
             <i class="bi bi-clock-history text-amber-400"></i>
             <span>Schedule TBD Lobbies ({{ tbdMatches.length }})</span>
