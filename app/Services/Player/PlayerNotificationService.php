@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\Player;
 
+use App\Enums\MatchSubmissionStatus;
+use App\Enums\MatchSubmissionType;
 use App\Enums\NotificationType;
 use App\Enums\ParticipationRequestStatusEnum;
 use App\Events\PlayerNotificationBroadcast;
 use App\Models\GameMatch;
+use App\Models\MatchResultSubmission;
 use App\Models\Notification;
 use App\Models\Tournament;
 use App\Models\TournamentParticipationRequest;
@@ -184,6 +187,46 @@ final readonly class PlayerNotificationService
             message: 'View placement, squad kills, and updated standings on your scorecard.',
             actionUrl: "/player/matches?match={$match->id}&status=completed",
             tournamentId: $tournament?->id,
+        );
+    }
+
+    public function notifyMatchSubmissionReviewed(MatchResultSubmission $submission): void
+    {
+        if (! $submission->submitted_by) {
+            return;
+        }
+
+        $match = $submission->match;
+        $tournament = $match?->group?->round?->stage?->tournament;
+        $matchName = $match?->name ?: ('Match #'.($match?->match_number ?? $submission->match_id));
+
+        $type = $submission->type instanceof MatchSubmissionType
+            ? $submission->type
+            : (MatchSubmissionType::tryFrom((string) $submission->type) ?? MatchSubmissionType::Proof);
+        $status = $submission->status instanceof MatchSubmissionStatus
+            ? $submission->status
+            : (MatchSubmissionStatus::tryFrom((string) $submission->status) ?? MatchSubmissionStatus::Pending);
+
+        $isApproved = $status === MatchSubmissionStatus::Approved;
+        $kindLabel = $type === MatchSubmissionType::Dispute ? 'Score Dispute' : 'Match Proof';
+        $title = $isApproved
+            ? "{$kindLabel} Verified · {$matchName}"
+            : "{$kindLabel} Declined · {$matchName}";
+
+        $message = $submission->organizer_note
+            ? "Organizer note: {$submission->organizer_note}"
+            : ($isApproved
+                ? 'Your screenshot submission has been reviewed by the organizer.'
+                : 'Your screenshot submission was declined. Check match standings for details.');
+
+        $this->dispatchToUsers(
+            userIds: [(int) $submission->submitted_by],
+            type: NotificationType::TournamentUpdate,
+            title: $title,
+            message: $message,
+            actionUrl: "/player/matches?match={$submission->match_id}",
+            tournamentId: $tournament?->id,
+            teamId: (int) $submission->team_id,
         );
     }
 

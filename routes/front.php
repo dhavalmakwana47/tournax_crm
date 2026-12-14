@@ -7,6 +7,7 @@ use App\Http\Controllers\OrganizerDashboardController;
 use App\Http\Controllers\OrganizerGroupController;
 use App\Http\Controllers\OrganizerLiveMatchController;
 use App\Http\Controllers\OrganizerMatchController;
+use App\Http\Controllers\OrganizerMatchProofController;
 use App\Http\Controllers\OrganizerMatchResultController;
 use App\Http\Controllers\OrganizerMatchResultImportController;
 use App\Http\Controllers\OrganizerMatchTeamController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\OrganizerTournamentCopilotController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\PlayerCheckInController;
 use App\Http\Controllers\PlayerDashboardController;
+use App\Http\Controllers\PlayerMatchProofController;
 use App\Http\Controllers\PlayerMatchesController;
 use App\Http\Controllers\PlayerNotificationController;
 use App\Http\Controllers\PlayerPushSubscriptionController;
@@ -169,6 +171,15 @@ Route::middleware('auth')->group(function () {
             ->name('organizer.matches.results.export');
         Route::post('/organizer/matches/results/import', [OrganizerMatchResultImportController::class, 'store'])->name('organizer.matches.results.import');
         Route::post('/organizer/matches/results/ocr-parse', [OrganizerMatchResultImportController::class, 'ocrParse'])->name('organizer.matches.results.ocr-parse');
+        Route::get('/organizer/matches/{match}/proofs', [OrganizerMatchProofController::class, 'index'])
+            ->whereNumber('match')
+            ->name('organizer.matches.proofs');
+        Route::patch('/organizer/matches/submissions/{submission}/review', [OrganizerMatchProofController::class, 'review'])
+            ->whereNumber('submission')
+            ->name('organizer.matches.submissions.review');
+        Route::post('/organizer/matches/submissions/{submission}/ocr-parse', [OrganizerMatchProofController::class, 'ocrParse'])
+            ->whereNumber('submission')
+            ->name('organizer.matches.submissions.ocr-parse');
 
         // Live match scoring & OBS broadcast control
         Route::get('/organizer/matches/{match}/live', [OrganizerLiveMatchController::class, 'show'])->name('organizer.matches.live');
@@ -226,6 +237,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/player/squads/claim', [PlayerSquadController::class, 'claimSlot'])->name('player.squads.claim');
         Route::post('/player/squads/teams/{team}/players/{player}/claim-token', [PlayerSquadController::class, 'generateClaimToken'])->name('player.squads.claim-token');
         Route::get('/player/matches', PlayerMatchesController::class)->name('player.matches');
+        Route::post('/player/matches/submissions', [PlayerMatchProofController::class, 'store'])->name('player.matches.submissions.store');
         Route::post('/player/tournaments/check-in', PlayerCheckInController::class)->name('player.tournaments.check-in');
         Route::get('/player/stats', [PlayerStatsController::class, 'index'])->name('player.stats');
         Route::post('/player/game-profiles', [PlayerStatsController::class, 'upsertGameProfile'])->name('player.game-profiles.upsert');

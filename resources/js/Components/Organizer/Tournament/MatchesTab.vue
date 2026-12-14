@@ -102,20 +102,34 @@
       <div
         v-for="item in filteredMatches"
         :key="item.match.id"
-        class="p-4 rounded-xl bg-canvas border border-line hover:border-line transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        class="p-4 rounded-xl bg-canvas border border-line hover:border-line transition-all flex flex-col xl:flex-row xl:items-center justify-between gap-4 overflow-hidden"
       >
-        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="flex items-start gap-3.5 min-w-0 flex-1">
           <div class="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center font-mono font-black text-xs text-zinc-200 flex-shrink-0">
             M{{ item.match.match_number }}
           </div>
 
-          <div class="space-y-1 min-w-0">
+          <div class="space-y-1 min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm font-bold text-white">
                 {{ item.match.name || `Match ${item.match.match_number}` }}
               </span>
               <span :class="['text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border', getMatchStatusClass(item.match.status)]">
                 {{ item.match.status }}
+              </span>
+              <span
+                v-if="pendingDisputeCount(item.match) > 0"
+                class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border bg-amber-500/15 border-amber-500/35 text-amber-300 inline-flex items-center gap-1"
+              >
+                <i class="bi bi-flag-fill text-[9px]"></i>
+                {{ pendingDisputeCount(item.match) }} Dispute
+              </span>
+              <span
+                v-else-if="pendingProofCount(item.match) > 0"
+                class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border bg-sky-500/15 border-sky-500/35 text-sky-300 inline-flex items-center gap-1"
+              >
+                <i class="bi bi-images text-[9px]"></i>
+                {{ pendingProofCount(item.match) }} Proof
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
@@ -150,7 +164,7 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end flex-shrink-0">
+        <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto xl:justify-end min-w-0">
           <button
             v-if="item.match.room_id"
             type="button"
@@ -177,6 +191,23 @@
               class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30"
             >
               Pro
+            </span>
+          </Link>
+          <Link
+            :href="`/organizer/matches/${item.match.id}/proofs`"
+            :class="[
+              'px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5',
+              pendingDisputeCount(item.match) > 0
+                ? 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/40 text-amber-300'
+                : totalSubmissionsCount(item.match) > 0
+                  ? 'bg-sky-500/15 hover:bg-sky-500/25 border-sky-500/35 text-sky-300'
+                  : 'bg-elevated hover:bg-line border-line text-zinc-200'
+            ]"
+            title="Open proof & score dispute list for this match"
+          >
+            <i class="bi bi-images text-[11px]"></i>
+            <span>
+              View Proofs{{ totalSubmissionsCount(item.match) > 0 ? ` (${totalSubmissionsCount(item.match)})` : '' }}
             </span>
           </Link>
           <button
@@ -343,5 +374,17 @@ const filteredMatches = computed(() => {
   });
   return items;
 });
+
+function pendingDisputeCount(match) {
+  return unwrapList(match?.submissions).filter((s) => s.type === 'dispute' && s.status === 'pending').length;
+}
+
+function pendingProofCount(match) {
+  return unwrapList(match?.submissions).filter((s) => s.status === 'pending').length;
+}
+
+function totalSubmissionsCount(match) {
+  return unwrapList(match?.submissions).length;
+}
 </script>
 

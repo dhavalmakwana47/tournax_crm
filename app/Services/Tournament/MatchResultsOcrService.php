@@ -34,10 +34,39 @@ class MatchResultsOcrService
      */
     public function parse(ParseMatchResultsOcrDTO $dto): array
     {
-        $match = $this->matchRepository->findWithResultRelations($dto->matchId);
+        $imagePaths = array_map(
+            static fn ($file): string => $file->getRealPath() ?: $file->getPathname(),
+            $dto->images,
+        );
 
-        if ((int) $match->group?->round?->stage?->tournament?->created_by !== $dto->organizerId) {
+        return $this->parseFromPaths(
+            matchId:      $dto->matchId,
+            organizerId:  $dto->organizerId,
+            imagePaths:   $imagePaths,
+            startingRank: $dto->startingRank,
+            driverType:   $dto->driver,
+        );
+    }
+
+    /**
+     * @param  list<string>  $imagePaths
+     * @return array<string, mixed>
+     */
+    public function parseFromPaths(
+        int $matchId,
+        int $organizerId,
+        array $imagePaths,
+        int $startingRank = 1,
+        OcrDriver $driverType = OcrDriver::Tesseract,
+    ): array {
+        $match = $this->matchRepository->findWithResultRelations($matchId);
+
+        if ((int) $match->group?->round?->stage?->tournament?->created_by !== $organizerId) {
             throw new MatchException('Unauthorized access to this match.', 403);
+        }
+
+        if ($imagePaths === []) {
+            throw new MatchException('No valid screenshot paths available to scan.', 422);
         }
 
         $rosterPlayers = $this->rosterMatcher->buildRosterIndex($match);
@@ -45,32 +74,31 @@ class MatchResultsOcrService
             throw new MatchException('No slotted teams or players found in this match to match against screenshots.', 422);
         }
 
-        $imagePaths  = array_map(static fn ($file): string => $file->getRealPath() ?: $file->getPathname(), $dto->images);
         $startedAt   = microtime(true);
-        $modelName   = $this->resolveModelLabel($dto->driver);
-        $personalKey = $dto->driver === OcrDriver::Gemini ? $this->resolvePersonalApiKey($dto->organizerId) : null;
+        $modelName   = $this->resolveModelLabel($driverType);
+        $personalKey = $driverType === OcrDriver::Gemini ? $this->resolvePersonalApiKey($organizerId) : null;
         $keySource   = $personalKey !== null ? 'personal' : 'system';
 
         try {
-            if ($dto->driver === OcrDriver::Gemini) {
-                $this->aiUsageService->ensureGeminiAllowed($dto->organizerId, $personalKey !== null);
+            if ($driverType === OcrDriver::Gemini) {
+                $this->aiUsageService->ensureGeminiAllowed($organizerId, $personalKey !== null);
             }
 
-            $driver   = $this->resolveDriver($dto->driver);
+            $driver   = $this->resolveDriver($driverType);
             $ocrPages = $driver->extractFromImages($imagePaths, [
                 'roster_names' => array_column($rosterPlayers, 'player_name'),
                 'api_key'      => $personalKey,
             ]);
         } catch (Throwable $e) {
-            $this->logFailure($dto, $modelName, $keySource, count($imagePaths), $startedAt, $e);
+            $this->logFailure($matchId, $organizerId, $driverType, $modelName, $keySource, count($imagePaths), $startedAt, $e);
             throw $e;
         }
 
         $tokens = $this->sumPageTokens($ocrPages);
         $this->aiUsageService->recordScan(new LogOcrUsageDTO(
-            userId:           $dto->organizerId,
-            matchId:          $dto->matchId,
-            driver:           $dto->driver,
+            userId:           $organizerId,
+            matchId:          $matchId,
+            driver:           $driverType,
             model:            $modelName,
             imagesCount:      count($imagePaths),
             promptTokens:     $tokens['prompt'],
@@ -81,7 +109,7 @@ class MatchResultsOcrService
             keySource:        $keySource,
         ));
 
-        return $this->assembleMatchDraft($ocrPages, $rosterPlayers, $dto->startingRank, $dto->driver, $keySource);
+        return $this->assembleMatchDraft($ocrPages, $rosterPlayers, $startingRank, $driverType, $keySource);
     }
 
     private function resolvePersonalApiKey(int $organizerId): ?string
@@ -125,7 +153,9 @@ class MatchResultsOcrService
     }
 
     private function logFailure(
-        ParseMatchResultsOcrDTO $dto,
+        int $matchId,
+        int $organizerId,
+        OcrDriver $driver,
         string $modelName,
         string $keySource,
         int $imageCount,
@@ -140,9 +170,9 @@ class MatchResultsOcrService
             || str_contains($msg, '429');
 
         $this->aiUsageService->recordScan(new LogOcrUsageDTO(
-            userId:           $dto->organizerId,
-            matchId:          $dto->matchId,
-            driver:           $dto->driver,
+            userId:           $organizerId,
+            matchId:          $matchId,
+            driver:           $driver,
             model:            $modelName,
             imagesCount:      $imageCount,
             promptTokens:     0,

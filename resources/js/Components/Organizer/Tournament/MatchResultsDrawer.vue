@@ -175,6 +175,29 @@
             {{ submitError }}
           </p>
 
+          <!-- Compact Link to Dedicated Match Proofs Page -->
+          <div
+            v-if="matchSubmissions.length > 0"
+            class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2.5"
+          >
+            <div class="flex items-center gap-2 text-xs text-zinc-200">
+              <i class="bi bi-images text-amber-400"></i>
+              <span>
+                <strong>{{ matchSubmissions.length }}</strong> squad proof submission(s)
+                <span v-if="pendingSubmissionsCount > 0" class="text-amber-300 font-semibold">
+                  ({{ pendingSubmissionsCount }} pending review)
+                </span>
+              </span>
+            </div>
+            <Link
+              :href="`/organizer/matches/${match.id}/proofs`"
+              class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <i class="bi bi-box-arrow-up-right text-[11px]"></i>
+              <span>View Proofs Page</span>
+            </Link>
+          </div>
+
           <!-- OCR Pre-fill Review Banner -->
           <div
             v-if="ocrNotice"
@@ -453,7 +476,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import ImportReportPanel from './ImportReportPanel.vue';
 import MatchResultsImportModal from './MatchResultsImportModal.vue';
 import MatchResultsOcrModal from './MatchResultsOcrModal.vue';
@@ -493,6 +516,10 @@ const visibleImportReport = computed(() =>
 
 const existingResults = computed(() => unwrapList(props.match?.results));
 const hasSubmittedResults = computed(() => existingResults.value.length > 0);
+const matchSubmissions = computed(() => unwrapList(props.match?.submissions));
+const pendingSubmissionsCount = computed(() =>
+  matchSubmissions.value.filter((s) => s.status === 'pending').length,
+);
 
 const activePointSystem = computed(() => {
   const groupSystems = getGroupPointSystems(props.group);
@@ -587,6 +614,17 @@ watch(
     });
 
     rows.value = builtRows.sort((a, b) => Number(a.rank) - Number(b.rank));
+
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      const key = `tournax_ocr_draft_${m.id}`;
+      const rawDraft = window.sessionStorage.getItem(key);
+      if (rawDraft) {
+        window.sessionStorage.removeItem(key);
+        try {
+          applyOcrDraft(JSON.parse(rawDraft));
+        } catch (_) {}
+      }
+    }
   },
   { immediate: true, deep: true }
 );

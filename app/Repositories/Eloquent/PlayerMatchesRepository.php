@@ -7,6 +7,7 @@ namespace App\Repositories\Eloquent;
 use App\Enums\MatchStatus;
 use App\Models\GameMatch;
 use App\Models\GroupLeaderboard;
+use App\Models\MatchResultSubmission;
 use App\Models\Player;
 use App\Models\Team;
 use App\Models\TournamentParticipationRequest;
@@ -52,9 +53,9 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
             ->where('status', '!=', MatchStatus::Cancelled->value)
             ->whereHas('teams', fn ($query) => $query->whereIn('teams.id', $teamIds))
             ->with([
-                'group:id,round_id,name',
-                'group.round:id,stage_id,name,round_number',
-                'group.round.stage:id,tournament_id,name,order',
+                'group:id,round_id,name,status',
+                'group.round:id,stage_id,name,round_number,status',
+                'group.round.stage:id,tournament_id,name,order,status',
                 'group.round.stage.tournament:id,game_id,name,slug,status,mode',
                 'group.round.stage.tournament.game:id,name,slug',
                 'group.round.stage.tournament.settings:id,tournament_id,check_in_enabled',
@@ -69,6 +70,13 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
                     ->with('player:id,user_id,name,game_uid,role')
                     ->orderByDesc('kills')
                     ->orderByDesc('damage'),
+                'submissions' => fn ($query) => $query
+                    ->whereIn('team_id', $teamIds)
+                    ->with([
+                        'submittedBy:id,name,username',
+                        'reviewer:id,name',
+                    ])
+                    ->orderByDesc('created_at'),
             ])
             ->withCount('teams')
             ->orderByRaw('CASE status WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END ASC', [

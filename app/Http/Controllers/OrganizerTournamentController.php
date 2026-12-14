@@ -135,6 +135,11 @@ class OrganizerTournamentController extends Controller
                             'teams',
                             'results.team',
                             'results.match.playerResults.player',
+                            'submissions' => fn ($s) => $s->with([
+                                'team:id,name,short_name',
+                                'submittedBy:id,name,username',
+                                'reviewer:id,name',
+                            ])->orderByDesc('created_at'),
                         ]),
                         'pointSystems.rules' => fn ($pr) => $pr->orderBy('placement'),
                     ]),

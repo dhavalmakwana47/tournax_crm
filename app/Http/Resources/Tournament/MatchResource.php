@@ -40,6 +40,7 @@ class MatchResource extends JsonResource
                 });
             }),
             'results'      => MatchResultsResource::collection($this->whenLoaded('results')),
+            'submissions'  => MatchResultSubmissionResource::collection($this->whenLoaded('submissions')),
         ];
     }
 }

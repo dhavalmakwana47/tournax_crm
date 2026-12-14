@@ -259,7 +259,7 @@
       :group="activeResultsContext?.group || null"
       :teams="teamList"
       :default-point-systems="defaultPointSystemList"
-      @close="activeResultsMatchId = null"
+      @close="closeMatchResults"
       @reset-results="({ match }) => openDelete('match_results', match.id, match.name || `Match ${match.match_number}`)"
       @open-lineup="openLineupFromResults"
       @open-seeding="activeResultsMatchId = null; switchTab('seeding')"
@@ -307,7 +307,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { applyValidationErrors } from '../../../Utils/formValidation';
 import OrganizerLayout from '../../../Layouts/OrganizerLayout.vue';
@@ -500,6 +500,28 @@ const activeResultsContext = computed(() => {
 const openMatchResults = (_group, match) => {
   activeResultsMatchId.value = match.id;
 };
+
+const closeMatchResults = () => {
+  activeResultsMatchId.value = null;
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('results_match')) {
+    url.searchParams.delete('results_match');
+    window.history.replaceState({}, '', url.toString());
+  }
+};
+
+onMounted(() => {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  const resultsMatch = Number(url.searchParams.get('results_match') || 0);
+  if (resultsMatch > 0) {
+    activeTab.value = 'matches';
+    activeResultsMatchId.value = resultsMatch;
+    url.searchParams.delete('results_match');
+    window.history.replaceState({}, '', url.toString());
+  }
+});
 
 const openLineupFromResults = () => {
   const id = activeResultsMatchId.value;

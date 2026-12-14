@@ -72,4 +72,9 @@ class GameMatch extends Model
     {
         return $this->hasMany(MatchLog::class, 'match_id');
     }
+
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(MatchResultSubmission::class, 'match_id')->orderByDesc('created_at');
+    }
 }
