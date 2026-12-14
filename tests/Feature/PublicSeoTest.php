@@ -63,6 +63,12 @@ class PublicSeoTest extends TestCase
             ->assertSee('ContactPage', false)
             ->assertSee('<meta name="description"', false);
 
+        $this->get('/features')
+            ->assertOk()
+            ->assertSee('TournaX Features — Everything for Esports Organizers &amp; Players', false)
+            ->assertSee('<meta name="description"', false)
+            ->assertSee('/features', false);
+
         $this->get('/privacy-policy')
             ->assertOk()
             ->assertSee('<meta name="description"', false);

@@ -20,6 +20,12 @@ class PublicPageController extends Controller
             ->withViewData('seo', $this->seoService->forHome());
     }
 
+    public function features(): InertiaResponse
+    {
+        return Inertia::render('Features')
+            ->withViewData('seo', $this->seoService->forFeatures());
+    }
+
     public function faq(): InertiaResponse
     {
         return Inertia::render('FAQ')

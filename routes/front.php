@@ -76,6 +76,7 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 
 Route::get('/', [PublicPageController::class, 'home'])->name('home');
+Route::get('/features', [PublicPageController::class, 'features'])->name('features');
 Route::get('/tournaments', [PublicTournamentController::class, 'index'])->name('tournaments.index');
 Route::get('/tournaments/game/{slug}', [PublicTournamentController::class, 'byGame'])->name('tournaments.by-game');
 Route::get('/tournaments/{slug}', [PublicTournamentController::class, 'show'])->name('tournaments.show');

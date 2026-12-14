@@ -91,6 +91,7 @@ class SitemapService
     {
         return [
             $this->entry(url('/'), null, 'daily', '1.0'),
+            $this->entry(url('/features'), null, 'weekly', '0.8'),
             $this->entry(url('/tournaments'), null, 'hourly', '0.9'),
             $this->entry(url('/blog'), null, 'daily', '0.9'),
             $this->entry(url('/pricing'), null, 'weekly', '0.8'),

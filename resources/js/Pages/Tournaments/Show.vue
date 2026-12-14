@@ -1170,12 +1170,12 @@
                   </div>
 
                   <!-- Two Sub-Tabs: Live vs Closed -->
-                  <div class="inline-flex items-center gap-1.5 p-1 rounded-xl bg-canvas border border-line self-start sm:self-auto">
+                  <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center gap-1.5 p-1 rounded-xl bg-canvas border border-line self-start sm:self-auto">
                     <button
                       type="button"
                       @click="pollStatusTab = 'live'"
                       :class="[
-                        'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5',
+                        'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5',
                         pollStatusTab === 'live'
                           ? 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-300'
                           : 'border border-transparent text-zinc-400 hover:text-zinc-200'
@@ -1192,7 +1192,7 @@
                       type="button"
                       @click="pollStatusTab = 'closed'"
                       :class="[
-                        'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5',
+                        'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5',
                         pollStatusTab === 'closed'
                           ? 'bg-accent/15 border border-accent text-zinc-100'
                           : 'border border-transparent text-zinc-400 hover:text-zinc-200'
@@ -1266,8 +1266,8 @@
                           {{ poll.is_open ? 'Voting Open' : 'Closed' }}
                         </span>
                       </div>
-                      <h3 class="text-sm sm:text-base font-bold text-zinc-100">{{ poll.title }}</h3>
-                      <p v-if="poll.description" class="text-xs text-zinc-400">{{ poll.description }}</p>
+                      <h3 class="text-sm sm:text-base font-bold text-zinc-100 break-words [overflow-wrap:anywhere]">{{ poll.title }}</h3>
+                      <p v-if="poll.description" class="text-xs text-zinc-400 break-words [overflow-wrap:anywhere]">{{ poll.description }}</p>
                     </div>
 
                     <div class="text-xs font-mono text-zinc-400 shrink-0">
