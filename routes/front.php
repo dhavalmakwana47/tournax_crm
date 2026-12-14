@@ -23,6 +23,7 @@ use App\Http\Controllers\OrganizerTeamImportController;
 use App\Http\Controllers\OrganizerTournamentController;
 use App\Http\Controllers\OrganizerTournamentCopilotController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
+use App\Http\Controllers\PlayerCalendarController;
 use App\Http\Controllers\PlayerCheckInController;
 use App\Http\Controllers\PlayerDashboardController;
 use App\Http\Controllers\PlayerMatchProofController;
@@ -237,6 +238,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/player/squads/claim', [PlayerSquadController::class, 'claimSlot'])->name('player.squads.claim');
         Route::post('/player/squads/teams/{team}/players/{player}/claim-token', [PlayerSquadController::class, 'generateClaimToken'])->name('player.squads.claim-token');
         Route::get('/player/matches', PlayerMatchesController::class)->name('player.matches');
+        Route::get('/player/calendar', PlayerCalendarController::class)->name('player.calendar');
         Route::post('/player/matches/submissions', [PlayerMatchProofController::class, 'store'])->name('player.matches.submissions.store');
         Route::post('/player/tournaments/check-in', PlayerCheckInController::class)->name('player.tournaments.check-in');
         Route::get('/player/stats', [PlayerStatsController::class, 'index'])->name('player.stats');
