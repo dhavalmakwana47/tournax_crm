@@ -36,6 +36,7 @@ class PublicSeoTest extends TestCase
 
         $this->get('/')
             ->assertOk()
+            ->assertSee('https://www.googletagmanager.com/gtm.js?id=GTM-T2375C5W', false)
             ->assertSee('TournaX — BGMI &amp; Free Fire Esports Tournament &amp; Scrims Platform', false)
             ->assertSee('<meta name="description"', false)
             ->assertSee('<link rel="canonical"', false)
@@ -71,7 +72,12 @@ class PublicSeoTest extends TestCase
 
         $this->get('/privacy-policy')
             ->assertOk()
+            ->assertSee('https://www.googletagmanager.com/gtm.js?id=GTM-T2375C5W', false)
             ->assertSee('<meta name="description"', false);
+
+        $this->get('/portal/login')
+            ->assertOk()
+            ->assertDontSee('GTM-T2375C5W', false);
     }
 
     public function test_tournaments_index_and_by_game_slug_render_keyword_seo(): void
