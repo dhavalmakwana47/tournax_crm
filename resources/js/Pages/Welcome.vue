@@ -278,7 +278,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <Link
               v-for="card in quickLinks"
               :key="card.href"
@@ -296,6 +296,33 @@
                 <span>Open</span>
                 <i class="bi bi-arrow-right text-[11px]"></i>
               </span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <!-- Support Us / Donate Banner Section -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+        <div class="bg-surface border border-line rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-rose-300 text-[11px] font-semibold uppercase tracking-wider rounded-full">
+              <i class="bi bi-heart-fill text-rose-400"></i>
+              <span>Community Supported</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-zinc-100">
+              Back Grassroots BGMI &amp; Free Fire Esports
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              Your voluntary contribution helps us keep free organizer tiers open, power OCR scoreboard scanning, and maintain reliable match lobbies for local gaming communities across India.
+            </p>
+          </div>
+          <div class="shrink-0 flex flex-wrap gap-3">
+            <Link
+              href="/donate"
+              class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors inline-flex items-center gap-2"
+            >
+              <i class="bi bi-heart-fill text-rose-200"></i>
+              <span>Donate Us</span>
             </Link>
           </div>
         </div>
@@ -430,6 +457,7 @@ const quickLinks = [
   { href: '/download-beta', icon: 'bi-android2', title: 'Android Beta App', desc: 'Download the APK and check installation steps for mobile.' },
   { href: '/pricing', icon: 'bi-tag', title: 'Plans & Pricing', desc: 'Compare starter, pro organizer, and esports suite tiers.' },
   { href: '/faq', icon: 'bi-question-circle', title: 'FAQ & Guides', desc: 'Quick answers on brackets, teams, and scoring.' },
+  { href: '/donate', icon: 'bi-heart-fill', title: 'Donate Us', desc: 'Support grassroots scrims and community match infrastructure.' },
   { href: '/contact', icon: 'bi-envelope', title: 'Contact Support', desc: 'Submit a support ticket or reach our team directly.' },
 ];
 </script>

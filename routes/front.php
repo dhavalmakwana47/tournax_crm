@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\PlayerSearchController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DonationController;
 use App\Http\Controllers\ObsOverlayController;
 use App\Http\Controllers\OrganizerDashboardController;
 use App\Http\Controllers\OrganizerGroupController;
@@ -98,6 +99,9 @@ Route::get('/pricing', PricingController::class)->name('pricing');
 Route::get('/download-beta', [PublicPageController::class, 'downloadBeta'])->name('download-beta');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+Route::get('/donate', [DonationController::class, 'show'])->name('donate');
+Route::post('/donate/initiate', [DonationController::class, 'initiate'])->name('donate.initiate');
+Route::post('/donate/verify', [DonationController::class, 'verify'])->name('donate.verify');
 
 // Public OBS Live Broadcast Overlay routes (token-gated, no auth required for OBS Browser Source)
 Route::get('/obs/{token}', [ObsOverlayController::class, 'show'])->name('obs.overlay');
