@@ -36,7 +36,7 @@ class UserRepository implements UserRepositoryInterface
                 'gameProfiles:id,user_id,game_id,in_game_name,game_uid,preferred_role',
                 'gameProfiles.game:id,name,slug',
             ])
-            ->select('id', 'name', 'username', 'email')
+            ->select('id', 'name', 'username', 'email', 'avatar')
             ->limit(20)
             ->get();
     }

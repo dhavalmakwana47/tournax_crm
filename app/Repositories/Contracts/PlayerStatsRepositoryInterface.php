@@ -6,6 +6,7 @@ namespace App\Repositories\Contracts;
 
 use App\DTOs\Player\UpsertGameProfileDTO;
 use App\Models\PlayerGameProfile;
+use App\Models\User;
 use Illuminate\Support\Collection;
 
 interface PlayerStatsRepositoryInterface
@@ -58,5 +59,12 @@ interface PlayerStatsRepositoryInterface
     public function upsertGameProfile(int $userId, UpsertGameProfileDTO $dto): PlayerGameProfile;
 
     public function deleteGameProfile(int $userId, int $profileId): void;
+
+    public function findPublicPlayerByUsername(string $username): ?User;
+
+    /**
+     * @return Collection<int, User>
+     */
+    public function getPublicPlayerResumesForSitemap(int $limit = 500): Collection;
 }
 

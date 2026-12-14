@@ -89,6 +89,19 @@ class OrganizerRosterPlayerSearchTest extends TestCase
                     ],
                 ],
             ]);
+
+        $this->assertContains($response->json('data.0.avatar'), User::defaultAvatars());
+
+        $linkedPlayer = new Player([
+            'user_id' => 77,
+            'name'    => 'ScoutOP',
+        ]);
+        $linkedPlayer->id = 505;
+        $linkedPlayer->setRelation('user', $matchedPlayer);
+
+        $playerPayload = (new \App\Http\Resources\Tournament\PlayerResource($linkedPlayer))
+            ->resolve(\Illuminate\Http\Request::create('/'));
+        $this->assertContains($playerPayload['user']['avatar'], User::defaultAvatars());
     }
 
     public function test_store_web_player_request_exposes_user_id_rule_and_dto_maps_user_id(): void

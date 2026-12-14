@@ -20,6 +20,7 @@ class PlayerSearchResource extends JsonResource
             'id'            => $this->id,
             'name'          => $this->name,
             'username'      => $this->username,
+            'avatar'        => $this->resolvedAvatarUrl(),
             'email'         => $this->when($canViewEmail, $this->email),
             'game_profiles' => $this->whenLoaded('gameProfiles', fn (): array => $this->gameProfiles->map(
                 fn (PlayerGameProfile $profile): array => [

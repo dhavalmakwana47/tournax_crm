@@ -188,8 +188,9 @@
           ]"
           title="Edit Profile"
         >
-          <div class="w-9 h-9 rounded-xl bg-elevated border border-line flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0 group-hover:border-zinc-600 transition-colors">
-            {{ userInitials }}
+          <div class="w-9 h-9 rounded-xl bg-elevated border border-line overflow-hidden flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0 group-hover:border-zinc-600 transition-colors">
+            <img v-if="userAvatar" :src="userAvatar" :alt="userName" class="w-full h-full object-cover" />
+            <span v-else>{{ userInitials }}</span>
           </div>
           <div class="overflow-hidden min-w-0">
             <p class="text-xs font-semibold text-zinc-200 truncate group-hover:text-white">{{ userName }}</p>
@@ -343,8 +344,9 @@
             ]"
             title="Edit Profile"
           >
-            <div class="w-9 h-9 rounded-xl bg-elevated border border-line flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0">
-              {{ userInitials }}
+            <div class="w-9 h-9 rounded-xl bg-elevated border border-line overflow-hidden flex items-center justify-center font-bold text-zinc-200 uppercase text-xs flex-shrink-0">
+              <img v-if="userAvatar" :src="userAvatar" :alt="userName" class="w-full h-full object-cover" />
+              <span v-else>{{ userInitials }}</span>
             </div>
             <div class="overflow-hidden min-w-0">
               <p class="text-xs font-semibold text-zinc-200 truncate">{{ userName }}</p>
@@ -449,6 +451,7 @@ const launchSpotlightTour = () => {
 };
 
 const userName = computed(() => page.props.auth?.user?.name || 'Organizer');
+const userAvatar = computed(() => page.props.auth?.user?.avatar || '/images/avatars/avatar-01.jpg');
 const organizationName = computed(() => page.props.auth?.user?.organization_name || '');
 const pendingRequestsCount = computed(() => Number(page.props.auth?.user?.pending_participation_requests_count || 0));
 const organizerPlan = computed(() => page.props.auth?.user?.organizer_plan || null);

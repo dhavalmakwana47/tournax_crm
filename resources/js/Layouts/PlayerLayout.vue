@@ -65,8 +65,9 @@
           ]"
           title="Edit Profile & Game UIDs"
         >
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center font-bold text-cyan-300 uppercase text-xs flex-shrink-0">
-            {{ userInitials }}
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 overflow-hidden flex items-center justify-center font-bold text-cyan-300 uppercase text-xs flex-shrink-0">
+            <img v-if="userAvatar" :src="userAvatar" :alt="userName" class="w-full h-full object-cover" />
+            <span v-else>{{ userInitials }}</span>
           </div>
           <div class="overflow-hidden min-w-0">
             <p class="text-xs font-bold text-slate-100 truncate group-hover:text-white">{{ userName }}</p>
@@ -158,8 +159,9 @@
             ]"
             title="Edit Profile & Game UIDs"
           >
-            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center font-bold text-cyan-300 uppercase text-xs flex-shrink-0">
-              {{ userInitials }}
+            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 overflow-hidden flex items-center justify-center font-bold text-cyan-300 uppercase text-xs flex-shrink-0">
+              <img v-if="userAvatar" :src="userAvatar" :alt="userName" class="w-full h-full object-cover" />
+              <span v-else>{{ userInitials }}</span>
             </div>
             <div class="overflow-hidden min-w-0">
               <p class="text-xs font-bold text-slate-100 truncate">{{ userName }}</p>
@@ -209,10 +211,11 @@
 
           <Link
             href="/player/profile"
-            class="lg:hidden w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center font-bold text-cyan-300 uppercase text-xs"
+            class="lg:hidden w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 overflow-hidden flex items-center justify-center font-bold text-cyan-300 uppercase text-xs"
             title="Profile & Game UIDs"
           >
-            {{ userInitials }}
+            <img v-if="userAvatar" :src="userAvatar" :alt="userName" class="w-full h-full object-cover" />
+            <span v-else>{{ userInitials }}</span>
           </Link>
         </div>
       </header>
@@ -303,6 +306,7 @@ const navItems = [
   { href: '/player/squads', label: 'My Squads', icon: 'bi-people', matchPrefix: '/player/squads' },
   { href: '/player/teams', label: 'Tournament Teams', icon: 'bi-trophy', matchPrefix: '/player/teams' },
   { href: '/player/matches', label: 'Matches', icon: 'bi-controller', matchPrefix: '/player/matches' },
+  { href: '/player/calendar', label: 'Calendar', icon: 'bi-calendar3', matchPrefix: '/player/calendar' },
   { href: '/player/stats', label: 'Stats & UIDs', icon: 'bi-bar-chart-line', matchPrefix: '/player/stats' },
   { href: '/player/notifications', label: 'Notifications', icon: 'bi-bell', matchPrefix: '/player/notifications' },
 ];
@@ -333,6 +337,7 @@ onBeforeUnmount(() => {
 });
 
 const userName = computed(() => page.props.auth?.user?.name || 'Player');
+const userAvatar = computed(() => page.props.auth?.user?.avatar || '/images/avatars/avatar-01.jpg');
 const liveMatchesCount = computed(() => Number(page.props.auth?.user?.live_matches_count || 0));
 
 const userInitials = computed(() => {

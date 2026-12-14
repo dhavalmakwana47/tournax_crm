@@ -11,6 +11,7 @@ use App\Http\Requests\Portal\UpdateGeminiApiKeyRequest;
 use App\Http\Requests\Portal\UpdatePortalProfileRequest;
 use Illuminate\Http\JsonResponse;
 use App\Http\Resources\ProfileResource;
+use App\Models\User;
 use App\Services\Player\PlayerStatsService;
 use App\Services\ProfileService;
 use Illuminate\Http\RedirectResponse;
@@ -40,9 +41,10 @@ class PortalProfileController extends Controller
                 (new ProfileResource($user))->resolve($request),
                 ['created_at' => $user->created_at?->toISOString()],
             ),
-            'gameProfiles' => $this->playerStatsService->getGameProfilesPayload((int) $user->id),
-            'games'        => $this->playerStatsService->getGamesPayload(),
-            'playerRoles'  => \App\Enums\PlayerRole::options(),
+            'avatarOptions' => User::defaultAvatars(),
+            'gameProfiles'  => $this->playerStatsService->getGameProfilesPayload((int) $user->id),
+            'games'         => $this->playerStatsService->getGamesPayload(),
+            'playerRoles'   => \App\Enums\PlayerRole::options(),
         ]);
     }
 
@@ -104,6 +106,7 @@ class PortalProfileController extends Controller
                 (new ProfileResource($user))->resolve($request),
                 ['created_at' => $user->created_at?->toISOString()],
             ),
+            'avatarOptions' => User::defaultAvatars(),
         ]);
     }
 }

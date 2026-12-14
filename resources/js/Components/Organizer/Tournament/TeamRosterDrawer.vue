@@ -79,8 +79,16 @@
                 v-if="selectedUser"
                 class="p-2.5 rounded-xl bg-accent/15 border border-blue-500/30 flex items-center justify-between gap-2"
               >
-                <div class="flex items-center gap-2 min-w-0">
-                  <i class="bi bi-patch-check-fill text-blue-400 text-sm flex-shrink-0"></i>
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-lg bg-surface border border-blue-500/30 overflow-hidden flex items-center justify-center flex-shrink-0">
+                    <img
+                      v-if="selectedUser.avatar"
+                      :src="selectedUser.avatar"
+                      :alt="selectedUser.name"
+                      class="w-full h-full object-cover"
+                    />
+                    <i v-else class="bi bi-patch-check-fill text-blue-400 text-sm"></i>
+                  </div>
                   <div class="min-w-0">
                     <p class="text-xs font-bold text-zinc-100 truncate">
                       {{ selectedUser.name }}
@@ -141,12 +149,23 @@
                     @click="selectRegisteredPlayer(user)"
                     class="w-full p-2.5 text-left flex items-center justify-between gap-2 hover:bg-elevated disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
-                    <div class="min-w-0">
-                      <p class="text-xs font-semibold text-zinc-100 truncate">
-                        {{ user.name }}
-                        <span class="text-blue-300 font-mono text-[11px]">@{{ user.username }}</span>
-                      </p>
-                      <p class="text-[10px] text-zinc-500 truncate">{{ user.email }}</p>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-8 h-8 rounded-lg bg-canvas border border-line overflow-hidden flex items-center justify-center flex-shrink-0">
+                        <img
+                          v-if="user.avatar"
+                          :src="user.avatar"
+                          :alt="user.name"
+                          class="w-full h-full object-cover"
+                        />
+                        <i v-else class="bi bi-person-fill text-zinc-400 text-xs"></i>
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-xs font-semibold text-zinc-100 truncate">
+                          {{ user.name }}
+                          <span class="text-blue-300 font-mono text-[11px]">@{{ user.username }}</span>
+                        </p>
+                        <p class="text-[10px] text-zinc-500 truncate">{{ user.email }}</p>
+                      </div>
                     </div>
                     <span
                       v-if="isUserAlreadyInSquad(user.id)"
@@ -258,8 +277,14 @@
               class="p-3.5 rounded-xl bg-canvas border border-line flex items-center justify-between gap-3"
             >
               <div class="flex items-center gap-3 min-w-0">
-                <span class="w-8 h-8 rounded-lg bg-elevated border border-line text-zinc-300 flex items-center justify-center text-xs flex-shrink-0">
-                  <i :class="['bi', player.user_id ? 'bi-person-check-fill text-blue-400' : 'bi-person-fill']"></i>
+                <span class="w-9 h-9 rounded-xl bg-elevated border border-line text-zinc-300 overflow-hidden flex items-center justify-center text-xs flex-shrink-0">
+                  <img
+                    v-if="player.user?.avatar"
+                    :src="player.user.avatar"
+                    :alt="player.name"
+                    class="w-full h-full object-cover"
+                  />
+                  <i v-else :class="['bi', player.user_id ? 'bi-person-check-fill text-blue-400' : 'bi-person-fill']"></i>
                 </span>
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">

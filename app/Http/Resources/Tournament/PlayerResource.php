@@ -31,6 +31,7 @@ class PlayerResource extends JsonResource
                     'id'       => $u->id,
                     'name'     => $u->name,
                     'username' => $u->username,
+                    'avatar'   => $u->resolvedAvatarUrl(),
                     'email'    => $u->email,
                 ];
             }),

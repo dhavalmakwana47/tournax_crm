@@ -4,6 +4,7 @@
 
     <ProfileEditor
       :profile="profile"
+      :avatar-options="avatarOptions"
       update-url="/organizer/profile"
       password-url="/organizer/profile/password"
       variant="organizer"
@@ -19,6 +20,10 @@ defineProps({
   profile: {
     type: Object,
     required: true,
+  },
+  avatarOptions: {
+    type: Array,
+    default: () => [],
   },
 });
 </script>

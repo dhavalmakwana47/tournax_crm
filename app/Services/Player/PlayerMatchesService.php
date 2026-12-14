@@ -5,20 +5,26 @@ declare(strict_types=1);
 namespace App\Services\Player;
 
 use App\Enums\MatchStatus;
+use App\Enums\MatchSubmissionStatus;
+use App\Enums\MatchSubmissionType;
 use App\Models\GameMatch;
 use App\Models\GroupLeaderboard;
 use App\Models\MatchResult;
+use App\Models\MatchResultSubmission;
 use App\Models\PlayerResult;
 use App\Models\TournamentTeam;
 use App\Repositories\Contracts\PlayerMatchesRepositoryInterface;
+use App\Services\Tournament\MatchResultSubmissionService;
 use BackedEnum;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 
 final readonly class PlayerMatchesService
 {
     public function __construct(
         private PlayerMatchesRepositoryInterface $matchesRepository,
         private MatchRoomVaultFormatter $roomVaultFormatter,
+        private MatchResultSubmissionService $submissionService,
     ) {}
 
     /**
@@ -144,6 +150,62 @@ final readonly class PlayerMatchesService
             'scorecard' => $status === MatchStatus::Completed->value
                 ? $this->formatScorecard($teamResult, $match->playerResults, $userId)
                 : null,
+            'proofSubmission' => $this->formatProofSubmissionState($match, $team?->id),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formatProofSubmissionState(GameMatch $match, ?int $teamId): array
+    {
+        $lockReason = $this->submissionService->resolveProofLockReason($match);
+        $disk       = Storage::disk('public');
+
+        $submissions = $match->relationLoaded('submissions')
+            ? $match->submissions
+                ->when($teamId !== null, fn (Collection $rows): Collection => $rows->where('team_id', $teamId))
+                ->map(function (MatchResultSubmission $row) use ($disk): array {
+                    $paths = is_array($row->image_paths) ? array_values($row->image_paths) : [];
+
+                    return [
+                        'id'            => $row->id,
+                        'type'          => $this->enumValue($row->type) ?? MatchSubmissionType::Proof->value,
+                        'status'        => $this->enumValue($row->status) ?? MatchSubmissionStatus::Pending->value,
+                        'claimedRank'   => $row->claimed_rank,
+                        'claimedKills'  => $row->claimed_kills,
+                        'reason'        => $row->reason,
+                        'organizerNote' => $row->organizer_note,
+                        'submitterName' => $row->submittedBy?->name ?? $row->submittedBy?->username,
+                        'reviewerName'  => $row->reviewer?->name,
+                        'createdAt'     => $row->created_at?->format('M d, Y · H:i'),
+                        'reviewedAt'    => $row->reviewed_at?->format('M d, Y · H:i'),
+                        'images'        => array_map(
+                            static fn (string $path, int $index): array => [
+                                'index' => $index,
+                                'url'   => $disk->url($path),
+                            ],
+                            $paths,
+                            array_keys($paths),
+                        ),
+                    ];
+                })
+                ->values()
+                ->all()
+            : [];
+
+        $hasPendingDispute = collect($submissions)->contains(
+            static fn (array $item): bool => $item['type'] === MatchSubmissionType::Dispute->value
+                && $item['status'] === MatchSubmissionStatus::Pending->value
+        );
+
+        return [
+            'canSubmit'         => $lockReason === null && $teamId !== null,
+            'lockReason'        => $lockReason,
+            'hasPendingDispute' => $hasPendingDispute,
+            'maxImages'         => MatchResultSubmissionService::MAX_IMAGES,
+            'maxImageKb'        => MatchResultSubmissionService::MAX_IMAGE_KB,
+            'submissions'       => $submissions,
         ];
     }
 

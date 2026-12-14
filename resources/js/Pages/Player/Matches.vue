@@ -216,23 +216,132 @@
 
           <!-- Action & Completed Scorecard Toggle -->
           <div class="pt-3 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-3">
-            <Link
-              v-if="match.tournament?.url"
-              :href="match.tournament.url"
-              class="text-xs font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1"
-            >
-              Tournament Leaderboard &amp; Bracket <i class="bi bi-arrow-right text-[10px]"></i>
-            </Link>
+            <div class="flex flex-wrap items-center gap-3">
+              <Link
+                v-if="match.tournament?.url"
+                :href="match.tournament.url"
+                class="text-xs font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1"
+              >
+                Tournament Leaderboard &amp; Bracket <i class="bi bi-arrow-right text-[10px]"></i>
+              </Link>
 
-            <button
-              v-if="match.isCompleted && match.scorecard"
-              type="button"
-              @click="toggleScorecard(match.id)"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white cursor-pointer transition-colors"
-            >
-              <i :class="expandedMatchId === match.id ? 'bi bi-chevron-up' : 'bi bi-bar-chart-fill text-cyan-400'"></i>
-              <span>{{ expandedMatchId === match.id ? 'Hide Match Scorecard' : 'View Match Scorecard & Player Stats' }}</span>
-            </button>
+              <span
+                v-if="match.proofSubmission && !match.proofSubmission.canSubmit && match.proofSubmission.lockReason"
+                class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 bg-slate-950/70 border border-slate-800 px-2.5 py-1 rounded-lg"
+              >
+                <i class="bi bi-lock-fill text-slate-500 text-[10px]"></i>
+                {{ match.proofSubmission.lockReason }}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                v-if="match.proofSubmission?.canSubmit"
+                type="button"
+                @click="proofModalMatch = match"
+                :class="[
+                  'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-colors',
+                  match.isCompleted && match.scorecard?.hasSummary
+                    ? 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/35 text-amber-300'
+                    : 'bg-cyan-500/10 hover:bg-cyan-500/20 border-cyan-500/35 text-cyan-300',
+                ]"
+              >
+                <i class="bi" :class="match.isCompleted && match.scorecard?.hasSummary ? 'bi-flag-fill' : 'bi-camera-fill'"></i>
+                <span>
+                  {{ match.isCompleted && match.scorecard?.hasSummary ? 'Upload Proof / Flag Dispute' : 'Upload Match Proof' }}
+                </span>
+              </button>
+
+              <button
+                v-if="match.isCompleted && match.scorecard"
+                type="button"
+                @click="toggleScorecard(match.id)"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white cursor-pointer transition-colors"
+              >
+                <i :class="expandedMatchId === match.id ? 'bi bi-chevron-up' : 'bi bi-bar-chart-fill text-cyan-400'"></i>
+                <span>{{ expandedMatchId === match.id ? 'Hide Match Scorecard' : 'View Match Scorecard & Player Stats' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Submitted Proof & Dispute History for this Squad -->
+          <div
+            v-if="match.proofSubmission?.submissions?.length > 0"
+            class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2.5"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <i class="bi bi-images text-cyan-400"></i>
+                Submitted Proofs &amp; Disputes ({{ match.proofSubmission.submissions.length }})
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <div
+                v-for="sub in match.proofSubmission.submissions"
+                :key="sub.id"
+                class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span
+                      :class="[
+                        'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border',
+                        sub.type === 'dispute'
+                          ? 'bg-amber-500/15 border-amber-500/35 text-amber-300'
+                          : 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300',
+                      ]"
+                    >
+                      {{ sub.type === 'dispute' ? 'Score Dispute' : 'Match Proof' }}
+                    </span>
+                    <span
+                      :class="[
+                        'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border',
+                        sub.status === 'approved'
+                          ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                          : sub.status === 'rejected'
+                            ? 'bg-red-500/15 border-red-500/35 text-red-300'
+                            : 'bg-slate-800 border-slate-700 text-slate-300',
+                      ]"
+                    >
+                      {{ sub.status === 'approved' ? 'Verified' : (sub.status === 'rejected' ? 'Declined' : 'Pending Review') }}
+                    </span>
+                    <span v-if="sub.claimedRank !== null" class="text-[11px] text-slate-300 font-semibold">
+                      Claimed #{{ sub.claimedRank }}
+                    </span>
+                    <span v-if="sub.claimedKills !== null" class="text-[11px] text-slate-300 font-semibold">
+                      &middot; {{ sub.claimedKills }} Kills
+                    </span>
+                  </div>
+                  <span class="text-[10px] text-slate-500">
+                    {{ sub.submitterName ? `${sub.submitterName} · ` : '' }}{{ sub.createdAt }}
+                  </span>
+                </div>
+
+                <p v-if="sub.reason" class="text-xs text-slate-300">
+                  {{ sub.reason }}
+                </p>
+
+                <p
+                  v-if="sub.organizerNote"
+                  class="text-[11px] text-cyan-200 bg-cyan-950/30 border border-cyan-500/25 rounded-lg px-2.5 py-1.5"
+                >
+                  <strong>Organizer Note:</strong> {{ sub.organizerNote }}
+                </p>
+
+                <div v-if="sub.images?.length > 0" class="flex flex-wrap gap-2">
+                  <button
+                    v-for="img in sub.images"
+                    :key="img.index"
+                    type="button"
+                    @click="previewImageUrl = img.url"
+                    class="w-16 h-12 rounded-lg overflow-hidden border border-slate-700 hover:border-cyan-400 transition cursor-pointer shrink-0"
+                  >
+                    <img :src="img.url" alt="Match proof screenshot" class="w-full h-full object-cover" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Expandable Completed Scorecard -->
@@ -316,14 +425,30 @@
         </Link>
       </div>
     </div>
+
+    <MatchProofModal
+      :match="proofModalMatch"
+      @close="proofModalMatch = null"
+      @submitted="handleProofSubmitted"
+    />
+
+    <!-- Screenshot Lightbox -->
+    <div
+      v-if="previewImageUrl"
+      @click="previewImageUrl = ''"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm"
+    >
+      <img :src="previewImageUrl" alt="Match proof preview" class="max-w-full max-h-[88vh] rounded-xl border border-slate-700 shadow-2xl" />
+    </div>
   </PlayerLayout>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import PlayerLayout from '../../Layouts/PlayerLayout.vue';
 import MatchRoomVault from '../../Components/Player/MatchRoomVault.vue';
+import MatchProofModal from '../../Components/Player/MatchProofModal.vue';
 
 const props = defineProps({
   matchCenter: {
@@ -350,8 +475,15 @@ const activeFilter = ref(props.initialFilter || 'all');
 const focusedId = ref(props.focusedMatchId || null);
 const searchQuery = ref('');
 const expandedMatchId = ref(null);
+const proofModalMatch = ref(null);
+const previewImageUrl = ref('');
 const nowMs = ref(Date.now());
 let timer = null;
+
+function handleProofSubmitted() {
+  proofModalMatch.value = null;
+  router.reload({ only: ['matchCenter'], preserveScroll: true });
+}
 
 function applyInitialExpanded() {
   if (!focusedId.value) return;

@@ -423,5 +423,76 @@ class PortalProfileTest extends TestCase
             ->assertRedirect('/profile')
             ->assertSessionHas('success', 'Profile updated successfully.');
     }
+
+    public function test_default_character_avatars_exist_resolve_cleanly_and_can_be_updated_in_profile(): void
+    {
+        $avatars = User::defaultAvatars();
+        $this->assertCount(20, $avatars);
+
+        foreach ($avatars as $path) {
+            $this->assertFileExists(public_path(ltrim($path, '/')));
+        }
+
+        // Fallback avatar resolves consistently when empty
+        $userNoAvatar = new User(['name' => 'Scout', 'email' => 'scout@tournax.gg']);
+        $userNoAvatar->id = 77;
+        $resolved = $userNoAvatar->resolvedAvatarUrl();
+        $this->assertContains($resolved, $avatars);
+        $this->assertSame($resolved, $userNoAvatar->resolvedAvatarUrl());
+
+        // External / explicit avatar is preserved
+        $userCustom = new User([
+            'name'   => 'Scout',
+            'email'  => 'scout@tournax.gg',
+            'avatar' => 'https://example.com/photo.jpg',
+        ]);
+        $this->assertSame('https://example.com/photo.jpg', $userCustom->resolvedAvatarUrl());
+
+        $dto = UpdateProfileDTO::fromRequest([
+            'name'     => 'Scout',
+            'username' => 'scout_gg',
+            'avatar'   => '/images/avatars/avatar-08.jpg',
+        ]);
+        $this->assertSame('/images/avatars/avatar-08.jpg', $dto->toArray()['avatar']);
+
+        // Player can update avatar to one of the 20 presets via profile endpoint
+        $this->withoutMiddleware(RoleMiddleware::class);
+        $player = new User(['name' => 'Scout', 'username' => 'scout_gg', 'email' => 'scout@tournax.gg']);
+        $player->id = 31;
+        $player->setRelation('roles', new EloquentCollection());
+
+        $repo = Mockery::mock(ProfileRepositoryInterface::class);
+        $repo->shouldReceive('update')
+            ->once()
+            ->with(31, [
+                'name'     => 'Scout',
+                'username' => null,
+                'avatar'   => '/images/avatars/avatar-08.jpg',
+            ])
+            ->andReturn($player);
+        $this->app->instance(ProfileRepositoryInterface::class, $repo);
+
+        // Invalid avatar URL rejected
+        $this->actingAs($player)
+            ->from('/player/profile')
+            ->put('/player/profile', [
+                'name'     => 'Scout',
+                'username' => '',
+                'avatar'   => 'https://evil.test/fake.png',
+            ])
+            ->assertRedirect('/player/profile')
+            ->assertSessionHasErrors('avatar');
+
+        // Valid preset succeeds
+        $this->actingAs($player)
+            ->from('/player/profile')
+            ->put('/player/profile', [
+                'name'     => 'Scout',
+                'username' => '',
+                'avatar'   => '/images/avatars/avatar-08.jpg',
+            ])
+            ->assertRedirect('/player/profile')
+            ->assertSessionHas('success', 'Profile updated successfully.');
+    }
 }
 

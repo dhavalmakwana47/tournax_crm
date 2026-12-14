@@ -191,6 +191,57 @@ class SeoService
     }
 
     /**
+     * @param  array<string, mixed>  $resume
+     * @return array<string, mixed>
+     */
+    public function forPublicPlayerResume(array $resume): array
+    {
+        $player    = $resume['player'] ?? [];
+        $telemetry = $resume['telemetry'] ?? [];
+        $awards    = $resume['awards'] ?? [];
+        $games     = $resume['gameProfiles'] ?? [];
+
+        $name       = (string) ($player['name'] ?? 'Esports Player');
+        $username   = (string) ($player['username'] ?? '');
+        $primaryIgn = (string) ($player['primaryIgn'] ?? $name);
+        $gameLabel  = ! empty($player['primaryGame']) ? (string) $player['primaryGame'] : 'Esports';
+
+        $matches = (int) ($telemetry['totalMatches'] ?? 0);
+        $kills   = (int) ($telemetry['totalKills'] ?? 0);
+        $wins    = (int) ($telemetry['chickenDinners'] ?? 0);
+
+        $title = "{$primaryIgn} (@{$username}) — {$gameLabel} Player Resume & Stats | TournaX";
+        $description = "Verified {$gameLabel} esports career profile for {$name} (@{$username}). {$matches} matches, {$kills} career kills, {$wins} match wins, and ".count($awards).' competitive awards on TournaX.';
+        $canonical = (string) ($resume['resumeUrl'] ?? url('/players/'.$username));
+        $coverGame = (string) ($games[0]['game_name'] ?? $gameLabel);
+
+        $schema = array_filter([
+            '@context'      => 'https://schema.org',
+            '@type'         => 'Person',
+            'name'          => $name,
+            'alternateName' => $primaryIgn !== $name ? $primaryIgn : null,
+            'identifier'    => $username,
+            'url'           => $canonical,
+            'description'   => $description,
+            'award'         => count($awards) > 0
+                ? array_values(array_unique(array_map(
+                    static fn (array $a): string => trim(($a['label'] ?? 'Award').' - '.($a['tournamentName'] ?? 'Tournament')),
+                    $awards,
+                )))
+                : null,
+        ], static fn ($value): bool => $value !== null);
+
+        return $this->buildPayload(
+            title: $title,
+            description: $description,
+            canonical: $canonical,
+            ogType: 'profile',
+            image: url($this->resolveGameCover($coverGame)),
+            schema: $schema,
+        );
+    }
+
+    /**
      * @param array<string, mixed>|null $schema
      * @return array<string, mixed>
      */

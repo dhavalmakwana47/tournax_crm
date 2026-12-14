@@ -7,6 +7,7 @@ use App\Http\Controllers\OrganizerDashboardController;
 use App\Http\Controllers\OrganizerGroupController;
 use App\Http\Controllers\OrganizerLiveMatchController;
 use App\Http\Controllers\OrganizerMatchController;
+use App\Http\Controllers\OrganizerMatchProofController;
 use App\Http\Controllers\OrganizerMatchResultController;
 use App\Http\Controllers\OrganizerMatchResultImportController;
 use App\Http\Controllers\OrganizerMatchTeamController;
@@ -22,8 +23,10 @@ use App\Http\Controllers\OrganizerTeamImportController;
 use App\Http\Controllers\OrganizerTournamentController;
 use App\Http\Controllers\OrganizerTournamentCopilotController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
+use App\Http\Controllers\PlayerCalendarController;
 use App\Http\Controllers\PlayerCheckInController;
 use App\Http\Controllers\PlayerDashboardController;
+use App\Http\Controllers\PlayerMatchProofController;
 use App\Http\Controllers\PlayerMatchesController;
 use App\Http\Controllers\PlayerNotificationController;
 use App\Http\Controllers\PlayerPushSubscriptionController;
@@ -37,6 +40,7 @@ use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\PublicBlogController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\PublicPlayerController;
 use App\Http\Controllers\PublicTournamentController;
 use App\Http\Controllers\PublicTournamentParticipationController;
 use App\Http\Controllers\RobotsController;
@@ -76,6 +80,10 @@ Route::get('/tournaments/{slug}/register', [PublicTournamentParticipationControl
 Route::post('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'store'])
     ->middleware('throttle:15,1')
     ->name('tournaments.register.store');
+
+Route::get('/players/{username}', [PublicPlayerController::class, 'show'])
+    ->where('username', '[a-zA-Z0-9_.-]+')
+    ->name('players.show');
 
 // Public Esports Editorial / Blog & News Hub
 Route::get('/blog', [PublicBlogController::class, 'index'])->name('blog.index');
@@ -169,6 +177,15 @@ Route::middleware('auth')->group(function () {
             ->name('organizer.matches.results.export');
         Route::post('/organizer/matches/results/import', [OrganizerMatchResultImportController::class, 'store'])->name('organizer.matches.results.import');
         Route::post('/organizer/matches/results/ocr-parse', [OrganizerMatchResultImportController::class, 'ocrParse'])->name('organizer.matches.results.ocr-parse');
+        Route::get('/organizer/matches/{match}/proofs', [OrganizerMatchProofController::class, 'index'])
+            ->whereNumber('match')
+            ->name('organizer.matches.proofs');
+        Route::patch('/organizer/matches/submissions/{submission}/review', [OrganizerMatchProofController::class, 'review'])
+            ->whereNumber('submission')
+            ->name('organizer.matches.submissions.review');
+        Route::post('/organizer/matches/submissions/{submission}/ocr-parse', [OrganizerMatchProofController::class, 'ocrParse'])
+            ->whereNumber('submission')
+            ->name('organizer.matches.submissions.ocr-parse');
 
         // Live match scoring & OBS broadcast control
         Route::get('/organizer/matches/{match}/live', [OrganizerLiveMatchController::class, 'show'])->name('organizer.matches.live');
@@ -226,6 +243,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/player/squads/claim', [PlayerSquadController::class, 'claimSlot'])->name('player.squads.claim');
         Route::post('/player/squads/teams/{team}/players/{player}/claim-token', [PlayerSquadController::class, 'generateClaimToken'])->name('player.squads.claim-token');
         Route::get('/player/matches', PlayerMatchesController::class)->name('player.matches');
+        Route::get('/player/calendar', PlayerCalendarController::class)->name('player.calendar');
+        Route::post('/player/matches/submissions', [PlayerMatchProofController::class, 'store'])->name('player.matches.submissions.store');
         Route::post('/player/tournaments/check-in', PlayerCheckInController::class)->name('player.tournaments.check-in');
         Route::get('/player/stats', [PlayerStatsController::class, 'index'])->name('player.stats');
         Route::post('/player/game-profiles', [PlayerStatsController::class, 'upsertGameProfile'])->name('player.game-profiles.upsert');

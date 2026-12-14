@@ -51,6 +51,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user ? [
                     'id'                                   => $user->id,
                     'name'                                 => $user->name,
+                    'username'                             => $user->username,
+                    'avatar'                               => fn (): string => $user->resolvedAvatarUrl(),
                     'email'                                => $user->email,
                     'organization_name'                    => fn (): ?string => $this->resolveOrganizationName($user),
                     'pending_participation_requests_count' => fn (): int => $this->resolvePendingParticipationRequestsCount($user),

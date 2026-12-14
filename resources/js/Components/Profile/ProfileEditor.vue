@@ -3,8 +3,14 @@
     <!-- Account Summary Card -->
     <div :class="['rounded-2xl p-5 sm:p-6 border flex flex-col sm:flex-row sm:items-center justify-between gap-4', cardClass]">
       <div class="flex items-center gap-4 min-w-0">
-        <div :class="['w-14 h-14 rounded-2xl border flex items-center justify-center text-lg font-bold uppercase flex-shrink-0', avatarClass]">
-          {{ initials }}
+        <div :class="['w-14 h-14 rounded-2xl border overflow-hidden flex items-center justify-center text-lg font-bold uppercase flex-shrink-0', avatarClass]">
+          <img
+            v-if="displayAvatarUrl"
+            :src="displayAvatarUrl"
+            :alt="profile.name"
+            class="w-full h-full object-cover"
+          />
+          <span v-else>{{ initials }}</span>
         </div>
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
@@ -152,6 +158,43 @@
           </p>
           <p v-else :class="['text-[11px] mt-1.5', subtleTextClass]">
             3–50 characters using letters, numbers, dots, underscores, or hyphens.
+          </p>
+        </div>
+
+        <!-- Character Avatar Picker (20 BGMI / Free Fire Presets) -->
+        <div v-if="avatarOptions.length > 0" class="pt-1 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label :class="['block text-xs font-semibold', labelTextClass]">
+              Character Avatar
+            </label>
+            <button
+              type="button"
+              @click="randomizeAvatar"
+              :class="['inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg border cursor-pointer transition-colors', secondaryBtnClass]"
+            >
+              <i class="bi bi-shuffle"></i>
+              <span>Randomize</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+            <button
+              v-for="(optionUrl, idx) in avatarOptions"
+              :key="optionUrl"
+              type="button"
+              @click="profileForm.avatar = optionUrl"
+              :class="[
+                'aspect-square rounded-xl overflow-hidden border-2 transition cursor-pointer relative',
+                profileForm.avatar === optionUrl
+                  ? (isPlayer ? 'border-cyan-400 ring-2 ring-cyan-400/35 scale-105' : 'border-accent ring-2 ring-accent/35 scale-105')
+                  : 'border-transparent opacity-75 hover:opacity-100 hover:border-slate-600',
+              ]"
+              :title="`Character Avatar #${idx + 1}`"
+            >
+              <img :src="optionUrl" :alt="`Character Avatar ${idx + 1}`" class="w-full h-full object-cover" />
+            </button>
+          </div>
+          <p v-if="profileForm.errors.avatar" class="text-xs text-red-400">
+            {{ profileForm.errors.avatar }}
           </p>
         </div>
 
@@ -434,30 +477,47 @@ const props = defineProps({
     type: String,
     default: 'organizer',
   },
+  avatarOptions: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 const profileForm = useForm({
   name: props.profile?.name || '',
   username: props.profile?.username || '',
+  avatar: props.profile?.avatar || '',
   gemini_api_key: '',
   clear_gemini_api_key: false,
 });
 
 watch(
-  () => [props.profile?.name, props.profile?.username, props.profile?.has_gemini_api_key],
-  ([newName, newUsername]) => {
+  () => [props.profile?.name, props.profile?.username, props.profile?.avatar, props.profile?.has_gemini_api_key],
+  ([newName, newUsername, newAvatar]) => {
     profileForm.defaults({
       name: newName || '',
       username: newUsername || '',
+      avatar: newAvatar || '',
       gemini_api_key: '',
       clear_gemini_api_key: false,
     });
     profileForm.name = newName || '';
     profileForm.username = newUsername || '';
+    profileForm.avatar = newAvatar || '';
     profileForm.gemini_api_key = '';
     profileForm.clear_gemini_api_key = false;
   },
 );
+
+const displayAvatarUrl = computed(() => profileForm.avatar || props.profile?.avatar || '');
+
+function randomizeAvatar() {
+  if (!props.avatarOptions.length) return;
+  const pool = props.avatarOptions.filter((url) => url !== profileForm.avatar);
+  const candidates = pool.length > 0 ? pool : props.avatarOptions;
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  profileForm.avatar = pick;
+}
 
 const showGeminiKey = ref(false);
 const showGeminiGuide = ref(false);

@@ -8,6 +8,7 @@
     <div class="space-y-8">
       <ProfileEditor
         :profile="profile"
+        :avatar-options="avatarOptions"
         update-url="/player/profile"
         password-url="/player/profile/password"
         variant="player"
@@ -34,6 +35,10 @@ defineProps({
   profile: {
     type: Object,
     required: true,
+  },
+  avatarOptions: {
+    type: Array,
+    default: () => [],
   },
   gameProfiles: {
     type: Array,
