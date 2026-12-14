@@ -74,8 +74,8 @@
           </div>
         </div>
 
-        <!-- 5 Focused Workspace Navigation Tabs -->
-        <div class="flex items-center gap-2 overflow-x-auto pt-2 border-t border-line">
+        <!-- Workspace Navigation Tabs -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-3 border-t border-line">
           <button
             v-for="tab in tabs"
             :key="tab.id"
@@ -83,7 +83,7 @@
             :data-tour="`tab-${tab.id}`"
             @click="switchTab(tab.id)"
             :class="[
-              'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer border',
+              'px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer border',
               activeTab === tab.id
                 ? 'bg-elevated border-accent text-zinc-100'
                 : 'bg-canvas border-line text-zinc-400 hover:text-white hover:border-line'
@@ -191,6 +191,16 @@
         :stages="stageList"
         :leaderboards="leaderboards"
         @navigate-tab="switchTab"
+      />
+
+      <!-- TAB 8: POLLS -->
+      <VotingTab
+        v-else-if="activeTab === 'polls'"
+        :tournament="tournamentData"
+        :stages="stageList"
+        :teams="teamList"
+        :polls="pollList"
+        @update:polls="pollList = $event"
       />
     </div>
 
@@ -320,6 +330,7 @@ import MatchLineupDrawer from '../../../Components/Organizer/Tournament/MatchLin
 import MatchResultsDrawer from '../../../Components/Organizer/Tournament/MatchResultsDrawer.vue';
 import PointSystemsTab from '../../../Components/Organizer/Tournament/PointSystemsTab.vue';
 import LeaderboardsTab from '../../../Components/Organizer/Tournament/LeaderboardsTab.vue';
+import VotingTab from '../../../Components/Organizer/Tournament/VotingTab.vue';
 import PointSystemModal from '../../../Components/Organizer/Tournament/PointSystemModal.vue';
 import TeamRosterDrawer from '../../../Components/Organizer/Tournament/TeamRosterDrawer.vue';
 import StructureModals from '../../../Components/Organizer/Tournament/StructureModals.vue';
@@ -343,13 +354,16 @@ const props = defineProps({
   participationRequests: { type: [Array, Object], default: () => [] },
   defaultPointSystems: { type: [Array, Object], default: () => [] },
   leaderboards: { type: Object, default: () => ({ tournament: [], stages: {}, rounds: {}, groups: {}, matches: {} }) },
+  polls: { type: Array, default: () => [] },
   metadata: { type: Object, default: () => ({}) },
   initialTab: { type: String, default: 'overview' },
 });
 
-const validTabs = ['overview', 'teams', 'structure', 'seeding', 'matches', 'points', 'leaderboards'];
-const activeTab = ref(validTabs.includes(props.initialTab) ? props.initialTab : 'overview');
+const validTabs = ['overview', 'teams', 'structure', 'seeding', 'matches', 'points', 'leaderboards', 'polls'];
+const normalizedInitialTab = props.initialTab === 'voting' ? 'polls' : props.initialTab;
+const activeTab = ref(validTabs.includes(normalizedInitialTab) ? normalizedInitialTab : 'overview');
 const seedingRoundId = ref(null);
+const pollList = ref([...(props.polls || [])]);
 
 const tournamentData = computed(() => props.tournament?.data || props.tournament);
 const stageList = computed(() => unwrapList(props.stages));
@@ -399,6 +413,7 @@ const tabs = computed(() => [
   { id: 'matches', label: 'Match Schedule', icon: 'bi-calendar2-week', badge: totalMatchesCount.value },
   { id: 'points', label: 'Point Systems', icon: 'bi-award', badge: totalPointSystemsCount.value },
   { id: 'leaderboards', label: 'Leaderboards', icon: 'bi-bar-chart-line' },
+  { id: 'polls', label: 'Polls', icon: 'bi-check2-square', badge: pollList.value.length },
 ]);
 
 const switchTab = (tabId) => {

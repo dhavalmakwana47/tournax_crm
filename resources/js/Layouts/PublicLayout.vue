@@ -8,14 +8,14 @@
         </Link>
 
         <!-- Desktop Navbar Links -->
-        <div class="hidden md:flex items-center gap-5">
+        <div class="hidden xl:flex items-center gap-4">
           <div class="flex items-center gap-1">
             <Link
               v-for="item in navLinks"
               :key="item.href"
               :href="item.href"
               :class="[
-                'text-xs font-semibold px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 border',
+                'text-xs font-semibold px-2.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 border whitespace-nowrap',
                 isActive(item.href)
                   ? 'text-zinc-100 bg-elevated border-line'
                   : 'text-zinc-400 border-transparent hover:text-zinc-100 hover:bg-elevated/60'
@@ -53,21 +53,21 @@
           </div>
         </div>
 
-        <!-- Mobile Menu Toggle -->
+        <!-- Mobile & Tablet Menu Toggle -->
         <button
           type="button"
           @click="isMobileMenuOpen = !isMobileMenuOpen"
-          class="md:hidden flex items-center justify-center w-10 h-10 rounded-xl border border-line text-zinc-300 hover:text-white bg-elevated cursor-pointer"
+          class="xl:hidden flex items-center justify-center w-10 h-10 rounded-xl border border-line text-zinc-300 hover:text-white bg-elevated cursor-pointer"
           aria-label="Toggle Menu"
         >
           <i :class="['bi text-xl', isMobileMenuOpen ? 'bi-x-lg' : 'bi-list']"></i>
         </button>
       </div>
 
-      <!-- Mobile Menu Dropdown -->
+      <!-- Mobile & Tablet Menu Dropdown -->
       <div
         v-if="isMobileMenuOpen"
-        class="md:hidden border-t border-line bg-surface px-4 py-4 flex flex-col gap-3"
+        class="xl:hidden border-t border-line bg-surface px-4 py-4 flex flex-col gap-3"
       >
         <div class="flex flex-col gap-1">
           <Link
@@ -171,8 +171,8 @@
 
         <div class="flex flex-wrap gap-5 text-zinc-400 justify-center">
           <Link href="/tournaments" class="hover:text-zinc-100 transition-colors">Tournaments</Link>
+          <Link href="/features" class="hover:text-zinc-100 transition-colors">Features</Link>
           <Link href="/blog" class="hover:text-zinc-100 transition-colors">News &amp; Guides</Link>
-          <Link href="/#features" class="hover:text-zinc-100 transition-colors">Features</Link>
           <Link href="/#how-it-works" class="hover:text-zinc-100 transition-colors">How It Works</Link>
           <Link href="/pricing" class="hover:text-zinc-100 transition-colors">Pricing</Link>
           <Link href="/faq" class="hover:text-zinc-100 transition-colors">FAQ</Link>
@@ -242,6 +242,7 @@ const dismissToast = () => {
 
 const navLinks = [
   { href: '/tournaments', label: 'Tournaments', icon: 'bi-trophy' },
+  { href: '/features', label: 'Features', icon: 'bi-stars' },
   { href: '/blog', label: 'News & Guides', icon: 'bi-newspaper' },
   { href: '/pricing', label: 'Pricing', icon: 'bi-tag' },
   { href: '/faq', label: 'FAQ', icon: 'bi-question-circle' },

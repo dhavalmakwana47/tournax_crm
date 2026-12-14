@@ -81,6 +81,11 @@ class Tournament extends Model
         return $this->hasMany(Award::class);
     }
 
+    public function polls(): HasMany
+    {
+        return $this->hasMany(TournamentPoll::class);
+    }
+
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);

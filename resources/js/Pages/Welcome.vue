@@ -211,12 +211,21 @@
       <!-- Features Section -->
       <section id="features" class="border-t border-line bg-surface/40 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
-          <div class="max-w-xl mb-10 sm:mb-12 space-y-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Platform Features</span>
-            <h2 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">Built for Fast Esports Operations</h2>
-            <p class="text-zinc-400 text-sm leading-relaxed">
-              Everything organizers and players need from registration to final match leaderboards.
-            </p>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+            <div class="max-w-xl space-y-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-accent">Platform Features</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">Built for Fast Esports Operations</h2>
+              <p class="text-zinc-400 text-sm leading-relaxed">
+                Everything organizers and players need from registration to final match leaderboards.
+              </p>
+            </div>
+            <Link
+              href="/features"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-elevated border border-line text-xs font-semibold text-zinc-200 transition-colors shrink-0 self-start sm:self-auto"
+            >
+              <span>Explore All Features</span>
+              <i class="bi bi-arrow-right text-accent"></i>
+            </Link>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -280,10 +289,13 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <Link
-              v-for="card in quickLinks"
+              v-for="(card, idx) in quickLinks"
               :key="card.href"
               :href="card.href"
-              class="bg-surface border border-line hover:border-zinc-600 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-4"
+              :class="[
+                'bg-surface border border-line hover:border-zinc-600 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-4 min-w-0',
+                idx === quickLinks.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''
+              ]"
             >
               <div class="space-y-2">
                 <div class="w-9 h-9 rounded-lg bg-elevated border border-line flex items-center justify-center text-zinc-200">
@@ -316,10 +328,10 @@
               Your voluntary contribution helps us keep free organizer tiers open, power OCR scoreboard scanning, and maintain reliable match lobbies for local gaming communities across India.
             </p>
           </div>
-          <div class="shrink-0 flex flex-wrap gap-3">
+          <div class="shrink-0 flex flex-wrap gap-3 w-full lg:w-auto">
             <Link
               href="/donate"
-              class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors inline-flex items-center gap-2"
+              class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors inline-flex items-center justify-center gap-2 w-full sm:w-auto"
             >
               <i class="bi bi-heart-fill text-rose-200"></i>
               <span>Donate Us</span>

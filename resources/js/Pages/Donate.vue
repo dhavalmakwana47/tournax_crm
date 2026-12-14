@@ -2,11 +2,11 @@
   <Head title="Donate Us & Support TournaX — Fuel Grassroots Esports" />
 
   <PublicLayout>
-    <div class="bg-canvas text-zinc-100">
+    <div class="bg-canvas text-zinc-100 overflow-x-hidden">
       <!-- Hero & Mission Section -->
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-10 sm:pt-16 sm:pb-12">
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-10 sm:pt-16 sm:pb-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div class="lg:col-span-7 space-y-5">
+          <div class="lg:col-span-7 space-y-5 min-w-0">
             <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-rose-300 text-[11px] font-semibold uppercase tracking-wider rounded-full">
               <i class="bi bi-heart-fill text-rose-400"></i>
               <span>Support Community Esports</span>
@@ -64,11 +64,11 @@
           </div>
 
           <!-- Right Column: Interactive Donation Checkout Card -->
-          <div class="lg:col-span-5">
+          <div class="lg:col-span-5 min-w-0">
             <!-- Success Receipt Banner -->
             <div
               v-if="receipt"
-              class="bg-surface border border-emerald-500/40 rounded-2xl p-6 sm:p-7 space-y-5"
+              class="bg-surface border border-emerald-500/40 rounded-2xl p-5 sm:p-7 space-y-5"
             >
               <div class="flex items-start gap-3">
                 <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
@@ -117,7 +117,7 @@
             <form
               v-else
               @submit.prevent="startDonationCheckout"
-              class="bg-surface border border-line rounded-2xl p-6 sm:p-7 space-y-6"
+              class="bg-surface border border-line rounded-2xl p-5 sm:p-7 space-y-6"
             >
               <div class="flex items-center justify-between gap-3 border-b border-line pb-4">
                 <div>
@@ -349,7 +349,7 @@
                   </span>
                 </button>
 
-                <div class="flex items-center justify-center gap-4 text-[11px] text-zinc-500">
+                <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-zinc-500">
                   <span class="inline-flex items-center gap-1">
                     <i class="bi bi-shield-lock-fill text-emerald-400"></i>
                     256-bit SSL Encrypted

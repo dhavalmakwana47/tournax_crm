@@ -254,6 +254,19 @@ class SeoService
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function forFeatures(): array
+    {
+        return $this->buildPayload(
+            title: 'TournaX Features — Everything for Esports Organizers & Players',
+            description: 'Explore all TournaX features for tournament organizers and competitive players: AI tournament setup, Excel & screenshot scoring, live OBS overlays, player match proofs, calendars, career resumes, and polls.',
+            canonical: url('/features'),
+            image: url(self::DEFAULT_OG_IMAGE),
+        );
+    }
+
+    /**
      * @param array<string, mixed>|null $schema
      * @return array<string, mixed>
      */

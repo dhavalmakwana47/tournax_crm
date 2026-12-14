@@ -29,6 +29,7 @@ use App\Repositories\Contracts\PointSystemRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use App\Services\Admin\AiUsageService;
+use App\Services\TournamentPollService;
 use App\Services\TournamentRegistrationService;
 use App\Services\TournamentService;
 use Illuminate\Http\RedirectResponse;
@@ -52,6 +53,7 @@ class OrganizerTournamentController extends Controller
         private readonly AiUsageService $aiUsageService,
         private readonly TournamentService $tournamentService,
         private readonly GameRepositoryInterface $gameRepository,
+        private readonly TournamentPollService $pollService,
     ) {}
 
     /**
@@ -170,6 +172,7 @@ class OrganizerTournamentController extends Controller
             ),
             'defaultPointSystems'   => PointSystemResource::collection($this->pointSystemRepository->getGlobalDefaults()),
             'leaderboards'          => $this->leaderboardsAction->handle($item),
+            'polls'                 => $this->pollService->listForOrganizer($item),
             'metadata'              => $this->metaAction->handle(),
             'initialTab'            => $request->query('tab', 'overview'),
         ]);
