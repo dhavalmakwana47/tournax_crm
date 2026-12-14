@@ -63,7 +63,13 @@
 <div class="card-dark p-3 p-sm-4 mb-4">
     <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-3 min-w-0">
-            <div class="profile-avatar-lg">{{ $initials }}</div>
+            <div class="profile-avatar-lg overflow-hidden">
+                @if(!empty($profile['avatar']))
+                    <img src="{{ $profile['avatar'] }}" alt="{{ $profile['name'] }}" class="w-100 h-100 object-fit-cover">
+                @else
+                    {{ $initials }}
+                @endif
+            </div>
             <div class="min-w-0">
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <h2 class="fs-5 fw-bold mb-0 text-truncate">{{ $profile['name'] }}</h2>

@@ -48,6 +48,52 @@ class User extends Authenticatable
         'gemini_api_key',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (User $user): void {
+            if (! is_string($user->avatar) || trim($user->avatar) === '') {
+                $user->avatar = self::randomDefaultAvatar();
+            }
+        });
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function defaultAvatars(): array
+    {
+        $configured = config('avatars.defaults', []);
+
+        return is_array($configured) ? array_values($configured) : [];
+    }
+
+    public static function randomDefaultAvatar(): ?string
+    {
+        $avatars = self::defaultAvatars();
+        if ($avatars === []) {
+            return null;
+        }
+
+        return $avatars[array_rand($avatars)];
+    }
+
+    public function resolvedAvatarUrl(): string
+    {
+        if (is_string($this->avatar) && trim($this->avatar) !== '') {
+            return trim($this->avatar);
+        }
+
+        $avatars = self::defaultAvatars();
+        if ($avatars === []) {
+            return '/images/avatars/avatar-01.jpg';
+        }
+
+        $seed = (string) ($this->id ?: $this->username ?: $this->email ?: 'player');
+        $index = abs(crc32($seed)) % count($avatars);
+
+        return $avatars[$index];
+    }
+
     protected function casts(): array
     {
         return [
@@ -91,6 +137,11 @@ class User extends Authenticatable
     public function gameProfiles(): HasMany
     {
         return $this->hasMany(PlayerGameProfile::class);
+    }
+
+    public function playerSlots(): HasMany
+    {
+        return $this->hasMany(Player::class, 'user_id');
     }
 
     public function hasGeminiApiKey(): bool

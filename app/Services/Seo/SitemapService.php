@@ -7,6 +7,7 @@ namespace App\Services\Seo;
 use App\Enums\TournamentStatus;
 use App\Repositories\Contracts\BlogRepositoryInterface;
 use App\Repositories\Contracts\GameRepositoryInterface;
+use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Support\Carbon;
 
@@ -16,6 +17,7 @@ class SitemapService
         private readonly TournamentRepositoryInterface $tournamentRepository,
         private readonly GameRepositoryInterface $gameRepository,
         private readonly BlogRepositoryInterface $blogRepository,
+        private readonly PlayerStatsRepositoryInterface $playerStatsRepository,
     ) {}
 
     public function buildXml(): string
@@ -77,6 +79,7 @@ class SitemapService
         }
 
         $this->appendBlogEntries($entries);
+        $this->appendPlayerEntries($entries);
 
         return $entries;
     }
@@ -118,6 +121,23 @@ class SitemapService
 
         foreach ($this->blogRepository->allTagsWithPublishedCount() as $tag) {
             $entries[] = $this->entry(url("/blog/tag/{$tag->slug}"), null, 'weekly', '0.5');
+        }
+    }
+
+    /**
+     * @param list<array{loc: string, lastmod: ?string, changefreq: string, priority: string}> $entries
+     */
+    private function appendPlayerEntries(array &$entries): void
+    {
+        foreach ($this->playerStatsRepository->getPublicPlayerResumesForSitemap() as $playerUser) {
+            if (! empty($playerUser->username)) {
+                $entries[] = $this->entry(
+                    loc: url("/players/{$playerUser->username}"),
+                    lastmod: $playerUser->updated_at,
+                    changefreq: 'weekly',
+                    priority: '0.7',
+                );
+            }
         }
     }
 

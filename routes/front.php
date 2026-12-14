@@ -40,6 +40,7 @@ use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\PublicBlogController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\PublicPlayerController;
 use App\Http\Controllers\PublicTournamentController;
 use App\Http\Controllers\PublicTournamentParticipationController;
 use App\Http\Controllers\RobotsController;
@@ -79,6 +80,10 @@ Route::get('/tournaments/{slug}/register', [PublicTournamentParticipationControl
 Route::post('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'store'])
     ->middleware('throttle:15,1')
     ->name('tournaments.register.store');
+
+Route::get('/players/{username}', [PublicPlayerController::class, 'show'])
+    ->where('username', '[a-zA-Z0-9_.-]+')
+    ->name('players.show');
 
 // Public Esports Editorial / Blog & News Hub
 Route::get('/blog', [PublicBlogController::class, 'index'])->name('blog.index');

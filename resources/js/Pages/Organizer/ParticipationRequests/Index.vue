@@ -182,7 +182,16 @@
               </div>
 
               <div class="text-xs text-zinc-400 flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-                <span class="break-words"><i class="bi bi-person mr-1"></i>{{ req.captain_name }}</span>
+                <span class="inline-flex items-center gap-1.5 break-words">
+                  <img
+                    v-if="req.captain_avatar"
+                    :src="req.captain_avatar"
+                    :alt="req.captain_name"
+                    class="w-5 h-5 rounded-full object-cover border border-line shrink-0"
+                  />
+                  <i v-else class="bi bi-person"></i>
+                  <span>{{ req.captain_name }}</span>
+                </span>
                 <span class="break-all"><i class="bi bi-envelope mr-1"></i>{{ req.captain_email }}</span>
                 <span v-if="req.captain_phone" class="break-words"><i class="bi bi-telephone mr-1"></i>{{ req.captain_phone }}</span>
                 <span class="text-zinc-500"><i class="bi bi-clock mr-1"></i>{{ formatDate(req.created_at) }}</span>

@@ -6,12 +6,38 @@
     <template #subtitle>Verified tournament telemetry, per-event standings, match history, and default Game UID profiles.</template>
 
     <template #actions>
-      <Link
-        href="/player/matches"
-        class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
-      >
-        <i class="bi bi-calendar2-check text-cyan-400"></i>Match Lobbies
-      </Link>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          @click="showCareerCard = true"
+          class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <i class="bi bi-card-image"></i>Share My Career Card
+        </button>
+
+        <Link
+          v-if="authUsername"
+          :href="`/players/${authUsername}`"
+          class="bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 text-xs font-bold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
+        >
+          <i class="bi bi-box-arrow-up-right text-[11px]"></i>Public Resume
+        </Link>
+
+        <Link
+          v-else
+          href="/player/profile"
+          class="bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 text-xs font-bold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
+        >
+          <i class="bi bi-at"></i>Claim Public Username
+        </Link>
+
+        <Link
+          href="/player/matches"
+          class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
+        >
+          <i class="bi bi-calendar2-check text-cyan-400"></i>Match Lobbies
+        </Link>
+      </div>
     </template>
 
     <div class="space-y-8">
@@ -165,14 +191,25 @@
         :show-profile-link="true"
       />
     </div>
+
+    <ShareCareerCardModal
+      :show="showCareerCard"
+      :resume="cardResumePayload"
+      :resume-url="publicResumeUrl"
+      @close="showCareerCard = false"
+    />
   </PlayerLayout>
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import PlayerLayout from '../../Layouts/PlayerLayout.vue';
 import GameUidManager from '../../Components/Player/GameUidManager.vue';
+import ShareCareerCardModal from '../../Components/Player/ShareCareerCardModal.vue';
+
+const page = usePage();
+const showCareerCard = ref(false);
 
 const props = defineProps({
   statsData: {
@@ -193,6 +230,30 @@ const telemetry = computed(() => props.statsData?.telemetry ?? {});
 const tournamentBreakdown = computed(() => props.statsData?.tournamentBreakdown ?? []);
 const recentMatches = computed(() => props.statsData?.recentMatches ?? []);
 const awards = computed(() => props.statsData?.awards ?? []);
+const authUser = computed(() => page.props.auth?.user ?? null);
+const authUsername = computed(() => authUser.value?.username || null);
+const publicResumeUrl = computed(() => {
+  if (!authUsername.value || typeof window === 'undefined') return '';
+  return `${window.location.origin}/players/${authUsername.value}`;
+});
+const cardResumePayload = computed(() => {
+  const gp = props.statsData?.gameProfiles ?? [];
+  const firstProfile = gp[0] ?? null;
+
+  return {
+    player: {
+      name: authUser.value?.name || 'Player',
+      username: authUsername.value || 'player',
+      avatar: authUser.value?.avatar || '/images/avatars/avatar-01.jpg',
+      primaryIgn: firstProfile?.in_game_name || authUser.value?.name || 'Player',
+      primaryGame: firstProfile?.game_name || null,
+      primaryRoleLabel: firstProfile?.preferred_role ? String(firstProfile.preferred_role).toUpperCase() : 'Competitor',
+    },
+    telemetry: telemetry.value,
+    awards: awards.value,
+    gameProfiles: gp,
+  };
+});
 
 const telemetryCards = computed(() => [
   {

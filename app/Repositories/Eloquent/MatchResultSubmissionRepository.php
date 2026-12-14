@@ -46,7 +46,7 @@ class MatchResultSubmissionRepository implements MatchResultSubmissionRepository
 
         return $submission->fresh([
             'team:id,name,short_name',
-            'submittedBy:id,name,username',
+            'submittedBy:id,name,username,avatar',
             'reviewer:id,name,username',
         ]);
     }
@@ -58,7 +58,7 @@ class MatchResultSubmissionRepository implements MatchResultSubmissionRepository
         return $submission->fresh([
             'match.group.round.stage.tournament',
             'team:id,name,short_name',
-            'submittedBy:id,name,username',
+            'submittedBy:id,name,username,avatar',
             'reviewer:id,name,username',
         ]);
     }
@@ -119,7 +119,7 @@ class MatchResultSubmissionRepository implements MatchResultSubmissionRepository
             ->where('match_id', $matchId)
             ->with([
                 'team:id,name,short_name',
-                'submittedBy:id,name,username',
+                'submittedBy:id,name,username,avatar',
                 'reviewer:id,name,username',
             ])
             ->orderByDesc('created_at')

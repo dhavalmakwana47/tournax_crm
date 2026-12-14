@@ -14,6 +14,7 @@ use App\Models\PlayerGameProfile;
 use App\Models\PlayerResult;
 use App\Models\PlayerStatistic;
 use App\Models\TournamentLeaderboard;
+use App\Models\User;
 use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -210,6 +211,34 @@ class PlayerStatsRepository implements PlayerStatsRepositoryInterface
             ->where('user_id', $userId)
             ->firstOrFail()
             ->delete();
+    }
+
+    public function findPublicPlayerByUsername(string $username): ?User
+    {
+        $normalized = trim($username);
+        if ($normalized === '') {
+            return null;
+        }
+
+        return User::query()
+            ->where('username', $normalized)
+            ->where('status', User::STATUS_ACTIVE)
+            ->first(['id', 'name', 'username', 'avatar', 'status', 'created_at', 'updated_at']);
+    }
+
+    public function getPublicPlayerResumesForSitemap(int $limit = 500): Collection
+    {
+        return User::query()
+            ->whereNotNull('username')
+            ->where('username', '!=', '')
+            ->where('status', User::STATUS_ACTIVE)
+            ->where(function ($query): void {
+                $query->whereHas('gameProfiles')
+                    ->orWhereHas('playerSlots');
+            })
+            ->orderByDesc('updated_at')
+            ->limit($limit)
+            ->get(['id', 'username', 'updated_at']);
     }
 
     /**

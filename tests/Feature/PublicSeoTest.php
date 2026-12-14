@@ -16,6 +16,7 @@ use App\Models\Tournament;
 use App\Models\User;
 use App\Repositories\Contracts\BlogRepositoryInterface;
 use App\Repositories\Contracts\GameRepositoryInterface;
+use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionPlanRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -171,6 +172,13 @@ class PublicSeoTest extends TestCase
         $blogRepo->shouldReceive('allTagsWithPublishedCount')->once()->andReturn(new EloquentCollection([$tag]));
         $this->app->instance(BlogRepositoryInterface::class, $blogRepo);
 
+        $playerUser = new User(['username' => 'aarav_igl']);
+        $playerUser->id = 77;
+        $playerUser->updated_at = Carbon::parse('2026-12-10 12:00:00');
+        $playerStatsRepo = Mockery::mock(PlayerStatsRepositoryInterface::class);
+        $playerStatsRepo->shouldReceive('getPublicPlayerResumesForSitemap')->once()->andReturn(new EloquentCollection([$playerUser]));
+        $this->app->instance(PlayerStatsRepositoryInterface::class, $playerStatsRepo);
+
         $response = $this->get('/sitemap.xml');
 
         $response->assertOk()
@@ -180,7 +188,8 @@ class PublicSeoTest extends TestCase
             ->assertSee('/tournaments/bgmi-pro-cup</loc>', false)
             ->assertSee('/blog/bgmi-scrims-guide</loc>', false)
             ->assertSee('/blog/category/guides</loc>', false)
-            ->assertSee('/blog/tag/bgmi</loc>', false);
+            ->assertSee('/blog/tag/bgmi</loc>', false)
+            ->assertSee('/players/aarav_igl</loc>', false);
     }
 
     public function test_robots_txt_disallows_private_routes_and_exposes_sitemap(): void

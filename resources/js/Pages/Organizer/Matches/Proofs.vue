@@ -229,9 +229,17 @@
                 </span>
               </div>
 
-              <p class="text-xs text-zinc-400">
-                Submitted by <strong class="text-zinc-200">{{ sub.submitter?.name || 'Player' }}</strong>
-                <span v-if="sub.created_at"> &middot; {{ formatDateTime(sub.created_at) }}</span>
+              <p class="text-xs text-zinc-400 flex items-center gap-2">
+                <img
+                  v-if="sub.submitter?.avatar"
+                  :src="sub.submitter.avatar"
+                  :alt="sub.submitter.name"
+                  class="w-5 h-5 rounded-full object-cover border border-line shrink-0"
+                />
+                <span>
+                  Submitted by <strong class="text-zinc-200">{{ sub.submitter?.name || 'Player' }}</strong>
+                  <span v-if="sub.created_at"> &middot; {{ formatDateTime(sub.created_at) }}</span>
+                </span>
               </p>
             </div>
 

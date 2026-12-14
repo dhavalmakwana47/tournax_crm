@@ -32,7 +32,7 @@ class TournamentParticipationRepository implements TournamentParticipationReposi
 
     public function getByTournament(int $tournamentId): Collection
     {
-        return TournamentParticipationRequest::with(['tournament.settings', 'approvedTeam', 'reviewer:id,name'])
+        return TournamentParticipationRequest::with(['tournament.settings', 'approvedTeam', 'reviewer:id,name', 'user:id,name,username,avatar'])
             ->where('tournament_id', $tournamentId)
             ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END")
             ->latest('id')
@@ -45,6 +45,7 @@ class TournamentParticipationRepository implements TournamentParticipationReposi
             'tournament' => fn ($q) => $q->with('settings')->withCount('tournamentTeams'),
             'approvedTeam',
             'reviewer:id,name',
+            'user:id,name,username,avatar',
         ])
             ->whereHas('tournament', fn ($q) => $q->where('created_by', $organizerId))
             ->when($tournamentId !== null, fn ($q) => $q->where('tournament_id', $tournamentId))
@@ -59,6 +60,7 @@ class TournamentParticipationRepository implements TournamentParticipationReposi
             'tournament' => fn ($q) => $q->with('settings')->withCount('tournamentTeams'),
             'approvedTeam',
             'reviewer:id,name',
+            'user:id,name,username,avatar',
         ])
             ->where('status', ParticipationRequestStatusEnum::Pending->value)
             ->whereHas('tournament', fn ($q) => $q->where('created_by', $organizerId))

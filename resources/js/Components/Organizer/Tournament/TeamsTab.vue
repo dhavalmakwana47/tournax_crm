@@ -201,9 +201,15 @@
             <span
               v-for="p in getTeamPlayers(team)"
               :key="p.id"
-              class="text-[10px] px-2 py-0.5 rounded-md bg-surface border border-line text-zinc-300"
+              class="text-[10px] px-2 py-0.5 rounded-md bg-surface border border-line text-zinc-300 inline-flex items-center gap-1.5"
             >
-              {{ p.name }}
+              <img
+                v-if="p.user?.avatar"
+                :src="p.user.avatar"
+                :alt="p.name"
+                class="w-4 h-4 rounded-full object-cover shrink-0"
+              />
+              <span>{{ p.name }}</span>
             </span>
             <span v-if="getTeamPlayers(team).length === 0" class="text-[11px] text-zinc-500 italic">
               No players added yet

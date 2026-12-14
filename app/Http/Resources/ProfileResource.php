@@ -18,6 +18,7 @@ class ProfileResource extends JsonResource
             'id'           => $this->id,
             'name'         => $this->name,
             'username'     => $this->username,
+            'avatar'       => $this->resolvedAvatarUrl(),
             'organization' => $this->whenLoaded('organization', fn () => $this->organization ? [
                 'id'            => $this->organization->id,
                 'name'          => $this->organization->name,

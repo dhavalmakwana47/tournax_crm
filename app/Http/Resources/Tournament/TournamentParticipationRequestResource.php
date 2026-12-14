@@ -22,6 +22,7 @@ class TournamentParticipationRequestResource extends JsonResource
             'short_name'       => $this->short_name,
             'country'          => $this->country,
             'captain_name'     => $this->captain_name,
+            'captain_avatar'   => $this->relationLoaded('user') ? $this->user?->resolvedAvatarUrl() : null,
             'captain_email'    => $this->captain_email,
             'captain_phone'    => $this->captain_phone,
             'players'          => array_values((array) $this->players),

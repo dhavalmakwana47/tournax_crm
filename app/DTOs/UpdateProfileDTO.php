@@ -10,6 +10,8 @@ final readonly class UpdateProfileDTO
         public ?string $name,
         public ?string $username,
         public bool $hasUsername = false,
+        public ?string $avatar = null,
+        public bool $hasAvatar = false,
         public ?string $geminiApiKey = null,
         public bool $hasGeminiApiKey = false,
         public bool $clearGeminiApiKey = false,
@@ -24,6 +26,10 @@ final readonly class UpdateProfileDTO
         $rawUsername     = $hasUsername ? $data['username'] : null;
         $trimmedUsername = is_string($rawUsername) ? trim($rawUsername) : null;
 
+        $hasAvatar     = array_key_exists('avatar', $data);
+        $rawAvatar     = $hasAvatar ? $data['avatar'] : null;
+        $trimmedAvatar = is_string($rawAvatar) ? trim($rawAvatar) : null;
+
         $hasApiKey     = array_key_exists('gemini_api_key', $data);
         $rawApiKey     = $hasApiKey ? $data['gemini_api_key'] : null;
         $trimmedApiKey = is_string($rawApiKey) ? trim($rawApiKey) : null;
@@ -32,6 +38,8 @@ final readonly class UpdateProfileDTO
             name:              isset($data['name']) ? trim((string) $data['name']) : null,
             username:          $trimmedUsername === '' ? null : $trimmedUsername,
             hasUsername:       $hasUsername,
+            avatar:            $trimmedAvatar === '' ? null : $trimmedAvatar,
+            hasAvatar:         $hasAvatar,
             geminiApiKey:      $trimmedApiKey === '' ? null : $trimmedApiKey,
             hasGeminiApiKey:   $hasApiKey,
             clearGeminiApiKey: filter_var($data['clear_gemini_api_key'] ?? false, FILTER_VALIDATE_BOOLEAN),
@@ -53,6 +61,10 @@ final readonly class UpdateProfileDTO
 
         if ($this->hasUsername) {
             $payload['username'] = $this->username;
+        }
+
+        if ($this->hasAvatar && $this->avatar !== null) {
+            $payload['avatar'] = $this->avatar;
         }
 
         if ($this->clearGeminiApiKey) {

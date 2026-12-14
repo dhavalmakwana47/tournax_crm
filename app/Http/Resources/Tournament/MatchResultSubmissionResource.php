@@ -36,6 +36,7 @@ class MatchResultSubmissionResource extends JsonResource
                 'id'       => $this->submittedBy->id,
                 'name'     => $this->submittedBy->name,
                 'username' => $this->submittedBy->username,
+                'avatar'   => $this->submittedBy->resolvedAvatarUrl(),
             ] : null),
             'type'           => $type,
             'status'         => $status,

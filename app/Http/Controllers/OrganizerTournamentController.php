@@ -137,7 +137,7 @@ class OrganizerTournamentController extends Controller
                             'results.match.playerResults.player',
                             'submissions' => fn ($s) => $s->with([
                                 'team:id,name,short_name',
-                                'submittedBy:id,name,username',
+                                'submittedBy:id,name,username,avatar',
                                 'reviewer:id,name',
                             ])->orderByDesc('created_at'),
                         ]),
