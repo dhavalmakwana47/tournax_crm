@@ -242,6 +242,18 @@ class SeoService
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function forDonate(): array
+    {
+        return $this->buildPayload(
+            title: 'Support & Donate to TournaX — Fuel Grassroots Esports',
+            description: 'Support TournaX community esports infrastructure. Back free BGMI and Free Fire tournaments, automated OCR scoreboards, and live leaderboards.',
+            canonical: url('/donate'),
+        );
+    }
+
+    /**
      * @param array<string, mixed>|null $schema
      * @return array<string, mixed>
      */

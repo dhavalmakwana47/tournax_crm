@@ -95,6 +95,7 @@ class SitemapService
             $this->entry(url('/blog'), null, 'daily', '0.9'),
             $this->entry(url('/pricing'), null, 'weekly', '0.8'),
             $this->entry(url('/faq'), null, 'monthly', '0.7'),
+            $this->entry(url('/donate'), null, 'monthly', '0.7'),
             $this->entry(url('/download-beta'), null, 'weekly', '0.7'),
             $this->entry(url('/contact'), null, 'monthly', '0.6'),
             $this->entry(url('/privacy-policy'), null, 'yearly', '0.3'),

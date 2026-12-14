@@ -176,6 +176,7 @@
           <Link href="/#how-it-works" class="hover:text-zinc-100 transition-colors">How It Works</Link>
           <Link href="/pricing" class="hover:text-zinc-100 transition-colors">Pricing</Link>
           <Link href="/faq" class="hover:text-zinc-100 transition-colors">FAQ</Link>
+          <Link href="/donate" class="hover:text-zinc-100 transition-colors">Donate Us</Link>
           <Link href="/privacy-policy" class="hover:text-zinc-100 transition-colors">Privacy Policy</Link>
           <Link href="/download-beta" class="hover:text-zinc-100 transition-colors">Beta App</Link>
           <Link href="/contact" class="hover:text-zinc-100 transition-colors">Contact & Support</Link>
@@ -244,6 +245,7 @@ const navLinks = [
   { href: '/blog', label: 'News & Guides', icon: 'bi-newspaper' },
   { href: '/pricing', label: 'Pricing', icon: 'bi-tag' },
   { href: '/faq', label: 'FAQ', icon: 'bi-question-circle' },
+  { href: '/donate', label: 'Donate Us', icon: 'bi-heart' },
   { href: '/privacy-policy', label: 'Privacy', icon: 'bi-shield-check' },
   { href: '/download-beta', label: 'Beta App', icon: 'bi-android2' },
   { href: '/contact', label: 'Contact', icon: 'bi-envelope' },

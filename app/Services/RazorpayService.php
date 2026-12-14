@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Exceptions\SubscriptionPlanException;
+use App\Services\Contracts\RazorpayGatewayInterface;
 use Illuminate\Support\Facades\Log;
 use Razorpay\Api\Api;
 use Razorpay\Api\Errors\SignatureVerificationError;
 
-final class RazorpayService
+final class RazorpayService implements RazorpayGatewayInterface
 {
     private Api $api;
 
