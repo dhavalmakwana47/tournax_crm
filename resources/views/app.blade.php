@@ -6,6 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $seo['title'] ?? 'TournaX' }}</title>
     @include('layouts.partials.favicon')
+    @unless(request()->is('organizer', 'organizer/*', 'player', 'player/*', 'portal', 'portal/*', 'obs', 'obs/*'))
+        @include('layouts.partials.gtm')
+    @endunless
 
     @if(!empty($seo['description']))
         <meta name="description" content="{{ $seo['description'] }}">
