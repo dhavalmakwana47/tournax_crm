@@ -6,6 +6,7 @@ use App\Exceptions\GroupException;
 use App\Exceptions\MatchException;
 use App\Exceptions\OtpException;
 use App\Exceptions\PlanQuotaException;
+use App\Exceptions\PlayerSlotClaimException;
 use App\Exceptions\PointSystemException;
 use App\Exceptions\SubscriptionPlanException;
 use App\Exceptions\TeamException;
@@ -26,9 +27,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Exceptions\UnauthorizedException as RoleUnauthorizedException;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -89,40 +92,90 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (AuthenticationException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $wantsApiJson = static function (Request $request): bool {
+            return $request->expectsJson() || $request->is('api/*');
+        };
+
+        $exceptions->render(function (AuthenticationException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
 
             return response()->json(['success' => false, 'message' => 'Unauthenticated.'], 401);
         });
 
-        $exceptions->render(function (AuthException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $exceptions->render(function (RoleUnauthorizedException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
+                return null;
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage() !== '' ? $e->getMessage() : 'You do not have the required role.',
+            ], $e->getStatusCode() ?: 403);
+        });
+
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
+                return null;
+            }
+
+            $status = $e->getStatusCode();
+            if ($status < 400) {
+                return null;
+            }
+
+            $message = $e->getMessage();
+            if ($message === '') {
+                $message = match ($status) {
+                    401 => 'Unauthenticated.',
+                    403 => 'Forbidden.',
+                    404 => 'Not found.',
+                    422 => 'Unprocessable request.',
+                    default => 'Request failed.',
+                };
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+            ], $status);
+        });
+
+        $exceptions->render(function (AuthException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
 
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (OtpException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $exceptions->render(function (OtpException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
 
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (TeamException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $exceptions->render(function (TeamException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
 
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (GroupException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $exceptions->render(function (PlayerSlotClaimException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
+                return null;
+            }
+
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        });
+
+        $exceptions->render(function (GroupException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
 
@@ -133,24 +186,24 @@ return Application::configure(basePath: dirname(__DIR__))
             ], $e->getStatusCode());
         });
 
-        $exceptions->render(function (MatchException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $exceptions->render(function (MatchException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
 
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (TournamentCopilotException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $exceptions->render(function (TournamentCopilotException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
 
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         });
 
-        $exceptions->render(function (PointSystemException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $exceptions->render(function (PointSystemException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
 
@@ -161,8 +214,8 @@ return Application::configure(basePath: dirname(__DIR__))
             ], $e->getStatusCode());
         });
 
-        $exceptions->render(function (PlanQuotaException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $exceptions->render(function (PlanQuotaException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
 
@@ -174,16 +227,16 @@ return Application::configure(basePath: dirname(__DIR__))
             ], $e->getStatusCode());
         });
 
-        $exceptions->render(function (SubscriptionPlanException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $exceptions->render(function (SubscriptionPlanException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
 
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         });
 
-        $exceptions->render(function (ValidationException $e, Request $request): ?JsonResponse {
-            if (! $request->expectsJson()) {
+        $exceptions->render(function (ValidationException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
                 return null;
             }
             Log::error('Validation error: '.$e->getMessage(), [

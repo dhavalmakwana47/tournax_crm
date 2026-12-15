@@ -59,6 +59,45 @@ final readonly class PlayerSquadService
     }
 
     /**
+     * Payload for "My Tournament Teams" (web + mobile).
+     *
+     * @return array{summary: array<string, int>, teams: list<array<string, mixed>>}
+     */
+    public function buildTournamentTeamsPage(int $userId): array
+    {
+        $teams = $this->buildTeamsPage($userId);
+        $linkedMembers = 0;
+        $unlinkedMembers = 0;
+        $tournamentLinks = 0;
+        $claimReady = 0;
+
+        foreach ($teams as $team) {
+            $tournamentLinks += count($team['tournaments'] ?? []);
+            foreach ($team['members'] ?? [] as $member) {
+                if (! empty($member['isLinked'])) {
+                    $linkedMembers++;
+                } else {
+                    $unlinkedMembers++;
+                    if (! empty($member['claimToken'])) {
+                        $claimReady++;
+                    }
+                }
+            }
+        }
+
+        return [
+            'summary' => [
+                'teams_count' => count($teams),
+                'tournament_links' => $tournamentLinks,
+                'linked_members' => $linkedMembers,
+                'unlinked_members' => $unlinkedMembers,
+                'claim_ready_slots' => $claimReady,
+            ],
+            'teams' => $teams,
+        ];
+    }
+
+    /**
      * @return array<int, array<string, mixed>>
      */
     public function getAutofillOptionsForRegistration(int $userId): array
@@ -203,11 +242,13 @@ final readonly class PlayerSquadService
                 'tournaments'      => $team->tournamentTeams
                     ->filter(fn (TournamentTeam $entry): bool => $entry->tournament !== null)
                     ->map(fn (TournamentTeam $entry): array => [
-                        'name'   => $entry->tournament->name,
-                        'slug'   => $entry->tournament->slug,
-                        'url'    => '/tournaments/'.$entry->tournament->slug,
-                        'game'   => $entry->tournament->game?->name,
-                        'status' => $this->enumValue($entry->tournament->status) ?? 'published',
+                        'id'                    => $entry->tournament->id,
+                        'name'                  => $entry->tournament->name,
+                        'slug'                  => $entry->tournament->slug,
+                        'url'                   => '/tournaments/'.$entry->tournament->slug,
+                        'game'                  => $entry->tournament->game?->name,
+                        'status'                => $this->enumValue($entry->tournament->status) ?? 'published',
+                        'registration_status'   => $this->enumValue($entry->status) ?? (string) $entry->status,
                     ])
                     ->values()
                     ->all(),

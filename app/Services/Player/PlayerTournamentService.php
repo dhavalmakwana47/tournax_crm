@@ -7,6 +7,7 @@ namespace App\Services\Player;
 use App\Enums\TournamentStatus;
 use App\Enums\TournamentTeamStatus;
 use App\Exceptions\TeamException;
+use App\Models\Player;
 use App\Models\Tournament;
 use App\Models\TournamentTeam;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
@@ -33,23 +34,25 @@ class PlayerTournamentService
     {
         $tournament = $this->tournamentRepository->findById($tournamentId);
 
-        abort_if(
-            ! in_array($tournament->status, [TournamentStatus::Published, TournamentStatus::Live], true),
-            422,
-            'Tournament is not open for registration.'
-        );
+        if (! in_array($tournament->status, [TournamentStatus::Published, TournamentStatus::Live], true)) {
+            throw new TeamException('Tournament is not open for registration.', 422);
+        }
 
         $alreadyJoined = TournamentTeam::where('tournament_id', $tournamentId)
             ->where('team_id', $teamId)
             ->exists();
 
-        abort_if($alreadyJoined, 422, 'Team is already registered in this tournament.');
+        if ($alreadyJoined) {
+            throw new TeamException('Team is already registered in this tournament.', 422);
+        }
 
-        $playerInTeam = \App\Models\Player::where('team_id', $teamId)
+        $playerInTeam = Player::where('team_id', $teamId)
             ->where('user_id', $userId)
             ->exists();
 
-        abort_if(! $playerInTeam, 403, 'You are not a member of this team.');
+        if (! $playerInTeam) {
+            throw new TeamException('You are not a member of this team.', 403);
+        }
 
         return DB::transaction(fn () => TournamentTeam::create([
             'tournament_id' => $tournamentId,
@@ -61,21 +64,21 @@ class PlayerTournamentService
 
     public function leave(int $userId, int $tournamentId, int $teamId): void
     {
-        $playerInTeam = \App\Models\Player::where('team_id', $teamId)
+        $playerInTeam = Player::where('team_id', $teamId)
             ->where('user_id', $userId)
             ->exists();
 
-        abort_if(! $playerInTeam, 403, 'You are not a member of this team.');
+        if (! $playerInTeam) {
+            throw new TeamException('You are not a member of this team.', 403);
+        }
 
         $tournamentTeam = TournamentTeam::where('tournament_id', $tournamentId)
             ->where('team_id', $teamId)
             ->firstOrFail();
 
-        abort_if(
-            $tournamentTeam->status === TournamentTeamStatus::CheckedIn,
-            422,
-            'Cannot leave a tournament after check-in.'
-        );
+        if ($tournamentTeam->status === TournamentTeamStatus::CheckedIn) {
+            throw new TeamException('Cannot leave a tournament after check-in.', 422);
+        }
 
         $tournamentTeam->delete();
     }

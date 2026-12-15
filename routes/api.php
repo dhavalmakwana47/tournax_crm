@@ -44,6 +44,7 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware(['auth:sanctum', 'update_activity'])->group(function (): void {
         Route::get('/profile',  [ProfileController::class, 'show']);
         Route::put('/profile',  [ProfileController::class, 'update']);
+        Route::post('/profile/password', [ProfileController::class, 'updatePassword']);
         Route::post('/logout',  LogoutController::class);
 
         // Account deletion (OTP-confirmed)

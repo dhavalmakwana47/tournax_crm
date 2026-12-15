@@ -66,6 +66,8 @@ interface TournamentRepositoryInterface
 
     public function findPublicRegistrationBySlug(string $slug): Tournament;
 
+    public function findPublicRegistrationById(int $tournamentId): Tournament;
+
     public function lockForRegistration(int $tournamentId): Tournament;
 
     public function countRegisteredTeams(int $tournamentId): int;
