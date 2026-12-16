@@ -45,7 +45,7 @@
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex w-64 bg-surface border-r border-line flex-col flex-shrink-0 z-20">
       <div class="h-16 flex items-center justify-between px-6 border-b border-line">
-        <a href="/" class="text-xl font-bold tracking-tight text-zinc-100">
+        <a href="/" class="font-display text-xl font-bold tracking-tight text-zinc-100">
           Tourna<span class="text-accent">X</span>
         </a>
         <span class="text-[10px] uppercase font-semibold tracking-wider text-zinc-400 bg-elevated px-2 py-0.5 rounded-md border border-line">
@@ -229,7 +229,7 @@
 
       <aside class="relative w-72 max-w-[82vw] bg-surface border-r border-line flex flex-col h-full z-10 shadow-lg">
         <div class="h-16 flex items-center justify-between px-5 border-b border-line">
-          <a href="/" class="text-lg font-bold tracking-tight text-zinc-100">
+          <a href="/" class="font-display text-lg font-bold tracking-tight text-zinc-100">
             Tourna<span class="text-accent">X</span>
           </a>
           <button
@@ -408,7 +408,7 @@
             <i class="bi bi-list text-lg leading-none"></i>
           </button>
 
-          <h1 class="font-semibold text-sm sm:text-base text-zinc-100 truncate">
+          <h1 class="font-display font-semibold text-sm sm:text-base text-zinc-100 truncate tracking-tight">
             <slot name="title">Overview</slot>
           </h1>
         </div>

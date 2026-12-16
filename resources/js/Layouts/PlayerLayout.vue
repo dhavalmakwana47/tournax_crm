@@ -6,7 +6,7 @@
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex w-64 bg-slate-900/90 backdrop-blur-xl border-r border-slate-800/80 flex-col flex-shrink-0 z-20">
       <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800/80">
-        <a href="/" class="text-xl font-black tracking-widest text-white">
+        <a href="/" class="font-display text-xl font-black tracking-widest text-white">
           Tourna<span class="text-cyan-400">X</span>
         </a>
         <span class="text-[9px] font-black uppercase tracking-widest text-cyan-400 bg-cyan-950/60 border border-cyan-500/25 px-2 py-0.5 rounded-md">
@@ -93,7 +93,7 @@
 
       <aside class="relative w-72 max-w-[82vw] bg-slate-900 border-r border-slate-800 flex flex-col h-full z-10 shadow-xl">
         <div class="h-16 flex items-center justify-between px-5 border-b border-slate-800">
-          <a href="/" class="text-lg font-black tracking-widest text-white">
+          <a href="/" class="font-display text-lg font-black tracking-widest text-white">
             Tourna<span class="text-cyan-400">X</span>
           </a>
           <button
@@ -196,7 +196,7 @@
             <i class="bi bi-list text-lg leading-none"></i>
           </button>
 
-          <h1 class="font-extrabold text-sm sm:text-base text-white truncate">
+          <h1 class="font-display font-extrabold text-sm sm:text-base text-white truncate tracking-tight">
             <slot name="title">Player Dashboard</slot>
           </h1>
         </div>

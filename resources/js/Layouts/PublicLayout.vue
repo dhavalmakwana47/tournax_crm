@@ -3,7 +3,7 @@
     <!-- Navbar -->
     <nav class="w-full bg-surface/95 border-b border-line sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link href="/" class="text-xl font-bold tracking-tight text-zinc-100 flex-shrink-0">
+        <Link href="/" class="font-display text-xl font-bold tracking-tight text-zinc-100 flex-shrink-0">
           Tourna<span class="text-accent">X</span>
         </Link>
 
@@ -162,7 +162,7 @@
     <footer class="bg-surface border-t border-line py-8 mt-auto">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
         <div class="flex items-center gap-3">
-          <Link href="/" class="text-sm font-bold text-zinc-100">
+          <Link href="/" class="font-display text-sm font-bold text-zinc-100">
             Tourna<span class="text-accent">X</span>
           </Link>
           <span class="text-zinc-600">|</span>
