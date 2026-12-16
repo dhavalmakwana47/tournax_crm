@@ -23,26 +23,30 @@ class PlayerTournamentController extends Controller
 
     public function index(ListPlayerTournamentsRequest $request): AnonymousResourceCollection
     {
-        $data        = $request->validated();
+        $data = $request->validated();
         $tournaments = $this->service->listPublic(
             (int) ($data['per_page'] ?? 15),
             $data['status'] ?? null,
             $data['search'] ?? null,
         );
 
-        return TournamentResource::collection($tournaments);
+        return TournamentResource::collection($tournaments)->additional([
+            'success' => true,
+        ]);
     }
 
     public function show(ShowPlayerTournamentRequest $request): JsonResponse
     {
         $tournament = $this->service->show((int) $request->validated('tournament_id'));
 
-        return (new TournamentResource($tournament))->response();
+        return (new TournamentResource($tournament))
+            ->additional(['success' => true])
+            ->response();
     }
 
     public function join(JoinTournamentRequest $request): JsonResponse
     {
-        $data          = $request->validated();
+        $data = $request->validated();
         $tournamentTeam = $this->service->join(
             $request->user()->id,
             (int) $data['tournament_id'],
@@ -50,11 +54,12 @@ class PlayerTournamentController extends Controller
         );
 
         return response()->json([
+            'success' => true,
             'message' => 'Team registered successfully. Awaiting approval.',
-            'data'    => [
+            'data' => [
                 'tournament_id' => $tournamentTeam->tournament_id,
-                'team_id'       => $tournamentTeam->team_id,
-                'status'        => $tournamentTeam->status->value,
+                'team_id' => $tournamentTeam->team_id,
+                'status' => $tournamentTeam->status->value,
                 'registered_at' => $tournamentTeam->registered_at?->toISOString(),
             ],
         ], 201);
@@ -69,18 +74,23 @@ class PlayerTournamentController extends Controller
             (int) $data['team_id'],
         );
 
-        return response()->json(['message' => 'Team has left the tournament.']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Team has left the tournament.',
+        ]);
     }
 
     public function participated(ListMyParticipatedTournamentsRequest $request): AnonymousResourceCollection
     {
-        $data        = $request->validated();
+        $data = $request->validated();
         $tournaments = $this->service->listParticipated(
             $request->user()->id,
             (int) ($data['per_page'] ?? 15),
             $data['status'] ?? null,
         );
 
-        return TournamentResource::collection($tournaments);
+        return TournamentResource::collection($tournaments)->additional([
+            'success' => true,
+        ]);
     }
 }

@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('matches', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('group_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('group_id')->nullable()->constrained()->nullOnDelete();
             $table->unsignedSmallInteger('match_number');
             $table->string('name')->nullable();
             $table->string('map')->nullable();

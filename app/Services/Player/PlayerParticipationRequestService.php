@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Services\Player;
 
+use App\DTOs\Tournament\SubmitParticipationRequestDTO;
 use App\Enums\ParticipationRequestStatusEnum;
+use App\Enums\PlayerRole;
 use App\Models\Tournament;
 use App\Models\TournamentParticipationRequest;
 use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Services\TournamentRegistrationService;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class PlayerParticipationRequestService
 {
@@ -20,16 +23,161 @@ final readonly class PlayerParticipationRequestService
     ) {}
 
     /**
-     * @return array<string, mixed>
+     * @return array{
+     *     counts: array{all: int, pending: int, approved: int, rejected: int},
+     *     requests: list<array<string, mixed>>,
+     *     pagination: array<string, mixed>
+     * }
      */
-    public function buildTracker(int $userId): array
-    {
-        $requests = $this->participationRepository->getByUser($userId);
+    public function buildTracker(
+        int $userId,
+        string $status = 'pending',
+        string $search = '',
+        int $page = 1,
+        int $perPage = 10,
+    ): array {
+        $status = strtolower(trim($status));
+        if (! in_array($status, ['all', 'pending', 'approved', 'rejected'], true)) {
+            $status = 'pending';
+        }
+
+        $perPage = max(1, min(50, $perPage));
+        $page = max(1, $page);
+        $search = trim($search);
+
+        $query = TournamentParticipationRequest::query()
+            ->with([
+                'tournament' => fn ($q) => $q
+                    ->select('id', 'game_id', 'name', 'slug', 'status', 'mode', 'max_teams', 'max_players_per_team', 'start_date')
+                    ->with(['game:id,name,slug', 'settings'])
+                    ->withCount('tournamentTeams'),
+                'approvedTeam:id,name,short_name',
+            ])
+            ->where('user_id', $userId);
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $query->where(function ($q) use ($like): void {
+                $q->where('reference_code', 'like', $like)
+                    ->orWhere('team_name', 'like', $like)
+                    ->orWhere('short_name', 'like', $like)
+                    ->orWhereHas('tournament', static fn ($tq) => $tq->where('name', 'like', $like));
+            });
+        }
+
+        /** @var LengthAwarePaginator $paginator */
+        $paginator = $query
+            ->latest('id')
+            ->paginate($perPage, ['*'], 'page', $page)
+            ->withQueryString();
+
+        $requests = [];
+        foreach ($paginator->items() as $item) {
+            if ($item instanceof TournamentParticipationRequest) {
+                $requests[] = $this->formatItem($item);
+            }
+        }
 
         return [
-            'counts' => $this->countStatuses($requests),
-            'requests' => $this->formatCollection($requests),
+            'counts' => $this->countStatusesForUser($userId),
+            'requests' => $requests,
+            'pagination' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'from' => $paginator->firstItem(),
+                'to' => $paginator->lastItem(),
+            ],
         ];
+    }
+
+    /**
+     * @return array{all: int, pending: int, approved: int, rejected: int}
+     */
+    public function countStatusesForUser(int $userId): array
+    {
+        $rows = TournamentParticipationRequest::query()
+            ->where('user_id', $userId)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $pending = (int) ($rows[ParticipationRequestStatusEnum::Pending->value] ?? 0);
+        $approved = (int) ($rows[ParticipationRequestStatusEnum::Approved->value] ?? 0);
+        $rejected = (int) ($rows[ParticipationRequestStatusEnum::Rejected->value] ?? 0);
+
+        return [
+            'all' => $pending + $approved + $rejected,
+            'pending' => $pending,
+            'approved' => $approved,
+            'rejected' => $rejected,
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $savedLineups
+     * @param  list<array<string, mixed>>  $gameProfiles
+     * @return array<string, mixed>
+     */
+    public function buildRegistrationForm(
+        Tournament $tournament,
+        array $savedLineups = [],
+        array $gameProfiles = [],
+    ): array {
+        $defaultGameProfile = collect($gameProfiles)
+            ->first(static fn (array $profile): bool => (int) ($profile['game_id'] ?? 0) === (int) $tournament->game_id)
+            ?? ($gameProfiles[0] ?? null);
+
+        return [
+            'tournament' => [
+                'id' => $tournament->id,
+                'name' => $tournament->name,
+                'slug' => $tournament->slug,
+                'game_id' => $tournament->game_id,
+                'game' => $tournament->game?->name,
+                'mode' => $this->enumValue($tournament->mode),
+                'status' => $this->enumValue($tournament->status),
+                'max_teams' => (int) $tournament->max_teams,
+                'max_players_per_team' => max(1, (int) $tournament->max_players_per_team),
+            ],
+            'registration_summary' => $this->registrationService->registrationSummary($tournament),
+            'player_roles' => PlayerRole::options(),
+            'saved_lineups' => $savedLineups,
+            'default_game_profile' => $defaultGameProfile,
+        ];
+    }
+
+    public function resolveTournament(?int $tournamentId, ?string $slug): Tournament
+    {
+        if ($tournamentId !== null && $tournamentId > 0) {
+            return $this->registrationService->getPublicTournamentForFormById($tournamentId);
+        }
+
+        if ($slug !== null && trim($slug) !== '') {
+            return $this->registrationService->getPublicTournamentForForm(trim($slug));
+        }
+
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'tournament_id' => 'Provide tournament_id or slug.',
+        ]);
+    }
+
+    public function submit(int $userId, Tournament $tournament, SubmitParticipationRequestDTO $dto): TournamentParticipationRequest
+    {
+        return $this->registrationService->submitPublicRequest($tournament, $dto);
+    }
+
+    /**
+     * @return array{found: bool, query: string, request: ?array<string, mixed>}
+     */
+    public function lookup(Tournament $tournament, string $referenceCode): array
+    {
+        return $this->registrationService->lookupStatus($tournament, $referenceCode);
     }
 
     /**
@@ -95,10 +243,10 @@ final readonly class PlayerParticipationRequestService
             'status' => $statusValue,
             'statusLabel' => $this->statusLabel($statusValue),
             'rejectionReason' => $application->rejection_reason,
-            'reviewedAt' => $application->reviewed_at?->format('M d, Y H:i'),
+            'reviewedAt' => \App\Support\TimeDisplay::dateTimeCompact($application->reviewed_at),
             'reviewedAtHuman' => $application->reviewed_at?->diffForHumans(),
             'createdAt' => $application->created_at?->diffForHumans(),
-            'createdAtFull' => $application->created_at?->format('M d, Y H:i'),
+            'createdAtFull' => \App\Support\TimeDisplay::dateTimeCompact($application->created_at),
             'isRegistrationOpen' => $registrationOpen,
             'resubmitUrl' => ($statusValue === ParticipationRequestStatusEnum::Rejected->value && $registrationOpen && $tournament?->slug)
                 ? '/tournaments/'.$tournament->slug.'/register'

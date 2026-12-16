@@ -9,14 +9,14 @@
       </div>
     </template>
 
-    <div class="max-w-6xl mx-auto space-y-8">
+    <div class="max-w-6xl mx-auto space-y-5">
       <!-- Breadcrumb & Intro Header -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-6">
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-zinc-300 text-[10px] font-black uppercase tracking-widest rounded-full mb-2">
             <i class="bi bi-pencil-square text-xs"></i> Championship Editor
           </div>
-          <h2 class="text-2xl font-black text-white">Edit Tournament Details</h2>
+          <h2 class="font-display text-xl font-extrabold text-white">Edit Tournament Details</h2>
           <p class="text-xs text-zinc-400 mt-1">Update your championship configuration, squad limits, schedule dates, and scoring rules.</p>
         </div>
 
@@ -43,14 +43,14 @@
       </div>
 
       <!-- Main Form Grid (2 Columns: Form Fields on Left, Live Card Preview on Right) -->
-      <form @submit.prevent="submit" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <form @submit.prevent="submit" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         
         <!-- Left: Form Controls (7 cols) -->
         <div class="lg:col-span-7 space-y-6">
 
           <!-- STEP 1: Basic Info & Format -->
-          <div v-show="currentStep === 0" class="space-y-6 animate-fadeIn">
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5">
+          <div v-show="currentStep === 0" class="space-y-4 animate-fadeIn">
+            <div class="bg-surface border border-line rounded-2xl p-4 space-y-5">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-card-text text-accent"></i>
                 General Information
@@ -115,7 +115,7 @@
             </div>
 
             <!-- Game Mode -->
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="bg-surface border border-line rounded-2xl p-4 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-controller text-accent"></i>
                 Game Mode <span class="text-accent">*</span>
@@ -151,7 +151,7 @@
             </div>
 
             <!-- Tournament Type / Format -->
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="bg-surface border border-line rounded-2xl p-4 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-diagram-3 text-accent"></i>
                 Tournament Format <span class="text-accent">*</span>
@@ -198,8 +198,8 @@
           </div>
 
           <!-- STEP 2: Slots & Team Roster Rules -->
-          <div v-show="currentStep === 1" class="space-y-6 animate-fadeIn">
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
+          <div v-show="currentStep === 1" class="space-y-4 animate-fadeIn">
+            <div class="bg-surface border border-line rounded-2xl p-4 space-y-6">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-people text-accent"></i>
                 Team Capacity & Squad Rules
@@ -336,8 +336,8 @@
           </div>
 
           <!-- STEP 3: Dates & Schedule -->
-          <div v-show="currentStep === 2" class="space-y-6 animate-fadeIn">
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-6">
+          <div v-show="currentStep === 2" class="space-y-4 animate-fadeIn">
+            <div class="bg-surface border border-line rounded-2xl p-4 space-y-6">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-calendar-event text-accent"></i>
                 Tournament Dates & Schedule
@@ -488,9 +488,9 @@
           </div>
 
           <!-- STEP 4: Scoring, Rules & Update -->
-          <div v-show="currentStep === 3" class="space-y-6 animate-fadeIn">
+          <div v-show="currentStep === 3" class="space-y-4 animate-fadeIn">
             <!-- Leaderboard Scoring Type -->
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="bg-surface border border-line rounded-2xl p-4 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-bar-chart text-accent"></i>
                 Leaderboard Scoring Type
@@ -521,7 +521,7 @@
             </div>
 
             <!-- Rules & Guidelines -->
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="bg-surface border border-line rounded-2xl p-4 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-shield-check text-accent"></i>
                 Tournament Rules
@@ -539,7 +539,7 @@
             </div>
 
             <!-- Status / Publication -->
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="bg-surface border border-line rounded-2xl p-4 space-y-4">
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <i class="bi bi-flag text-accent"></i>
                 Championship Status
@@ -614,7 +614,7 @@
           </div>
 
           <!-- Preview Card -->
-          <div class="bg-surface border border-line rounded-2xl p-6 shadow-2xl relative overflow-hidden group">
+          <div class="bg-surface border border-line rounded-2xl p-4 shadow-2xl relative overflow-hidden group">
             <div class="absolute -top-16 -right-16 w-40 h-40 bg-orange-500/10 rounded-full hidden pointer-events-none"></div>
             
             <!-- Top Badges -->
@@ -895,7 +895,13 @@ const formatDate = (val) => {
   if (!val) return '';
   const d = new Date(val);
   if (isNaN(d.getTime())) return val;
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
 };
 </script>
 

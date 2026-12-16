@@ -20,8 +20,22 @@ class PlayerStatsController extends Controller
 
     public function index(Request $request): Response
     {
+        $breakdownPage = max(1, (int) $request->query('b_page', 1));
+        $awardsPage = max(1, (int) $request->query('a_page', 1));
+        $historyPage = max(1, (int) $request->query('h_page', 1));
+
         return Inertia::render('Player/Stats', [
-            'statsData' => $this->statsService->buildStatsPage((int) $request->user()->id),
+            'statsData' => $this->statsService->buildStatsPage(
+                (int) $request->user()->id,
+                $breakdownPage,
+                $awardsPage,
+                $historyPage,
+            ),
+            'filters' => [
+                'b_page' => $breakdownPage,
+                'a_page' => $awardsPage,
+                'h_page' => $historyPage,
+            ],
         ]);
     }
 
@@ -41,4 +55,3 @@ class PlayerStatsController extends Controller
         return back()->with('success', 'Saved Game UID removed.');
     }
 }
-

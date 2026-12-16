@@ -9,9 +9,9 @@
       </div>
     </template>
 
-    <div class="max-w-7xl mx-auto space-y-6">
+    <div class="max-w-7xl mx-auto space-y-4">
       <!-- Compact Tournament Workspace Header -->
-      <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
+      <div class="bg-surface border border-line rounded-2xl p-4 space-y-3 sm:space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
@@ -26,7 +26,7 @@
               </span>
             </div>
 
-            <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
               {{ tournamentData.name }}
             </h2>
             <p v-if="tournamentData.description" class="text-xs text-zinc-400 max-w-2xl line-clamp-2">

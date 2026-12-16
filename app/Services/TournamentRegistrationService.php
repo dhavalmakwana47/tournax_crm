@@ -102,6 +102,11 @@ final readonly class TournamentRegistrationService
         return $this->tournamentRepository->findPublicRegistrationBySlug($slug);
     }
 
+    public function getPublicTournamentForFormById(int $tournamentId): Tournament
+    {
+        return $this->tournamentRepository->findPublicRegistrationById($tournamentId);
+    }
+
     public function listParticipationRequests(int $tournamentId): Collection
     {
         return $this->participationRepository->getByTournament($tournamentId);

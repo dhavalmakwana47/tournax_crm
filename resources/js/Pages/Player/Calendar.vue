@@ -15,13 +15,13 @@
       </Link>
     </template>
 
-    <div class="space-y-5 sm:space-y-6">
+    <div class="space-y-4 sm:space-y-5">
       <!-- KPI Summary Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Live Now</p>
-            <p class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5 tabular-nums">{{ summary.liveCount }}</p>
+            <p class="text-lg sm:text-xl font-bold text-emerald-400 mt-0.5 tabular-nums">{{ summary.liveCount }}</p>
           </div>
           <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
             <i class="bi bi-broadcast"></i>
@@ -31,7 +31,7 @@
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Upcoming</p>
-            <p class="text-xl sm:text-2xl font-black text-cyan-400 mt-0.5 tabular-nums">{{ summary.upcomingCount }}</p>
+            <p class="text-lg sm:text-xl font-bold text-cyan-400 mt-0.5 tabular-nums">{{ summary.upcomingCount }}</p>
           </div>
           <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
             <i class="bi bi-calendar-event"></i>
@@ -41,7 +41,7 @@
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Completed</p>
-            <p class="text-xl sm:text-2xl font-black text-white mt-0.5 tabular-nums">{{ summary.completedCount }}</p>
+            <p class="text-lg sm:text-xl font-bold text-white mt-0.5 tabular-nums">{{ summary.completedCount }}</p>
           </div>
           <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center shrink-0">
             <i class="bi bi-check2-all"></i>
@@ -51,7 +51,7 @@
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">This Month</p>
-            <p class="text-xl sm:text-2xl font-black text-amber-300 mt-0.5 tabular-nums">{{ currentMonthMatchCount }}</p>
+            <p class="text-lg sm:text-xl font-bold text-amber-300 mt-0.5 tabular-nums">{{ summary.monthCount ?? currentMonthMatchCount }}</p>
           </div>
           <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
             <i class="bi bi-calendar3"></i>
@@ -60,9 +60,9 @@
       </div>
 
       <!-- Calendar Workspace: Month / Week / Day Grid + Selected Day Agenda -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 xl:items-stretch">
         <!-- Main Calendar Panel -->
-        <div class="xl:col-span-8 min-w-0 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-5 space-y-4 overflow-hidden">
+        <div class="xl:col-span-8 min-w-0 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-5 space-y-4 overflow-hidden flex flex-col">
           <!-- Toolbar -->
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
             <div class="flex items-center justify-between gap-2 w-full lg:w-auto min-w-0">
@@ -236,14 +236,13 @@
 
           <!-- WEEK VIEW -->
           <template v-else-if="viewMode === 'week'">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2">
               <div
                 v-for="day in weekDaysList"
                 :key="day.dateKey"
                 @click="selectDay(day)"
                 :class="[
-                  'rounded-xl border p-2.5 flex flex-col gap-2 min-w-0 cursor-pointer transition',
-                  day.events.length > 0 ? 'min-h-[110px] lg:min-h-[300px]' : 'lg:min-h-[300px]',
+                  'rounded-xl border p-2 flex flex-col gap-1.5 min-w-0 cursor-pointer transition max-h-[220px] sm:max-h-[240px] lg:max-h-[320px] lg:min-h-[200px]',
                   day.dateKey === selectedDateKey
                     ? 'border-cyan-400 bg-cyan-500/10'
                     : day.isToday
@@ -251,8 +250,8 @@
                       : 'border-slate-800/90 bg-slate-950/65 hover:border-slate-700',
                 ]"
               >
-                <div class="flex items-center justify-between pb-2 border-b border-slate-800/80 gap-2">
-                  <div class="flex items-center gap-2 lg:block">
+                <div class="flex items-center justify-between pb-1.5 border-b border-slate-800/80 gap-2 shrink-0">
+                  <div class="flex items-center gap-2 lg:block min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 lg:block">
                       {{ day.shortDay }}
                     </span>
@@ -263,6 +262,12 @@
                       ]"
                     >
                       {{ day.dayNumber }}
+                    </span>
+                    <span
+                      v-if="day.events.length > 0"
+                      class="lg:hidden text-[9px] font-bold text-cyan-300 tabular-nums"
+                    >
+                      · {{ day.events.length }}
                     </span>
                   </div>
 
@@ -276,31 +281,28 @@
                   </button>
                 </div>
 
-                <div v-if="day.events.length > 0" class="space-y-1.5 min-w-0">
+                <div v-if="day.events.length > 0" class="space-y-1 min-w-0 overflow-y-auto overscroll-contain flex-1 pr-0.5">
                   <button
                     v-for="ev in day.events"
                     :key="ev.id"
                     type="button"
                     @click.stop="selectMatchEvent(ev)"
                     :class="[
-                      'w-full text-left p-2 rounded-lg border space-y-1 transition cursor-pointer min-w-0',
+                      'w-full text-left p-1.5 rounded-lg border space-y-0.5 transition cursor-pointer min-w-0',
                       selectedMatchId === ev.id ? 'ring-1 ring-white/60' : '',
                       eventBadgeClass(ev),
                     ]"
                   >
-                    <div class="flex items-center justify-between gap-1 text-[10px] font-mono font-bold">
+                    <div class="flex items-center justify-between gap-1 text-[9px] font-mono font-bold">
                       <span>{{ formatTime24(ev) }}</span>
                       <span>{{ ev.badgeLabel }}</span>
                     </div>
-                    <div class="text-[11px] font-bold text-white truncate">{{ ev.name }}</div>
-                    <div class="text-[10px] opacity-80 truncate">{{ ev.tournament?.name }}</div>
-                    <div class="text-[10px] opacity-75 truncate">
-                      {{ ev.map }}<span v-if="ev.team?.slot"> &middot; Slot #{{ ev.team.slot }}</span>
-                    </div>
+                    <div class="text-[10px] font-bold text-white truncate">{{ ev.name }}</div>
+                    <div class="text-[9px] opacity-80 truncate">{{ ev.tournament?.name }}</div>
                   </button>
                 </div>
 
-                <div v-else class="flex-1 flex items-center justify-center py-1 text-[10px] text-slate-600">
+                <div v-else class="flex-1 flex items-center justify-center py-2 text-[10px] text-slate-600">
                   No matches
                 </div>
               </div>
@@ -405,88 +407,91 @@
         </div>
 
         <!-- Selected Day Agenda Panel -->
-        <div class="xl:col-span-4 min-w-0 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+        <div class="xl:col-span-4 min-w-0 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5 sm:p-4 flex flex-col max-h-[min(70vh,560px)] xl:max-h-[min(78vh,720px)] xl:sticky xl:top-4 overflow-hidden">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80 shrink-0">
             <div class="min-w-0">
               <p class="text-[10px] font-bold uppercase tracking-widest text-cyan-400">Selected Date</p>
-              <h3 class="text-sm sm:text-base font-extrabold text-white mt-0.5 truncate">{{ selectedDateLabel }}</h3>
+              <h3 class="text-sm font-extrabold text-white mt-0.5 truncate">{{ selectedDateLabel }}</h3>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 tabular-nums shrink-0">
+            <span class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-300 tabular-nums shrink-0">
               {{ selectedDayEvents.length }} {{ selectedDayEvents.length === 1 ? 'Match' : 'Matches' }}
             </span>
           </div>
 
-          <div v-if="selectedDayEvents.length > 0" class="space-y-3">
+          <div
+            v-if="selectedDayEvents.length > 0"
+            class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-2.5 pt-3 pr-0.5"
+          >
             <article
               v-for="ev in selectedDayEvents"
               :key="ev.id"
               :class="[
-                'p-3.5 sm:p-4 rounded-xl border space-y-3 transition min-w-0',
+                'p-3 rounded-xl border space-y-2 transition min-w-0',
                 selectedMatchId === ev.id
                   ? 'bg-cyan-950/25 border-cyan-500/50'
                   : 'bg-slate-950/75 border-slate-800',
               ]"
             >
               <div class="flex items-start justify-between gap-2">
-                <div class="space-y-1 min-w-0">
+                <div class="space-y-0.5 min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <span :class="['text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded border', eventBadgeClass(ev)]">
-                      {{ ev.isLive ? 'LIVE' : (ev.isCompleted ? 'Completed' : 'Scheduled') }}
+                    <span :class="['text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border', eventBadgeClass(ev)]">
+                      {{ ev.isLive ? 'LIVE' : (ev.isCompleted ? 'Done' : 'Soon') }}
                     </span>
-                    <span class="text-[11px] font-mono font-bold text-slate-300">{{ formatTime24(ev) }}</span>
-                    <span v-if="ev.tournament?.game" class="text-[10px] text-slate-400">&middot; {{ ev.tournament.game }}</span>
+                    <span class="text-[10px] font-mono font-bold text-slate-300">{{ formatTime24(ev) }}</span>
+                    <span v-if="ev.tournament?.game" class="text-[9px] text-slate-500 truncate">&middot; {{ ev.tournament.game }}</span>
                   </div>
 
-                  <h4 class="text-sm font-extrabold text-white break-words">{{ ev.name }}</h4>
-                  <p v-if="ev.tournament?.name" class="text-xs font-semibold text-cyan-400 truncate">
+                  <h4 class="text-xs font-bold text-white truncate">{{ ev.name }}</h4>
+                  <p v-if="ev.tournament?.name" class="text-[11px] font-semibold text-cyan-400 truncate">
                     {{ ev.tournament.name }}
                   </p>
-                  <p class="text-[11px] text-slate-400 break-words">
-                    {{ ev.hierarchy.stage }} &rarr; {{ ev.hierarchy.round }} &rarr; {{ ev.hierarchy.group }}
+                  <p class="text-[10px] text-slate-500 truncate">
+                    {{ ev.hierarchy.stage }} → {{ ev.hierarchy.round }} → {{ ev.hierarchy.group }}
                   </p>
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-2 text-[11px]">
-                <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800 min-w-0">
-                  <span class="text-[9px] uppercase tracking-wider text-slate-500 block font-bold">Squad &amp; Slot</span>
+              <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                <div class="p-1.5 rounded-lg bg-slate-900/80 border border-slate-800 min-w-0">
+                  <span class="text-[8px] uppercase tracking-wider text-slate-500 block font-bold">Slot</span>
                   <span class="font-bold text-white truncate block">
-                    {{ ev.team?.name || 'Squad' }}
-                    <span v-if="ev.team?.slot" class="text-cyan-400">(#{{ ev.team.slot }})</span>
+                    <span v-if="ev.team?.slot" class="text-cyan-400">#{{ ev.team.slot }}</span>
+                    <span v-else>{{ ev.team?.shortName || ev.team?.name || 'TBD' }}</span>
                   </span>
                 </div>
-                <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800 min-w-0">
-                  <span class="text-[9px] uppercase tracking-wider text-slate-500 block font-bold">Map</span>
+                <div class="p-1.5 rounded-lg bg-slate-900/80 border border-slate-800 min-w-0">
+                  <span class="text-[8px] uppercase tracking-wider text-slate-500 block font-bold">Map</span>
                   <span class="font-bold text-white truncate block">{{ ev.map }}</span>
                 </div>
               </div>
 
               <div
                 v-if="ev.scorecard"
-                class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between text-xs"
+                class="p-1.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between text-[10px] gap-2"
               >
-                <span class="font-bold text-amber-300">
-                  {{ ev.scorecard.placement !== null ? `Rank #${ev.scorecard.placement}` : 'Result Logged' }}
+                <span class="font-bold text-amber-300 truncate">
+                  {{ ev.scorecard.placement !== null ? `#${ev.scorecard.placement}` : 'Logged' }}
                 </span>
-                <span class="text-slate-300 font-semibold tabular-nums">
-                  {{ ev.scorecard.kills }} Kills &middot; <strong class="text-cyan-400">{{ ev.scorecard.totalPoints }} pts</strong>
+                <span class="text-slate-400 font-semibold tabular-nums shrink-0">
+                  {{ ev.scorecard.kills }}K · <strong class="text-cyan-400">{{ ev.scorecard.totalPoints }}p</strong>
                 </span>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <Link
                   :href="ev.matchUrl"
-                  class="flex-1 text-center px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition inline-flex items-center justify-center gap-1.5"
+                  class="flex-1 text-center px-2.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[10px] font-bold transition inline-flex items-center justify-center gap-1"
                 >
-                  <i class="bi bi-box-arrow-up-right text-[11px]"></i>
-                  <span>Open Match</span>
+                  <i class="bi bi-box-arrow-up-right text-[10px]"></i>
+                  <span>Open</span>
                 </Link>
 
                 <button
                   v-if="ev.scheduledAt && !ev.isCompleted"
                   type="button"
                   @click="downloadIcs(ev)"
-                  class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
                   title="Download calendar reminder (.ics)"
                 >
                   <i class="bi bi-calendar-plus text-cyan-400"></i>
@@ -496,11 +501,11 @@
             </article>
           </div>
 
-          <div v-else class="py-10 px-4 text-center rounded-xl border border-dashed border-slate-800 bg-slate-950/40 space-y-2">
-            <i class="bi bi-calendar2-x text-2xl text-slate-500 block"></i>
+          <div v-else class="flex-1 flex flex-col items-center justify-center py-6 px-4 text-center rounded-xl border border-dashed border-slate-800 bg-slate-950/40 space-y-2 mt-3">
+            <i class="bi bi-calendar2-x text-xl text-slate-500 block"></i>
             <p class="text-xs font-bold text-slate-300">No matches on this day</p>
             <p class="text-[11px] text-slate-500">
-              Pick another highlighted date badge on the calendar or browse upcoming tournaments.
+              Pick another highlighted date on the calendar.
             </p>
           </div>
         </div>
@@ -524,7 +529,7 @@
             v-for="ev in tbdMatches"
             :key="ev.id"
             :href="ev.matchUrl"
-            class="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 hover:border-cyan-500/40 transition flex items-center justify-between gap-3"
+            class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 hover:border-cyan-500/40 transition flex items-center justify-between gap-3"
           >
             <div class="min-w-0">
               <p class="text-xs font-bold text-white truncate">{{ ev.name }}</p>
@@ -536,28 +541,62 @@
             </span>
           </Link>
         </div>
+
+        <div
+          v-if="tbdPagination.last_page > 1"
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1"
+        >
+          <p class="text-[11px] text-slate-400 tabular-nums">
+            Page {{ tbdPagination.current_page }} of {{ tbdPagination.last_page }}
+            · {{ tbdPagination.from || 0 }}–{{ tbdPagination.to || 0 }} of {{ tbdPagination.total }}
+          </p>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+              :disabled="tbdPagination.current_page <= 1"
+              @click="goToTbdPage(tbdPagination.current_page - 1)"
+            >
+              Prev
+            </button>
+            <button
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-800 bg-slate-950 text-slate-300 hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+              :disabled="tbdPagination.current_page >= tbdPagination.last_page"
+              @click="goToTbdPage(tbdPagination.current_page + 1)"
+            >
+              Next
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </PlayerLayout>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
+import { Head, Link, router } from '@inertiajs/vue3';
 import PlayerLayout from '../../Layouts/PlayerLayout.vue';
 
 const props = defineProps({
   calendar: {
     type: Object,
     default: () => ({
-      summary: { totalCount: 0, scheduledCount: 0, tbdCount: 0, liveCount: 0, upcomingCount: 0, completedCount: 0 },
+      summary: { totalCount: 0, scheduledCount: 0, tbdCount: 0, liveCount: 0, upcomingCount: 0, completedCount: 0, monthCount: 0 },
       events: [],
       tbdMatches: [],
+      tbdPagination: { current_page: 1, last_page: 1, per_page: 10, total: 0, from: null, to: null },
+      window: null,
     }),
   },
   initialDate: {
     type: String,
     default: null,
+  },
+  filters: {
+    type: Object,
+    default: () => ({ date: null, month: null, tbd_page: 1 }),
   },
 });
 
@@ -596,13 +635,37 @@ const summary = computed(() => props.calendar?.summary ?? {
 });
 const allEvents = computed(() => props.calendar?.events ?? []);
 const tbdMatches = computed(() => props.calendar?.tbdMatches ?? []);
+const tbdPagination = computed(() => {
+  const source = props.calendar?.tbdPagination ?? {};
+  return {
+    current_page: Number(source.current_page ?? 1),
+    last_page: Number(source.last_page ?? 1),
+    per_page: Number(source.per_page ?? 10),
+    total: Number(source.total ?? 0),
+    from: source.from ?? null,
+    to: source.to ?? null,
+  };
+});
 
 function resolveInitialAnchorDate() {
   if (props.initialDate) return props.initialDate;
+  if (props.filters?.date) return props.filters.date;
+  if (props.calendar?.window?.focus) return props.calendar.window.focus;
   const firstActive = allEvents.value.find((e) => e.isLive || !e.isCompleted);
   if (firstActive?.dateKey) return firstActive.dateKey;
   if (allEvents.value[0]?.dateKey) return allEvents.value[0].dateKey;
   return todayKey;
+}
+
+function syncCalendar(partial = {}) {
+  const month = `${viewYear.value}-${pad2(viewMonth.value + 1)}`;
+  const params = {
+    month,
+    date: selectedDateKey.value,
+    ...partial,
+  };
+  if (!params.tbd_page || params.tbd_page <= 1) delete params.tbd_page;
+  router.get('/player/calendar', params, { preserveState: true, replace: true, preserveScroll: true });
 }
 
 const initialKey = resolveInitialAnchorDate();
@@ -761,6 +824,9 @@ function navigatePeriod(delta) {
     const next = new Date(viewYear.value, viewMonth.value + delta, 1);
     viewYear.value = next.getFullYear();
     viewMonth.value = next.getMonth();
+    selectedDateKey.value = toDateKey(next);
+    selectedMatchId.value = null;
+    syncCalendar({ tbd_page: 1 });
     return;
   }
 
@@ -771,6 +837,7 @@ function navigatePeriod(delta) {
   viewYear.value = nextDate.getFullYear();
   viewMonth.value = nextDate.getMonth();
   selectedMatchId.value = null;
+  syncCalendar({ tbd_page: 1 });
 }
 
 function openDay24h(day) {
@@ -784,7 +851,11 @@ function formatTime24(ev) {
   if (ev.scheduledAt) {
     const d = new Date(ev.scheduledAt);
     if (!Number.isNaN(d.getTime())) {
-      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      return d.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      });
     }
   }
   return ev.timeLabel || 'TBD';
@@ -795,16 +866,36 @@ function jumpToToday() {
   viewMonth.value = today.getMonth();
   selectedDateKey.value = todayKey;
   selectedMatchId.value = null;
+  syncCalendar({ tbd_page: 1 });
 }
 
 function selectDay(cell) {
   selectedDateKey.value = cell.dateKey;
   selectedMatchId.value = null;
-  if (!cell.inCurrentMonth) {
+  const monthChanged = !cell.inCurrentMonth;
+  if (monthChanged) {
     viewYear.value = cell.year;
     viewMonth.value = cell.month;
+    syncCalendar({ tbd_page: 1 });
   }
 }
+
+function goToTbdPage(page) {
+  if (page < 1 || page > tbdPagination.value.last_page) return;
+  syncCalendar({ tbd_page: page });
+}
+
+watch(
+  () => props.calendar?.window?.month,
+  (month) => {
+    if (!month || !/^\d{4}-\d{2}$/.test(month)) return;
+    const [y, m] = month.split('-').map(Number);
+    if (y && m) {
+      viewYear.value = y;
+      viewMonth.value = m - 1;
+    }
+  },
+);
 
 function selectMatchEvent(ev) {
   const key = ev.scheduledAt ? toDateKey(new Date(ev.scheduledAt)) : ev.dateKey;

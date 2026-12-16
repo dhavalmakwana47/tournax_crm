@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\ScrimSeriesStatus;
 use App\Enums\TournamentStatus;
 
 return [
@@ -13,6 +14,11 @@ return [
         TournamentStatus::Live->value,
     ],
 
+    'active_scrim_series_statuses' => [
+        ScrimSeriesStatus::Active->value,
+        ScrimSeriesStatus::Paused->value,
+    ],
+
     'tiers' => [
         'free-starter' => [
             'name'                       => 'Free Starter',
@@ -20,6 +26,7 @@ return [
             'max_teams'                  => 32,
             'max_stages_per_tournament'  => 1,
             'max_rounds_per_tournament'  => 2,
+            'max_active_scrim_series'    => 1,
             'allow_auto_generate'        => false,
             'allow_bulk_seeding'         => false,
             'allow_custom_point_system'  => false,
@@ -33,6 +40,7 @@ return [
             'max_teams'                  => 512,
             'max_stages_per_tournament'  => 4,
             'max_rounds_per_tournament'  => 8,
+            'max_active_scrim_series'    => 5,
             'allow_auto_generate'        => true,
             'allow_bulk_seeding'         => true,
             'allow_custom_point_system'  => true,
@@ -46,6 +54,7 @@ return [
             'max_teams'                  => 10000,
             'max_stages_per_tournament'  => null,
             'max_rounds_per_tournament'  => null,
+            'max_active_scrim_series'    => null,
             'allow_auto_generate'        => true,
             'allow_bulk_seeding'         => true,
             'allow_custom_point_system'  => true,

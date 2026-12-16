@@ -181,7 +181,20 @@ class PlayerMatchesAndStatsTest extends TestCase
 
         $repo = Mockery::mock(PlayerMatchesRepositoryInterface::class);
         $repo->shouldReceive('getTeamIdsForUser')->once()->with(18)->andReturn([25]);
-        $repo->shouldReceive('getMatchesForTeams')->once()->with([25])->andReturn(new EloquentCollection([$liveMatch, $completedMatch]));
+        $repo->shouldReceive('paginateMatchesForTeams')
+            ->once()
+            ->with([25], 'all', '', 1, 10, null, 'all', null, 'all')
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator(
+                [$liveMatch, $completedMatch],
+                2,
+                10,
+                1,
+            ));
+        $repo->shouldReceive('countMatchesByStatusForTeams')
+            ->once()
+            ->with([25], 'all', null, 'all', '')
+            ->andReturn(['live' => 1, 'upcoming' => 0, 'completed' => 1, 'total' => 2]);
+        $repo->shouldReceive('getGameOptionsForTeams')->once()->with([25])->andReturn([]);
         $repo->shouldReceive('getGroupStandingsForTeams')->once()->with([63], [25])->andReturn(new EloquentCollection([$standing]));
         $repo->shouldReceive('getTournamentEntriesForTeams')->once()->with([60], [25])->andReturn(new EloquentCollection());
 
@@ -195,6 +208,8 @@ class PlayerMatchesAndStatsTest extends TestCase
                 ->component('Player/Matches')
                 ->where('matchCenter.summary.liveCount', 1)
                 ->where('matchCenter.summary.completedCount', 1)
+                ->where('matchCenter.pagination.total', 2)
+                ->where('matchCenter.pagination.current_page', 1)
                 ->where('matchCenter.liveMatches.0.isLive', true)
                 ->where('matchCenter.liveMatches.0.hierarchy.stage', 'Playoffs')
                 ->where('matchCenter.liveMatches.0.hierarchy.round', 'Semifinals')
@@ -282,9 +297,18 @@ class PlayerMatchesAndStatsTest extends TestCase
             'mvp_count' => 1,
             'best_tournament_finish' => 2,
         ]);
-        $repo->shouldReceive('getTournamentBreakdown')->once()->with([25])->andReturn(new EloquentCollection([$leaderboardRow]));
-        $repo->shouldReceive('getRecentPlayerMatchHistory')->once()->with([301])->andReturn(new EloquentCollection());
-        $repo->shouldReceive('getAwardsForUser')->once()->with([301], [25])->andReturn(new EloquentCollection([$award]));
+        $repo->shouldReceive('paginateTournamentBreakdown')
+            ->once()
+            ->with([25], 1, 10)
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([$leaderboardRow], 1, 10, 1));
+        $repo->shouldReceive('paginatePlayerMatchHistory')
+            ->once()
+            ->with([301], 1, 10)
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10, 1));
+        $repo->shouldReceive('paginateAwardsForUser')
+            ->once()
+            ->with([301], [25], 1, 10)
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([$award], 1, 10, 1));
         $repo->shouldReceive('getGameProfilesForUser')->once()->with(18)->andReturn(new EloquentCollection([$gameProfile]));
         $repo->shouldReceive('getActiveGames')->once()->andReturn(new EloquentCollection([$game]));
 
@@ -305,6 +329,7 @@ class PlayerMatchesAndStatsTest extends TestCase
                 ->where('statsData.tournamentBreakdown.0.points', 124)
                 ->where('statsData.awards.0.label', 'Tournament MVP')
                 ->where('statsData.gameProfiles.0.game_uid', '5111222333')
+                ->where('statsData.pagination.breakdown.total', 1)
             );
     }
 

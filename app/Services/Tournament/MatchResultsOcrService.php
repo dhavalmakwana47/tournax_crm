@@ -61,7 +61,7 @@ class MatchResultsOcrService
     ): array {
         $match = $this->matchRepository->findWithResultRelations($matchId);
 
-        if ((int) $match->group?->round?->stage?->tournament?->created_by !== $organizerId) {
+        if (! \App\Support\OrganizerMatchAuthorization::ownsByUserId($match, $organizerId)) {
             throw new MatchException('Unauthorized access to this match.', 403);
         }
 

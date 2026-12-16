@@ -25,9 +25,9 @@
       </div>
     </template>
 
-    <div class="space-y-8">
+    <div class="space-y-5">
       <!-- Claim Roster Slot Card -->
-      <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+      <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="space-y-1 max-w-2xl">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -66,7 +66,7 @@
       <!-- Preset Editor Modal / Drawer Card -->
       <section
         v-if="showPresetForm"
-        class="bg-slate-900/80 border border-cyan-500/30 rounded-2xl p-5 sm:p-6 space-y-5"
+        class="bg-slate-900/80 border border-cyan-500/30 rounded-2xl p-4 space-y-4"
       >
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -154,7 +154,7 @@
               <input
                 v-model="presetForm.captain_email"
                 type="email"
-                maxlength="30"
+                maxlength="100"
                 placeholder="captain@team.gg"
                 class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
               />
@@ -399,7 +399,7 @@
           </div>
         </div>
 
-        <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center space-y-2.5">
+        <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 text-center space-y-2">
           <p class="text-sm font-bold text-white">No Saved Squad Presets Yet</p>
           <p class="text-xs text-slate-400 max-w-md mx-auto">
             Create a preset with your 4–5 teammate IGNs and Character UIDs so registering for scrims and tournaments takes 1 click.
@@ -552,7 +552,7 @@ function cloneTeamToPreset(team) {
   presetForm.short_name = String(team.shortName || '').slice(0, 6);
   presetForm.country = team.country || '';
   presetForm.captain_name = String(authUser.value?.name || '').slice(0, 20);
-  presetForm.captain_email = String(authUser.value?.email || '').slice(0, 30);
+  presetForm.captain_email = String(authUser.value?.email || '').slice(0, 100);
   presetForm.captain_phone = '';
   presetForm.game_id = '';
   presetForm.is_default = false;
@@ -670,8 +670,8 @@ function submitPreset() {
     const trimmedEmail = presetForm.captain_email.trim();
     if (!isValidEmail(trimmedEmail)) {
       errors.captain_email = 'Please enter a valid captain email address.';
-    } else if (trimmedEmail.length > 30) {
-      errors.captain_email = 'Captain email cannot exceed 30 characters.';
+    } else if (trimmedEmail.length > 100) {
+      errors.captain_email = 'Captain email cannot exceed 100 characters.';
     }
   }
   if (presetForm.captain_phone && !/^\d{1,20}$/.test(presetForm.captain_phone.trim())) {

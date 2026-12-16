@@ -260,7 +260,7 @@ class SeoService
     {
         return $this->buildPayload(
             title: 'TournaX Features — Everything for Esports Organizers & Players',
-            description: 'Explore all TournaX features for tournament organizers and competitive players: AI tournament setup, Excel & screenshot scoring, live OBS overlays, player match proofs, calendars, career resumes, and polls.',
+            description: 'Explore all TournaX features for organizers and players: recurring scrim series & slot booking, AI tournament setup, Excel & screenshot scoring, live OBS overlays, match proofs, calendars, career resumes, and polls.',
             canonical: url('/features'),
             image: url(self::DEFAULT_OG_IMAGE),
         );

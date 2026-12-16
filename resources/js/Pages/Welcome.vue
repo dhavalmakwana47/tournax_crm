@@ -450,12 +450,12 @@ const leaderboard = [
 ];
 
 const features = [
+  { icon: 'bi-calendar2-week', title: 'Scrim Series & Slot Booking', desc: 'Run recurring weekday customs with time slots, capacity, waitlists, SX codes, and session standings.' },
   { icon: 'bi-trophy', title: 'Tournament & Stage Control', desc: 'Organize qualifiers, semi-finals, and grand finals with structured rounds and lobby groups.' },
   { icon: 'bi-people', title: 'Squads & Player Rosters', desc: 'Register squads, manage IGNs, UIDs, and roles (IGL, Fragger, Sniper, Support, Scout) in one drawer.' },
   { icon: 'bi-bar-chart-line', title: '5-Level Leaderboards', desc: 'Automatic standings across Tournament, Stage, Round, Group, and Match levels with tie-breakers.' },
   { icon: 'bi-award', title: 'Custom Point Systems', desc: 'Per-lobby kill multipliers and placement point tables with 1-click BGMI, Classic, and Free Fire presets.' },
   { icon: 'bi-list-ol', title: 'Drag & Drop Match Slots', desc: 'Import lobby squads into matches and reorder drop slots or lanes effortlessly.' },
-  { icon: 'bi-shield-lock', title: 'Role-Based Access', desc: 'Clean separation for Players, Organizers, and Admins across web and mobile API.' },
 ];
 
 const steps = [

@@ -14,6 +14,7 @@ class PointSystem extends Model
 
     protected $fillable = [
         'group_id',
+        'scrim_series_id',
         'name',
         'code',
         'kill_point',
@@ -36,8 +37,18 @@ class PointSystem extends Model
         return $this->belongsTo(Group::class);
     }
 
+    public function scrimSeries(): BelongsTo
+    {
+        return $this->belongsTo(ScrimSeries::class, 'scrim_series_id');
+    }
+
     public function rules(): HasMany
     {
         return $this->hasMany(PointSystemRule::class);
+    }
+
+    public function isScrimOwned(): bool
+    {
+        return $this->scrim_series_id !== null;
     }
 }

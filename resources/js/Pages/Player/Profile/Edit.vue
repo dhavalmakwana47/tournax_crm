@@ -5,7 +5,7 @@
     <template #title>Profile Settings &amp; Game UIDs</template>
     <template #subtitle>Manage your account display name, handle, security password, and default per-game UIDs.</template>
 
-    <div class="space-y-8">
+    <div class="space-y-5">
       <ProfileEditor
         :profile="profile"
         :avatar-options="avatarOptions"

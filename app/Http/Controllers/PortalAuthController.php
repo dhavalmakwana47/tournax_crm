@@ -28,6 +28,11 @@ class PortalAuthController extends Controller
 
     public function loginForm(Request $request): InertiaResponse|HttpResponse
     {
+        $redirect = $request->query('redirect');
+        if (is_string($redirect) && str_starts_with($redirect, '/') && ! str_starts_with($redirect, '//')) {
+            $request->session()->put('url.intended', $redirect);
+        }
+
         if (Auth::check()) {
             return $this->redirectUserByRole(Auth::user());
         }

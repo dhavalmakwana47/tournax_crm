@@ -82,15 +82,15 @@
               <h2 class="text-xl sm:text-2xl font-bold text-zinc-100">
                 {{
                   activeTab === 'organizer'
-                    ? 'Run Complete Tournaments Without Messy Spreadsheets'
-                    : 'Join Matches, Track Stats & Show Off Your Career'
+                    ? 'Run Daily Scrims & Full Tournaments Without Messy Spreadsheets'
+                    : 'Book Scrims, Join Tournaments & Show Off Your Career'
                 }}
               </h2>
               <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
                 {{
                   activeTab === 'organizer'
-                    ? 'From setup and team registration to live scoring, screenshot reading, proof checks, and stream overlays — everything you get as an organizer.'
-                    : 'From finding tournaments and saving your squad lineup to getting Room IDs, uploading match proofs, and sharing your career card.'
+                    ? 'From recurring scrim slots and booking queues to tournament stages, live scoring, screenshot reading, and stream overlays — everything you get as an organizer.'
+                    : 'From booking open scrim slots with saved presets to tournament Room IDs, match proofs, calendars, and a shareable career card.'
                 }}
               </p>
             </div>
@@ -150,7 +150,7 @@
                 Pick Your Role and Get Started in Seconds
               </h2>
               <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                Create a free account as an Organizer to host events, or as a Player to join upcoming tournaments and build your esports profile.
+                Create a free account as an Organizer to host scrims and tournaments, or as a Player to book slots, join events, and build your esports profile.
               </p>
             </div>
 
@@ -161,6 +161,13 @@
               >
                 <i class="bi bi-trophy"></i>
                 <span>Browse Tournaments</span>
+              </Link>
+              <Link
+                href="/tournaments?type=scrims"
+                class="bg-elevated hover:bg-line border border-line text-zinc-100 font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors inline-flex items-center justify-center gap-2 w-full sm:w-auto"
+              >
+                <i class="bi bi-calendar2-check"></i>
+                <span>Browse Scrims</span>
               </Link>
               <Link
                 href="/pricing"
@@ -199,6 +206,46 @@ const organizerFeatures = [
     points: [
       'Switch event status anytime between Draft, Published, Live, and Completed.',
       'Quick links to manage requests, matches, seeding, and point tables.',
+    ],
+  },
+  {
+    icon: 'bi-calendar2-week',
+    title: 'Scrim Series, Weekdays & Time Slots',
+    description:
+      'Host daily or weekly custom scrims as a reusable series — pick the game and mode, choose weekdays, define evening time slots, set capacity, and control when booking opens and closes before each session.',
+    points: [
+      'Create Solo, Duo, or Squad series with matches-per-session and max teams per slot.',
+      'Activate, pause, or close a series anytime; auto-generate upcoming sessions from your weekly schedule.',
+    ],
+  },
+  {
+    icon: 'bi-inbox-fill',
+    title: 'Scrim Booking Queue, Waitlist & SX Codes',
+    description:
+      'Players book open slots from the public scrim page or Player Portal. Review pending bookings, approve or reject with a reason, and fill waitlisted squads when capacity frees up — every booking gets a trackable SX reference code.',
+    points: [
+      'Optional auto-confirm when a slot still has open capacity.',
+      'Reopen booking until start, edit one-off slots, or delete empty sessions from the Sessions tab.',
+    ],
+  },
+  {
+    icon: 'bi-lock',
+    title: 'Lock Sessions, Lobby Slots & Scrim Matches',
+    description:
+      'When a slot is ready, lock the session to freeze the confirmed lobby, drag-and-drop drop slot numbers, and auto-create the match rows for that evening. Score results and keep squads visible in one scrim workspace.',
+    points: [
+      'Overview, Sessions, Requests, Squads, Matches, Standings, and Point Systems tabs in one place.',
+      'Unlock a session to reopen changes before going live, or manage lineup and results per match.',
+    ],
+  },
+  {
+    icon: 'bi-table',
+    title: 'Scrim Point Systems & Session Standings',
+    description:
+      'Attach a default point system to the whole series, or override scoring for a single session. Standings update as you save match ranks and kills so hosts and players can check the leaderboard after every custom.',
+    points: [
+      'Reuse BGMI / Classic / Free Fire style tables or build custom placement and kill points.',
+      'Public session leaderboard pages for fans and competing squads.',
     ],
   },
   {
@@ -355,12 +402,32 @@ const playerFeatures = [
     ],
   },
   {
+    icon: 'bi-calendar2-check',
+    title: 'Book Open Scrim Slots',
+    description:
+      'Browse tonight’s open custom slots by date and series, pick a saved squad preset, and book in one click from the Player Scrims page — or use the full public register form for that series.',
+    points: [
+      'See capacity, spots left, booking close time, and whether a slot is already full.',
+      'Confirmed bookings flow into your Matches list and calendar alongside tournaments.',
+    ],
+  },
+  {
+    icon: 'bi-ticket-detailed',
+    title: 'Scrim Requests Tracker & SX Codes',
+    description:
+      'Track every scrim booking under My Requests → Scrims. Filter by pending, confirmed, waitlisted, rejected, or cancelled, and keep your SX reference code handy to look up status on the public register page.',
+    points: [
+      'Cancel a booking you no longer need (when the host still allows it).',
+      'Separate tabs for tournament applications and scrim slot bookings.',
+    ],
+  },
+  {
     icon: 'bi-trophy',
     title: 'Find & Register for Tournaments',
     description:
       'Browse upcoming and live BGMI, Free Fire MAX, COD Mobile, and other esports tournaments. Check rules, stages, prize formats, and point tables, then register your team directly from the tournament page.',
     points: [
-      'Filter tournaments by game or status (Open, Live, Completed).',
+      'Filter tournaments by game or status (Open, Live, Completed) — or switch to Scrims.',
       'Track whether your tournament join requests are Pending, Approved, or Rejected.',
     ],
   },
@@ -368,10 +435,10 @@ const playerFeatures = [
     icon: 'bi-people',
     title: 'Saved Squad Lineups (Presets)',
     description:
-      'Save your regular squad teammates once — with their IGNs, Game UIDs, and roles — so you do not have to re-type player details every time you join a new tournament.',
+      'Save your regular squad teammates once — with their IGNs, Game UIDs, and roles — so you do not have to re-type player details every time you book a scrim or join a new tournament.',
     points: [
-      'Create, update, or delete multiple squad presets anytime.',
-      'Search registered players quickly when building your team.',
+      'Book scrim slots or autofill registration forms from a preset in one click.',
+      'Search registered players quickly when building or editing your lineup.',
     ],
   },
   {
@@ -388,17 +455,17 @@ const playerFeatures = [
     icon: 'bi-calendar3',
     title: 'Match Calendar (Month, Week & 24-Hour Day)',
     description:
-      'Keep track of every match date and lobby time on an interactive Player Calendar. Switch easily between Monthly view, Weekly view, and a 24-hour Daily timeline on mobile or desktop.',
+      'Keep track of every tournament and scrim match date and lobby time on an interactive Player Calendar. Switch easily between Monthly view, Weekly view, and a 24-hour Daily timeline on mobile or desktop.',
     points: [
       'Shows your matches as clean clickable badges right on each date.',
-      'Never overlap two scrims or miss a qualification lobby.',
+      'Never overlap two custom slots or miss a qualification lobby.',
     ],
   },
   {
     icon: 'bi-shield-lock',
     title: 'Pre-Match Check-In & Room ID / Password',
     description:
-      'Complete pre-match check-in from your Matches page, see your exact lobby group and drop slot number, and view the Room ID and Room Password as soon as the organizer publishes them.',
+      'Complete pre-match check-in from your Matches page, filter Tournament vs Scrim lobbies, see your exact lobby group and drop slot number, and view the Room ID and Room Password as soon as the organizer publishes them.',
     points: [
       'One-tap copy-friendly room details right before match start.',
       'Only competing squad players in that match can view room credentials.',

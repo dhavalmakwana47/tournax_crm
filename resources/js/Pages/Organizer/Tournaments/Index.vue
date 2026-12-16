@@ -158,7 +158,7 @@
       <!-- Empty State -->
       <div
         v-if="tournamentList.length === 0"
-        class="bg-surface border border-line rounded-2xl p-8 sm:p-14 text-center max-w-xl mx-auto space-y-4"
+        class="bg-surface border border-line rounded-2xl p-6 sm:p-8 text-center max-w-xl mx-auto space-y-3"
       >
         <div class="w-12 h-12 rounded-xl bg-elevated border border-line text-zinc-400 text-2xl flex items-center justify-center mx-auto">
           <i class="bi bi-trophy"></i>

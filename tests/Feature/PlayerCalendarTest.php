@@ -119,10 +119,16 @@ class PlayerCalendarTest extends TestCase
 
         $repo = Mockery::mock(PlayerMatchesRepositoryInterface::class);
         $repo->shouldReceive('getTeamIdsForUser')->once()->with(42)->andReturn([10]);
-        $repo->shouldReceive('getMatchesForTeams')
+        $repo->shouldReceive('getMatchesForTeamsBetween')
             ->once()
-            ->with([10], 200)
-            ->andReturn(new EloquentCollection([$scheduledMatch, $completedMatch, $tbdMatch]));
+            ->andReturn(new EloquentCollection([$scheduledMatch, $completedMatch]));
+        $repo->shouldReceive('paginateUnscheduledMatchesForTeams')
+            ->once()
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([$tbdMatch], 1, 10, 1));
+        $repo->shouldReceive('countMatchesByStatusForTeams')
+            ->once()
+            ->with([10])
+            ->andReturn(['live' => 0, 'upcoming' => 2, 'completed' => 1, 'total' => 3]);
         $repo->shouldReceive('countLiveMatchesForUser')->zeroOrMoreTimes()->with(42)->andReturn(0);
 
         $this->app->instance(PlayerMatchesRepositoryInterface::class, $repo);
@@ -135,7 +141,6 @@ class PlayerCalendarTest extends TestCase
                 ->component('Player/Calendar')
                 ->where('initialDate', '2026-12-18')
                 ->where('calendar.summary.totalCount', 3)
-                ->where('calendar.summary.scheduledCount', 2)
                 ->where('calendar.summary.tbdCount', 1)
                 ->where('calendar.summary.upcomingCount', 2)
                 ->where('calendar.summary.completedCount', 1)

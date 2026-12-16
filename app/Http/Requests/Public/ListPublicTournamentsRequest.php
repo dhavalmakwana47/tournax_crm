@@ -16,9 +16,11 @@ class ListPublicTournamentsRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'type'    => ['nullable', 'string', 'in:tournaments,scrims'],
             'status'  => ['nullable', 'string', 'in:published,live,completed,all'],
             'search'  => ['nullable', 'string', 'max:100'],
             'game_id' => ['nullable', 'integer', 'min:1'],
+            'date'    => ['nullable', 'date'],
         ];
     }
 

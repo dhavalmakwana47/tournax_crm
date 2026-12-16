@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\Contracts;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 interface PlayerMatchesRepositoryInterface
@@ -19,6 +20,57 @@ interface PlayerMatchesRepositoryInterface
     public function getMatchesForTeams(array $teamIds, int $limit = 60): Collection;
 
     /**
+     * Matches with a schedule/start/end (or scrim start) falling inside the window.
+     *
+     * @param  array<int, int>  $teamIds
+     */
+    public function getMatchesForTeamsBetween(array $teamIds, string $fromDate, string $toDate): Collection;
+
+    /**
+     * Matches without any usable schedule timestamp (calendar TBD strip).
+     *
+     * @param  array<int, int>  $teamIds
+     */
+    public function paginateUnscheduledMatchesForTeams(
+        array $teamIds,
+        int $page = 1,
+        int $perPage = 10,
+    ): LengthAwarePaginator;
+
+    /**
+     * @param  array<int, int>  $teamIds
+     */
+    public function paginateMatchesForTeams(
+        array $teamIds,
+        string $status = 'all',
+        string $search = '',
+        int $page = 1,
+        int $perPage = 10,
+        ?int $focusedMatchId = null,
+        string $type = 'all',
+        ?int $gameId = null,
+        string $action = 'all',
+    ): LengthAwarePaginator;
+
+    /**
+     * @param  array<int, int>  $teamIds
+     * @return array{live: int, upcoming: int, completed: int, total: int}
+     */
+    public function countMatchesByStatusForTeams(
+        array $teamIds,
+        string $type = 'all',
+        ?int $gameId = null,
+        string $action = 'all',
+        string $search = '',
+    ): array;
+
+    /**
+     * @param  array<int, int>  $teamIds
+     * @return list<array{id: int, name: string}>
+     */
+    public function getGameOptionsForTeams(array $teamIds): array;
+
+    /**
      * @param  array<int, int>  $groupIds
      * @param  array<int, int>  $teamIds
      */
@@ -32,4 +84,3 @@ interface PlayerMatchesRepositoryInterface
 
     public function countLiveMatchesForUser(int $userId): int;
 }
-

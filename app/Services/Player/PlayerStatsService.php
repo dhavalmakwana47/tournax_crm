@@ -23,28 +23,55 @@ final readonly class PlayerStatsService
         private PlayerStatsRepositoryInterface $statsRepository,
     ) {}
 
+    private const PER_PAGE = 10;
+
     /**
      * @return array<string, mixed>
      */
-    public function buildStatsPage(int $userId): array
-    {
+    public function buildStatsPage(
+        int $userId,
+        int $breakdownPage = 1,
+        int $awardsPage = 1,
+        int $historyPage = 1,
+        int $perPage = self::PER_PAGE,
+    ): array {
         $slots = $this->statsRepository->getPlayerSlotsForUser($userId);
         $playerIds = $slots->pluck('id')->map(fn ($id): int => (int) $id)->values()->all();
         $teamIds = $slots->pluck('team_id')->filter()->unique()->map(fn ($id): int => (int) $id)->values()->all();
 
         $telemetry = $this->statsRepository->getCareerTelemetry($playerIds, $teamIds);
-        $breakdown = $this->statsRepository->getTournamentBreakdown($teamIds);
-        $history = $this->statsRepository->getRecentPlayerMatchHistory($playerIds);
-        $awards = $this->statsRepository->getAwardsForUser($playerIds, $teamIds);
+        $breakdownPaginator = $this->statsRepository->paginateTournamentBreakdown($teamIds, $breakdownPage, $perPage);
+        $historyPaginator = $this->statsRepository->paginatePlayerMatchHistory($playerIds, $historyPage, $perPage);
+        $awardsPaginator = $this->statsRepository->paginateAwardsForUser($playerIds, $teamIds, $awardsPage, $perPage);
 
         return [
             'telemetry'           => $this->formatTelemetry($telemetry),
-            'tournamentBreakdown' => $this->formatTournamentBreakdown($breakdown),
-            'recentMatches'       => $this->formatMatchHistory($history, $teamIds),
-            'awards'              => $this->formatAwards($awards),
+            'tournamentBreakdown' => $this->formatTournamentBreakdown(collect($breakdownPaginator->items())),
+            'recentMatches'       => $this->formatMatchHistory(collect($historyPaginator->items()), $teamIds),
+            'awards'              => $this->formatAwards(collect($awardsPaginator->items())),
             'gameProfiles'        => $this->getGameProfilesPayload($userId),
             'games'               => $this->getGamesPayload(),
             'playerRoles'         => PlayerRole::options(),
+            'pagination'          => [
+                'breakdown' => $this->paginationMeta($breakdownPaginator),
+                'awards'    => $this->paginationMeta($awardsPaginator),
+                'history'   => $this->paginationMeta($historyPaginator),
+            ],
+        ];
+    }
+
+    /**
+     * @return array{current_page: int, last_page: int, per_page: int, total: int, from: ?int, to: ?int}
+     */
+    private function paginationMeta(\Illuminate\Contracts\Pagination\LengthAwarePaginator $paginator): array
+    {
+        return [
+            'current_page' => $paginator->currentPage(),
+            'last_page'    => $paginator->lastPage(),
+            'per_page'     => $paginator->perPage(),
+            'total'        => $paginator->total(),
+            'from'         => $paginator->firstItem(),
+            'to'           => $paginator->lastItem(),
         ];
     }
 

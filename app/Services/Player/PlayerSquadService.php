@@ -59,6 +59,48 @@ final readonly class PlayerSquadService
     }
 
     /**
+     * Payload for "My Tournament Teams" (web + mobile).
+     *
+     * @return array{summary: array<string, int>, teams: list<array<string, mixed>>}
+     */
+    public function buildTournamentTeamsPage(int $userId): array
+    {
+        $teams = $this->buildTeamsPage($userId);
+        $linkedMembers = 0;
+        $unlinkedMembers = 0;
+        $tournamentLinks = 0;
+        $claimReady = 0;
+
+        foreach ($teams as $team) {
+            $tournamentLinks += count($team['tournaments'] ?? []);
+            foreach ($team['members'] ?? [] as $member) {
+                if (! empty($member['isLinked'])) {
+                    $linkedMembers++;
+                } else {
+                    $unlinkedMembers++;
+                    if (! empty($member['claimToken'])) {
+                        $claimReady++;
+                    }
+                }
+            }
+        }
+
+        return [
+            'summary' => [
+                'teams_count' => count($teams),
+                'tournament_links' => $tournamentLinks,
+                'linked_members' => $linkedMembers,
+                'unlinked_members' => $unlinkedMembers,
+                'claim_ready_slots' => $claimReady,
+            ],
+            'teams' => $teams,
+        ];
+    }
+
+    /**
+     * Registration autofill options from the user's saved squad presets only
+     * (not owned/official teams).
+     *
      * @return array<int, array<string, mixed>>
      */
     public function getAutofillOptionsForRegistration(int $userId): array
@@ -78,39 +120,6 @@ final readonly class PlayerSquadService
                 'captain_phone' => $preset->captain_phone ?? '',
                 'is_default'    => (bool) $preset->is_default,
                 'players'       => $this->normalizePresetPlayers($preset),
-            ];
-        }
-
-        foreach ($this->squadRepository->getTeamsForUser($userId) as $team) {
-            $roster = $team->players
-                ->filter(fn (Player $player): bool => trim((string) $player->name) !== '' && trim((string) $player->game_uid) !== '')
-                ->map(fn (Player $player): array => [
-                    'name'     => (string) $player->name,
-                    'game_uid' => (string) $player->game_uid,
-                    'role'          => (string) ($player->role?->value ?? $player->role ?? PlayerRole::Fragger->value),
-                    'country'       => (string) ($player->country ?? ''),
-                    'user_id'       => $player->user_id ? (int) $player->user_id : null,
-                    'username'      => $player->relationLoaded('user') ? $player->user?->username : null,
-                ])
-                ->values()
-                ->all();
-
-            if ($roster === []) {
-                continue;
-            }
-
-            $options[] = [
-                'key'           => 'team-'.$team->id,
-                'source'        => 'team',
-                'label'         => $team->name.($team->short_name ? " [{$team->short_name}]" : '').' · Official Team',
-                'team_name'     => $team->name,
-                'short_name'    => $team->short_name ?? '',
-                'country'       => $team->country ?? '',
-                'captain_name'  => '',
-                'captain_email' => '',
-                'captain_phone' => '',
-                'is_default'    => false,
-                'players'       => $roster,
             ];
         }
 
@@ -203,11 +212,13 @@ final readonly class PlayerSquadService
                 'tournaments'      => $team->tournamentTeams
                     ->filter(fn (TournamentTeam $entry): bool => $entry->tournament !== null)
                     ->map(fn (TournamentTeam $entry): array => [
-                        'name'   => $entry->tournament->name,
-                        'slug'   => $entry->tournament->slug,
-                        'url'    => '/tournaments/'.$entry->tournament->slug,
-                        'game'   => $entry->tournament->game?->name,
-                        'status' => $this->enumValue($entry->tournament->status) ?? 'published',
+                        'id'                    => $entry->tournament->id,
+                        'name'                  => $entry->tournament->name,
+                        'slug'                  => $entry->tournament->slug,
+                        'url'                   => '/tournaments/'.$entry->tournament->slug,
+                        'game'                  => $entry->tournament->game?->name,
+                        'status'                => $this->enumValue($entry->tournament->status) ?? 'published',
+                        'registration_status'   => $this->enumValue($entry->status) ?? (string) $entry->status,
                     ])
                     ->values()
                     ->all(),
@@ -228,25 +239,38 @@ final readonly class PlayerSquadService
     }
 
     /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function listPresetsForUser(int $userId): array
+    {
+        return $this->formatPresets($this->squadRepository->getPresetsForUser($userId));
+    }
+
+    /**
      * @param  Collection<int, PlayerSquadPreset>  $presets
      * @return array<int, array<string, mixed>>
      */
     private function formatPresets(Collection $presets): array
     {
-        return $presets->map(fn (PlayerSquadPreset $preset): array => [
-            'id'            => $preset->id,
-            'name'          => $preset->name,
-            'short_name'    => $preset->short_name,
-            'country'       => $preset->country,
-            'captain_name'  => $preset->captain_name,
-            'captain_email' => $preset->captain_email,
-            'captain_phone' => $preset->captain_phone,
-            'game_id'       => $preset->game_id,
-            'game_name'     => $preset->game?->name,
-            'is_default'    => (bool) $preset->is_default,
-            'players'       => $this->normalizePresetPlayers($preset),
-            'updated_at'    => $preset->updated_at?->diffForHumans(),
-        ])->values()->all();
+        return $presets->map(function (PlayerSquadPreset $preset): array {
+            $players = $this->normalizePresetPlayers($preset);
+
+            return [
+                'id'            => $preset->id,
+                'name'          => $preset->name,
+                'short_name'    => $preset->short_name,
+                'country'       => $preset->country,
+                'captain_name'  => $preset->captain_name,
+                'captain_email' => $preset->captain_email,
+                'captain_phone' => $preset->captain_phone,
+                'game_id'       => $preset->game_id,
+                'game_name'     => $preset->game?->name,
+                'is_default'    => (bool) $preset->is_default,
+                'players'       => $players,
+                'players_count' => count($players),
+                'updated_at'    => $preset->updated_at?->diffForHumans(),
+            ];
+        })->values()->all();
     }
 
     private function assertUniquePreset(int $userId, SaveSquadPresetDTO $dto, ?int $ignorePresetId = null): void

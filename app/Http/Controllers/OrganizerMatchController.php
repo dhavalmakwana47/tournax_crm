@@ -55,7 +55,7 @@ class OrganizerMatchController extends Controller
     {
         $data = $request->validated();
         $match = $this->matchRepository->findById((int) $data['match_id']);
-        $match->loadMissing('group.round.stage.tournament');
+        $match->loadMissing(['group.round.stage.tournament', 'scrimSession.series']);
 
         unset($data['match_id']);
 
@@ -72,8 +72,12 @@ class OrganizerMatchController extends Controller
 
         $updated = $this->matchRepository->update($match, $data);
 
-        if (! $wasRoomPublished && $updated->hasPublishedRoom()) {
+        if (! $wasRoomPublished && $updated->hasPublishedRoom() && $updated->isTournamentMatch()) {
             $this->notificationService->notifyRoomPublished($updated);
+        }
+
+        if ($updated->isScrimMatch()) {
+            return back()->with('success', "Match '{$updated->name}' updated successfully!");
         }
 
         return redirect()
@@ -120,7 +124,13 @@ class OrganizerMatchController extends Controller
     public function destroy(DeleteMatchRequest $request): RedirectResponse
     {
         $match = $this->matchRepository->findById((int) $request->validated('match_id'));
-        $match->loadMissing('group.round.stage.tournament');
+        $match->loadMissing(['group.round.stage.tournament', 'scrimSession.series']);
+
+        if ($match->isScrimMatch()) {
+            $this->matchRepository->delete($match);
+
+            return back()->with('success', 'Match removed successfully.');
+        }
 
         $groupId      = (int) $match->group_id;
         $roundId      = (int) $match->group->round_id;

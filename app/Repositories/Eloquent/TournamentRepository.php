@@ -145,6 +145,14 @@ class TournamentRepository implements TournamentRepositoryInterface
             ->firstOrFail();
     }
 
+    public function findPublicRegistrationById(int $tournamentId): Tournament
+    {
+        return Tournament::with(['game', 'settings', 'creator.organization.links'])
+            ->withCount('tournamentTeams')
+            ->whereKey($tournamentId)
+            ->firstOrFail();
+    }
+
     public function lockForRegistration(int $tournamentId): Tournament
     {
         return Tournament::with('settings')

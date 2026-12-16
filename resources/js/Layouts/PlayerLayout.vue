@@ -6,7 +6,7 @@
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex w-64 bg-slate-900/90 backdrop-blur-xl border-r border-slate-800/80 flex-col flex-shrink-0 z-20">
       <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800/80">
-        <a href="/" class="text-xl font-black tracking-widest text-white">
+        <a href="/" class="font-display text-xl font-black tracking-widest text-white">
           Tourna<span class="text-cyan-400">X</span>
         </a>
         <span class="text-[9px] font-black uppercase tracking-widest text-cyan-400 bg-cyan-950/60 border border-cyan-500/25 px-2 py-0.5 rounded-md">
@@ -93,7 +93,7 @@
 
       <aside class="relative w-72 max-w-[82vw] bg-slate-900 border-r border-slate-800 flex flex-col h-full z-10 shadow-xl">
         <div class="h-16 flex items-center justify-between px-5 border-b border-slate-800">
-          <a href="/" class="text-lg font-black tracking-widest text-white">
+          <a href="/" class="font-display text-lg font-black tracking-widest text-white">
             Tourna<span class="text-cyan-400">X</span>
           </a>
           <button
@@ -185,7 +185,7 @@
     <!-- Main Content Area -->
     <div class="flex-grow flex flex-col min-w-0 lg:overflow-hidden z-10">
       <!-- Top Header Bar -->
-      <header class="h-16 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-xl flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-30 shrink-0">
+      <header class="h-16 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-xl flex items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 sticky top-0 z-30 shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -196,7 +196,7 @@
             <i class="bi bi-list text-lg leading-none"></i>
           </button>
 
-          <h1 class="font-extrabold text-sm sm:text-base text-white truncate">
+          <h1 class="font-display font-extrabold text-sm sm:text-base text-white truncate tracking-tight">
             <slot name="title">Player Dashboard</slot>
           </h1>
         </div>
@@ -221,10 +221,10 @@
       </header>
 
       <!-- Main Body -->
-      <main class="flex-grow min-w-0 overflow-x-hidden overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 relative flex flex-col">
+      <main class="flex-grow min-w-0 overflow-x-hidden overflow-y-auto px-4 sm:px-5 lg:px-6 py-4 sm:py-5 relative flex flex-col">
         <div
           v-if="hasSubtitleOrActions"
-          class="mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+          class="mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
         >
           <p class="text-xs sm:text-sm text-slate-400">
             <slot name="subtitle">Welcome to your tournament portal. Ready for the next match?</slot>
@@ -255,7 +255,7 @@
         </div>
 
         <!-- Footer -->
-        <footer class="mt-10 pt-5 border-t border-slate-900/80 text-xs text-slate-600">
+        <footer class="mt-6 pt-4 border-t border-slate-900/80 text-xs text-slate-600">
           <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
             <span>© {{ new Date().getFullYear() }} TournaX. Dominate the bracket.</span>
             <div class="flex flex-wrap justify-center items-center gap-4">
@@ -305,6 +305,7 @@ const navItems = [
   { href: '/player/requests', label: 'My Requests', icon: 'bi-clipboard2-check', matchPrefix: '/player/requests' },
   { href: '/player/squads', label: 'My Squads', icon: 'bi-people', matchPrefix: '/player/squads' },
   { href: '/player/teams', label: 'Tournament Teams', icon: 'bi-trophy', matchPrefix: '/player/teams' },
+  { href: '/player/scrims', label: 'Scrims', icon: 'bi-joystick', matchPrefix: '/player/scrims' },
   { href: '/player/matches', label: 'Matches', icon: 'bi-controller', matchPrefix: '/player/matches' },
   { href: '/player/calendar', label: 'Calendar', icon: 'bi-calendar3', matchPrefix: '/player/calendar' },
   { href: '/player/stats', label: 'Stats & UIDs', icon: 'bi-bar-chart-line', matchPrefix: '/player/stats' },

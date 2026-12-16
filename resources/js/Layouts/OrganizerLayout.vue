@@ -45,7 +45,7 @@
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex w-64 bg-surface border-r border-line flex-col flex-shrink-0 z-20">
       <div class="h-16 flex items-center justify-between px-6 border-b border-line">
-        <a href="/" class="text-xl font-bold tracking-tight text-zinc-100">
+        <a href="/" class="font-display text-xl font-bold tracking-tight text-zinc-100">
           Tourna<span class="text-accent">X</span>
         </a>
         <span class="text-[10px] uppercase font-semibold tracking-wider text-zinc-400 bg-elevated px-2 py-0.5 rounded-md border border-line">
@@ -89,6 +89,19 @@
         >
           <i class="bi bi-trophy text-base"></i>
           <span>My Tournaments</span>
+        </Link>
+
+        <Link
+          href="/organizer/scrims"
+          :class="[
+            'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
+            isCurrent('/organizer/scrims')
+              ? 'bg-elevated text-zinc-100 border-line'
+              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+          ]"
+        >
+          <i class="bi bi-controller text-base"></i>
+          <span>Scrims</span>
         </Link>
 
         <Link
@@ -216,7 +229,7 @@
 
       <aside class="relative w-72 max-w-[82vw] bg-surface border-r border-line flex flex-col h-full z-10 shadow-lg">
         <div class="h-16 flex items-center justify-between px-5 border-b border-line">
-          <a href="/" class="text-lg font-bold tracking-tight text-zinc-100">
+          <a href="/" class="font-display text-lg font-bold tracking-tight text-zinc-100">
             Tourna<span class="text-accent">X</span>
           </a>
           <button
@@ -267,6 +280,20 @@
           >
             <i class="bi bi-trophy text-base"></i>
             <span>My Tournaments</span>
+          </Link>
+
+          <Link
+            href="/organizer/scrims"
+            @click="mobileNavOpen = false"
+            :class="[
+              'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border',
+              isCurrent('/organizer/scrims')
+                ? 'bg-elevated text-zinc-100 border-line'
+                : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+            ]"
+          >
+            <i class="bi bi-controller text-base"></i>
+            <span>Scrims</span>
           </Link>
 
           <Link
@@ -370,7 +397,7 @@
     <!-- Main Content Area -->
     <div class="flex-grow flex flex-col min-w-0 lg:overflow-hidden">
       <!-- Top header bar -->
-      <header class="h-16 border-b border-line bg-surface flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-10">
+      <header class="h-16 border-b border-line bg-surface flex items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 sticky top-0 z-10">
         <div class="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -381,7 +408,7 @@
             <i class="bi bi-list text-lg leading-none"></i>
           </button>
 
-          <h1 class="font-semibold text-sm sm:text-base text-zinc-100 truncate">
+          <h1 class="font-display font-semibold text-sm sm:text-base text-zinc-100 truncate tracking-tight">
             <slot name="title">Overview</slot>
           </h1>
         </div>
@@ -415,7 +442,7 @@
       </header>
 
       <!-- Main Body -->
-      <main class="flex-grow min-w-0 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 relative">
+      <main class="flex-grow min-w-0 overflow-y-auto px-4 sm:px-5 lg:px-6 py-4 sm:py-5 relative">
         <slot />
       </main>
     </div>

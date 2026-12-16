@@ -27,25 +27,25 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-surface border border-line rounded-2xl p-3.5 sm:p-4 min-w-0">
           <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Pending Review</span>
-          <div class="text-xl sm:text-2xl font-black text-amber-300">{{ pendingRequests.length }}</div>
+          <div class="text-lg sm:text-xl font-bold text-amber-300">{{ pendingRequests.length }}</div>
           <span class="text-[11px] text-zinc-400">Awaiting your approval</span>
         </div>
 
         <div class="bg-surface border border-line rounded-2xl p-3.5 sm:p-4 min-w-0">
           <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Accepted</span>
-          <div class="text-xl sm:text-2xl font-black text-emerald-300">{{ approvedRequests.length }}</div>
+          <div class="text-lg sm:text-xl font-bold text-emerald-300">{{ approvedRequests.length }}</div>
           <span class="text-[11px] text-zinc-400">Added to tournaments</span>
         </div>
 
         <div class="bg-surface border border-line rounded-2xl p-3.5 sm:p-4 min-w-0">
           <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Rejected</span>
-          <div class="text-xl sm:text-2xl font-black text-zinc-300">{{ rejectedRequests.length }}</div>
+          <div class="text-lg sm:text-xl font-bold text-zinc-300">{{ rejectedRequests.length }}</div>
           <span class="text-[11px] text-zinc-400">Declined submissions</span>
         </div>
 
         <div class="bg-surface border border-line rounded-2xl p-3.5 sm:p-4 min-w-0">
           <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Total Received</span>
-          <div class="text-xl sm:text-2xl font-black text-white">{{ requestList.length }}</div>
+          <div class="text-lg sm:text-xl font-bold text-white">{{ requestList.length }}</div>
           <span class="text-[11px] text-zinc-400">Across selected view</span>
         </div>
       </div>
@@ -118,9 +118,9 @@
       <!-- Empty State -->
       <div
         v-if="filteredRequests.length === 0"
-        class="bg-surface border border-dashed border-line rounded-2xl p-8 sm:p-12 text-center space-y-3"
+        class="bg-surface border border-dashed border-line rounded-2xl p-6 text-center space-y-2"
       >
-        <i class="bi bi-inbox text-3xl text-zinc-600 block"></i>
+        <i class="bi bi-inbox text-2xl text-zinc-600 block"></i>
         <h3 class="text-sm font-bold text-zinc-200">
           No {{ statusFilter === 'all' ? '' : statusFilter }} participation requests found
         </h3>
@@ -434,11 +434,12 @@ const formatDate = (value) => {
   if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
+    hour12: true,
   });
 };
 </script>

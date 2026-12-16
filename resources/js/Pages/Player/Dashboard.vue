@@ -14,9 +14,9 @@
       </Link>
     </template>
 
-    <div class="space-y-8">
+    <div class="space-y-5">
       <!-- Real Player-Scoped KPI Summary -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div
           v-for="card in kpiCards"
           :key="card.label"
@@ -31,17 +31,17 @@
             </div>
           </div>
 
-          <div class="text-2xl font-black text-white mb-0.5 tabular-nums">{{ card.value }}</div>
+          <div class="text-xl font-bold text-white mb-0.5 tabular-nums">{{ card.value }}</div>
           <span :class="['text-[11px] font-semibold tracking-wide', card.tagColor]">{{ card.tag }}</span>
         </div>
       </div>
 
       <!-- Main Body Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
         <!-- Left 2 Cols: Next Match & Joined Tournaments -->
-        <div class="lg:col-span-2 space-y-6 lg:space-y-8">
+        <div class="lg:col-span-2 space-y-4 lg:space-y-5">
           <!-- Next Scheduled / Live Match Card -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 class="text-md font-bold text-white flex items-center gap-2">
                 <span
@@ -67,13 +67,14 @@
               </span>
             </div>
 
-            <div v-if="nextMatch" class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-5">
+            <div v-if="nextMatch" class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-4">
               <!-- Context Header -->
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                   <div class="text-[11px] text-cyan-400 font-bold uppercase tracking-wider">
-                    {{ nextMatch.tournament?.name || 'Tournament Match' }}
+                    {{ nextMatch.tournament?.name || (nextMatch.isScrim ? 'Scrim Match' : 'Tournament Match') }}
                     <span v-if="nextMatch.tournament?.game" class="text-slate-500"> &middot; {{ nextMatch.tournament.game }}</span>
+                    <span v-if="nextMatch.isScrim || nextMatch.tournament?.type === 'scrim'" class="ml-1 text-[9px] text-amber-300">SCRIM</span>
                   </div>
                   <h4 class="text-base sm:text-lg font-extrabold text-white mt-0.5">
                     {{ nextMatch.name }}
@@ -152,7 +153,7 @@
             </div>
 
             <!-- Empty Next Match State -->
-            <div v-else class="bg-slate-950/60 border border-dashed border-slate-800 rounded-xl p-6 text-center">
+            <div v-else class="bg-slate-950/60 border border-dashed border-slate-800 rounded-xl py-5 px-4 text-center">
               <div class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3 text-lg">
                 <i class="bi bi-calendar2-x"></i>
               </div>
@@ -170,7 +171,7 @@
           </div>
 
           <!-- Joined Tournaments & Standings -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 class="text-md font-bold text-white">Joined Tournaments</h3>
               <div class="flex items-center gap-2">
@@ -257,7 +258,7 @@
               </div>
             </div>
 
-            <div v-else class="bg-slate-950/60 border border-dashed border-slate-800 rounded-xl p-6 text-center">
+            <div v-else class="bg-slate-950/60 border border-dashed border-slate-800 rounded-xl py-5 px-4 text-center">
               <p class="text-sm font-bold text-white">No Joined Tournaments Yet</p>
               <p class="text-xs text-slate-400 mt-1">
                 Submit a team entry on any public tournament page or ask your squad captain to add your Player UID to the team roster.
@@ -267,9 +268,9 @@
         </div>
 
         <!-- Right 1 Col: Squad Roster & Applications -->
-        <div class="space-y-6">
+        <div class="space-y-4">
           <!-- Real Squad Roster Card -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 mb-4">
               <h3 class="text-md font-bold text-white truncate">
                 {{ activeSquad ? `${activeSquad.name} Roster` : 'My Squad Roster' }}
@@ -340,7 +341,7 @@
           </div>
 
           <!-- Participation Requests Card -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 mb-4">
               <h3 class="text-sm font-bold text-white">Participation Applications</h3>
               <Link href="/player/requests" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
@@ -391,8 +392,46 @@
             </p>
           </div>
 
+          <!-- Recent Scrim Bookings -->
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 class="text-sm font-bold text-white">Scrim Bookings</h3>
+              <Link href="/player/requests?type=scrims" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
+                View All <i class="bi bi-arrow-right text-[10px]"></i>
+              </Link>
+            </div>
+
+            <div v-if="recentScrimBookings.length > 0" class="space-y-3">
+              <Link
+                v-for="row in recentScrimBookings"
+                :key="row.id"
+                :href="row.url"
+                class="block p-3 bg-slate-950/50 border border-slate-800/70 hover:border-slate-700 rounded-xl space-y-2 transition-colors"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-mono text-cyan-300 bg-cyan-950/40 border border-cyan-500/20 px-1.5 py-0.5 rounded">
+                    {{ row.referenceCode || 'SX' }}
+                  </span>
+                  <span :class="['text-[10px] font-extrabold uppercase px-2 py-0.5 rounded border', applicationStatusClass(row.status)]">
+                    {{ row.statusLabel || row.status }}
+                  </span>
+                </div>
+                <p class="text-xs font-bold text-white truncate">{{ row.seriesName }}</p>
+                <p class="text-[11px] text-slate-400">
+                  {{ row.teamName }}
+                  <span v-if="row.sessionDate"> · {{ row.sessionDate }}</span>
+                  <span v-if="row.slotLabel"> · {{ row.slotLabel }}</span>
+                </p>
+              </Link>
+            </div>
+
+            <p v-else class="text-xs text-slate-400">
+              No scrim bookings yet. Book a slot from Scrims, then track it here under Requests.
+            </p>
+          </div>
+
           <!-- My Gaming Identity (IGN / UID / Role for Autofill) -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6 space-y-3.5">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <h4 class="font-extrabold text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
                 <i class="bi bi-controller text-cyan-400"></i>
@@ -469,6 +508,7 @@ const props = defineProps({
       joinedTournaments: [],
       squads: [],
       recentApplications: [],
+      recentScrimBookings: [],
       gameProfiles: [],
     }),
   },
@@ -520,6 +560,7 @@ const visibleJoinedTournaments = computed(() => {
 });
 const squads = computed(() => props.dashboard?.squads ?? []);
 const recentApplications = computed(() => props.dashboard?.recentApplications ?? []);
+const recentScrimBookings = computed(() => props.dashboard?.recentScrimBookings ?? []);
 const gameProfiles = computed(() => props.dashboard?.gameProfiles ?? []);
 
 const activeSquad = computed(() => squads.value[selectedSquadIdx.value] ?? squads.value[0] ?? null);
@@ -576,11 +617,14 @@ function tournamentStatusClass(status) {
 }
 
 function applicationStatusClass(status) {
-  if (status === 'approved') {
+  if (status === 'approved' || status === 'confirmed') {
     return 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400';
   }
-  if (status === 'rejected') {
+  if (status === 'rejected' || status === 'cancelled') {
     return 'bg-rose-500/10 border-rose-500/30 text-rose-400';
+  }
+  if (status === 'waitlisted') {
+    return 'bg-sky-500/10 border-sky-500/30 text-sky-400';
   }
   return 'bg-amber-500/10 border-amber-500/30 text-amber-400';
 }

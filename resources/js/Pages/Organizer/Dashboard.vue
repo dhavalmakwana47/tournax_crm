@@ -2,9 +2,9 @@
   <OrganizerLayout>
     <template #title>Organizer Hub</template>
 
-    <div class="space-y-6 max-w-7xl mx-auto">
+    <div class="space-y-5 max-w-7xl mx-auto">
       <!-- Top Action & Scope Bar -->
-      <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="bg-surface border border-line rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="min-w-0 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2 mb-1.5">
             <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-accent/15 text-blue-400 border border-blue-500/25">
@@ -71,7 +71,7 @@
         <div
           v-for="stat in displayStats"
           :key="stat.label"
-          class="bg-surface border border-line rounded-2xl p-4 sm:p-5 flex flex-col justify-between"
+          class="bg-surface border border-line rounded-2xl p-4 flex flex-col justify-between"
         >
           <div class="flex items-center justify-between gap-2 mb-3">
             <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider truncate">
@@ -88,7 +88,7 @@
               <i :class="['bi', stat.icon]"></i>
             </div>
           </div>
-          <div class="text-2xl font-bold text-zinc-100 mb-0.5">{{ stat.value }}</div>
+          <div class="text-xl font-bold text-zinc-100 mb-0.5">{{ stat.value }}</div>
           <div class="text-[11px] text-zinc-400 leading-snug">{{ stat.sub }}</div>
         </div>
       </div>
@@ -122,11 +122,11 @@
       </div>
 
       <!-- Main Layout Body -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <!-- Left Column (2/3): Match Operations & Recent Tournaments -->
-        <div class="lg:col-span-2 space-y-6">
+        <div class="lg:col-span-2 space-y-4">
           <!-- Live & Upcoming Matches -->
-          <div data-tour="dashboard-matches-card" class="bg-surface border border-line rounded-2xl p-4 sm:p-6">
+          <div data-tour="dashboard-matches-card" class="bg-surface border border-line rounded-2xl p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h4 class="text-sm font-bold text-zinc-100 flex items-center gap-2">
@@ -224,7 +224,7 @@
               </div>
             </div>
 
-            <div v-else class="text-center py-8 bg-canvas rounded-xl border border-line px-4 space-y-2.5">
+            <div v-else class="text-center py-5 bg-canvas rounded-xl border border-line px-4 space-y-2.5">
               <i class="bi bi-calendar2-check text-2xl text-zinc-600 block"></i>
               <p class="text-xs text-zinc-400">
                 No live or scheduled match lobbies queued right now.
@@ -240,7 +240,7 @@
           </div>
 
           <!-- Recent Tournaments -->
-          <div data-tour="dashboard-recent-tournaments" class="bg-surface border border-line rounded-2xl p-4 sm:p-6">
+          <div data-tour="dashboard-recent-tournaments" class="bg-surface border border-line rounded-2xl p-4">
             <div class="flex items-center justify-between mb-4 sm:mb-5">
               <div>
                 <h4 class="text-sm font-bold text-zinc-100">Recent Tournaments</h4>
@@ -341,7 +341,7 @@
               </div>
             </div>
 
-            <div v-else class="text-center py-10 bg-canvas rounded-xl border border-line p-6 space-y-3">
+            <div v-else class="text-center py-6 bg-canvas rounded-xl border border-line px-4 space-y-2">
               <i class="bi bi-trophy text-2xl text-zinc-600 block"></i>
               <p class="text-xs text-zinc-400">No tournaments created yet.</p>
               <Link
@@ -355,9 +355,9 @@
         </div>
 
         <!-- Right Column (1/3): Requests Queue, Open Signups, Organisation Completeness -->
-        <div class="space-y-6">
+        <div class="space-y-4">
           <!-- Real Pending Participation Requests -->
-          <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5">
+          <div class="bg-surface border border-line rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 mb-3.5">
               <div class="flex items-center gap-2">
                 <h4 class="text-sm font-bold text-zinc-100">Pending Requests</h4>
@@ -470,7 +470,7 @@
           </div>
 
           <!-- Open Public Registration Links -->
-          <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5">
+          <div class="bg-surface border border-line rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 mb-3">
               <h4 class="text-sm font-bold text-zinc-100">Open Registration Links</h4>
               <span class="text-[11px] font-semibold text-zinc-400">
@@ -536,7 +536,7 @@
           </div>
 
           <!-- Organisation Profile Status -->
-          <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="bg-surface border border-line rounded-2xl p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <img
@@ -824,11 +824,12 @@ const formatShortDate = (iso) => {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
+    hour12: true,
   });
 };
 const { active: tourActive, temporarilyDismissed, hasSeenTour, startTour } = useOrganizerTour();

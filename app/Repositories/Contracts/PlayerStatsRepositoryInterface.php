@@ -7,6 +7,7 @@ namespace App\Repositories\Contracts;
 use App\DTOs\Player\UpsertGameProfileDTO;
 use App\Models\PlayerGameProfile;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 interface PlayerStatsRepositoryInterface
@@ -36,9 +37,19 @@ interface PlayerStatsRepositoryInterface
     public function getTournamentBreakdown(array $teamIds): Collection;
 
     /**
+     * @param  array<int, int>  $teamIds
+     */
+    public function paginateTournamentBreakdown(array $teamIds, int $page = 1, int $perPage = 10): LengthAwarePaginator;
+
+    /**
      * @param  array<int, int>  $playerIds
      */
     public function getRecentPlayerMatchHistory(array $playerIds, int $limit = 15): Collection;
+
+    /**
+     * @param  array<int, int>  $playerIds
+     */
+    public function paginatePlayerMatchHistory(array $playerIds, int $page = 1, int $perPage = 10): LengthAwarePaginator;
 
     /**
      * @param  array<int, int>  $matchIds
@@ -51,6 +62,12 @@ interface PlayerStatsRepositoryInterface
      * @param  array<int, int>  $teamIds
      */
     public function getAwardsForUser(array $playerIds, array $teamIds): Collection;
+
+    /**
+     * @param  array<int, int>  $playerIds
+     * @param  array<int, int>  $teamIds
+     */
+    public function paginateAwardsForUser(array $playerIds, array $teamIds, int $page = 1, int $perPage = 10): LengthAwarePaginator;
 
     public function getGameProfilesForUser(int $userId): Collection;
 

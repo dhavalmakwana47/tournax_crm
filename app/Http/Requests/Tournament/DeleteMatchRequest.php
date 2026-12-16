@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Tournament;
 
 use App\Models\GameMatch;
+use App\Support\OrganizerMatchAuthorization;
 use Illuminate\Foundation\Http\FormRequest;
 
 class DeleteMatchRequest extends FormRequest
@@ -17,9 +18,12 @@ class DeleteMatchRequest extends FormRequest
             return false;
         }
 
-        $match = GameMatch::with('group.round.stage.tournament')->find($matchId);
+        $match = GameMatch::with([
+            'group.round.stage.tournament',
+            'scrimSession.series',
+        ])->find($matchId);
 
-        return $match !== null && $match->group->round->stage->tournament->created_by === $this->user()->id;
+        return $match !== null && OrganizerMatchAuthorization::owns($match, $this->user());
     }
 
     public function rules(): array

@@ -16,6 +16,7 @@ use App\Models\GameMatch;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use App\Services\Tournament\MatchResultsExcelService;
 use App\Services\Tournament\MatchResultsOcrService;
+use App\Support\OrganizerMatchAuthorization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -87,6 +88,31 @@ class OrganizerMatchResultImportController extends Controller
                 ->response();
         }
 
+        $match = $this->matchRepository->findById((int) $summary['match_id']);
+        $match->loadMissing(['group.round.stage', 'scrimSession']);
+
+        if ($match->isScrimMatch()) {
+            $seriesId = (int) ($match->scrimSession?->scrim_series_id
+                ?? $summary['scrim_series_id']
+                ?? 0);
+
+            if ($seriesId > 0) {
+                return redirect()
+                    ->route('organizer.scrims.show', [
+                        'scrim' => $seriesId,
+                        'date' => $match->scrimSession?->session_date?->toDateString(),
+                        'tab' => 'matches',
+                        'results_match' => $match->id,
+                    ])
+                    ->with('success', $message)
+                    ->with('import_report', $summary['report'] ?? null);
+            }
+
+            return back()
+                ->with('success', $message)
+                ->with('import_report', $summary['report'] ?? null);
+        }
+
         return redirect()
             ->route('organizer.tournaments.show', ['tournament' => $summary['tournament_id'], 'tab' => 'matches'])
             ->with('success', $message)
@@ -121,7 +147,11 @@ class OrganizerMatchResultImportController extends Controller
     {
         $item = $this->matchRepository->findWithResultRelations($matchId);
 
-        abort_if((int) $item->group?->round?->stage?->tournament?->created_by !== (int) $request->user()->id, 403, 'Unauthorized access to this match.');
+        abort_unless(
+            OrganizerMatchAuthorization::owns($item, $request->user()),
+            403,
+            'Unauthorized access to this match.',
+        );
 
         return $item;
     }

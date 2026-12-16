@@ -77,7 +77,7 @@
       </div>
     </template>
 
-    <div class="space-y-6">
+    <div class="space-y-5">
       <!-- Summary & Legend Bar -->
       <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
@@ -259,7 +259,7 @@
       </div>
 
       <!-- Empty State -->
-      <div v-if="items.length === 0" class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-10 text-center space-y-3">
+      <div v-if="items.length === 0" class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 text-center space-y-2">
         <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-800 text-cyan-400 flex items-center justify-center mx-auto text-xl">
           <i class="bi bi-bell"></i>
         </div>
