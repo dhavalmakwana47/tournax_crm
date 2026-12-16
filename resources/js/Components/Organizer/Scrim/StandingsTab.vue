@@ -5,7 +5,7 @@
       <span class="text-[11px] text-zinc-500">Slot standings after results</span>
     </div>
 
-    <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-10 text-center text-sm text-zinc-400">
+    <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-6 text-center text-sm text-zinc-400">
       No sessions for this date.
     </div>
 

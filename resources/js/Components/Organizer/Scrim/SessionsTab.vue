@@ -23,7 +23,7 @@
       </div>
     </div>
 
-    <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-10 text-center space-y-3">
+    <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-6 text-center space-y-3">
       <p class="text-sm text-zinc-400">No slots for this date.</p>
       <p class="text-[11px] text-zinc-500">
         Add a session from an existing template, create a custom time slot, or generate from the weekly schedule.
@@ -61,11 +61,14 @@
             {{ session.confirmed_count }}/{{ session.slot?.capacity || '—' }} confirmed
             · {{ session.matches?.length || 0 }} matches
           </p>
+          <p class="text-[10px] mt-1" :class="session.is_bookable ? 'text-emerald-400/90' : 'text-amber-400/90'">
+            {{ session.is_bookable ? 'Bookable' : 'Not bookable' }}
+          </p>
         </button>
       </div>
 
       <div class="lg:col-span-8">
-        <div v-if="!selectedSession" class="bg-surface border border-dashed border-line rounded-2xl p-10 text-center text-sm text-zinc-500">
+        <div v-if="!selectedSession" class="bg-surface border border-dashed border-line rounded-2xl p-6 text-center text-sm text-zinc-500">
           Select a slot to load details.
         </div>
 
@@ -79,9 +82,16 @@
                 </span>
               </div>
               <p class="text-[11px] text-zinc-500">
+                <span v-if="selectedSession.slot?.start_time">
+                  {{ formatClockAmPm(selectedSession.slot.start_time) }}–{{ formatClockAmPm(selectedSession.slot.end_time) }} ·
+                </span>
                 Confirmed {{ selectedSession.confirmed_count }}/{{ selectedSession.slot?.capacity || '—' }}
                 · pending {{ selectedSession.pending_count }}
                 · {{ selectedSession.matches?.length || 0 }} matches
+              </p>
+              <p class="text-[11px] mt-1" :class="selectedSession.is_bookable ? 'text-emerald-400' : 'text-amber-400'">
+                <i :class="selectedSession.is_bookable ? 'bi bi-unlock-fill' : 'bi bi-lock-fill'" class="mr-1"></i>
+                {{ bookingStatusLabel(selectedSession) }}
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -98,6 +108,25 @@
                 @click="emit('navigate-tab', 'matches')"
               >
                 Matches
+              </button>
+              <button
+                v-if="canEditSession(selectedSession)"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-elevated border border-line text-zinc-300 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                @click="openEditModal(selectedSession)"
+              >
+                <i class="bi bi-pencil"></i>
+                Edit slot
+              </button>
+              <button
+                v-if="canReopenBooking(selectedSession)"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                :disabled="reopeningBooking"
+                @click="reopenBooking(selectedSession)"
+              >
+                <i class="bi bi-door-open"></i>
+                {{ reopeningBooking ? 'Reopening…' : 'Reopen booking' }}
               </button>
               <button
                 v-if="selectedSession.status === 'locked'"
@@ -344,6 +373,116 @@
       </div>
     </div>
 
+    <!-- Edit session modal -->
+    <div
+      v-if="showEditModal"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas/80 backdrop-blur-sm"
+    >
+      <div class="bg-surface border border-line rounded-2xl w-full max-w-md shadow-lg">
+        <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-zinc-100">Edit slot</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">
+              Update date, time, label, and capacity for this session.
+            </p>
+          </div>
+          <button type="button" class="text-zinc-400 hover:text-zinc-100 cursor-pointer" @click="closeEditModal">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <form class="p-4 sm:p-5 space-y-4 text-xs" @submit.prevent="submitEditSession">
+          <label class="block space-y-1.5">
+            <span class="font-semibold text-zinc-300">Date *</span>
+            <input
+              v-model="editForm.session_date"
+              type="date"
+              required
+              class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+            />
+          </label>
+
+          <label class="block space-y-1.5">
+            <span class="font-semibold text-zinc-300">Label</span>
+            <input
+              v-model="editForm.label"
+              type="text"
+              maxlength="80"
+              placeholder="e.g. Evening Slot"
+              class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+            />
+          </label>
+
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block space-y-1.5">
+              <span class="font-semibold text-zinc-300">Start *</span>
+              <input
+                v-model="editForm.start_time"
+                type="time"
+                required
+                class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+              />
+            </label>
+            <label class="block space-y-1.5">
+              <span class="font-semibold text-zinc-300">End *</span>
+              <input
+                v-model="editForm.end_time"
+                type="time"
+                required
+                class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+              />
+            </label>
+          </div>
+
+          <label class="block space-y-1.5">
+            <span class="font-semibold text-zinc-300">Capacity</span>
+            <input
+              v-model="editForm.capacity"
+              type="number"
+              min="2"
+              max="128"
+              :placeholder="String(series.max_teams_per_slot || 16)"
+              class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+            />
+          </label>
+
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-canvas px-3 py-2.5 cursor-pointer">
+            <input v-model="editForm.reopen_booking" type="checkbox" class="mt-0.5 rounded border-line" />
+            <span>
+              <span class="font-semibold text-zinc-200 block">Reopen booking until start</span>
+              <span class="text-[11px] text-zinc-500">
+                Sets booking close to session start (overrides series close-before-start rule).
+              </span>
+            </span>
+          </label>
+
+          <p
+            v-if="editingSession?.slot?.is_active"
+            class="text-[11px] text-amber-300/90 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2"
+          >
+            This slot uses a shared series template. Saving updates the template label/time/capacity used by this session.
+          </p>
+
+          <div class="flex justify-end gap-2 pt-2 border-t border-line">
+            <button
+              type="button"
+              class="px-4 py-2 rounded-xl bg-elevated border border-line text-zinc-300 font-semibold cursor-pointer"
+              @click="closeEditModal"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="savingSession || !editingSessionId"
+              class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-semibold cursor-pointer"
+            >
+              {{ savingSession ? 'Saving…' : 'Save changes' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <ScrimLineupDrawer
       :open="!!lineupSession"
       :session="lineupSession"
@@ -386,6 +525,10 @@ const savingPointSystem = ref(false);
 const showAddModal = ref(false);
 const addMode = ref('template');
 const addingSession = ref(false);
+const showEditModal = ref(false);
+const editingSessionId = ref(null);
+const savingSession = ref(false);
+const reopeningBooking = ref(false);
 const deleteTarget = ref(null);
 const isDeleting = ref(false);
 
@@ -408,6 +551,26 @@ const addForm = reactive({
   end_time: '22:00',
   capacity: '',
 });
+
+const editForm = reactive({
+  session_date: '',
+  label: '',
+  start_time: '20:00',
+  end_time: '22:00',
+  capacity: '',
+  reopen_booking: false,
+});
+
+const editingSession = computed(() =>
+  props.sessions.find((s) => s.id === editingSessionId.value) || null,
+);
+
+function timeFromIso(iso) {
+  if (!iso) return '20:00';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '20:00';
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
 
 function openAddModal() {
   // Prefer existing template when available; otherwise open custom create.
@@ -460,6 +623,92 @@ function selectSession(sessionId) {
 
 function openLineup(session) {
   lineupSession.value = session;
+}
+
+function canEditSession(session) {
+  return session && !['completed', 'cancelled'].includes(session.status);
+}
+
+function bookingStatusLabel(session) {
+  if (!session) return '';
+  if (session.is_full) {
+    return `Slot full · ${session.confirmed_count || 0}/${session.slot?.capacity || '—'} confirmed`;
+  }
+  if (session.is_bookable) {
+    return `Open for booking · closes ${session.booking_closes_label || 'at start'}`;
+  }
+  if (session.status === 'locked') return 'Locked — booking closed';
+  if (session.status === 'live') return 'Live — booking closed';
+  if (session.status === 'completed') return 'Completed';
+  if (session.booking_opens_at && new Date(session.booking_opens_at) > new Date()) {
+    return `Booking opens ${session.booking_opens_label || ''}`;
+  }
+  if (session.booking_closes_at && new Date(session.booking_closes_at) < new Date()) {
+    return `Booking closed ${session.booking_closes_label || ''} (closes before start)`;
+  }
+  return 'Not open for booking';
+}
+
+function canReopenBooking(session) {
+  return session
+    && !['completed', 'cancelled', 'live'].includes(session.status)
+    && session.is_bookable === false;
+}
+
+function reopenBooking(session) {
+  if (!canReopenBooking(session) || reopeningBooking.value) return;
+  reopeningBooking.value = true;
+  router.put(`/organizer/scrims/sessions/${session.id}`, {
+    session_date: session.session_date,
+    label: session.slot?.label_raw || session.slot?.label || null,
+    start_time: session.slot?.start_time || timeFromIso(session.starts_at),
+    end_time: session.slot?.end_time || timeFromIso(session.ends_at),
+    capacity: session.slot?.capacity_raw != null ? Number(session.slot.capacity_raw) : (session.slot?.capacity ?? null),
+    reopen_booking: true,
+  }, {
+    preserveScroll: true,
+    onFinish: () => { reopeningBooking.value = false; },
+  });
+}
+
+function openEditModal(session) {
+  if (!canEditSession(session)) return;
+  editingSessionId.value = session.id;
+  editForm.session_date = session.session_date || props.filters?.date || '';
+  editForm.label = session.slot?.label_raw || session.slot?.label || '';
+  editForm.start_time = session.slot?.start_time || timeFromIso(session.starts_at);
+  editForm.end_time = session.slot?.end_time || timeFromIso(session.ends_at);
+  editForm.capacity = session.slot?.capacity_raw != null && session.slot?.capacity_raw !== ''
+    ? String(session.slot.capacity_raw)
+    : (session.slot?.capacity != null ? String(session.slot.capacity) : '');
+  editForm.reopen_booking = session.is_bookable === false;
+  showEditModal.value = true;
+}
+
+function closeEditModal() {
+  if (savingSession.value) return;
+  showEditModal.value = false;
+  editingSessionId.value = null;
+}
+
+function submitEditSession() {
+  if (savingSession.value || !editingSessionId.value) return;
+  savingSession.value = true;
+  router.put(`/organizer/scrims/sessions/${editingSessionId.value}`, {
+    session_date: editForm.session_date,
+    label: editForm.label || null,
+    start_time: editForm.start_time,
+    end_time: editForm.end_time,
+    capacity: editForm.capacity === '' || editForm.capacity == null ? null : Number(editForm.capacity),
+    reopen_booking: !!editForm.reopen_booking,
+  }, {
+    preserveScroll: true,
+    onFinish: () => { savingSession.value = false; },
+    onSuccess: () => {
+      showEditModal.value = false;
+      editingSessionId.value = null;
+    },
+  });
 }
 
 function canDeleteSession(session) {

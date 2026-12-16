@@ -469,7 +469,7 @@ const paidTransactions = computed(() =>
             <!-- ── TRANSACTIONS TAB ── -->
             <div v-if="activeTab === 'transactions'" class="space-y-4">
 
-                <div v-if="transactions.length === 0" class="rounded-2xl border border-line bg-surface p-10 text-center space-y-2">
+                <div v-if="transactions.length === 0" class="rounded-2xl border border-line bg-surface p-6 text-center space-y-2">
                     <i class="bi bi-receipt text-2xl text-zinc-600 block"></i>
                     <p class="text-sm text-zinc-400">No transactions yet.</p>
                 </div>

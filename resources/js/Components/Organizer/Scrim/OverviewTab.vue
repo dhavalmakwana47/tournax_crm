@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4">
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <div class="bg-surface border border-line rounded-2xl p-3.5 sm:p-4">
         <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Slots today</span>

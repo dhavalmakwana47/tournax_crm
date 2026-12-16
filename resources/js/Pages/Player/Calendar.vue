@@ -15,13 +15,13 @@
       </Link>
     </template>
 
-    <div class="space-y-5 sm:space-y-6">
+    <div class="space-y-4 sm:space-y-5">
       <!-- KPI Summary Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Live Now</p>
-            <p class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5 tabular-nums">{{ summary.liveCount }}</p>
+            <p class="text-lg sm:text-xl font-bold text-emerald-400 mt-0.5 tabular-nums">{{ summary.liveCount }}</p>
           </div>
           <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
             <i class="bi bi-broadcast"></i>
@@ -31,7 +31,7 @@
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Upcoming</p>
-            <p class="text-xl sm:text-2xl font-black text-cyan-400 mt-0.5 tabular-nums">{{ summary.upcomingCount }}</p>
+            <p class="text-lg sm:text-xl font-bold text-cyan-400 mt-0.5 tabular-nums">{{ summary.upcomingCount }}</p>
           </div>
           <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
             <i class="bi bi-calendar-event"></i>
@@ -41,7 +41,7 @@
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Completed</p>
-            <p class="text-xl sm:text-2xl font-black text-white mt-0.5 tabular-nums">{{ summary.completedCount }}</p>
+            <p class="text-lg sm:text-xl font-bold text-white mt-0.5 tabular-nums">{{ summary.completedCount }}</p>
           </div>
           <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center shrink-0">
             <i class="bi bi-check2-all"></i>
@@ -51,7 +51,7 @@
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">This Month</p>
-            <p class="text-xl sm:text-2xl font-black text-amber-300 mt-0.5 tabular-nums">{{ currentMonthMatchCount }}</p>
+            <p class="text-lg sm:text-xl font-bold text-amber-300 mt-0.5 tabular-nums">{{ currentMonthMatchCount }}</p>
           </div>
           <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
             <i class="bi bi-calendar3"></i>
@@ -60,7 +60,7 @@
       </div>
 
       <!-- Calendar Workspace: Month / Week / Day Grid + Selected Day Agenda -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         <!-- Main Calendar Panel -->
         <div class="xl:col-span-8 min-w-0 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-5 space-y-4 overflow-hidden">
           <!-- Toolbar -->
@@ -496,7 +496,7 @@
             </article>
           </div>
 
-          <div v-else class="py-10 px-4 text-center rounded-xl border border-dashed border-slate-800 bg-slate-950/40 space-y-2">
+          <div v-else class="py-6 px-4 text-center rounded-xl border border-dashed border-slate-800 bg-slate-950/40 space-y-2">
             <i class="bi bi-calendar2-x text-2xl text-slate-500 block"></i>
             <p class="text-xs font-bold text-slate-300">No matches on this day</p>
             <p class="text-[11px] text-slate-500">

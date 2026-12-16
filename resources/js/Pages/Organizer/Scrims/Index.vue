@@ -41,7 +41,7 @@
         </div>
       </div>
 
-      <div v-if="rows.length === 0" class="bg-surface border border-line rounded-2xl p-10 text-center">
+      <div v-if="rows.length === 0" class="bg-surface border border-line rounded-2xl p-6 text-center">
         <p class="text-sm text-zinc-400">No scrim series yet. Create one to schedule recurring slots.</p>
       </div>
 

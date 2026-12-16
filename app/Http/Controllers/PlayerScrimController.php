@@ -49,7 +49,10 @@ class PlayerScrimController extends Controller
             ]);
 
         $sessionsQuery = ScrimSession::query()
-            ->with(['series.game', 'slotTemplate', 'bookings' => fn ($q) => $q->where('status', ScrimBookingStatus::Confirmed)])
+            ->with(['series.game', 'slotTemplate', 'bookings' => fn ($q) => $q->whereIn('status', [
+                ScrimBookingStatus::Confirmed->value,
+                ScrimBookingStatus::Pending->value,
+            ])])
             ->where('status', ScrimSessionStatus::Open)
             ->whereHas('series', fn ($q) => $q->where('status', ScrimSeriesStatus::Active))
             ->whereDate('session_date', $date)
@@ -67,7 +70,14 @@ class PlayerScrimController extends Controller
 
         $sessions = $sessionsQuery->get()->map(function (ScrimSession $session) {
             $capacity = $session->slotTemplate?->resolvedCapacity() ?? (int) $session->series->max_teams_per_slot;
-            $confirmed = $session->bookings->count();
+            $confirmed = $session->bookings
+                ->where('status', ScrimBookingStatus::Confirmed)
+                ->count();
+            $pending = $session->bookings
+                ->where('status', ScrimBookingStatus::Pending)
+                ->count();
+            $occupied = $confirmed + $pending;
+            $isFull = $occupied >= $capacity;
 
             return [
                 'id' => $session->id,
@@ -85,8 +95,9 @@ class PlayerScrimController extends Controller
                 'booking_closes_at' => \App\Support\TimeDisplay::dateTimeShort($session->booking_closes_at),
                 'confirmed_count' => $confirmed,
                 'capacity' => $capacity,
-                'spots_left' => max(0, $capacity - $confirmed),
-                'waitlist_open' => $confirmed >= $capacity,
+                'spots_left' => max(0, $capacity - $occupied),
+                'is_full' => $isFull,
+                'waitlist_open' => false,
             ];
         });
 

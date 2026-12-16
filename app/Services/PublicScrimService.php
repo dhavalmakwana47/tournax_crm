@@ -77,7 +77,10 @@ final class PublicScrimService
         return ScrimSession::query()
             ->with([
                 'slotTemplate',
-                'bookings' => fn ($q) => $q->where('status', ScrimBookingStatus::Confirmed),
+                'bookings' => fn ($q) => $q->whereIn('status', [
+                    ScrimBookingStatus::Confirmed->value,
+                    ScrimBookingStatus::Pending->value,
+                ]),
                 'standings.team:id,name,short_name',
             ])
             ->where('scrim_series_id', $series->id)
@@ -93,14 +96,41 @@ final class PublicScrimService
             ->map(function (ScrimSession $session) use ($series) {
                 $capacity = $session->slotTemplate?->resolvedCapacity()
                     ?? (int) $series->max_teams_per_slot;
-                $confirmed = $session->bookings->count();
+                $confirmed = $session->bookings
+                    ->where('status', ScrimBookingStatus::Confirmed)
+                    ->count();
+                $pending = $session->bookings
+                    ->where('status', ScrimBookingStatus::Pending)
+                    ->count();
+                $occupied = $confirmed + $pending;
                 $status = $session->status instanceof \BackedEnum ? $session->status->value : (string) $session->status;
                 $now = now();
                 $opensAt = $session->booking_opens_at;
                 $closesAt = $session->booking_closes_at;
                 $withinWindow = ($opensAt === null || $now->gte($opensAt))
                     && ($closesAt === null || $now->lte($closesAt));
-                $bookable = $status === ScrimSessionStatus::Open->value && $withinWindow;
+                $hasOpenSpot = $occupied < $capacity;
+                $bookable = $status === ScrimSessionStatus::Open->value && $withinWindow && $hasOpenSpot;
+                $notBookableReason = null;
+                if (! $bookable) {
+                    if ($status !== ScrimSessionStatus::Open->value) {
+                        $notBookableReason = match ($status) {
+                            ScrimSessionStatus::Locked->value => 'locked — booking closed',
+                            ScrimSessionStatus::Live->value => 'live — booking closed',
+                            ScrimSessionStatus::Completed->value => 'completed',
+                            default => 'not open for booking',
+                        };
+                    } elseif (! $hasOpenSpot) {
+                        $notBookableReason = 'slot full';
+                    } elseif ($opensAt !== null && $now->lt($opensAt)) {
+                        $notBookableReason = 'opens '.\App\Support\TimeDisplay::dateTimeShort($opensAt);
+                    } elseif ($closesAt !== null && $now->gt($closesAt)) {
+                        $notBookableReason = 'closed '.\App\Support\TimeDisplay::dateTimeShort($closesAt)
+                            .' (closes before start)';
+                    } else {
+                        $notBookableReason = 'not open for booking';
+                    }
+                }
                 $standings = $session->standings->map(static fn ($row) => [
                     'rank' => (int) $row->rank,
                     'points' => (int) $row->points,
@@ -115,15 +145,19 @@ final class PublicScrimService
                     'id' => $session->id,
                     'status' => $status,
                     'bookable' => $bookable,
+                    'not_bookable_reason' => $notBookableReason,
                     'slot_label' => $session->slotTemplate?->displayLabel() ?? 'Slot',
                     'starts_at' => \App\Support\TimeDisplay::time($session->starts_at),
                     'ends_at' => \App\Support\TimeDisplay::time($session->ends_at),
                     'session_date' => $session->session_date?->toDateString(),
                     'confirmed_count' => $confirmed,
+                    'pending_count' => $pending,
                     'capacity' => $capacity,
-                    'spots_left' => max(0, $capacity - $confirmed),
+                    'spots_left' => max(0, $capacity - $occupied),
                     'booking_opens_at' => $session->booking_opens_at?->toIso8601String(),
                     'booking_closes_at' => $session->booking_closes_at?->toIso8601String(),
+                    'booking_opens_label' => \App\Support\TimeDisplay::dateTimeShort($session->booking_opens_at),
+                    'booking_closes_label' => \App\Support\TimeDisplay::dateTimeShort($session->booking_closes_at),
                     'has_standings' => $standings !== [],
                     'standings' => $standings,
                 ];

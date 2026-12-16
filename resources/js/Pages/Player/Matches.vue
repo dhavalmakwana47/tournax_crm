@@ -14,13 +14,13 @@
       </Link>
     </template>
 
-    <div class="space-y-6">
+    <div class="space-y-5">
       <!-- Summary KPI Strip -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Live Now</p>
-            <p class="text-2xl font-black text-emerald-400 mt-0.5 tabular-nums">{{ summary.liveCount }}</p>
+            <p class="text-xl font-bold text-emerald-400 mt-0.5 tabular-nums">{{ summary.liveCount }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
             <i class="bi bi-broadcast"></i>
@@ -30,7 +30,7 @@
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Upcoming Lobbies</p>
-            <p class="text-2xl font-black text-cyan-400 mt-0.5 tabular-nums">{{ summary.upcomingCount }}</p>
+            <p class="text-xl font-bold text-cyan-400 mt-0.5 tabular-nums">{{ summary.upcomingCount }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center">
             <i class="bi bi-clock-history"></i>
@@ -40,7 +40,7 @@
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Completed Matches</p>
-            <p class="text-2xl font-black text-white mt-0.5 tabular-nums">{{ summary.completedCount }}</p>
+            <p class="text-xl font-bold text-white mt-0.5 tabular-nums">{{ summary.completedCount }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center">
             <i class="bi bi-check2-all"></i>
@@ -103,7 +103,7 @@
           v-for="match in filteredMatches"
           :key="match.id"
           :class="[
-            'bg-slate-900/60 border rounded-2xl p-5 sm:p-6 space-y-4 transition-colors',
+            'bg-slate-900/60 border rounded-2xl p-4 space-y-3 transition-colors',
             match.isLive ? 'border-emerald-500/40' : 'border-slate-800/80 hover:border-slate-700/80'
           ]"
         >
@@ -409,7 +409,7 @@
       </div>
 
       <!-- Empty State -->
-      <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-10 text-center space-y-3">
+      <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 text-center space-y-2">
         <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-800 text-cyan-400 flex items-center justify-center mx-auto text-xl">
           <i class="bi bi-calendar2-week"></i>
         </div>

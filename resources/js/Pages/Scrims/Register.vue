@@ -397,16 +397,37 @@
                     <span v-if="idx === 0" class="text-[10px] text-blue-300 ml-1">(Primary / Captain)</span>
                   </span>
 
-                  <button
-                    v-if="form.players.length > 1"
-                    type="button"
-                    class="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-red-400 cursor-pointer"
-                    @click="removePlayer(idx)"
-                  >
-                    <i class="bi bi-trash"></i>
-                    <span>Remove</span>
-                  </button>
+                  <div class="flex items-center gap-2">
+                    <button
+                      v-if="player.user_id"
+                      type="button"
+                      class="inline-flex items-center gap-1 text-[11px] text-amber-300/90 hover:text-amber-200 cursor-pointer"
+                      title="Remove account link so this slot is guest-only"
+                      @click="unlinkPlayerAccount(idx)"
+                    >
+                      <i class="bi bi-link-45deg"></i>
+                      <span>Unlink account</span>
+                    </button>
+                    <button
+                      v-if="form.players.length > 1"
+                      type="button"
+                      class="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-red-400 cursor-pointer"
+                      @click="removePlayer(idx)"
+                    >
+                      <i class="bi bi-trash"></i>
+                      <span>Remove</span>
+                    </button>
+                  </div>
                 </div>
+
+                <p
+                  v-if="player.user_id"
+                  class="text-[11px] text-amber-300/90 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5"
+                >
+                  Linked to a registered account
+                  <span v-if="isOwnLinkedSlot(idx)">(yours — auto-filled even if search is empty)</span>.
+                  Duplicate-squad checks use this link, not only IGN/UID.
+                </p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3">
                   <div v-if="isLoggedInPlayer" class="sm:col-span-2 md:col-span-12 min-w-0 relative">
@@ -462,12 +483,13 @@
                       In-Game Name (IGN) <span class="text-red-400">*</span>
                     </label>
                     <input
-                      v-model="player.name"
+                      :value="player.name"
                       type="text"
                       required
                       maxlength="20"
                       placeholder="e.g. MortalOP"
                       class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                      @input="onPlayerFieldEdit(idx, 'name', $event.target.value)"
                     />
                     <p v-if="form.errors[`players.${idx}.name`]" class="text-[11px] text-red-400 mt-1 break-words">
                       {{ form.errors[`players.${idx}.name`] }}
@@ -479,10 +501,11 @@
                       Game UID <span class="text-red-400">*</span>
                     </label>
                     <UidInput
-                      v-model="player.game_uid"
+                      :model-value="player.game_uid"
                       required
                       placeholder="e.g. 5123456789"
                       input-class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                      @update:model-value="onPlayerFieldEdit(idx, 'game_uid', $event)"
                     />
                     <p v-if="form.errors[`players.${idx}.game_uid`]" class="text-[11px] text-red-400 mt-1 break-words">
                       {{ form.errors[`players.${idx}.game_uid`] }}
@@ -597,6 +620,8 @@ const copyReferenceCode = async (code) => {
 };
 
 const sessionStatusHint = (session) => {
+  if (session?.not_bookable_reason) return session.not_bookable_reason;
+  if (session?.spots_left === 0) return 'slot full';
   if (session?.status === 'locked') return 'locked — booking closed';
   if (session?.status === 'live') return 'live — booking closed';
   if (session?.status === 'completed') return 'completed';
@@ -787,6 +812,37 @@ const selectSearchedPlayer = (idx, user) => {
   playerSearchQuery.value[idx] = user.name + (user.username ? ` @${user.username}` : '');
   playerSearchOpen.value[idx] = false;
   playerSearchResults.value[idx] = [];
+};
+
+const isOwnLinkedSlot = (idx) => {
+  const player = form.players[idx];
+  return Boolean(player?.user_id && authUser.value?.id && Number(player.user_id) === Number(authUser.value.id));
+};
+
+const unlinkPlayerAccount = (idx) => {
+  if (!form.players[idx]) return;
+  form.players[idx] = {
+    ...form.players[idx],
+    user_id: null,
+  };
+  playerSearchQuery.value[idx] = '';
+  playerSearchResults.value[idx] = [];
+  playerSearchOpen.value[idx] = false;
+  if (form.errors[`players.${idx}.name`]) {
+    delete form.errors[`players.${idx}.name`];
+  }
+};
+
+/** Manual IGN/UID edits drop the account link so guest entry is not blocked by a hidden user_id. */
+const onPlayerFieldEdit = (idx, field, value) => {
+  const player = form.players[idx];
+  if (!player) return;
+  const next = { ...player, [field]: value };
+  if (player.user_id) {
+    next.user_id = null;
+    playerSearchQuery.value[idx] = '';
+  }
+  form.players[idx] = next;
 };
 
 const closeSearch = (idx) => {

@@ -185,7 +185,7 @@
     <!-- Main Content Area -->
     <div class="flex-grow flex flex-col min-w-0 lg:overflow-hidden z-10">
       <!-- Top Header Bar -->
-      <header class="h-16 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-xl flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-30 shrink-0">
+      <header class="h-16 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-xl flex items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 sticky top-0 z-30 shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -221,10 +221,10 @@
       </header>
 
       <!-- Main Body -->
-      <main class="flex-grow min-w-0 overflow-x-hidden overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 relative flex flex-col">
+      <main class="flex-grow min-w-0 overflow-x-hidden overflow-y-auto px-4 sm:px-5 lg:px-6 py-4 sm:py-5 relative flex flex-col">
         <div
           v-if="hasSubtitleOrActions"
-          class="mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+          class="mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
         >
           <p class="text-xs sm:text-sm text-slate-400">
             <slot name="subtitle">Welcome to your tournament portal. Ready for the next match?</slot>
@@ -255,7 +255,7 @@
         </div>
 
         <!-- Footer -->
-        <footer class="mt-10 pt-5 border-t border-slate-900/80 text-xs text-slate-600">
+        <footer class="mt-6 pt-4 border-t border-slate-900/80 text-xs text-slate-600">
           <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
             <span>© {{ new Date().getFullYear() }} TournaX. Dominate the bracket.</span>
             <div class="flex flex-wrap justify-center items-center gap-4">

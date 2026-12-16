@@ -1,6 +1,6 @@
 <template>
-  <div class="space-y-6">
-    <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <div class="space-y-4">
+    <div class="bg-surface border border-line rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div class="space-y-1">
         <h3 class="text-base font-bold text-zinc-100 flex items-center gap-2">
           <i class="bi bi-award text-accent"></i>
@@ -174,7 +174,7 @@
     </div>
 
     <!-- Custom systems -->
-    <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+    <div class="bg-surface border border-line rounded-2xl p-4 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
         <div>
           <h4 class="text-sm font-bold text-zinc-100">Custom systems for this series</h4>
@@ -189,7 +189,7 @@
         </button>
       </div>
 
-      <div v-if="customSystems.length === 0" class="p-8 text-center text-xs text-zinc-500">
+      <div v-if="customSystems.length === 0" class="py-5 px-4 text-center text-xs text-zinc-500">
         No custom systems yet. Create one or customize a template.
       </div>
 
@@ -249,7 +249,7 @@
     </div>
 
     <!-- Session overrides (current date) -->
-    <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4">
+    <div class="bg-surface border border-line rounded-2xl p-4 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
         <div>
           <h4 class="text-sm font-bold text-zinc-100">Session overrides</h4>
@@ -266,7 +266,7 @@
         </button>
       </div>
 
-      <div v-if="sessions.length === 0" class="p-8 text-center text-xs text-zinc-500">
+      <div v-if="sessions.length === 0" class="py-5 px-4 text-center text-xs text-zinc-500">
         No slots on this date. Generate or pick another date in Sessions.
       </div>
 

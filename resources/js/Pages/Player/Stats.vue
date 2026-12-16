@@ -40,7 +40,7 @@
       </div>
     </template>
 
-    <div class="space-y-8">
+    <div class="space-y-5">
       <!-- Verified Career Telemetry Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
         <div
@@ -52,13 +52,13 @@
             <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">{{ card.label }}</span>
             <i :class="['bi text-sm', card.icon, card.color]"></i>
           </div>
-          <div class="text-2xl font-black text-white tabular-nums">{{ card.value }}</div>
+          <div class="text-xl font-bold text-white tabular-nums">{{ card.value }}</div>
           <p class="text-[11px] font-semibold text-slate-400">{{ card.sub }}</p>
         </div>
       </div>
 
       <!-- Awards Strip (if any) -->
-      <section v-if="awards.length > 0" class="bg-slate-900/60 border border-amber-500/25 rounded-2xl p-5 sm:p-6 space-y-4">
+      <section v-if="awards.length > 0" class="bg-slate-900/60 border border-amber-500/25 rounded-2xl p-4 space-y-4">
         <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
           <i class="bi bi-award-fill text-amber-400"></i>
           <span>Competitive Honors &amp; Awards</span>
@@ -86,7 +86,7 @@
       </section>
 
       <!-- Per-Tournament Breakdown Table -->
-      <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6 space-y-4">
+      <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 space-y-4">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-base font-extrabold text-white">Tournament Performance Breakdown</h3>
@@ -138,7 +138,7 @@
       </section>
 
       <!-- Recent Match History -->
-      <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6 space-y-4">
+      <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 space-y-4">
         <div>
           <h3 class="text-base font-extrabold text-white">Recent Match History</h3>
           <p class="text-xs text-slate-400">Latest verified match performance logs from completed tournament lobbies.</p>

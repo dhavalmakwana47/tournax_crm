@@ -15,9 +15,9 @@
       </div>
     </template>
 
-    <div class="max-w-7xl mx-auto space-y-6">
+    <div class="max-w-7xl mx-auto space-y-5">
       <!-- Top Context & Navigation Banner -->
-      <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="bg-surface border border-line rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="space-y-1.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md border bg-elevated border-line text-zinc-200">
@@ -75,7 +75,7 @@
         <div class="bg-surface border border-line rounded-2xl p-4 flex items-center justify-between">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Total Submissions</p>
-            <p class="text-2xl font-black text-white mt-0.5 tabular-nums">{{ summary.total }}</p>
+            <p class="text-xl font-bold text-white mt-0.5 tabular-nums">{{ summary.total }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-elevated border border-line text-zinc-300 flex items-center justify-center">
             <i class="bi bi-images"></i>
@@ -85,7 +85,7 @@
         <div class="bg-surface border border-line rounded-2xl p-4 flex items-center justify-between">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Pending Review</p>
-            <p class="text-2xl font-black text-sky-400 mt-0.5 tabular-nums">{{ summary.pending }}</p>
+            <p class="text-xl font-bold text-sky-400 mt-0.5 tabular-nums">{{ summary.pending }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-400 flex items-center justify-center">
             <i class="bi bi-hourglass-split"></i>
@@ -95,7 +95,7 @@
         <div class="bg-surface border border-line rounded-2xl p-4 flex items-center justify-between">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Score Disputes</p>
-            <p class="text-2xl font-black text-amber-400 mt-0.5 tabular-nums">{{ summary.disputes }}</p>
+            <p class="text-xl font-bold text-amber-400 mt-0.5 tabular-nums">{{ summary.disputes }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center">
             <i class="bi bi-flag-fill"></i>
@@ -105,7 +105,7 @@
         <div class="bg-surface border border-line rounded-2xl p-4 flex items-center justify-between">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Verified</p>
-            <p class="text-2xl font-black text-emerald-400 mt-0.5 tabular-nums">{{ summary.approved }}</p>
+            <p class="text-xl font-bold text-emerald-400 mt-0.5 tabular-nums">{{ summary.approved }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 flex items-center justify-center">
             <i class="bi bi-check2-circle"></i>
@@ -409,7 +409,7 @@
       </div>
 
       <!-- Empty State -->
-      <div v-else class="bg-surface border border-dashed border-line rounded-2xl p-12 text-center space-y-3">
+      <div v-else class="bg-surface border border-dashed border-line rounded-2xl p-6 text-center space-y-2">
         <div class="w-12 h-12 rounded-2xl bg-canvas border border-line text-zinc-400 flex items-center justify-center mx-auto text-xl">
           <i class="bi bi-images"></i>
         </div>

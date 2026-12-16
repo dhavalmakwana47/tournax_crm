@@ -1,5 +1,5 @@
 <template>
-  <form class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5" @submit.prevent="save">
+  <form class="bg-surface border border-line rounded-2xl p-4 space-y-4" @submit.prevent="save">
     <div>
       <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
         <i class="bi bi-sliders text-zinc-300"></i>
@@ -61,10 +61,21 @@
         <span class="text-[10px] font-semibold text-zinc-400 uppercase">End date</span>
         <input v-model="form.end_date" type="date" class="mt-1 w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-sm text-zinc-100" />
       </label>
+      <label class="block">
+        <span class="text-[10px] font-semibold text-zinc-400 uppercase">Booking opens (hours before start)</span>
+        <input v-model.number="form.booking_opens_hours_before" type="number" min="0" max="168" class="mt-1 w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-sm text-zinc-100" />
+      </label>
+      <label class="block">
+        <span class="text-[10px] font-semibold text-zinc-400 uppercase">Booking closes (minutes before start)</span>
+        <input v-model.number="form.booking_closes_minutes_before" type="number" min="0" max="1440" class="mt-1 w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-sm text-zinc-100" />
+      </label>
       <label class="block sm:col-span-2 lg:col-span-3 flex items-center gap-2 pt-1">
         <input v-model="form.auto_confirm_bookings" type="checkbox" class="rounded border-line" />
         <span class="text-xs text-zinc-300">Auto-confirm bookings when capacity allows</span>
       </label>
+      <p class="sm:col-span-2 lg:col-span-3 text-[11px] text-zinc-500">
+        Example: opens 24h before start, closes 30 min before start. Existing slots keep their saved window until you edit/reopen them.
+      </p>
     </div>
 
     <div>
@@ -180,6 +191,8 @@ const form = useForm({
   end_date: props.series.end_date || '',
   days_of_week: [...(props.series.days_of_week || [])],
   auto_confirm_bookings: !!props.series.auto_confirm_bookings,
+  booking_opens_hours_before: props.series.booking_opens_hours_before ?? 24,
+  booking_closes_minutes_before: props.series.booking_closes_minutes_before ?? 30,
   slots: mapSlots(props.series.slots),
 });
 
@@ -194,6 +207,8 @@ watch(() => props.series, (series) => {
   form.end_date = series.end_date || '';
   form.days_of_week = [...(series.days_of_week || [])];
   form.auto_confirm_bookings = !!series.auto_confirm_bookings;
+  form.booking_opens_hours_before = series.booking_opens_hours_before ?? 24;
+  form.booking_closes_minutes_before = series.booking_closes_minutes_before ?? 30;
   form.slots = mapSlots(series.slots);
 }, { deep: true });
 

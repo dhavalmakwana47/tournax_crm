@@ -397,7 +397,7 @@
     <!-- Main Content Area -->
     <div class="flex-grow flex flex-col min-w-0 lg:overflow-hidden">
       <!-- Top header bar -->
-      <header class="h-16 border-b border-line bg-surface flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-10">
+      <header class="h-16 border-b border-line bg-surface flex items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 sticky top-0 z-10">
         <div class="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -442,7 +442,7 @@
       </header>
 
       <!-- Main Body -->
-      <main class="flex-grow min-w-0 overflow-y-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 relative">
+      <main class="flex-grow min-w-0 overflow-y-auto px-4 sm:px-5 lg:px-6 py-4 sm:py-5 relative">
         <slot />
       </main>
     </div>

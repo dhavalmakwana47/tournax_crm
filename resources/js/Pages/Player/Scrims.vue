@@ -16,7 +16,7 @@
       </div>
     </template>
 
-    <div class="space-y-6">
+    <div class="space-y-5">
       <!-- Book open sessions -->
       <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
@@ -49,7 +49,7 @@
           </div>
         </div>
 
-        <div v-if="sessions.length === 0" class="rounded-xl border border-dashed border-slate-800 bg-slate-950/40 p-6 text-center text-sm text-slate-400">
+        <div v-if="sessions.length === 0" class="rounded-xl border border-dashed border-slate-800 bg-slate-950/40 py-5 px-4 text-center text-sm text-slate-400">
           No bookable sessions for this date
           <span v-if="filters.series_id"> in the selected series</span>.
           Try another day or browse public scrims.
@@ -66,16 +66,17 @@
                 <span v-if="session.game" class="text-[10px] font-semibold text-slate-400">{{ session.game }}</span>
                 <span v-if="session.mode" class="text-[10px] uppercase text-slate-500">· {{ session.mode }}</span>
                 <span
-                  v-if="session.waitlist_open"
-                  class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300"
+                  v-if="session.is_full"
+                  class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-rose-500/10 border border-rose-500/30 text-rose-300"
                 >
-                  Waitlist
+                  Full
                 </span>
               </div>
               <p class="text-sm font-bold text-white truncate">{{ session.series_name }}</p>
               <p class="text-[11px] text-slate-400 mt-0.5">
                 {{ session.slot_label }} · {{ session.starts_at }}
                 · {{ session.confirmed_count }}/{{ session.capacity }} booked
+                <span v-if="session.spots_left != null"> · {{ session.spots_left }} left</span>
               </p>
               <p v-if="session.booking_closes_at" class="text-[10px] text-slate-500 mt-0.5">
                 Closes {{ session.booking_closes_at }}
@@ -84,11 +85,11 @@
             <div class="flex flex-wrap items-center gap-2 mt-auto">
               <button
                 type="button"
-                :disabled="!selectedTeamId || booking"
+                :disabled="!selectedTeamId || booking || session.is_full"
                 class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-xs font-bold text-white cursor-pointer"
                 @click="book(session.id)"
               >
-                {{ session.waitlist_open ? 'Join waitlist' : 'Book team' }}
+                {{ session.is_full ? 'Slot full' : 'Book team' }}
               </button>
               <a
                 :href="session.register_url"
@@ -364,7 +365,7 @@
           </article>
         </div>
 
-        <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-10 text-center space-y-3">
+        <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 text-center space-y-2">
           <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-800 text-cyan-400 flex items-center justify-center mx-auto text-xl">
             <i class="bi bi-joystick"></i>
           </div>

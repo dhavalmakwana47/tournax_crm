@@ -158,6 +158,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/organizer/scrims/bookings/{booking}/reject', [OrganizerScrimController::class, 'rejectBooking'])->name('organizer.scrims.bookings.reject')->whereNumber('booking');
         Route::post('/organizer/scrims/sessions/{session}/lock', [OrganizerScrimController::class, 'lockSession'])->name('organizer.scrims.sessions.lock')->whereNumber('session');
         Route::post('/organizer/scrims/sessions/{session}/unlock', [OrganizerScrimController::class, 'unlockSession'])->name('organizer.scrims.sessions.unlock')->whereNumber('session');
+        Route::put('/organizer/scrims/sessions/{session}', [OrganizerScrimController::class, 'updateSession'])->name('organizer.scrims.sessions.update')->whereNumber('session');
         Route::delete('/organizer/scrims/sessions/{session}', [OrganizerScrimController::class, 'destroySession'])->name('organizer.scrims.sessions.destroy')->whereNumber('session');
         Route::put('/organizer/scrims/sessions/{session}/point-system', [OrganizerScrimController::class, 'updateSessionPointSystem'])->name('organizer.scrims.sessions.point-system')->whereNumber('session');
         Route::post('/organizer/scrims/sessions/{session}/matches', [OrganizerScrimController::class, 'storeMatch'])->name('organizer.scrims.sessions.matches.store')->whereNumber('session');

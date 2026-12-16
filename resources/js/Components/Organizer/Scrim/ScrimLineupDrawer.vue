@@ -173,7 +173,7 @@
 
           <p v-if="slotsError" class="text-red-400 text-[11px]">{{ slotsError }}</p>
 
-          <div v-if="editableRows.length === 0" class="py-10 text-center rounded-xl border border-dashed border-line text-zinc-500">
+          <div v-if="editableRows.length === 0" class="py-6 text-center rounded-xl border border-dashed border-line text-zinc-500">
             <template v-if="match">
               No squads assigned to this match yet. Use <strong>Import All</strong> or add squads above.
             </template>

@@ -279,7 +279,9 @@ final class ScrimBookingService
 
                 if ($userTaken) {
                     throw ValidationException::withMessages([
-                        "players.{$index}.name" => 'This player is already registered in another squad for this session.',
+                        "players.{$index}.name" => $index === 0
+                            ? 'Your account is already on another squad for this session. Unlink Player #1 or pick a different session.'
+                            : 'This registered account is already on another squad for this session.',
                     ]);
                 }
             }
@@ -306,13 +308,12 @@ final class ScrimBookingService
 
             if ($existing !== null) {
                 if (in_array($existing->status, [ScrimBookingStatus::Cancelled, ScrimBookingStatus::Rejected], true)) {
+                    // Full slots cannot be re-booked (pending or confirmed).
+                    $this->assertHasOpenRegistrationSpot($session, (int) $existing->id);
+
                     $status = $session->series->auto_confirm_bookings
                         ? ScrimBookingStatus::Confirmed
                         : ScrimBookingStatus::Pending;
-
-                    if ($status === ScrimBookingStatus::Confirmed) {
-                        $this->assertCapacity($session);
-                    }
 
                     $existing->update([
                         'reference_code' => $existing->reference_code ?: $this->generateReferenceCode(),
@@ -334,22 +335,13 @@ final class ScrimBookingService
                 throw new ScrimException('This team is already booked for this session.');
             }
 
-            $confirmedCount = $session->bookings()
-                ->where('status', ScrimBookingStatus::Confirmed)
-                ->count();
-            $capacity = $session->slotTemplate?->resolvedCapacity()
-                ?? (int) $session->series->max_teams_per_slot;
+            // Block new registrations once confirmed + pending fill capacity.
+            $this->assertHasOpenRegistrationSpot($session);
 
             $autoConfirm = (bool) $session->series->auto_confirm_bookings;
-            $status = ScrimBookingStatus::Pending;
-
-            // Manual-approval series stay pending so organizers always see requests.
-            // Auto-confirm: confirm when capacity allows, otherwise waitlist.
-            if ($autoConfirm) {
-                $status = $confirmedCount >= $capacity
-                    ? ScrimBookingStatus::Waitlisted
-                    : ScrimBookingStatus::Confirmed;
-            }
+            $status = $autoConfirm
+                ? ScrimBookingStatus::Confirmed
+                : ScrimBookingStatus::Pending;
 
             $booking = ScrimBooking::create([
                 'reference_code' => $this->generateReferenceCode(),
@@ -372,8 +364,6 @@ final class ScrimBookingService
                     );
                 }
                 $this->notifyBookingConfirmed($booking->fresh(['team', 'session.series']));
-            } elseif ($status === ScrimBookingStatus::Waitlisted) {
-                $this->notifyBookingWaitlisted($booking->fresh(['team', 'session.series']));
             }
 
             return $booking->fresh(['team', 'session.slotTemplate', 'session.series']);
@@ -596,19 +586,48 @@ final class ScrimBookingService
         }
     }
 
-    private function assertCapacity(ScrimSession $session): void
+    private function sessionCapacity(ScrimSession $session): int
     {
         $session->loadMissing('slotTemplate', 'series');
-        $capacity = $session->slotTemplate?->resolvedCapacity()
-            ?? (int) $session->series->max_teams_per_slot;
 
+        return $session->slotTemplate?->resolvedCapacity()
+            ?? (int) $session->series->max_teams_per_slot;
+    }
+
+    /**
+     * Confirmed teams occupy capacity. Used when approving / promoting into a confirmed seat.
+     */
+    private function assertCapacity(ScrimSession $session): void
+    {
         $confirmed = ScrimBooking::query()
             ->where('scrim_session_id', $session->id)
             ->where('status', ScrimBookingStatus::Confirmed)
             ->count();
 
-        if ($confirmed >= $capacity) {
-            throw new ScrimException('This session is at full capacity.');
+        if ($confirmed >= $this->sessionCapacity($session)) {
+            throw new ScrimException('All slots already booked. Please reject the request.');
+        }
+    }
+
+    /**
+     * New registrations count confirmed + pending against capacity so full slots cannot take more requests.
+     */
+    private function assertHasOpenRegistrationSpot(ScrimSession $session, ?int $excludeBookingId = null): void
+    {
+        $occupied = ScrimBooking::query()
+            ->where('scrim_session_id', $session->id)
+            ->whereIn('status', [
+                ScrimBookingStatus::Confirmed->value,
+                ScrimBookingStatus::Pending->value,
+            ])
+            ->when(
+                $excludeBookingId !== null,
+                static fn ($q) => $q->where('id', '!=', $excludeBookingId),
+            )
+            ->count();
+
+        if ($occupied >= $this->sessionCapacity($session)) {
+            throw new ScrimException('All slots already booked.');
         }
     }
 

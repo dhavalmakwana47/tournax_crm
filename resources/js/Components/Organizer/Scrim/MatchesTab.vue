@@ -5,7 +5,7 @@
       <span class="text-[11px] text-zinc-500">Click a slot to load its matches</span>
     </div>
 
-    <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-10 text-center text-sm text-zinc-400">
+    <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-6 text-center text-sm text-zinc-400">
       No slots for this date.
     </div>
 
@@ -35,7 +35,7 @@
       </div>
 
       <div class="lg:col-span-8 space-y-3">
-        <div v-if="!selectedSession" class="bg-surface border border-dashed border-line rounded-2xl p-10 text-center text-sm text-zinc-500">
+        <div v-if="!selectedSession" class="bg-surface border border-dashed border-line rounded-2xl p-6 text-center text-sm text-zinc-500">
           Select a slot to load matches.
         </div>
 
@@ -149,7 +149,7 @@
 
           <div
             v-if="!(selectedSession.matches?.length)"
-            class="bg-surface border border-dashed border-line rounded-2xl p-6 text-center space-y-2"
+            class="bg-surface border border-dashed border-line rounded-2xl py-5 px-4 text-center space-y-2"
           >
             <p class="text-xs text-zinc-400">
               No matches yet. Create shells from series settings, or add a custom match.

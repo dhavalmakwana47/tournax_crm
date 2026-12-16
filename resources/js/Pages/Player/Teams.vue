@@ -15,7 +15,7 @@
       </Link>
     </template>
 
-    <div class="space-y-4 sm:space-y-6">
+    <div class="space-y-4 sm:space-y-5">
       <div class="flex items-center justify-between">
         <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">
           Linked Official Teams ({{ teams.length }})
@@ -26,7 +26,7 @@
         <div
           v-for="team in teams"
           :key="team.id"
-          class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-6 space-y-4 overflow-hidden"
+          class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 space-y-3 overflow-hidden"
         >
           <!-- Header -->
           <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5 sm:gap-4">
@@ -140,7 +140,7 @@
         </div>
       </div>
 
-      <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 sm:p-10 text-center space-y-3">
+      <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 text-center space-y-2">
         <div class="w-12 h-12 rounded-2xl bg-slate-800/80 text-cyan-400 flex items-center justify-center mx-auto text-xl">
           <i class="bi bi-trophy"></i>
         </div>

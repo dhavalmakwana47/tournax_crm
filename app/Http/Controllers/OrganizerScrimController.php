@@ -126,10 +126,13 @@ class OrganizerScrimController extends Controller
             ->whereIn('status', [
                 ScrimBookingStatus::Pending->value,
                 ScrimBookingStatus::Waitlisted->value,
+                ScrimBookingStatus::Rejected->value,
             ])
             ->whereHas('session', fn ($q) => $q->where('scrim_series_id', $series->id))
-            ->orderByRaw("CASE status WHEN 'pending' THEN 1 WHEN 'waitlisted' THEN 2 ELSE 3 END")
-            ->orderBy('created_at')
+            ->orderByRaw("CASE status WHEN 'pending' THEN 1 WHEN 'waitlisted' THEN 2 WHEN 'rejected' THEN 3 ELSE 4 END")
+            ->orderByDesc('reviewed_at')
+            ->orderByDesc('created_at')
+            ->limit(150)
             ->get();
 
         return Inertia::render('Organizer/Scrims/Show', [
@@ -431,6 +434,46 @@ class OrganizerScrimController extends Controller
         return back()->with('success', 'Session unlocked — bookings are open again.');
     }
 
+    public function updateSession(Request $request, int $session): RedirectResponse
+    {
+        $item = ScrimSession::with(['series', 'slotTemplate'])->findOrFail($session);
+        $this->seriesService->findOwnedOrFail((int) $item->scrim_series_id, (int) $request->user()->id);
+
+        $data = $request->validate([
+            'session_date' => ['required', 'date'],
+            'label' => ['nullable', 'string', 'max:80'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i'],
+            'capacity' => ['nullable', 'integer', 'min:2', 'max:128'],
+            'booking_opens_at' => ['nullable', 'date'],
+            'booking_closes_at' => ['nullable', 'date', 'after:booking_opens_at'],
+            'reopen_booking' => ['nullable', 'boolean'],
+        ]);
+
+        try {
+            $updated = $this->scheduler->updateSession($item, [
+                'session_date' => $data['session_date'],
+                'label' => $data['label'] ?? null,
+                'start_time' => $data['start_time'],
+                'end_time' => $data['end_time'],
+                'capacity' => array_key_exists('capacity', $data) ? $data['capacity'] : null,
+                'booking_opens_at' => $data['booking_opens_at'] ?? null,
+                'booking_closes_at' => $data['booking_closes_at'] ?? null,
+                'reopen_booking' => (bool) ($data['reopen_booking'] ?? false),
+            ]);
+        } catch (ScrimException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()
+            ->route('organizer.scrims.show', [
+                'scrim' => (int) $updated->scrim_series_id,
+                'date' => $updated->session_date?->toDateString() ?? $data['session_date'],
+                'tab' => 'sessions',
+            ])
+            ->with('success', 'Slot updated.');
+    }
+
     public function destroySession(Request $request, int $session): RedirectResponse
     {
         $item = ScrimSession::with('series')->findOrFail($session);
@@ -723,6 +766,10 @@ class OrganizerScrimController extends Controller
             'ends_at' => $session->ends_at?->toIso8601String(),
             'booking_opens_at' => $session->booking_opens_at?->toIso8601String(),
             'booking_closes_at' => $session->booking_closes_at?->toIso8601String(),
+            'booking_opens_label' => \App\Support\TimeDisplay::dateTimeShort($session->booking_opens_at),
+            'booking_closes_label' => \App\Support\TimeDisplay::dateTimeShort($session->booking_closes_at),
+            'is_bookable' => $this->sessionIsBookable($session),
+            'is_full' => $this->sessionIsFull($session),
             'points_system_id' => $session->points_system_id,
             'point_system' => $session->pointSystem
                 ? $this->serializePointSystem($session->pointSystem)
@@ -737,7 +784,12 @@ class OrganizerScrimController extends Controller
             'slot' => $session->slotTemplate ? [
                 'id' => $session->slotTemplate->id,
                 'label' => $session->slotTemplate->displayLabel(),
+                'label_raw' => $session->slotTemplate->label,
+                'start_time' => substr((string) $session->slotTemplate->start_time, 0, 5),
+                'end_time' => substr((string) $session->slotTemplate->end_time, 0, 5),
                 'capacity' => $session->slotTemplate->resolvedCapacity(),
+                'capacity_raw' => $session->slotTemplate->capacity,
+                'is_active' => (bool) $session->slotTemplate->is_active,
             ] : null,
             'bookings' => $session->bookings->map(static fn ($b) => [
                 'id' => $b->id,
@@ -799,7 +851,9 @@ class OrganizerScrimController extends Controller
             'id' => $booking->id,
             'reference_code' => $booking->reference_code,
             'status' => $status,
+            'rejection_reason' => $booking->rejection_reason,
             'created_at' => $booking->created_at?->toIso8601String(),
+            'reviewed_at' => $booking->reviewed_at?->toIso8601String(),
             'booker' => $booking->booker ? [
                 'id' => $booking->booker->id,
                 'name' => $booking->booker->name,
@@ -1014,5 +1068,35 @@ class OrganizerScrimController extends Controller
                 'placement_points' => $rule->placement_points,
             ])->values()->all(),
         ];
+    }
+
+    private function sessionIsFull(ScrimSession $session): bool
+    {
+        $capacity = $session->slotTemplate?->resolvedCapacity()
+            ?? (int) ($session->series?->max_teams_per_slot ?? 0);
+        if ($capacity <= 0) {
+            return false;
+        }
+
+        $occupied = (int) ($session->confirmed_count ?? 0) + (int) ($session->pending_count ?? 0);
+
+        return $occupied >= $capacity;
+    }
+
+    private function sessionIsBookable(ScrimSession $session): bool
+    {
+        if ($session->status !== \App\Enums\ScrimSessionStatus::Open) {
+            return false;
+        }
+
+        if ($session->booking_opens_at !== null && now()->lt($session->booking_opens_at)) {
+            return false;
+        }
+
+        if ($session->booking_closes_at !== null && now()->gt($session->booking_closes_at)) {
+            return false;
+        }
+
+        return ! $this->sessionIsFull($session);
     }
 }

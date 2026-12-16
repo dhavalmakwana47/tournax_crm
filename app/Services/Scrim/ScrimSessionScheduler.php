@@ -163,6 +163,129 @@ final class ScrimSessionScheduler
         });
     }
 
+    /**
+     * Update an existing session's date/time/label/capacity.
+     *
+     * @param  array{
+     *     session_date: string,
+     *     label?: string|null,
+     *     start_time: string,
+     *     end_time: string,
+     *     capacity?: int|null,
+     *     booking_opens_at?: string|null,
+     *     booking_closes_at?: string|null,
+     *     reopen_booking?: bool
+     * }  $data
+     */
+    public function updateSession(ScrimSession $session, array $data): ScrimSession
+    {
+        $session->loadMissing(['series', 'slotTemplate', 'matches']);
+
+        if ($session->series === null) {
+            throw new ScrimException('Session series not found.');
+        }
+
+        if (in_array($session->status, [
+            ScrimSessionStatus::Completed,
+            ScrimSessionStatus::Cancelled,
+        ], true)) {
+            throw new ScrimException('Cannot edit a completed or cancelled session.');
+        }
+
+        $day = Carbon::parse($data['session_date'])->startOfDay();
+        $startTime = $this->combineDateAndTime($day, (string) $data['start_time']);
+        $endTime = $this->combineDateAndTime($day, (string) $data['end_time']);
+        if ($endTime->lte($startTime)) {
+            $endTime->addDay();
+        }
+
+        $slot = $session->slotTemplate;
+        if ($slot === null) {
+            throw new ScrimException('Session slot template not found.');
+        }
+
+        $conflict = ScrimSession::query()
+            ->where('slot_template_id', $slot->id)
+            ->whereDate('session_date', $day->toDateString())
+            ->where('id', '!=', $session->id)
+            ->exists();
+
+        if ($conflict) {
+            throw new ScrimException('Another session already uses this slot on '.$day->toDateString().'.');
+        }
+
+        return DB::transaction(function () use ($session, $slot, $day, $startTime, $endTime, $data): ScrimSession {
+            $label = trim((string) ($data['label'] ?? ''));
+            if ($label === '') {
+                $label = $slot->label ?: ('Slot '.$startTime->format('g:i A'));
+            }
+
+            $slot->update([
+                'label' => $label,
+                'start_time' => $data['start_time'],
+                'end_time' => $data['end_time'],
+                'capacity' => array_key_exists('capacity', $data) ? $data['capacity'] : $slot->capacity,
+            ]);
+
+            $series = $session->series;
+            $opensHours = max(0, (int) $series->booking_opens_hours_before);
+            $closesMinutes = max(0, (int) $series->booking_closes_minutes_before);
+            $startChanged = $session->starts_at === null || ! $session->starts_at->equalTo($startTime);
+
+            // One-click reopen: keep booking open until session start.
+            if (! empty($data['reopen_booking'])) {
+                $bookingOpensAt = $session->booking_opens_at?->copy() ?? $startTime->copy()->subHours($opensHours);
+                if ($bookingOpensAt->gt(now())) {
+                    $bookingOpensAt = now();
+                }
+                $bookingClosesAt = $startTime->copy();
+                if ($session->status !== ScrimSessionStatus::Open) {
+                    $session->status = ScrimSessionStatus::Open;
+                }
+            } elseif (! empty($data['booking_opens_at']) || ! empty($data['booking_closes_at'])) {
+                $bookingOpensAt = ! empty($data['booking_opens_at'])
+                    ? Carbon::parse((string) $data['booking_opens_at'])
+                    : ($session->booking_opens_at?->copy() ?? $startTime->copy()->subHours($opensHours));
+                $bookingClosesAt = ! empty($data['booking_closes_at'])
+                    ? Carbon::parse((string) $data['booking_closes_at'])
+                    : ($session->booking_closes_at?->copy() ?? $startTime->copy()->subMinutes($closesMinutes));
+            } elseif (! $startChanged && $session->booking_opens_at && $session->booking_closes_at) {
+                // Keep a previously reopened / custom window when only label/capacity change.
+                $bookingOpensAt = $session->booking_opens_at->copy();
+                $bookingClosesAt = $session->booking_closes_at->copy();
+            } else {
+                $bookingOpensAt = $startTime->copy()->subHours($opensHours);
+                $bookingClosesAt = $startTime->copy()->subMinutes($closesMinutes);
+            }
+
+            if ($bookingClosesAt->lt($bookingOpensAt)) {
+                throw new ScrimException('Booking close time must be after booking open time.');
+            }
+
+            $session->fill([
+                'session_date' => $day->toDateString(),
+                'starts_at' => $startTime,
+                'ends_at' => $endTime,
+                'booking_opens_at' => $bookingOpensAt,
+                'booking_closes_at' => $bookingClosesAt,
+            ]);
+            $session->save();
+
+            // Keep unstarted matches aligned with the new session start.
+            foreach ($session->matches as $match) {
+                $status = $match->status instanceof \BackedEnum
+                    ? $match->status->value
+                    : (string) $match->status;
+                if (in_array($status, ['completed', 'live', 'cancelled'], true)) {
+                    continue;
+                }
+                $match->update(['scheduled_at' => $startTime]);
+            }
+
+            return $session->fresh(['slotTemplate', 'series', 'matches']);
+        });
+    }
+
     private function ensureSession(ScrimSeries $series, ScrimSlotTemplate $slot, Carbon $date): bool
     {
         $exists = ScrimSession::query()

@@ -25,9 +25,9 @@
       </div>
     </template>
 
-    <div class="space-y-8">
+    <div class="space-y-5">
       <!-- Claim Roster Slot Card -->
-      <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+      <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="space-y-1 max-w-2xl">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -66,7 +66,7 @@
       <!-- Preset Editor Modal / Drawer Card -->
       <section
         v-if="showPresetForm"
-        class="bg-slate-900/80 border border-cyan-500/30 rounded-2xl p-5 sm:p-6 space-y-5"
+        class="bg-slate-900/80 border border-cyan-500/30 rounded-2xl p-4 space-y-4"
       >
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -399,7 +399,7 @@
           </div>
         </div>
 
-        <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center space-y-2.5">
+        <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 text-center space-y-2">
           <p class="text-sm font-bold text-white">No Saved Squad Presets Yet</p>
           <p class="text-xs text-slate-400 max-w-md mx-auto">
             Create a preset with your 4–5 teammate IGNs and Character UIDs so registering for scrims and tournaments takes 1 click.

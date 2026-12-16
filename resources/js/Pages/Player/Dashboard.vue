@@ -14,9 +14,9 @@
       </Link>
     </template>
 
-    <div class="space-y-8">
+    <div class="space-y-5">
       <!-- Real Player-Scoped KPI Summary -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div
           v-for="card in kpiCards"
           :key="card.label"
@@ -31,17 +31,17 @@
             </div>
           </div>
 
-          <div class="text-2xl font-black text-white mb-0.5 tabular-nums">{{ card.value }}</div>
+          <div class="text-xl font-bold text-white mb-0.5 tabular-nums">{{ card.value }}</div>
           <span :class="['text-[11px] font-semibold tracking-wide', card.tagColor]">{{ card.tag }}</span>
         </div>
       </div>
 
       <!-- Main Body Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5">
         <!-- Left 2 Cols: Next Match & Joined Tournaments -->
-        <div class="lg:col-span-2 space-y-6 lg:space-y-8">
+        <div class="lg:col-span-2 space-y-4 lg:space-y-5">
           <!-- Next Scheduled / Live Match Card -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 class="text-md font-bold text-white flex items-center gap-2">
                 <span
@@ -67,7 +67,7 @@
               </span>
             </div>
 
-            <div v-if="nextMatch" class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-5">
+            <div v-if="nextMatch" class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-4">
               <!-- Context Header -->
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
@@ -153,7 +153,7 @@
             </div>
 
             <!-- Empty Next Match State -->
-            <div v-else class="bg-slate-950/60 border border-dashed border-slate-800 rounded-xl p-6 text-center">
+            <div v-else class="bg-slate-950/60 border border-dashed border-slate-800 rounded-xl py-5 px-4 text-center">
               <div class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3 text-lg">
                 <i class="bi bi-calendar2-x"></i>
               </div>
@@ -171,7 +171,7 @@
           </div>
 
           <!-- Joined Tournaments & Standings -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 class="text-md font-bold text-white">Joined Tournaments</h3>
               <div class="flex items-center gap-2">
@@ -258,7 +258,7 @@
               </div>
             </div>
 
-            <div v-else class="bg-slate-950/60 border border-dashed border-slate-800 rounded-xl p-6 text-center">
+            <div v-else class="bg-slate-950/60 border border-dashed border-slate-800 rounded-xl py-5 px-4 text-center">
               <p class="text-sm font-bold text-white">No Joined Tournaments Yet</p>
               <p class="text-xs text-slate-400 mt-1">
                 Submit a team entry on any public tournament page or ask your squad captain to add your Player UID to the team roster.
@@ -268,9 +268,9 @@
         </div>
 
         <!-- Right 1 Col: Squad Roster & Applications -->
-        <div class="space-y-6">
+        <div class="space-y-4">
           <!-- Real Squad Roster Card -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 mb-4">
               <h3 class="text-md font-bold text-white truncate">
                 {{ activeSquad ? `${activeSquad.name} Roster` : 'My Squad Roster' }}
@@ -341,7 +341,7 @@
           </div>
 
           <!-- Participation Requests Card -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 mb-4">
               <h3 class="text-sm font-bold text-white">Participation Applications</h3>
               <Link href="/player/requests" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
@@ -393,7 +393,7 @@
           </div>
 
           <!-- Recent Scrim Bookings -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 mb-4">
               <h3 class="text-sm font-bold text-white">Scrim Bookings</h3>
               <Link href="/player/scrims" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
@@ -431,7 +431,7 @@
           </div>
 
           <!-- My Gaming Identity (IGN / UID / Role for Autofill) -->
-          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6 space-y-3.5">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <h4 class="font-extrabold text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
                 <i class="bi bi-controller text-cyan-400"></i>
