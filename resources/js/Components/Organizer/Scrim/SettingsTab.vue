@@ -15,6 +15,20 @@
         <span class="text-[10px] font-semibold text-zinc-400 uppercase">Name</span>
         <input v-model="form.name" type="text" required class="mt-1 w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-accent" />
       </label>
+      <label class="block sm:col-span-2 lg:col-span-3">
+        <span class="text-[10px] font-semibold text-zinc-400 uppercase">Description</span>
+        <textarea
+          v-model="form.description"
+          rows="4"
+          maxlength="2000"
+          placeholder="Rules, entry notes, Discord link, map pool — shown on the public scrim page."
+          class="mt-1 w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 resize-y min-h-[96px] focus:outline-none focus:border-accent"
+        />
+        <span class="mt-1 block text-[10px] text-zinc-500">
+          Visible to players on the public scrim details page (max 2000 characters).
+        </span>
+        <p v-if="form.errors.description" class="text-[11px] text-red-400 mt-1">{{ form.errors.description }}</p>
+      </label>
       <label class="block">
         <span class="text-[10px] font-semibold text-zinc-400 uppercase">Mode</span>
         <select v-model="form.mode" class="mt-1 w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-sm text-zinc-100">
@@ -182,6 +196,7 @@ function mapSlots(slots) {
 
 const form = useForm({
   name: props.series.name || '',
+  description: props.series.description || '',
   mode: props.series.mode || 'squad',
   matches_per_session: props.series.matches_per_session ?? 3,
   points_system_id: props.series.points_system_id ? String(props.series.points_system_id) : '',
@@ -198,6 +213,7 @@ const form = useForm({
 
 watch(() => props.series, (series) => {
   form.name = series.name || '';
+  form.description = series.description || '';
   form.mode = series.mode || 'squad';
   form.matches_per_session = series.matches_per_session ?? 3;
   form.points_system_id = series.points_system_id ? String(series.points_system_id) : '';
