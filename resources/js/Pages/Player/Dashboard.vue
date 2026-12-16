@@ -396,7 +396,7 @@
           <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 mb-4">
               <h3 class="text-sm font-bold text-white">Scrim Bookings</h3>
-              <Link href="/player/scrims" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
+              <Link href="/player/requests?type=scrims" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
                 View All <i class="bi bi-arrow-right text-[10px]"></i>
               </Link>
             </div>
@@ -426,7 +426,7 @@
             </div>
 
             <p v-else class="text-xs text-slate-400">
-              No scrim bookings yet. Open Scrims to book a daily slot for your squad.
+              No scrim bookings yet. Book a slot from Scrims, then track it here under Requests.
             </p>
           </div>
 

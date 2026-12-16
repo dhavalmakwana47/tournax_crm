@@ -13,6 +13,7 @@ use App\Repositories\Contracts\TournamentParticipationRepositoryInterface;
 use App\Services\TournamentRegistrationService;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class PlayerParticipationRequestService
 {
@@ -22,15 +23,99 @@ final readonly class PlayerParticipationRequestService
     ) {}
 
     /**
-     * @return array<string, mixed>
+     * @return array{
+     *     counts: array{all: int, pending: int, approved: int, rejected: int},
+     *     requests: list<array<string, mixed>>,
+     *     pagination: array<string, mixed>
+     * }
      */
-    public function buildTracker(int $userId): array
-    {
-        $requests = $this->participationRepository->getByUser($userId);
+    public function buildTracker(
+        int $userId,
+        string $status = 'pending',
+        string $search = '',
+        int $page = 1,
+        int $perPage = 10,
+    ): array {
+        $status = strtolower(trim($status));
+        if (! in_array($status, ['all', 'pending', 'approved', 'rejected'], true)) {
+            $status = 'pending';
+        }
+
+        $perPage = max(1, min(50, $perPage));
+        $page = max(1, $page);
+        $search = trim($search);
+
+        $query = TournamentParticipationRequest::query()
+            ->with([
+                'tournament' => fn ($q) => $q
+                    ->select('id', 'game_id', 'name', 'slug', 'status', 'mode', 'max_teams', 'max_players_per_team', 'start_date')
+                    ->with(['game:id,name,slug', 'settings'])
+                    ->withCount('tournamentTeams'),
+                'approvedTeam:id,name,short_name',
+            ])
+            ->where('user_id', $userId);
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $query->where(function ($q) use ($like): void {
+                $q->where('reference_code', 'like', $like)
+                    ->orWhere('team_name', 'like', $like)
+                    ->orWhere('short_name', 'like', $like)
+                    ->orWhereHas('tournament', static fn ($tq) => $tq->where('name', 'like', $like));
+            });
+        }
+
+        /** @var LengthAwarePaginator $paginator */
+        $paginator = $query
+            ->latest('id')
+            ->paginate($perPage, ['*'], 'page', $page)
+            ->withQueryString();
+
+        $requests = [];
+        foreach ($paginator->items() as $item) {
+            if ($item instanceof TournamentParticipationRequest) {
+                $requests[] = $this->formatItem($item);
+            }
+        }
 
         return [
-            'counts' => $this->countStatuses($requests),
-            'requests' => $this->formatCollection($requests),
+            'counts' => $this->countStatusesForUser($userId),
+            'requests' => $requests,
+            'pagination' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'from' => $paginator->firstItem(),
+                'to' => $paginator->lastItem(),
+            ],
+        ];
+    }
+
+    /**
+     * @return array{all: int, pending: int, approved: int, rejected: int}
+     */
+    public function countStatusesForUser(int $userId): array
+    {
+        $rows = TournamentParticipationRequest::query()
+            ->where('user_id', $userId)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $pending = (int) ($rows[ParticipationRequestStatusEnum::Pending->value] ?? 0);
+        $approved = (int) ($rows[ParticipationRequestStatusEnum::Approved->value] ?? 0);
+        $rejected = (int) ($rows[ParticipationRequestStatusEnum::Rejected->value] ?? 0);
+
+        return [
+            'all' => $pending + $approved + $rejected,
+            'pending' => $pending,
+            'approved' => $approved,
+            'rejected' => $rejected,
         ];
     }
 

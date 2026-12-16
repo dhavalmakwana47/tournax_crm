@@ -14,6 +14,24 @@ class UpdateScrimSeriesRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $nullable = ['start_date', 'end_date', 'description', 'points_system_id'];
+        $merged = [];
+
+        foreach ($nullable as $field) {
+            if (! $this->exists($field)) {
+                continue;
+            }
+            $value = $this->input($field);
+            $merged[$field] = ($value === '' || $value === null) ? null : $value;
+        }
+
+        if ($merged !== []) {
+            $this->merge($merged);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

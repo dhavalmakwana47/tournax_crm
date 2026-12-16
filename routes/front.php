@@ -93,6 +93,9 @@ Route::post('/tournaments/{slug}/polls/{poll}/vote', [PublicTournamentPollContro
     ->name('tournaments.polls.vote');
 
 Route::get('/scrims/{slug}', [PublicScrimController::class, 'show'])->name('scrims.show');
+Route::get('/scrims/{slug}/slots/{session}/leaderboard', [PublicScrimController::class, 'leaderboard'])
+    ->whereNumber('session')
+    ->name('scrims.leaderboard');
 Route::get('/scrims/{slug}/register', [PublicScrimController::class, 'register'])->name('scrims.register');
 Route::post('/scrims/{slug}/register', [PublicScrimController::class, 'store'])
     ->middleware(['auth', 'throttle:15,1'])

@@ -110,7 +110,7 @@ final readonly class PlayerDashboardService
                     'seriesName' => $booking->session?->series?->name,
                     'slotLabel' => $booking->session?->slotTemplate?->displayLabel(),
                     'sessionDate' => $booking->session?->session_date?->format('M d'),
-                    'url' => '/player/scrims?booking='.$booking->id,
+                    'url' => '/player/requests?type=scrims&ref='.urlencode((string) ($booking->reference_code ?: '')),
                 ];
             })
             ->values()

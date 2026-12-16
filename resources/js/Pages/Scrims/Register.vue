@@ -31,8 +31,8 @@
               {{ series.name }} — Team Participation Form
             </h1>
             <p class="text-xs text-zinc-400">
-              Pick an open session and register your squad with a full player roster.
-              Confirmation is per session
+              Pick an open slot and register your squad with a full player roster.
+              Confirmation is per slot
               {{ series.auto_confirm_bookings ? '(auto-confirm when capacity allows)' : '(organizer approval may be required)' }}.
             </p>
           </div>
@@ -48,7 +48,7 @@
             </div>
             <div class="p-3 rounded-xl bg-canvas border border-line">
               <p class="text-[10px] uppercase tracking-wider text-zinc-500">Matches</p>
-              <p class="font-mono font-bold text-zinc-100 mt-1">{{ series.matches_per_session }} / session</p>
+              <p class="font-mono font-bold text-zinc-100 mt-1">{{ series.matches_per_session }} / slot</p>
             </div>
           </div>
         </section>
@@ -194,9 +194,9 @@
           v-if="!isLoggedIn && !showingReceipt"
           class="bg-surface border border-line rounded-2xl p-4 sm:p-6 text-center space-y-3"
         >
-          <p class="text-sm text-zinc-300">Sign in as a player to register your squad for an open session.</p>
+          <p class="text-sm text-zinc-300">Sign in as a player to register your squad for an open slot.</p>
           <Link
-            :href="`/login?redirect=${encodeURIComponent(`/scrims/${series.slug}/register`)}`"
+            :href="portalLoginHref"
             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
           >
             Sign in to register
@@ -217,14 +217,14 @@
           </div>
 
           <div class="space-y-2">
-            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">1. Session date</label>
+            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">1. Slot date</label>
             <ScrimDateNav :date="filters.date" label="" @change="changeDate" />
           </div>
 
           <div class="space-y-2">
-            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">2. Session *</label>
+            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">2. Slot *</label>
             <div v-if="sessions.length === 0" class="rounded-xl border border-dashed border-line p-6 text-center text-xs text-zinc-500">
-              No sessions on this date.
+              No slots on this date.
             </div>
             <div v-else class="space-y-2">
               <label
@@ -537,8 +537,8 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-line">
             <p class="text-xs text-zinc-500 leading-relaxed">
               {{ form.team_id
-                ? 'Booking your existing squad into the selected session.'
-                : 'Submitting creates your squad roster and books the selected session.' }}
+                ? 'Booking your existing squad into the selected slot.'
+                : 'Submitting creates your squad roster and books the selected slot.' }}
             </p>
             <div class="flex justify-end gap-2 flex-shrink-0">
               <Link
@@ -596,6 +596,12 @@ const isLoggedIn = computed(() => props.isLoggedIn || Boolean(authUser.value));
 const isLoggedInPlayer = computed(
   () => props.isPlayer || Boolean(authUser.value?.roles?.includes('Player')),
 );
+
+const portalLoginHref = computed(() => {
+  const date = props.filters?.date ? `?date=${encodeURIComponent(props.filters.date)}` : '';
+  const returnTo = `/scrims/${props.series.slug}/register${date}`;
+  return `/portal/login?role=player&redirect=${encodeURIComponent(returnTo)}`;
+});
 
 const showNewSubmissionForm = ref(false);
 const showingReceipt = computed(
@@ -967,7 +973,7 @@ function submit() {
   const errors = {};
 
   if (!form.session_id) {
-    errors.session_id = 'Please select an open session.';
+    errors.session_id = 'Please select an open slot.';
   }
 
   if (!usingExisting) {

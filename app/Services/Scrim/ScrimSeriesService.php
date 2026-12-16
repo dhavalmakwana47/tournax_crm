@@ -33,8 +33,8 @@ final class ScrimSeriesService
                 'description' => isset($data['description']) ? trim((string) $data['description']) : null,
                 'mode' => $data['mode'] ?? 'squad',
                 'status' => ScrimSeriesStatus::Draft,
-                'start_date' => $data['start_date'] ?? null,
-                'end_date' => $data['end_date'] ?? null,
+                'start_date' => $this->nullableDate($data['start_date'] ?? null),
+                'end_date' => $this->nullableDate($data['end_date'] ?? null),
                 'days_of_week' => $this->normalizeDays($data['days_of_week'] ?? []),
                 'matches_per_session' => (int) ($data['matches_per_session'] ?? 3),
                 'max_teams_per_slot' => (int) ($data['max_teams_per_slot'] ?? 16),
@@ -65,8 +65,12 @@ final class ScrimSeriesService
                     ? (isset($data['description']) ? trim((string) $data['description']) : null)
                     : $series->description,
                 'mode' => $data['mode'] ?? $series->mode,
-                'start_date' => array_key_exists('start_date', $data) ? $data['start_date'] : $series->start_date,
-                'end_date' => array_key_exists('end_date', $data) ? $data['end_date'] : $series->end_date,
+                'start_date' => array_key_exists('start_date', $data)
+                    ? $this->nullableDate($data['start_date'])
+                    : $series->start_date,
+                'end_date' => array_key_exists('end_date', $data)
+                    ? $this->nullableDate($data['end_date'])
+                    : $series->end_date,
                 'days_of_week' => array_key_exists('days_of_week', $data)
                     ? $this->normalizeDays($data['days_of_week'] ?? [])
                     : $series->days_of_week,
@@ -274,5 +278,16 @@ final class ScrimSeriesService
         }
 
         return $normalized;
+    }
+
+    private function nullableDate(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim((string) $value);
+
+        return $trimmed === '' ? null : $trimmed;
     }
 }

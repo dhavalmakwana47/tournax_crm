@@ -654,13 +654,12 @@ final class ScrimSessionMatchService
                 ->values()
                 ->all();
 
-            $dateQuery = $session->session_date?->toDateString();
             $this->notifications->dispatchToUsers(
                 $userIds,
                 NotificationType::RoomPublished,
                 'Scrim room unlocked',
                 'Room credentials are available for '.$session->series?->name.'.',
-                actionUrl: '/player/scrims'.($dateQuery ? '?date='.$dateQuery : ''),
+                actionUrl: '/player/requests?type=scrims',
             );
         }
 

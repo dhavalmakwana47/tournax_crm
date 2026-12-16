@@ -27,6 +27,7 @@ class ListPlayerParticipationRequestsRequest extends FormRequest
                 ParticipationRequestStatusEnum::Approved->value,
                 ParticipationRequestStatusEnum::Rejected->value,
             ])],
+            'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
 }

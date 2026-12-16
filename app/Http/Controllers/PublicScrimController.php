@@ -42,6 +42,20 @@ class PublicScrimController extends Controller
         ]);
     }
 
+    public function leaderboard(string $slug, int $session): InertiaResponse
+    {
+        $series = $this->scrimService->findActiveBySlug($slug);
+        $scrimSession = ScrimSession::query()
+            ->where('scrim_series_id', $series->id)
+            ->whereKey($session)
+            ->firstOrFail();
+
+        return Inertia::render('Scrims/Leaderboard', [
+            'series' => $this->scrimService->serializeSeriesDetail($series),
+            'session' => $this->scrimService->serializeSessionLeaderboard($series, $scrimSession),
+        ]);
+    }
+
     public function register(Request $request, string $slug): InertiaResponse
     {
         $series = $this->scrimService->findActiveBySlug($slug);
@@ -141,7 +155,7 @@ class PublicScrimController extends Controller
             ->exists();
 
         if (! $sessionOk) {
-            return back()->withInput()->with('error', 'That session is not open for booking.');
+            return back()->withInput()->with('error', 'That slot is not open for booking.');
         }
 
         try {

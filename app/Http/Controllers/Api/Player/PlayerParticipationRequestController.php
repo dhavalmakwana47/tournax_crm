@@ -26,18 +26,23 @@ class PlayerParticipationRequestController extends Controller
 
     public function index(ListPlayerParticipationRequestsRequest $request): JsonResponse
     {
-        $tracker = $this->service->buildTracker((int) $request->user()->id);
-        $status = (string) ($request->validated('status') ?? 'all');
+        $status = (string) ($request->validated('status') ?? 'pending');
+        $page = max(1, (int) ($request->validated('page') ?? 1));
+        $tracker = $this->service->buildTracker(
+            (int) $request->user()->id,
+            $status !== '' ? $status : 'pending',
+            '',
+            $page,
+            20,
+        );
 
         $requests = collect($tracker['requests']);
-        if ($status !== 'all' && $status !== '') {
-            $requests = $requests->where('status', $status)->values();
-        }
 
         return response()->json([
             'success' => true,
             'data' => [
                 'counts' => $tracker['counts'],
+                'pagination' => $tracker['pagination'],
                 'requests' => $requests->map(static function (array $item): array {
                     return [
                         'id' => $item['id'],

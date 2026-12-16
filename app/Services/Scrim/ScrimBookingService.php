@@ -246,7 +246,7 @@ final class ScrimBookingService
 
                 if ($uidTaken) {
                     throw ValidationException::withMessages([
-                        "players.{$index}.game_uid" => 'This Game UID is already used by another squad in this session.',
+                        "players.{$index}.game_uid" => 'This Game UID is already used by another squad in this slot.',
                     ]);
                 }
             }
@@ -280,8 +280,8 @@ final class ScrimBookingService
                 if ($userTaken) {
                     throw ValidationException::withMessages([
                         "players.{$index}.name" => $index === 0
-                            ? 'Your account is already on another squad for this session. Unlink Player #1 or pick a different session.'
-                            : 'This registered account is already on another squad for this session.',
+                            ? 'Your account is already on another squad for this slot. Unlink Player #1 or pick a different slot.'
+                            : 'This registered account is already on another squad for this slot.',
                     ]);
                 }
             }
@@ -332,7 +332,7 @@ final class ScrimBookingService
                     return $fresh->fresh(['team', 'session.slotTemplate', 'session.series']);
                 }
 
-                throw new ScrimException('This team is already booked for this session.');
+                throw new ScrimException('This team is already booked for this slot.');
             }
 
             // Block new registrations once confirmed + pending fill capacity.
@@ -573,16 +573,16 @@ final class ScrimBookingService
         }
 
         if ($session->status !== ScrimSessionStatus::Open) {
-            throw new ScrimException('This session is locked or closed for booking.');
+            throw new ScrimException('This slot is locked or closed for booking.');
         }
 
         $now = now();
         if ($session->booking_opens_at && $now->lt($session->booking_opens_at)) {
-            throw new ScrimException('Booking has not opened yet for this session.');
+            throw new ScrimException('Booking has not opened yet for this slot.');
         }
 
         if ($session->booking_closes_at && $now->gt($session->booking_closes_at)) {
-            throw new ScrimException('Booking window has closed for this session.');
+            throw new ScrimException('Booking window has closed for this slot.');
         }
     }
 
@@ -758,6 +758,10 @@ final class ScrimBookingService
 
     private function playerBookingUrl(ScrimBooking $booking): string
     {
-        return '/player/scrims?booking='.$booking->id;
+        $ref = $booking->reference_code
+            ? '&ref='.urlencode((string) $booking->reference_code)
+            : '';
+
+        return '/player/requests?type=scrims&status=pending'.$ref;
     }
 }

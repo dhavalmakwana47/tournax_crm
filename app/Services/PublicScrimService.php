@@ -81,8 +81,8 @@ final class PublicScrimService
                     ScrimBookingStatus::Confirmed->value,
                     ScrimBookingStatus::Pending->value,
                 ]),
-                'standings.team:id,name,short_name',
             ])
+            ->withCount('standings')
             ->where('scrim_series_id', $series->id)
             ->whereIn('status', [
                 ScrimSessionStatus::Open->value,
@@ -131,16 +131,6 @@ final class PublicScrimService
                         $notBookableReason = 'not open for booking';
                     }
                 }
-                $standings = $session->standings->map(static fn ($row) => [
-                    'rank' => (int) $row->rank,
-                    'points' => (int) $row->points,
-                    'kills' => (int) $row->kills,
-                    'wins' => (int) $row->wins,
-                    'matches' => (int) $row->matches,
-                    'team_name' => $row->team?->name,
-                    'short_name' => $row->team?->short_name,
-                ])->values()->all();
-
                 return [
                     'id' => $session->id,
                     'status' => $status,
@@ -158,12 +148,61 @@ final class PublicScrimService
                     'booking_closes_at' => $session->booking_closes_at?->toIso8601String(),
                     'booking_opens_label' => \App\Support\TimeDisplay::dateTimeShort($session->booking_opens_at),
                     'booking_closes_label' => \App\Support\TimeDisplay::dateTimeShort($session->booking_closes_at),
-                    'has_standings' => $standings !== [],
-                    'standings' => $standings,
+                    'has_standings' => (int) ($session->standings_count ?? 0) > 0,
+                    'leaderboard_url' => '/scrims/'.$series->slug.'/slots/'.$session->id.'/leaderboard',
                 ];
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * @return array{
+     *     id: int,
+     *     slot_label: string,
+     *     session_date: ?string,
+     *     starts_at: ?string,
+     *     ends_at: ?string,
+     *     status: string,
+     *     confirmed_count: int,
+     *     capacity: int,
+     *     standings: list<array<string, mixed>>
+     * }
+     */
+    public function serializeSessionLeaderboard(ScrimSeries $series, ScrimSession $session): array
+    {
+        $session->loadMissing(['slotTemplate', 'standings.team:id,name,short_name']);
+
+        $capacity = $session->slotTemplate?->resolvedCapacity()
+            ?? (int) $series->max_teams_per_slot;
+        $confirmed = $session->bookings()
+            ->where('status', ScrimBookingStatus::Confirmed)
+            ->count();
+        $status = $session->status instanceof \BackedEnum
+            ? $session->status->value
+            : (string) $session->status;
+
+        $standings = $session->standings->map(static fn ($row) => [
+            'rank' => (int) $row->rank,
+            'points' => (int) $row->points,
+            'kills' => (int) $row->kills,
+            'wins' => (int) $row->wins,
+            'matches' => (int) $row->matches,
+            'team_name' => $row->team?->name,
+            'short_name' => $row->team?->short_name,
+        ])->values()->all();
+
+        return [
+            'id' => $session->id,
+            'slot_label' => $session->slotTemplate?->displayLabel() ?? 'Slot',
+            'session_date' => $session->session_date?->toDateString(),
+            'starts_at' => \App\Support\TimeDisplay::time($session->starts_at),
+            'ends_at' => \App\Support\TimeDisplay::time($session->ends_at),
+            'status' => $status,
+            'confirmed_count' => $confirmed,
+            'capacity' => $capacity,
+            'standings' => $standings,
+        ];
     }
 
     /**
