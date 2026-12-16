@@ -74,28 +74,63 @@
           </div>
 
           <div class="bg-surface border border-line rounded-2xl p-5 space-y-3">
-            <h2 class="text-sm font-extrabold text-white">Open sessions</h2>
+            <h2 class="text-sm font-extrabold text-white">Sessions</h2>
             <div v-if="sessions.length === 0" class="text-xs text-zinc-500 py-6 text-center">
-              No open sessions on this date. Try another day.
+              No sessions on this date. Try another day.
             </div>
             <div
               v-for="session in sessions"
               :key="session.id"
-              class="rounded-xl bg-canvas border border-line px-3.5 py-3 flex items-center justify-between gap-3"
+              class="rounded-xl bg-canvas border border-line px-3.5 py-3 space-y-2"
             >
-              <div>
-                <p class="text-xs font-bold text-zinc-100">{{ session.slot_label }}</p>
-                <p class="text-[10px] text-zinc-500 mt-0.5">
-                  {{ session.starts_at }}–{{ session.ends_at }}
-                  · {{ session.confirmed_count }}/{{ session.capacity }} booked
-                </p>
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-bold text-zinc-100">{{ session.slot_label }}</p>
+                  <p class="text-[10px] text-zinc-500 mt-0.5">
+                    {{ session.starts_at }}–{{ session.ends_at }}
+                    · {{ session.confirmed_count }}/{{ session.capacity }} booked
+                    · {{ session.status }}
+                  </p>
+                </div>
+                <Link
+                  v-if="session.bookable"
+                  :href="`${series.register_url}?date=${filters.date}&session_id=${session.id}`"
+                  class="px-3 py-1.5 rounded-lg bg-accent text-white text-[11px] font-bold shrink-0"
+                >
+                  Book
+                </Link>
+                <span
+                  v-else
+                  class="px-2.5 py-1 rounded-lg border border-line text-[10px] font-bold uppercase text-zinc-500 shrink-0"
+                >
+                  {{ session.status }}
+                </span>
               </div>
-              <Link
-                :href="`${series.register_url}?date=${filters.date}&session_id=${session.id}`"
-                class="px-3 py-1.5 rounded-lg bg-accent text-white text-[11px] font-bold"
-              >
-                Book
-              </Link>
+
+              <div v-if="session.has_standings && session.standings?.length" class="overflow-x-auto rounded-lg border border-line">
+                <table class="w-full text-left text-[11px]">
+                  <thead class="bg-elevated text-[10px] uppercase tracking-wider text-zinc-500">
+                    <tr>
+                      <th class="px-2.5 py-1.5">#</th>
+                      <th class="px-2.5 py-1.5">Team</th>
+                      <th class="px-2.5 py-1.5 text-right">Pts</th>
+                      <th class="px-2.5 py-1.5 text-right">Kills</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="row in session.standings.slice(0, 8)"
+                      :key="`${session.id}-${row.rank}-${row.team_name}`"
+                      class="text-zinc-300 border-t border-line/60"
+                    >
+                      <td class="px-2.5 py-1 font-bold tabular-nums">{{ row.rank }}</td>
+                      <td class="px-2.5 py-1 font-semibold truncate max-w-[8rem]">{{ row.team_name }}</td>
+                      <td class="px-2.5 py-1 text-right tabular-nums">{{ row.points }}</td>
+                      <td class="px-2.5 py-1 text-right tabular-nums">{{ row.kills }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>

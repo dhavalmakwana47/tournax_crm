@@ -73,7 +73,7 @@
           <input
             v-model="searchQuery"
             type="search"
-            placeholder="Search tournament, group, map..."
+            placeholder="Search tournament, scrim, group, map..."
             class="w-full bg-slate-950/80 border border-slate-800 focus:border-cyan-500/50 focus:outline-none rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500"
           />
         </div>
@@ -415,7 +415,7 @@
         </div>
         <h3 class="text-base font-extrabold text-white">No Match Lobbies Found</h3>
         <p class="text-xs text-slate-400 max-w-md mx-auto">
-          Once your team is seeded into a tournament stage group and assigned to match slots, every live, upcoming, and completed match appears here.
+          Once your team is seeded into a tournament stage or confirmed for a scrim session, every live, upcoming, and completed match appears here.
         </p>
         <Link
           href="/tournaments"

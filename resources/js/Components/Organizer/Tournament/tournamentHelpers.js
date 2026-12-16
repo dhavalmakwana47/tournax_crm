@@ -125,12 +125,23 @@ export const formatDate = (val) => {
   if (!val) return 'TBD';
   const d = new Date(val);
   if (Number.isNaN(d.getTime())) return val;
-  return d.toLocaleDateString(undefined, {
+  const hasTime = typeof val === 'string'
+    ? /T|\d:\d/.test(val)
+    : (d.getHours() !== 0 || d.getMinutes() !== 0 || d.getSeconds() !== 0);
+  if (!hasTime) {
+    return d.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }
+  return d.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
+    hour12: true,
   });
 };
 

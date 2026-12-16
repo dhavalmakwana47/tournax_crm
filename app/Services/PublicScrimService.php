@@ -75,7 +75,11 @@ final class PublicScrimService
     public function openSessionsForDate(ScrimSeries $series, string $date): array
     {
         return ScrimSession::query()
-            ->with(['slotTemplate', 'bookings' => fn ($q) => $q->where('status', ScrimBookingStatus::Confirmed)])
+            ->with([
+                'slotTemplate',
+                'bookings' => fn ($q) => $q->where('status', ScrimBookingStatus::Confirmed),
+                'standings.team:id,name,short_name',
+            ])
             ->where('scrim_series_id', $series->id)
             ->whereIn('status', [
                 ScrimSessionStatus::Open->value,
@@ -97,20 +101,31 @@ final class PublicScrimService
                 $withinWindow = ($opensAt === null || $now->gte($opensAt))
                     && ($closesAt === null || $now->lte($closesAt));
                 $bookable = $status === ScrimSessionStatus::Open->value && $withinWindow;
+                $standings = $session->standings->map(static fn ($row) => [
+                    'rank' => (int) $row->rank,
+                    'points' => (int) $row->points,
+                    'kills' => (int) $row->kills,
+                    'wins' => (int) $row->wins,
+                    'matches' => (int) $row->matches,
+                    'team_name' => $row->team?->name,
+                    'short_name' => $row->team?->short_name,
+                ])->values()->all();
 
                 return [
                     'id' => $session->id,
                     'status' => $status,
                     'bookable' => $bookable,
                     'slot_label' => $session->slotTemplate?->displayLabel() ?? 'Slot',
-                    'starts_at' => $session->starts_at?->format('H:i'),
-                    'ends_at' => $session->ends_at?->format('H:i'),
+                    'starts_at' => \App\Support\TimeDisplay::time($session->starts_at),
+                    'ends_at' => \App\Support\TimeDisplay::time($session->ends_at),
                     'session_date' => $session->session_date?->toDateString(),
                     'confirmed_count' => $confirmed,
                     'capacity' => $capacity,
                     'spots_left' => max(0, $capacity - $confirmed),
                     'booking_opens_at' => $session->booking_opens_at?->toIso8601String(),
                     'booking_closes_at' => $session->booking_closes_at?->toIso8601String(),
+                    'has_standings' => $standings !== [],
+                    'standings' => $standings,
                 ];
             })
             ->values()
@@ -139,8 +154,10 @@ final class PublicScrimService
             'slots' => $series->slotTemplates->map(static fn ($s) => [
                 'id' => $s->id,
                 'label' => $s->displayLabel(),
-                'start_time' => $s->start_time,
-                'end_time' => $s->end_time,
+                'start_time' => \App\Support\TimeDisplay::clock(substr((string) $s->start_time, 0, 5))
+                    ?? substr((string) $s->start_time, 0, 5),
+                'end_time' => \App\Support\TimeDisplay::clock(substr((string) $s->end_time, 0, 5))
+                    ?? substr((string) $s->end_time, 0, 5),
                 'capacity' => $s->resolvedCapacity(),
             ])->values()->all(),
         ];

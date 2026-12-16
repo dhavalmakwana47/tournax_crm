@@ -92,9 +92,14 @@ final readonly class PlayerMatchesService
         $round = $group?->round;
         $stage = $round?->stage;
         $tournament = $stage?->tournament;
+        $scrimSession = $match->scrimSession;
+        $scrimSeries = $scrimSession?->series;
+        $isScrim = $match->isScrimMatch() && $scrimSeries !== null;
         $team = $match->teams->first();
         $status = $this->enumValue($match->status) ?? MatchStatus::Scheduled->value;
-        $standing = $team !== null ? $standingsByKey->get($match->group_id.'_'.$team->id) : null;
+        $standing = $team !== null && $match->group_id !== null
+            ? $standingsByKey->get($match->group_id.'_'.$team->id)
+            : null;
         $entry = ($tournament !== null && $team !== null)
             ? $entriesByKey->get($tournament->id.'_'.$team->id)
             : null;
@@ -102,7 +107,9 @@ final readonly class PlayerMatchesService
             ? $match->results->first(fn (MatchResult $row): bool => (int) $row->team_id === (int) $team->id)
             : $match->results->first();
 
-        $scheduledAt = $match->scheduled_at;
+        $scheduledAt = $match->scheduled_at ?? $scrimSession?->starts_at;
+        $slotLabel = $scrimSession?->slotTemplate?->displayLabel()
+            ?? (\App\Support\TimeDisplay::time($scrimSession?->starts_at) ?? 'Scrim Slot');
 
         return [
             'id'               => $match->id,
@@ -112,14 +119,19 @@ final readonly class PlayerMatchesService
             'status'           => $status,
             'isLive'           => $status === MatchStatus::Live->value,
             'isCompleted'      => $status === MatchStatus::Completed->value,
+            'isScrim'          => $isScrim,
             'scheduledAt'      => $scheduledAt?->toIso8601String(),
             'scheduledSortKey' => $scheduledAt?->timestamp ?? PHP_INT_MAX,
-            'scheduledLabel'   => $scheduledAt?->format('M d, Y · H:i') ?? 'Schedule TBD',
+            'scheduledLabel'   => \App\Support\TimeDisplay::dateTime($scheduledAt) ?? 'Schedule TBD',
             'relativeTime'     => $status === MatchStatus::Live->value
                 ? 'Live in progress'
                 : $scheduledAt?->diffForHumans(),
             'teamsCount'       => (int) ($match->teams_count ?? 0),
-            'hierarchy'        => [
+            'hierarchy'        => $isScrim ? [
+                'stage' => 'Scrim',
+                'round' => $scrimSession?->session_date?->format('M d, Y') ?? 'Session',
+                'group' => $slotLabel,
+            ] : [
                 'stage' => $stage?->name ?? 'Stage',
                 'round' => $round?->name ?? 'Round',
                 'group' => $group?->name ?? 'Main Lobby',
@@ -138,7 +150,15 @@ final readonly class PlayerMatchesService
                 'game' => $tournament->game?->name,
                 'mode' => $this->enumValue($tournament->mode),
                 'url'  => '/tournaments/'.$tournament->slug,
-            ] : null,
+            ] : ($isScrim ? [
+                'id'   => $scrimSeries->id,
+                'name' => $scrimSeries->name,
+                'slug' => $scrimSeries->slug,
+                'game' => $scrimSeries->game?->name,
+                'mode' => $this->enumValue($scrimSeries->mode),
+                'url'  => '/scrims/'.$scrimSeries->slug,
+                'type' => 'scrim',
+            ] : null),
             'roomAccess'    => $this->roomVaultFormatter->format($match, $tournament, $entry),
             'groupStanding' => $standing !== null ? [
                 'rank'    => (int) $standing->rank,
@@ -178,8 +198,8 @@ final readonly class PlayerMatchesService
                         'organizerNote' => $row->organizer_note,
                         'submitterName' => $row->submittedBy?->name ?? $row->submittedBy?->username,
                         'reviewerName'  => $row->reviewer?->name,
-                        'createdAt'     => $row->created_at?->format('M d, Y · H:i'),
-                        'reviewedAt'    => $row->reviewed_at?->format('M d, Y · H:i'),
+                        'createdAt'     => \App\Support\TimeDisplay::dateTime($row->created_at),
+                        'reviewedAt'    => \App\Support\TimeDisplay::dateTime($row->reviewed_at),
                         'images'        => array_map(
                             static fn (string $path, int $index): array => [
                                 'index' => $index,

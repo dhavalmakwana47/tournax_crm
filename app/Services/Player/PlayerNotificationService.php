@@ -156,7 +156,7 @@ final readonly class PlayerNotificationService
 
         $tournament = $match->group?->round?->stage?->tournament;
         $matchName = $match->name ?: 'Match #'.($match->match_number ?? $match->id);
-        $timeLabel = $match->scheduled_at?->format('M d, H:i') ?? 'TBD';
+        $timeLabel = \App\Support\TimeDisplay::dateTimeShort($match->scheduled_at) ?? 'TBD';
 
         $this->dispatchToUsers(
             userIds: $userIds,

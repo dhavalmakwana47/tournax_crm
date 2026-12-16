@@ -158,10 +158,10 @@ final readonly class PlayerParticipationRequestService
             'status' => $statusValue,
             'statusLabel' => $this->statusLabel($statusValue),
             'rejectionReason' => $application->rejection_reason,
-            'reviewedAt' => $application->reviewed_at?->format('M d, Y H:i'),
+            'reviewedAt' => \App\Support\TimeDisplay::dateTimeCompact($application->reviewed_at),
             'reviewedAtHuman' => $application->reviewed_at?->diffForHumans(),
             'createdAt' => $application->created_at?->diffForHumans(),
-            'createdAtFull' => $application->created_at?->format('M d, Y H:i'),
+            'createdAtFull' => \App\Support\TimeDisplay::dateTimeCompact($application->created_at),
             'isRegistrationOpen' => $registrationOpen,
             'resubmitUrl' => ($statusValue === ParticipationRequestStatusEnum::Rejected->value && $registrationOpen && $tournament?->slug)
                 ? '/tournaments/'.$tournament->slug.'/register'

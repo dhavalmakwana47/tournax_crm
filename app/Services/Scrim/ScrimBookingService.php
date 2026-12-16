@@ -372,6 +372,8 @@ final class ScrimBookingService
                     );
                 }
                 $this->notifyBookingConfirmed($booking->fresh(['team', 'session.series']));
+            } elseif ($status === ScrimBookingStatus::Waitlisted) {
+                $this->notifyBookingWaitlisted($booking->fresh(['team', 'session.series']));
             }
 
             return $booking->fresh(['team', 'session.slotTemplate', 'session.series']);
@@ -659,7 +661,7 @@ final class ScrimBookingService
                 'status' => $status,
                 'rejection_reason' => $booking->rejection_reason,
                 'session_label' => $booking->session?->slotTemplate?->displayLabel()
-                    ?? ($booking->session?->starts_at?->format('H:i')),
+                    ?? \App\Support\TimeDisplay::time($booking->session?->starts_at),
                 'session_date' => $booking->session?->session_date?->toDateString(),
                 'submitted_at' => $booking->created_at?->toISOString(),
                 'reviewed_at' => $booking->reviewed_at?->toISOString(),
@@ -695,7 +697,24 @@ final class ScrimBookingService
             NotificationType::TeamApproved,
             'Scrim booking confirmed',
             "{$teamName} is confirmed for {$seriesName}.{$ref}",
-            actionUrl: '/player/scrims',
+            actionUrl: $this->playerBookingUrl($booking),
+            teamId: (int) $booking->team_id,
+        );
+    }
+
+    private function notifyBookingWaitlisted(ScrimBooking $booking): void
+    {
+        $userIds = array_filter([(int) $booking->booked_by, (int) ($booking->team?->owner_id ?? 0)]);
+        $seriesName = $booking->session?->series?->name ?? 'Scrim';
+        $teamName = $booking->team?->name ?? 'Team';
+        $ref = $booking->reference_code ? " Ref: {$booking->reference_code}." : '';
+
+        $this->notifications->dispatchToUsers(
+            $userIds,
+            NotificationType::TeamApproved,
+            'Scrim booking waitlisted',
+            "{$teamName} is on the waitlist for {$seriesName}.{$ref} You will be promoted if a spot opens.",
+            actionUrl: $this->playerBookingUrl($booking),
             teamId: (int) $booking->team_id,
         );
     }
@@ -713,8 +732,13 @@ final class ScrimBookingService
             NotificationType::TeamRejected,
             'Scrim booking rejected',
             "{$teamName} was not confirmed for {$seriesName}.{$ref}{$reason}",
-            actionUrl: '/player/scrims',
+            actionUrl: $this->playerBookingUrl($booking),
             teamId: (int) $booking->team_id,
         );
+    }
+
+    private function playerBookingUrl(ScrimBooking $booking): string
+    {
+        return '/player/scrims?booking='.$booking->id;
     }
 }

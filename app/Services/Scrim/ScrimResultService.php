@@ -114,12 +114,13 @@ final class ScrimResultService
                 ->values()
                 ->all();
 
+            $dateQuery = $session->session_date?->toDateString();
             $this->notifications->dispatchToUsers(
                 $userIds,
                 NotificationType::ResultUploaded,
                 'Scrim results ready',
                 'Instant standings are live for '.$session->series?->name.'.',
-                actionUrl: '/player/scrims',
+                actionUrl: '/player/scrims'.($dateQuery ? '?date='.$dateQuery : ''),
             );
 
             return $session->fresh(['standings.team', 'matches']);

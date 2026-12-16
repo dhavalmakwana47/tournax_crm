@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Services\Player;
 
 use App\Enums\MatchStatus;
+use App\Enums\ScrimBookingStatus;
 use App\Enums\TournamentStatus;
 use App\Enums\TournamentTeamStatus;
 use App\Models\GameMatch;
 use App\Models\Player;
+use App\Models\ScrimBooking;
+use App\Models\Team;
 use App\Models\TournamentLeaderboard;
 use App\Models\TournamentTeam;
 use App\Repositories\Contracts\PlayerDashboardRepositoryInterface;
@@ -65,8 +68,53 @@ final readonly class PlayerDashboardService
             'joinedTournaments' => $this->formatJoinedTournaments($joinedEntries, $teamIds),
             'squads' => $this->formatSquads($rosterEntries, $userId),
             'recentApplications' => $this->participationRequestService->formatCollection($applications, 5),
+            'recentScrimBookings' => $this->formatRecentScrimBookings($userId, $teamIds, 5),
             'gameProfiles' => $this->playerStatsService?->getGameProfilesPayload($userId) ?? [],
         ];
+    }
+
+    /**
+     * @param  array<int, int>  $teamIds
+     * @return array<int, array<string, mixed>>
+     */
+    private function formatRecentScrimBookings(int $userId, array $teamIds, int $limit = 5): array
+    {
+        $ownedTeamIds = Team::query()
+            ->where(function ($q) use ($userId): void {
+                $q->where('owner_id', $userId)->orWhere('created_by', $userId);
+            })
+            ->orWhereHas('players', fn ($q) => $q->where('user_id', $userId))
+            ->pluck('id')
+            ->merge($teamIds)
+            ->unique()
+            ->values()
+            ->all();
+
+        return ScrimBooking::query()
+            ->with(['team:id,name,short_name', 'session.series:id,name,slug', 'session.slotTemplate:id,label,start_time,end_time'])
+            ->where(function ($q) use ($userId, $ownedTeamIds): void {
+                $q->where('booked_by', $userId)->orWhereIn('team_id', $ownedTeamIds);
+            })
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get()
+            ->map(function (ScrimBooking $booking): array {
+                $status = $this->enumValue($booking->status) ?? ScrimBookingStatus::Pending->value;
+
+                return [
+                    'id' => $booking->id,
+                    'referenceCode' => $booking->reference_code,
+                    'status' => $status,
+                    'statusLabel' => Str::headline($status),
+                    'teamName' => $booking->team?->name,
+                    'seriesName' => $booking->session?->series?->name,
+                    'slotLabel' => $booking->session?->slotTemplate?->displayLabel(),
+                    'sessionDate' => $booking->session?->session_date?->format('M d'),
+                    'url' => '/player/scrims?booking='.$booking->id,
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     /**
@@ -76,15 +124,20 @@ final readonly class PlayerDashboardService
     private function formatNextMatch(GameMatch $match, Collection $joinedEntries): array
     {
         $tournament = $match->group?->round?->stage?->tournament;
+        $scrimSession = $match->scrimSession;
+        $scrimSeries = $scrimSession?->series;
+        $isScrim = $match->isScrimMatch() && $scrimSeries !== null;
         $assignedTeam = $match->teams->first();
         $status = $this->enumValue($match->status) ?? MatchStatus::Scheduled->value;
-        $scheduledAt = $match->scheduled_at;
+        $scheduledAt = $match->scheduled_at ?? $scrimSession?->starts_at;
         $entry = ($tournament !== null && $assignedTeam !== null)
             ? $joinedEntries->first(
                 fn (TournamentTeam $row): bool => (int) $row->tournament_id === (int) $tournament->id
                     && (int) $row->team_id === (int) $assignedTeam->id
             )
             : null;
+        $slotLabel = $scrimSession?->slotTemplate?->displayLabel()
+            ?? (\App\Support\TimeDisplay::time($scrimSession?->starts_at) ?? 'Scrim Slot');
 
         return [
             'id' => $match->id,
@@ -92,16 +145,19 @@ final readonly class PlayerDashboardService
             'matchNumber' => $match->match_number,
             'map' => $match->map,
             'status' => $status,
+            'isScrim' => $isScrim,
             'scheduledAt' => $scheduledAt?->toIso8601String(),
             'scheduledLabel' => $status === MatchStatus::Live->value
                 ? 'Live Now'
-                : ($scheduledAt?->format('M d, H:i') ?? 'TBD'),
+                : (\App\Support\TimeDisplay::dateTimeShort($scheduledAt) ?? 'TBD'),
             'relativeTime' => $status === MatchStatus::Live->value
                 ? 'In progress'
                 : $scheduledAt?->diffForHumans(),
-            'lobbyGroup' => $match->group?->name,
-            'roundName' => $match->group?->round?->name,
-            'stageName' => $match->group?->round?->stage?->name,
+            'lobbyGroup' => $isScrim ? $slotLabel : $match->group?->name,
+            'roundName' => $isScrim
+                ? ($scrimSession?->session_date?->format('M d, Y') ?? 'Session')
+                : $match->group?->round?->name,
+            'stageName' => $isScrim ? 'Scrim' : $match->group?->round?->stage?->name,
             'teamsCount' => (int) ($match->teams_count ?? 0),
             'teamId' => $assignedTeam?->id,
             'teamName' => $assignedTeam?->name,
@@ -116,7 +172,15 @@ final readonly class PlayerDashboardService
                 'game' => $tournament->game?->name,
                 'mode' => $this->enumValue($tournament->mode),
                 'url' => '/tournaments/'.$tournament->slug,
-            ] : null,
+            ] : ($isScrim ? [
+                'id' => $scrimSeries->id,
+                'name' => $scrimSeries->name,
+                'slug' => $scrimSeries->slug,
+                'game' => $scrimSeries->game?->name,
+                'mode' => $this->enumValue($scrimSeries->mode),
+                'url' => '/scrims/'.$scrimSeries->slug,
+                'type' => 'scrim',
+            ] : null),
         ];
     }
 

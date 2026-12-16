@@ -269,7 +269,7 @@
               >
                 <option value="" disabled>Select a slot</option>
                 <option v-for="slot in slotTemplates" :key="slot.id" :value="String(slot.id)">
-                  {{ slot.label || `${slot.start_time} – ${slot.end_time}` }}
+                  {{ slot.label || `${formatClockAmPm(slot.start_time)} – ${formatClockAmPm(slot.end_time)}` }}
                   <template v-if="slot.capacity"> (cap {{ slot.capacity }})</template>
                   <template v-if="slot.is_active === false"> · one-off</template>
                 </option>
@@ -368,6 +368,7 @@ import { router } from '@inertiajs/vue3';
 import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
 import ScrimLineupDrawer from '@/Components/Organizer/Scrim/ScrimLineupDrawer.vue';
 import DeleteConfirmModal from '@/Components/Organizer/Tournament/DeleteConfirmModal.vue';
+import { formatClockAmPm } from '@/Utils/timeFormat';
 
 const props = defineProps({
   series: { type: Object, required: true },

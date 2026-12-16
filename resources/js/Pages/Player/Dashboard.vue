@@ -72,8 +72,9 @@
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                   <div class="text-[11px] text-cyan-400 font-bold uppercase tracking-wider">
-                    {{ nextMatch.tournament?.name || 'Tournament Match' }}
+                    {{ nextMatch.tournament?.name || (nextMatch.isScrim ? 'Scrim Match' : 'Tournament Match') }}
                     <span v-if="nextMatch.tournament?.game" class="text-slate-500"> &middot; {{ nextMatch.tournament.game }}</span>
+                    <span v-if="nextMatch.isScrim || nextMatch.tournament?.type === 'scrim'" class="ml-1 text-[9px] text-amber-300">SCRIM</span>
                   </div>
                   <h4 class="text-base sm:text-lg font-extrabold text-white mt-0.5">
                     {{ nextMatch.name }}
@@ -391,6 +392,44 @@
             </p>
           </div>
 
+          <!-- Recent Scrim Bookings -->
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h3 class="text-sm font-bold text-white">Scrim Bookings</h3>
+              <Link href="/player/scrims" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
+                View All <i class="bi bi-arrow-right text-[10px]"></i>
+              </Link>
+            </div>
+
+            <div v-if="recentScrimBookings.length > 0" class="space-y-3">
+              <Link
+                v-for="row in recentScrimBookings"
+                :key="row.id"
+                :href="row.url"
+                class="block p-3 bg-slate-950/50 border border-slate-800/70 hover:border-slate-700 rounded-xl space-y-2 transition-colors"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-mono text-cyan-300 bg-cyan-950/40 border border-cyan-500/20 px-1.5 py-0.5 rounded">
+                    {{ row.referenceCode || 'SX' }}
+                  </span>
+                  <span :class="['text-[10px] font-extrabold uppercase px-2 py-0.5 rounded border', applicationStatusClass(row.status)]">
+                    {{ row.statusLabel || row.status }}
+                  </span>
+                </div>
+                <p class="text-xs font-bold text-white truncate">{{ row.seriesName }}</p>
+                <p class="text-[11px] text-slate-400">
+                  {{ row.teamName }}
+                  <span v-if="row.sessionDate"> · {{ row.sessionDate }}</span>
+                  <span v-if="row.slotLabel"> · {{ row.slotLabel }}</span>
+                </p>
+              </Link>
+            </div>
+
+            <p v-else class="text-xs text-slate-400">
+              No scrim bookings yet. Open Scrims to book a daily slot for your squad.
+            </p>
+          </div>
+
           <!-- My Gaming Identity (IGN / UID / Role for Autofill) -->
           <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 sm:p-6 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
@@ -469,6 +508,7 @@ const props = defineProps({
       joinedTournaments: [],
       squads: [],
       recentApplications: [],
+      recentScrimBookings: [],
       gameProfiles: [],
     }),
   },
@@ -520,6 +560,7 @@ const visibleJoinedTournaments = computed(() => {
 });
 const squads = computed(() => props.dashboard?.squads ?? []);
 const recentApplications = computed(() => props.dashboard?.recentApplications ?? []);
+const recentScrimBookings = computed(() => props.dashboard?.recentScrimBookings ?? []);
 const gameProfiles = computed(() => props.dashboard?.gameProfiles ?? []);
 
 const activeSquad = computed(() => squads.value[selectedSquadIdx.value] ?? squads.value[0] ?? null);
@@ -576,11 +617,14 @@ function tournamentStatusClass(status) {
 }
 
 function applicationStatusClass(status) {
-  if (status === 'approved') {
+  if (status === 'approved' || status === 'confirmed') {
     return 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400';
   }
-  if (status === 'rejected') {
+  if (status === 'rejected' || status === 'cancelled') {
     return 'bg-rose-500/10 border-rose-500/30 text-rose-400';
+  }
+  if (status === 'waitlisted') {
+    return 'bg-sky-500/10 border-sky-500/30 text-sky-400';
   }
   return 'bg-amber-500/10 border-amber-500/30 text-amber-400';
 }

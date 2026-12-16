@@ -82,9 +82,15 @@ final readonly class PlayerCalendarService
         $round      = $group?->round;
         $stage      = $round?->stage;
         $tournament = $stage?->tournament;
+        $scrimSession = $match->scrimSession;
+        $scrimSeries = $scrimSession?->series;
+        $isScrim = $match->isScrimMatch() && $scrimSeries !== null;
         $team       = $match->teams->first();
         $status     = $this->enumValue($match->status) ?? MatchStatus::Scheduled->value;
-        $eventDate  = $match->scheduled_at ?? $match->started_at ?? $match->ended_at;
+        $eventDate  = $match->scheduled_at
+            ?? $scrimSession?->starts_at
+            ?? $match->started_at
+            ?? $match->ended_at;
 
         /** @var MatchResult|null $teamResult */
         $teamResult = $team !== null
@@ -92,6 +98,8 @@ final readonly class PlayerCalendarService
             : $match->results->first();
 
         $matchName = $match->name ?: 'Match #'.($match->match_number ?? $match->id);
+        $slotLabel = $scrimSession?->slotTemplate?->displayLabel()
+            ?? (\App\Support\TimeDisplay::time($scrimSession?->starts_at) ?? 'Scrim Slot');
 
         return [
             'id'            => $match->id,
@@ -102,13 +110,18 @@ final readonly class PlayerCalendarService
             'status'        => $status,
             'isLive'        => $status === MatchStatus::Live->value,
             'isCompleted'   => $status === MatchStatus::Completed->value,
+            'isScrim'       => $isScrim,
             'scheduledAt'   => $eventDate?->toIso8601String(),
             'dateKey'       => $eventDate?->format('Y-m-d'),
-            'timeLabel'     => $eventDate?->format('H:i') ?? ($status === MatchStatus::Live->value ? 'LIVE' : 'TBD'),
-            'scheduledLabel'=> $eventDate?->format('M d, Y · H:i') ?? 'Schedule TBD',
+            'timeLabel'     => \App\Support\TimeDisplay::time($eventDate) ?? ($status === MatchStatus::Live->value ? 'LIVE' : 'TBD'),
+            'scheduledLabel'=> \App\Support\TimeDisplay::dateTime($eventDate) ?? 'Schedule TBD',
             'sortTimestamp' => $eventDate?->timestamp ?? PHP_INT_MAX,
             'matchUrl'      => '/player/matches?match='.$match->id,
-            'hierarchy'     => [
+            'hierarchy'     => $isScrim ? [
+                'stage' => 'Scrim',
+                'round' => $scrimSession?->session_date?->format('M d, Y') ?? 'Session',
+                'group' => $slotLabel,
+            ] : [
                 'stage' => $stage?->name ?? 'Stage',
                 'round' => $round?->name ?? 'Round',
                 'group' => $group?->name ?? 'Main Lobby',
@@ -127,7 +140,15 @@ final readonly class PlayerCalendarService
                 'game' => $tournament->game?->name,
                 'mode' => $this->enumValue($tournament->mode),
                 'url'  => '/tournaments/'.$tournament->slug,
-            ] : null,
+            ] : ($isScrim ? [
+                'id'   => $scrimSeries->id,
+                'name' => $scrimSeries->name,
+                'slug' => $scrimSeries->slug,
+                'game' => $scrimSeries->game?->name,
+                'mode' => $this->enumValue($scrimSeries->mode),
+                'url'  => '/scrims/'.$scrimSeries->slug,
+                'type' => 'scrim',
+            ] : null),
             'scorecard' => $status === MatchStatus::Completed->value && $teamResult !== null ? [
                 'placement'   => $teamResult->rank !== null ? (int) $teamResult->rank : null,
                 'kills'       => (int) ($teamResult->kills ?? $teamResult->finishes ?? 0),

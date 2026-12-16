@@ -813,8 +813,8 @@ class OrganizerScrimController extends Controller
                     ? $booking->session->status->value
                     : $booking->session->status,
                 'slot_label' => $booking->session->slotTemplate?->displayLabel(),
-                'starts_at' => $booking->session->starts_at?->format('H:i'),
-                'ends_at' => $booking->session->ends_at?->format('H:i'),
+                'starts_at' => \App\Support\TimeDisplay::time($booking->session->starts_at),
+                'ends_at' => \App\Support\TimeDisplay::time($booking->session->ends_at),
             ] : null,
             'team' => $booking->team ? [
                 'id' => $booking->team->id,

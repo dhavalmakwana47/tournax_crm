@@ -181,7 +181,7 @@ class PublicScrimController extends Controller
                 'player_count' => $playerCount,
                 'status' => $status,
                 'session_label' => $booking->session?->slotTemplate?->displayLabel()
-                    ?? ($booking->session?->starts_at?->format('H:i')),
+                    ?? \App\Support\TimeDisplay::time($booking->session?->starts_at),
             ]);
     }
 }

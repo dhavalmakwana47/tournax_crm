@@ -975,7 +975,13 @@ const formatDate = (val) => {
   if (!val) return '';
   const d = new Date(val);
   if (isNaN(d.getTime())) return val;
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
 };
 </script>
 

@@ -784,7 +784,11 @@ function formatTime24(ev) {
   if (ev.scheduledAt) {
     const d = new Date(ev.scheduledAt);
     if (!Number.isNaN(d.getTime())) {
-      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      return d.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      });
     }
   }
   return ev.timeLabel || 'TBD';

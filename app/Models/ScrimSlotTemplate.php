@@ -52,6 +52,11 @@ class ScrimSlotTemplate extends Model
             return $this->label;
         }
 
-        return substr((string) $this->start_time, 0, 5).' - '.substr((string) $this->end_time, 0, 5);
+        $start = \App\Support\TimeDisplay::clock(substr((string) $this->start_time, 0, 5))
+            ?? substr((string) $this->start_time, 0, 5);
+        $end = \App\Support\TimeDisplay::clock(substr((string) $this->end_time, 0, 5))
+            ?? substr((string) $this->end_time, 0, 5);
+
+        return $start.' - '.$end;
     }
 }

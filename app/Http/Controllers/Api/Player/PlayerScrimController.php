@@ -258,16 +258,39 @@ class PlayerScrimController extends Controller
      */
     private function bookingPayload(ScrimBooking $booking, bool $withSession = false): array
     {
-        $booking->loadMissing(['team', 'session.series.game', 'session.slotTemplate']);
+        $booking->loadMissing([
+            'team.players',
+            'session.series.game',
+            'session.slotTemplate',
+            'session.standings',
+            'session.matches',
+        ]);
+
+        $status = $booking->status instanceof \BackedEnum
+            ? $booking->status->value
+            : $booking->status;
+        $isConfirmed = $status === ScrimBookingStatus::Confirmed->value;
+        $hasStandings = $isConfirmed && ($booking->session?->standings?->count() ?? 0) > 0;
+        $hasPublishedRoom = $isConfirmed && ($booking->session?->matches ?? collect())
+            ->contains(static fn ($m): bool => $m->hasPublishedRoom());
 
         $payload = [
             'id' => $booking->id,
-            'status' => $booking->status instanceof \BackedEnum ? $booking->status->value : $booking->status,
+            'reference_code' => $booking->reference_code,
+            'status' => $status,
             'rejection_reason' => $booking->rejection_reason,
+            'has_standings' => $hasStandings,
+            'has_published_room' => $hasPublishedRoom,
             'team' => $booking->team ? [
                 'id' => $booking->team->id,
                 'name' => $booking->team->name,
                 'short_name' => $booking->team->short_name,
+                'players' => $booking->team->players->map(static fn ($p) => [
+                    'id' => $p->id,
+                    'name' => $p->name,
+                    'game_uid' => $p->game_uid,
+                    'role' => $p->role instanceof \BackedEnum ? $p->role->value : $p->role,
+                ])->values()->all(),
             ] : null,
         ];
 
@@ -282,6 +305,8 @@ class PlayerScrimController extends Controller
                 'series' => $booking->session->series ? [
                     'id' => $booking->session->series->id,
                     'name' => $booking->session->series->name,
+                    'slug' => $booking->session->series->slug,
+                    'url' => '/scrims/'.$booking->session->series->slug,
                     'game' => $booking->session->series->game
                         ? ['id' => $booking->session->series->game->id, 'name' => $booking->session->series->game->name]
                         : null,

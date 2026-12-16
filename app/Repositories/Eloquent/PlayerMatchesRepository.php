@@ -59,6 +59,10 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
                 'group.round.stage.tournament:id,game_id,name,slug,status,mode',
                 'group.round.stage.tournament.game:id,name,slug',
                 'group.round.stage.tournament.settings:id,tournament_id,check_in_enabled',
+                'scrimSession:id,scrim_series_id,slot_template_id,session_date,starts_at,status',
+                'scrimSession.series:id,game_id,name,slug,mode,status',
+                'scrimSession.series.game:id,name,slug',
+                'scrimSession.slotTemplate:id,label,start_time,end_time',
                 'teams' => fn ($query) => $query
                     ->whereIn('teams.id', $teamIds)
                     ->select('teams.id', 'teams.name', 'teams.short_name'),

@@ -101,7 +101,7 @@ class MatchResultSubmissionService
                 'name'         => $match->name ?: 'Match #'.($match->match_number ?? $match->id),
                 'map'          => $match->map ?: 'TBD',
                 'status'       => $this->enumValue($match->status) ?? MatchStatus::Scheduled->value,
-                'scheduled_at' => $match->scheduled_at?->format('M d, Y · H:i'),
+                'scheduled_at' => \App\Support\TimeDisplay::dateTime($match->scheduled_at),
             ],
             'summary' => [
                 'total'    => $submissions->count(),
