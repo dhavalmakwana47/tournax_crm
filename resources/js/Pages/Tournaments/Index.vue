@@ -14,20 +14,24 @@
               </div>
 
               <h1 class="text-3xl sm:text-4xl font-bold text-zinc-100 tracking-tight">
-                {{ activeGame ? `${activeGame.name} Tournaments` : 'Active & Upcoming' }}
-                <span v-if="!activeGame" class="text-accent">Tournaments &amp; Scrims</span>
+                {{ activeGame ? `${activeGame.name} ` : 'Active & Upcoming ' }}
+                <span class="text-accent">{{ activeType === 'scrims' ? 'Scrims' : 'Tournaments' }}</span>
               </h1>
 
               <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
-                {{ activeGame
-                  ? `Explore live, upcoming, and completed ${activeGame.name} lobbies, register your squad roster online, and track verified points tables.`
-                  : 'Explore published BGMI, Free Fire MAX, COD Mobile & Valorant lobbies open for squad registration, follow live brackets, or check completed standings.'
+                {{ activeType === 'scrims'
+                  ? (activeGame
+                    ? `Book ${activeGame.name} daily scrim slots, register your squad, and compete for instant session standings.`
+                    : 'Browse active scrim series, book daily time slots, and register your squad the same way you join tournaments.')
+                  : (activeGame
+                    ? `Explore live, upcoming, and completed ${activeGame.name} lobbies, register your squad roster online, and track verified points tables.`
+                    : 'Explore published BGMI, Free Fire MAX, COD Mobile & Valorant lobbies open for squad registration, follow live brackets, or check completed standings.')
                 }}
               </p>
             </div>
 
-            <!-- Circuit Status Summary Chips -->
-            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full lg:w-auto lg:min-w-[340px]">
+            <!-- Circuit Status Summary Chips (tournaments only) -->
+            <div v-if="activeType === 'tournaments'" class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full lg:w-auto lg:min-w-[340px]">
               <button
                 type="button"
                 @click="selectStatusAndApply('published')"
@@ -85,18 +89,58 @@
                 </div>
               </button>
             </div>
+
+            <div v-else class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full lg:w-auto lg:min-w-[280px]">
+              <div class="p-3 rounded-xl border bg-surface border-line text-zinc-300">
+                <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span>Active Scrims</span>
+                </div>
+                <div class="text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums">
+                  {{ scrimCounts.active ?? scrims.length }}
+                </div>
+              </div>
+              <div class="p-3 rounded-xl border bg-surface border-line text-zinc-300">
+                <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <i class="bi bi-calendar2-week text-[10px]"></i>
+                  <span>Open Slots</span>
+                </div>
+                <div class="text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums">
+                  {{ openSlotsTotal }}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Main Filter Bar & Tournaments Grid -->
+      <!-- Main Filter Bar & Grid -->
       <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+        <!-- Type Tabs: Tournaments | Scrims -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            v-for="tab in typeTabs"
+            :key="tab.value"
+            type="button"
+            @click="selectTypeAndApply(tab.value)"
+            :class="[
+              'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer',
+              activeType === tab.value
+                ? 'bg-accent/15 border-accent text-zinc-100'
+                : 'bg-surface border-line text-zinc-400 hover:text-zinc-200 hover:border-zinc-600',
+            ]"
+          >
+            <i :class="['bi', tab.icon]"></i>
+            <span>{{ tab.label }}</span>
+          </button>
+        </div>
+
         <!-- Filter Toolbar -->
         <form
           @submit.prevent="applyFilters"
           class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4"
         >
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-line">
+          <div v-if="activeType === 'tournaments'" class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-line">
             <div class="flex flex-wrap items-center gap-2">
               <button
                 v-for="tab in statusTabs"
@@ -123,11 +167,17 @@
               <span v-if="meta.total !== undefined"> · {{ meta.total }} {{ meta.total === 1 ? 'tournament' : 'tournaments' }}</span>
             </span>
           </div>
+          <div v-else class="pb-3 border-b border-line">
+            <span class="text-[11px] text-zinc-500">
+              Showing <span class="text-zinc-200 font-semibold">Active Scrims</span>
+              · {{ scrims.length }} {{ scrims.length === 1 ? 'series' : 'series' }}
+            </span>
+          </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
             <div class="lg:col-span-5 min-w-0">
               <label for="filter-search" class="block text-[11px] font-medium text-zinc-400 mb-1.5">
-                Search Tournament or Organisation
+                {{ activeType === 'scrims' ? 'Search Scrim Series' : 'Search Tournament or Organisation' }}
               </label>
               <div class="relative">
                 <i class="bi bi-search text-zinc-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -142,7 +192,7 @@
               </div>
             </div>
 
-            <div class="lg:col-span-3 min-w-0">
+            <div v-if="activeType === 'tournaments'" class="lg:col-span-3 min-w-0">
               <label for="filter-status" class="block text-[11px] font-medium text-zinc-400 mb-1.5">
                 Status
               </label>
@@ -157,6 +207,12 @@
                 <option value="completed">Completed</option>
                 <option value="all">All Statuses</option>
               </select>
+            </div>
+            <div v-else class="lg:col-span-3 min-w-0">
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1.5">Status</label>
+              <div class="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-zinc-300">
+                Active series only
+              </div>
             </div>
 
             <div class="lg:col-span-2 min-w-0">
@@ -229,9 +285,105 @@
           </div>
         </form>
 
+        <!-- Scrims Grid -->
+        <div
+          v-if="activeType === 'scrims' && scrims.length > 0"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          <article
+            v-for="scrim in scrims"
+            :key="scrim.id"
+            class="bg-surface border border-line hover:border-accent/50 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors min-w-0"
+          >
+            <div class="space-y-4 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border bg-emerald-500/15 border-emerald-500/30 text-emerald-300">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  Active
+                </span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span
+                    v-if="scrim.game?.name"
+                    class="px-2 py-0.5 rounded-lg bg-elevated border border-line text-[10px] font-semibold text-zinc-300 truncate max-w-[110px]"
+                  >
+                    {{ scrim.game.name }}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-lg bg-canvas border border-line text-[10px] font-mono uppercase text-zinc-400 flex-shrink-0">
+                    {{ scrim.mode }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-elevated border border-line flex items-center justify-center overflow-hidden flex-shrink-0">
+                  <img
+                    v-if="scrim.organizer?.organization?.logo_url"
+                    :src="scrim.organizer.organization.logo_url"
+                    :alt="scrimOrganizerName(scrim)"
+                    class="w-full h-full object-cover"
+                  />
+                  <span v-else class="text-[11px] font-bold text-zinc-400 uppercase">
+                    {{ scrimOrganizerInitials(scrim) }}
+                  </span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[11px] font-medium text-zinc-300 truncate">{{ scrimOrganizerName(scrim) }}</p>
+                  <p class="text-[10px] text-zinc-500 uppercase tracking-wider truncate">Daily Scrim Series</p>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 min-w-0">
+                <Link
+                  :href="scrim.detail_url"
+                  class="block text-base font-bold text-zinc-100 hover:text-accent leading-snug line-clamp-2 break-words transition-colors"
+                >
+                  {{ scrim.name }}
+                </Link>
+                <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2 break-words">
+                  {{ scrim.description || 'Recurring scrim slots with session booking and instant standings.' }}
+                </p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-canvas border border-line">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Cap / Slot</p>
+                    <p class="text-xs font-mono font-bold text-zinc-100 mt-0.5">{{ scrim.max_teams_per_slot }}</p>
+                  </div>
+                  <div class="border-x border-line min-w-0 px-1">
+                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Roster</p>
+                    <p class="text-xs font-mono font-bold text-zinc-100 mt-0.5">{{ scrim.max_players_per_team }}P</p>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Open</p>
+                    <p class="text-xs font-mono font-semibold text-zinc-200 mt-0.5">{{ scrim.open_sessions_count || 0 }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-line flex items-center justify-between gap-2">
+              <Link
+                :href="scrim.detail_url"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold rounded-xl transition-colors"
+              >
+                <i class="bi bi-info-circle"></i>
+                <span>Details</span>
+              </Link>
+              <Link
+                :href="scrim.register_url"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
+              >
+                <span>Register</span>
+                <i class="bi bi-arrow-right"></i>
+              </Link>
+            </div>
+          </article>
+        </div>
+
         <!-- Tournaments Grid -->
         <div
-          v-if="tournamentItems.length > 0"
+          v-else-if="activeType === 'tournaments' && tournamentItems.length > 0"
           class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           <article
@@ -378,26 +530,38 @@
           class="bg-surface border border-line rounded-2xl p-10 sm:p-14 text-center space-y-4"
         >
           <div class="w-14 h-14 rounded-2xl bg-elevated border border-line flex items-center justify-center text-accent text-2xl mx-auto">
-            <i class="bi bi-trophy"></i>
+            <i :class="['bi', activeType === 'scrims' ? 'bi-joystick' : 'bi-trophy']"></i>
           </div>
 
           <div class="space-y-1.5 max-w-md mx-auto">
             <h3 class="text-base font-bold text-zinc-100">
-              No {{ statusLabel(activeStatus).toLowerCase() }} tournaments found
+              {{ activeType === 'scrims'
+                ? 'No active scrims found'
+                : `No ${statusLabel(activeStatus).toLowerCase()} tournaments found` }}
             </h3>
             <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              Try switching the status filter above or clearing your search to explore other circuits.
+              {{ activeType === 'scrims'
+                ? 'Try clearing your search or check back when organizers publish new daily slots.'
+                : 'Try switching the status filter above or clearing your search to explore other circuits.' }}
             </p>
           </div>
 
           <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             <button
-              v-if="activeStatus !== 'all'"
+              v-if="activeType === 'tournaments' && activeStatus !== 'all'"
               type="button"
               @click="selectStatusAndApply('all')"
               class="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
             >
               Show All Public Tournaments
+            </button>
+            <button
+              v-if="activeType === 'scrims'"
+              type="button"
+              @click="selectTypeAndApply('tournaments')"
+              class="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+            >
+              Browse Tournaments
             </button>
             <button
               v-if="hasNonDefaultFilter"
@@ -412,7 +576,7 @@
 
         <!-- Pagination -->
         <nav
-          v-if="paginationLinks.length > 3"
+          v-if="activeType === 'tournaments' && paginationLinks.length > 3"
           aria-label="Tournaments Pagination"
           class="flex flex-wrap items-center justify-center gap-1.5 pt-4"
         >
@@ -447,9 +611,21 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
 
 const props = defineProps({
+  type: {
+    type: String,
+    default: 'tournaments',
+  },
   tournaments: {
     type: Object,
     default: () => ({ data: [], meta: { links: [], total: 0 } }),
+  },
+  scrims: {
+    type: Array,
+    default: () => [],
+  },
+  scrimCounts: {
+    type: Object,
+    default: () => ({ active: 0, all: 0 }),
   },
   counts: {
     type: Object,
@@ -465,7 +641,7 @@ const props = defineProps({
   },
   filters: {
     type: Object,
-    default: () => ({ status: 'published', search: '', game_id: '' }),
+    default: () => ({ type: 'tournaments', status: 'published', search: '', game_id: '' }),
   },
 });
 
@@ -473,6 +649,7 @@ const page = usePage();
 const isLoading = ref(false);
 
 const formFilters = reactive({
+  type: props.filters?.type || props.type || 'tournaments',
   status: props.filters?.status || 'published',
   search: props.filters?.search || '',
   game_id: props.filters?.game_id || '',
@@ -481,12 +658,18 @@ const formFilters = reactive({
 watch(
   () => props.filters,
   (next) => {
+    formFilters.type = next?.type || 'tournaments';
     formFilters.status = next?.status || 'published';
     formFilters.search = next?.search || '';
     formFilters.game_id = next?.game_id || '';
   },
   { deep: true },
 );
+
+const typeTabs = [
+  { value: 'tournaments', label: 'Tournaments', icon: 'bi-trophy' },
+  { value: 'scrims', label: 'Scrims', icon: 'bi-joystick' },
+];
 
 const statusTabs = [
   { value: 'published', label: 'Published', dotClass: 'bg-accent' },
@@ -495,6 +678,7 @@ const statusTabs = [
   { value: 'all', label: 'All Events', dotClass: 'bg-zinc-200' },
 ];
 
+const activeType = computed(() => props.filters?.type || props.type || 'tournaments');
 const activeStatus = computed(() => props.filters?.status || 'published');
 const pageTitle = computed(() =>
   props.activeGame
@@ -504,8 +688,12 @@ const pageTitle = computed(() =>
 const tournamentItems = computed(() => props.tournaments?.data || []);
 const meta = computed(() => props.tournaments?.meta || {});
 const paginationLinks = computed(() => meta.value?.links || []);
+const openSlotsTotal = computed(() =>
+  props.scrims.reduce((n, s) => n + (s.open_sessions_count || 0), 0),
+);
 
 const hasNonDefaultFilter = computed(() =>
+  activeType.value !== 'tournaments' ||
   activeStatus.value !== 'published' ||
   Boolean(props.filters?.search) ||
   Boolean(props.filters?.game_id) ||
@@ -524,9 +712,11 @@ const joinUrl = computed(() => {
 
 const applyFilters = () => {
   isLoading.value = true;
-  const query = {};
+  const query = {
+    type: formFilters.type || 'tournaments',
+  };
 
-  if (formFilters.status) {
+  if (formFilters.type !== 'scrims' && formFilters.status) {
     query.status = formFilters.status;
   }
   if (formFilters.search?.trim()) {
@@ -553,16 +743,35 @@ const applyFilters = () => {
   });
 };
 
+const selectTypeAndApply = (type) => {
+  formFilters.type = type;
+  applyFilters();
+};
+
 const selectStatusAndApply = (status) => {
+  formFilters.type = 'tournaments';
   formFilters.status = status;
   applyFilters();
 };
 
 const resetFilters = () => {
+  formFilters.type = 'tournaments';
   formFilters.status = 'published';
   formFilters.search = '';
   formFilters.game_id = '';
   applyFilters();
+};
+
+const scrimOrganizerName = (scrim) =>
+  scrim?.organizer?.organization?.name || scrim?.organizer?.name || 'TournaX Organizer';
+
+const scrimOrganizerInitials = (scrim) => {
+  const name = scrimOrganizerName(scrim).trim();
+  const words = name.split(/\s+/);
+  if (words.length > 1) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
 };
 
 const statusLabel = (status) => {

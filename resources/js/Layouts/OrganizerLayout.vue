@@ -92,6 +92,19 @@
         </Link>
 
         <Link
+          href="/organizer/scrims"
+          :class="[
+            'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
+            isCurrent('/organizer/scrims')
+              ? 'bg-elevated text-zinc-100 border-line'
+              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+          ]"
+        >
+          <i class="bi bi-controller text-base"></i>
+          <span>Scrims</span>
+        </Link>
+
+        <Link
           href="/organizer/participation-requests"
           :class="[
             'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
@@ -267,6 +280,20 @@
           >
             <i class="bi bi-trophy text-base"></i>
             <span>My Tournaments</span>
+          </Link>
+
+          <Link
+            href="/organizer/scrims"
+            @click="mobileNavOpen = false"
+            :class="[
+              'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border',
+              isCurrent('/organizer/scrims')
+                ? 'bg-elevated text-zinc-100 border-line'
+                : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
+            ]"
+          >
+            <i class="bi bi-controller text-base"></i>
+            <span>Scrims</span>
           </Link>
 
           <Link

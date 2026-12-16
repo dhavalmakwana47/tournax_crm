@@ -1,0 +1,324 @@
+<template>
+  <div class="space-y-4">
+    <div class="bg-surface border border-line rounded-2xl p-4 flex flex-wrap items-center gap-3">
+      <ScrimDateNav :date="filters.date" label="Slot date" @change="emit('change-date', $event)" />
+      <span class="text-[11px] text-zinc-500">Click a slot to load bookings & rosters</span>
+    </div>
+
+    <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-10 text-center text-sm text-zinc-400">
+      No slots — switch date or generate slots first.
+    </div>
+
+    <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Slot list -->
+      <div class="lg:col-span-4 space-y-2">
+        <p class="text-[10px] font-bold text-zinc-400 uppercase px-1">Slots</p>
+        <button
+          v-for="session in sessions"
+          :key="session.id"
+          type="button"
+          class="w-full text-left rounded-2xl border p-3.5 transition-all cursor-pointer"
+          :class="selectedSessionId === session.id
+            ? 'bg-elevated border-accent'
+            : 'bg-surface border-line hover:border-zinc-600'"
+          @click="selectSession(session.id)"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white truncate">{{ session.slot?.label || 'Slot' }}</h3>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg border border-line text-zinc-400 shrink-0">
+              {{ session.status }}
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-500 mt-1">
+            confirmed {{ session.confirmed_count }}/{{ session.slot?.capacity || '—' }}
+            · {{ session.bookings?.length || 0 }} booking(s)
+          </p>
+        </button>
+      </div>
+
+      <!-- Selected slot detail -->
+      <div class="lg:col-span-8">
+        <div v-if="!selectedSession" class="bg-surface border border-dashed border-line rounded-2xl p-10 text-center text-sm text-zinc-500">
+          Select a slot to load teams.
+        </div>
+
+        <div v-else class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">{{ selectedSession.slot?.label || 'Slot' }}</h3>
+              <p class="text-[11px] text-zinc-500 mt-0.5">
+                {{ selectedSession.status }} · confirmed {{ selectedSession.confirmed_count }}/{{ selectedSession.slot?.capacity || '—' }}
+              </p>
+            </div>
+            <button
+              v-if="!['completed', 'cancelled'].includes(selectedSession.status)"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
+              @click="toggleRegisterForm(selectedSession.id)"
+            >
+              {{ registerOpen[selectedSession.id] ? 'Close form' : '+ Register squad' }}
+            </button>
+          </div>
+
+          <form
+            v-if="registerOpen[selectedSession.id] && registerForms[selectedSession.id]"
+            class="rounded-xl border border-line bg-canvas p-3.5 space-y-3"
+            @submit.prevent="registerTeam(selectedSession.id)"
+          >
+            <p class="text-[10px] text-zinc-500">Manual registration — creates a confirmed squad for this slot.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <label class="block sm:col-span-2">
+                <span class="text-[10px] text-zinc-500">Team name</span>
+                <input v-model="registerForms[selectedSession.id].name" type="text" required maxlength="40" placeholder="e.g. Team Soul" class="mt-1 w-full rounded-lg bg-surface border border-line px-2.5 py-2 text-xs text-zinc-100" />
+              </label>
+              <label class="block">
+                <span class="text-[10px] text-zinc-500">Tag</span>
+                <input v-model="registerForms[selectedSession.id].short_name" type="text" maxlength="6" placeholder="SOUL" class="mt-1 w-full rounded-lg bg-surface border border-line px-2.5 py-2 text-xs text-zinc-100 uppercase" />
+              </label>
+            </div>
+            <div class="flex justify-end">
+              <button
+                type="submit"
+                :disabled="registeringSessionId === selectedSession.id"
+                class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+              >
+                Register squad
+              </button>
+            </div>
+          </form>
+
+          <div class="space-y-2">
+            <p class="text-[10px] font-bold text-zinc-400 uppercase">Bookings & rosters</p>
+            <div
+              v-for="booking in selectedSession.bookings"
+              :key="booking.id"
+              class="rounded-xl bg-canvas border border-line overflow-hidden"
+            >
+              <div class="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                <button type="button" class="text-left min-w-0 cursor-pointer" @click="toggleRoster(booking.id)">
+                  <p class="text-xs font-semibold text-zinc-200">
+                    <span
+                      v-if="booking.slot"
+                      class="inline-flex items-center justify-center min-w-[1.5rem] px-1 mr-1.5 rounded bg-elevated border border-line text-[10px] font-black text-accent tabular-nums"
+                    >#{{ booking.slot }}</span>
+                    {{ booking.team?.name }}
+                  </p>
+                  <p class="text-[10px] text-zinc-500 uppercase">
+                    {{ booking.status }} · {{ booking.team?.players?.length || 0 }}/{{ series.max_players_per_team || 4 }} players
+                  </p>
+                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    class="text-[10px] font-bold text-accent cursor-pointer px-2 py-1"
+                    @click="toggleRoster(booking.id)"
+                  >
+                    {{ rosterOpen[booking.id] ? 'Hide roster' : 'Roster' }}
+                  </button>
+                  <template v-if="booking.status === 'pending' || booking.status === 'waitlisted'">
+                    <button
+                      type="button"
+                      class="text-[10px] px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer"
+                      @click="postAction(`/organizer/scrims/bookings/${booking.id}/approve`)"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      class="text-[10px] px-2.5 py-1 rounded-lg bg-red-600/80 text-white font-bold cursor-pointer"
+                      @click="postAction(`/organizer/scrims/bookings/${booking.id}/reject`)"
+                    >
+                      Reject
+                    </button>
+                  </template>
+                </div>
+              </div>
+
+              <div v-if="rosterOpen[booking.id] && booking.team" class="border-t border-line p-3.5 space-y-2">
+                <div
+                  v-for="player in booking.team.players || []"
+                  :key="player.id"
+                  class="flex items-center justify-between gap-2 rounded-lg bg-surface border border-line px-2.5 py-2"
+                >
+                  <div class="min-w-0">
+                    <p class="text-xs text-zinc-200 truncate">{{ player.name }}</p>
+                    <p class="text-[10px] text-zinc-500">
+                      {{ player.game_uid || 'No UID' }}
+                      <span v-if="player.role"> · {{ player.role }}</span>
+                    </p>
+                  </div>
+                  <button type="button" class="text-[10px] text-red-400 font-semibold cursor-pointer" @click="removePlayer(player.id)">
+                    Remove
+                  </button>
+                </div>
+
+                <form
+                  v-if="(booking.team.players?.length || 0) < (series.max_players_per_team || 4)"
+                  class="rounded-lg border border-dashed border-line p-2.5 space-y-2"
+                  @submit.prevent="addPlayer(booking.team.id)"
+                >
+                  <p class="text-[10px] font-semibold text-zinc-400 uppercase">Add player</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input
+                      v-model="playerForms[booking.team.id].name"
+                      type="text"
+                      required
+                      maxlength="20"
+                      placeholder="IGN"
+                      class="rounded-lg bg-surface border border-line px-2 py-1.5 text-xs text-zinc-100"
+                    />
+                    <input
+                      v-model="playerForms[booking.team.id].game_uid"
+                      type="text"
+                      pattern="\d{2,18}"
+                      placeholder="Game UID"
+                      class="rounded-lg bg-surface border border-line px-2 py-1.5 text-xs text-zinc-100"
+                    />
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <select v-model="playerForms[booking.team.id].role" class="rounded-lg bg-surface border border-line px-2 py-1.5 text-xs text-zinc-100">
+                      <option value="">Role</option>
+                      <option value="igl">IGL</option>
+                      <option value="fragger">Fragger</option>
+                      <option value="support">Support</option>
+                      <option value="sniper">Sniper</option>
+                      <option value="scout">Scout</option>
+                    </select>
+                    <button
+                      type="submit"
+                      :disabled="addingPlayerTeamId === booking.team.id"
+                      class="px-3 py-1.5 rounded-lg bg-accent text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </form>
+                <p v-else class="text-[10px] text-zinc-500">
+                  Squad is full ({{ series.max_players_per_team || 4 }} players).
+                </p>
+              </div>
+            </div>
+            <p v-if="selectedSession.bookings.length === 0" class="text-xs text-zinc-500">
+              No bookings yet — register a squad manually or wait for player bookings.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, reactive, ref, watch } from 'vue';
+import { router } from '@inertiajs/vue3';
+import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
+
+const props = defineProps({
+  series: { type: Object, required: true },
+  sessions: { type: Array, default: () => [] },
+  filters: { type: Object, default: () => ({}) },
+});
+
+const emit = defineEmits(['change-date']);
+
+const selectedSessionId = ref(null);
+const registerOpen = reactive({});
+const registerForms = reactive({});
+const registeringSessionId = ref(null);
+const rosterOpen = reactive({});
+const playerForms = reactive({});
+const addingPlayerTeamId = ref(null);
+
+const selectedSession = computed(() =>
+  props.sessions.find((s) => s.id === selectedSessionId.value) || null,
+);
+
+function ensurePlayerForm(teamId) {
+  if (!playerForms[teamId]) {
+    playerForms[teamId] = { name: '', game_uid: '', role: '', country: '' };
+  }
+}
+
+function selectSession(sessionId) {
+  selectedSessionId.value = sessionId;
+}
+
+watch(() => props.sessions, (sessions) => {
+  for (const session of sessions) {
+    for (const booking of session.bookings || []) {
+      if (booking.team?.id) ensurePlayerForm(booking.team.id);
+    }
+  }
+  if (selectedSessionId.value && !sessions.some((s) => s.id === selectedSessionId.value)) {
+    selectedSessionId.value = sessions[0]?.id || null;
+  }
+}, { immediate: true, deep: true });
+
+watch(() => props.filters?.date, () => {
+  selectedSessionId.value = null;
+});
+
+function postAction(url) {
+  router.post(url, {}, { preserveScroll: true });
+}
+
+function toggleRegisterForm(sessionId) {
+  registerOpen[sessionId] = !registerOpen[sessionId];
+  if (registerOpen[sessionId] && !registerForms[sessionId]) {
+    registerForms[sessionId] = { name: '', short_name: '', country: 'IN' };
+  }
+}
+
+function registerTeam(sessionId) {
+  const form = registerForms[sessionId];
+  if (!form?.name?.trim()) return;
+  registeringSessionId.value = sessionId;
+  router.post(`/organizer/scrims/sessions/${sessionId}/register-team`, {
+    name: form.name.trim(),
+    short_name: form.short_name?.trim() || null,
+    country: form.country || null,
+  }, {
+    preserveScroll: true,
+    onFinish: () => { registeringSessionId.value = null; },
+    onSuccess: () => {
+      registerForms[sessionId] = { name: '', short_name: '', country: 'IN' };
+      registerOpen[sessionId] = false;
+    },
+  });
+}
+
+function toggleRoster(bookingId) {
+  rosterOpen[bookingId] = !rosterOpen[bookingId];
+  const booking = props.sessions.flatMap((s) => s.bookings || []).find((b) => b.id === bookingId);
+  if (rosterOpen[bookingId] && booking?.team?.id) {
+    ensurePlayerForm(booking.team.id);
+  }
+}
+
+function addPlayer(teamId) {
+  const form = playerForms[teamId];
+  if (!form?.name?.trim()) return;
+  addingPlayerTeamId.value = teamId;
+  router.post(`/organizer/scrims/${props.series.id}/players`, {
+    team_id: teamId,
+    name: form.name.trim(),
+    game_uid: form.game_uid?.trim() || null,
+    role: form.role || null,
+    country: form.country || null,
+  }, {
+    preserveScroll: true,
+    onFinish: () => { addingPlayerTeamId.value = null; },
+    onSuccess: () => {
+      playerForms[teamId] = { name: '', game_uid: '', role: '', country: '' };
+    },
+  });
+}
+
+function removePlayer(playerId) {
+  if (!confirm('Remove this player from the squad?')) return;
+  router.delete(`/organizer/scrims/${props.series.id}/players`, {
+    data: { player_id: playerId },
+    preserveScroll: true,
+  });
+}
+</script>

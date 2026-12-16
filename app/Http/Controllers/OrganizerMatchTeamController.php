@@ -33,12 +33,16 @@ class OrganizerMatchTeamController extends Controller
         $lane    = $request->filled('lane') ? (string) $request->validated('lane') : null;
 
         $match = $this->matchRepository->findById($matchId);
-        $match->loadMissing('group.round.stage');
+        $match->loadMissing(['group.round.stage', 'scrimSession']);
 
         try {
             $this->matchService->addTeam($match, $teamId, $slot, $lane);
         } catch (MatchException $e) {
             return back()->with('error', $e->getMessage());
+        }
+
+        if ($match->isScrimMatch()) {
+            return back()->with('success', 'Squad assigned to match!');
         }
 
         return redirect()
@@ -55,12 +59,16 @@ class OrganizerMatchTeamController extends Controller
         $teamId  = (int) $request->validated('team_id');
 
         $match = $this->matchRepository->findById($matchId);
-        $match->loadMissing('group.round.stage');
+        $match->loadMissing(['group.round.stage', 'scrimSession']);
 
         try {
             $this->matchService->removeTeam($match, $teamId);
         } catch (MatchException $e) {
             return back()->with('error', $e->getMessage());
+        }
+
+        if ($match->isScrimMatch()) {
+            return back()->with('success', 'Squad removed from match.');
         }
 
         return redirect()
@@ -77,9 +85,29 @@ class OrganizerMatchTeamController extends Controller
         $slots   = (array) $request->validated('slots');
 
         $match = $this->matchRepository->findById($matchId);
-        $match->loadMissing('group.round.stage');
+        $match->loadMissing(['group.round.stage', 'scrimSession']);
 
         $this->matchService->updateSlots($match, $slots);
+
+        if ($match->isScrimMatch()) {
+            $sessionId = (int) $match->scrim_session_id;
+            if ($sessionId > 0) {
+                foreach ($slots as $item) {
+                    $teamId = (int) ($item['team_id'] ?? 0);
+                    $slot = isset($item['slot']) ? (int) $item['slot'] : null;
+                    if ($teamId <= 0 || $slot === null) {
+                        continue;
+                    }
+                    \App\Models\ScrimBooking::query()
+                        ->where('scrim_session_id', $sessionId)
+                        ->where('team_id', $teamId)
+                        ->where('status', \App\Enums\ScrimBookingStatus::Confirmed->value)
+                        ->update(['slot' => $slot]);
+                }
+            }
+
+            return back()->with('success', 'Match slots updated successfully!');
+        }
 
         return redirect()
             ->route('organizer.tournaments.show', $match->group->round->stage->tournament_id)

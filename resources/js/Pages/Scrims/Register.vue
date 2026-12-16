@@ -1,0 +1,979 @@
+<template>
+  <Head :title="`Register — ${series.name} — TournaX`" />
+
+  <PublicLayout>
+    <div class="bg-canvas text-zinc-100 min-h-full py-5 sm:py-10 overflow-x-hidden">
+      <div class="max-w-4xl mx-auto px-3.5 sm:px-6 space-y-5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <Link
+            :href="`/scrims/${series.slug}`"
+            class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface hover:bg-elevated border border-line text-xs font-medium text-zinc-300 transition-colors"
+          >
+            <i class="bi bi-arrow-left"></i>
+            <span>Back to Scrim Details</span>
+          </Link>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/40 text-[10px] font-bold uppercase tracking-wider text-zinc-100">
+            Scrim Participation
+          </span>
+        </div>
+
+        <section class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span v-if="series.game?.name" class="px-2 py-0.5 rounded-md bg-elevated border border-line font-semibold text-zinc-200">
+                {{ series.game.name }}
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-canvas border border-line font-mono uppercase text-zinc-300">
+                {{ series.mode }}
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-bold text-zinc-100 leading-snug break-words">
+              {{ series.name }} — Team Participation Form
+            </h1>
+            <p class="text-xs text-zinc-400">
+              Pick an open session and register your squad with a full player roster.
+              Confirmation is per session
+              {{ series.auto_confirm_bookings ? '(auto-confirm when capacity allows)' : '(organizer approval may be required)' }}.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-line text-xs">
+            <div class="p-3 rounded-xl bg-canvas border border-line">
+              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Capacity / Slot</p>
+              <p class="font-mono font-bold text-zinc-100 mt-1">{{ series.max_teams_per_slot }} teams</p>
+            </div>
+            <div class="p-3 rounded-xl bg-canvas border border-line">
+              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Roster Limit</p>
+              <p class="font-mono font-bold text-zinc-100 mt-1">1 – {{ maxPlayers }} player{{ maxPlayers === 1 ? '' : 's' }}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-canvas border border-line">
+              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Matches</p>
+              <p class="font-mono font-bold text-zinc-100 mt-1">{{ series.matches_per_session }} / session</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Success receipt -->
+        <section
+          v-if="showingReceipt"
+          class="bg-surface border border-emerald-500/35 rounded-2xl p-4 sm:p-6 space-y-4 min-w-0"
+        >
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center flex-shrink-0">
+              <i class="bi bi-check2-circle text-lg"></i>
+            </div>
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <h2 class="text-base font-bold text-zinc-100">Participation Submitted!</h2>
+              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                Your squad <strong class="text-white">{{ submittedBooking.team_name }}</strong>
+                <span v-if="submittedBooking.short_name" class="font-mono text-blue-300">[{{ submittedBooking.short_name }}]</span>
+                with {{ submittedBooking.player_count }} player(s) was submitted
+                <span v-if="submittedBooking.session_label"> for <strong class="text-white">{{ submittedBooking.session_label }}</strong></span>.
+                Save your reference code below to check your booking status anytime.
+              </p>
+            </div>
+          </div>
+
+          <div
+            v-if="submittedBooking.reference_code"
+            class="p-3.5 rounded-xl bg-canvas border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 block">
+                Tracking Reference Code
+              </span>
+              <span class="text-base sm:text-lg font-mono font-extrabold text-blue-300 tracking-wider">
+                {{ submittedBooking.reference_code }}
+              </span>
+            </div>
+            <button
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors cursor-pointer w-full sm:w-auto"
+              @click="copyReferenceCode(submittedBooking.reference_code)"
+            >
+              <i :class="['bi', refCopied ? 'bi-check2 text-emerald-400' : 'bi-clipboard']"></i>
+              <span>{{ refCopied ? 'Copied!' : 'Copy Reference Code' }}</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              :href="`/scrims/${series.slug}`"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
+            >
+              Back to Scrim
+            </Link>
+            <button
+              v-if="isLoggedIn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-elevated border border-line text-xs font-semibold text-zinc-200 cursor-pointer"
+              @click="showNewSubmissionForm = true"
+            >
+              Register another squad
+            </button>
+            <span :class="lookupStatusBadgeClass(submittedBooking.status)">
+              {{ lookupStatusLabel(submittedBooking.status) }}
+            </span>
+          </div>
+        </section>
+
+        <!-- Status lookup -->
+        <section class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+          <div class="min-w-0">
+            <h2 class="text-sm font-bold text-zinc-100 flex items-center gap-2">
+              <i class="bi bi-search text-accent"></i>
+              <span>Check Booking Status</span>
+            </h2>
+            <p class="text-xs text-zinc-400 mt-0.5">
+              Already submitted your squad? Enter your reference code (e.g. SX-A7K2P9) to track status anytime.
+            </p>
+          </div>
+
+          <form class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5" @submit.prevent="submitLookup">
+            <input
+              v-model="lookupCodeInput"
+              type="text"
+              maxlength="20"
+              placeholder="Enter reference code (e.g. SX-XXXXXX)"
+              class="flex-1 min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs font-mono uppercase text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+            />
+            <button
+              type="submit"
+              :disabled="!lookupCodeInput.trim() || lookupLoading"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-elevated hover:bg-line disabled:opacity-50 border border-line text-xs font-semibold text-zinc-100 transition-colors cursor-pointer flex-shrink-0"
+            >
+              <i v-if="lookupLoading" class="bi bi-arrow-repeat animate-spin"></i>
+              <i v-else class="bi bi-check2-square"></i>
+              <span>{{ lookupLoading ? 'Checking...' : 'Check Status' }}</span>
+            </button>
+          </form>
+
+          <div
+            v-if="lookupResult"
+            class="p-4 rounded-xl bg-canvas border border-line space-y-2.5"
+          >
+            <template v-if="lookupResult.found && lookupResult.booking">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 rounded bg-elevated border border-line font-mono text-[11px] font-bold text-blue-300">
+                    {{ lookupResult.booking.reference_code }}
+                  </span>
+                  <h3 class="text-sm font-bold text-zinc-100 break-words">
+                    {{ lookupResult.booking.team_name }}
+                    <span v-if="lookupResult.booking.short_name" class="font-mono text-xs text-blue-300">
+                      [{{ lookupResult.booking.short_name }}]
+                    </span>
+                  </h3>
+                </div>
+                <span :class="lookupStatusBadgeClass(lookupResult.booking.status)">
+                  {{ lookupStatusLabel(lookupResult.booking.status) }}
+                </span>
+              </div>
+              <p class="text-xs text-zinc-400">
+                {{ lookupResult.booking.player_count }} player(s)
+                <span v-if="lookupResult.booking.session_label"> · {{ lookupResult.booking.session_label }}</span>
+                <span v-if="lookupResult.booking.session_date"> · {{ lookupResult.booking.session_date }}</span>
+                <span v-if="lookupResult.booking.submitted_at"> · Submitted {{ formatLookupDate(lookupResult.booking.submitted_at) }}</span>
+                <span v-if="lookupResult.booking.reviewed_at"> · Reviewed {{ formatLookupDate(lookupResult.booking.reviewed_at) }}</span>
+              </p>
+              <p
+                v-if="lookupResult.booking.status === 'rejected' && lookupResult.booking.rejection_reason"
+                class="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 break-words"
+              >
+                Organiser Note: {{ lookupResult.booking.rejection_reason }}
+              </p>
+            </template>
+            <p v-else class="text-xs text-amber-300 flex items-center gap-2">
+              <i class="bi bi-exclamation-circle"></i>
+              <span>No booking found with code <strong class="font-mono">{{ lookupResult.query }}</strong> for this scrim.</span>
+            </p>
+          </div>
+        </section>
+
+        <div
+          v-if="!isLoggedIn && !showingReceipt"
+          class="bg-surface border border-line rounded-2xl p-4 sm:p-6 text-center space-y-3"
+        >
+          <p class="text-sm text-zinc-300">Sign in as a player to register your squad for an open session.</p>
+          <Link
+            :href="`/login?redirect=${encodeURIComponent(`/scrims/${series.slug}/register`)}`"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+          >
+            Sign in to register
+          </Link>
+        </div>
+
+        <form
+          v-if="isLoggedIn && !showingReceipt"
+          class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5 min-w-0"
+          @submit.prevent="submit"
+        >
+          <div
+            v-if="formHasVisibleErrors"
+            class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/35 text-xs text-red-200"
+          >
+            <p class="font-semibold">Please fix the highlighted fields below before submitting.</p>
+            <p v-if="form.errors.players" class="mt-1">{{ form.errors.players }}</p>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">1. Session date</label>
+            <ScrimDateNav :date="filters.date" label="" @change="changeDate" />
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">2. Open session *</label>
+            <div v-if="sessions.length === 0" class="rounded-xl border border-dashed border-line p-6 text-center text-xs text-zinc-500">
+              No open sessions on this date.
+            </div>
+            <div v-else class="space-y-2">
+              <label
+                v-for="session in sessions"
+                :key="session.id"
+                :class="[
+                  'flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 cursor-pointer transition-colors',
+                  Number(form.session_id) === Number(session.id)
+                    ? 'bg-accent/10 border-accent'
+                    : 'bg-canvas border-line hover:border-zinc-600',
+                ]"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <input v-model="form.session_id" type="radio" :value="String(session.id)" class="accent-accent" />
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-zinc-100">{{ session.slot_label }}</p>
+                    <p class="text-[10px] text-zinc-500">
+                      {{ session.starts_at }}–{{ session.ends_at }}
+                      · {{ session.confirmed_count }}/{{ session.capacity }}
+                      · {{ session.spots_left }} left
+                    </p>
+                  </div>
+                </div>
+              </label>
+            </div>
+            <p v-if="form.errors.session_id" class="text-[11px] text-red-400">{{ form.errors.session_id }}</p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-line">
+            <p class="text-[11px] font-semibold text-zinc-400 uppercase">3. Squad</p>
+
+            <div v-if="teams.length" class="space-y-2">
+              <label class="block text-[11px] font-medium text-zinc-400">Use existing team (optional)</label>
+              <select v-model="form.team_id" class="w-full rounded-xl bg-canvas border border-line px-3.5 py-2.5 text-xs text-zinc-100">
+                <option value="">Create new squad with roster…</option>
+                <option v-for="team in teams" :key="team.id" :value="String(team.id)">
+                  {{ team.name }}{{ team.short_name ? ` [${team.short_name}]` : '' }}
+                </option>
+              </select>
+              <p v-if="form.team_id" class="text-[11px] text-zinc-500">
+                Existing squad roster is used as-is. Switch to “Create new squad” to add players and search.
+              </p>
+            </div>
+
+            <div v-if="!form.team_id" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="block sm:col-span-2">
+                <span class="text-[11px] font-medium text-zinc-400">Team name *</span>
+                <input
+                  v-model="form.name"
+                  type="text"
+                  maxlength="40"
+                  required
+                  class="mt-1 w-full rounded-xl bg-canvas border border-line px-3.5 py-2.5 text-xs text-zinc-100"
+                  placeholder="e.g. Team Soul"
+                />
+                <p v-if="form.errors.name" class="text-[11px] text-red-400 mt-1">{{ form.errors.name }}</p>
+              </label>
+              <label class="block">
+                <span class="text-[11px] font-medium text-zinc-400">Tag</span>
+                <input
+                  v-model="form.short_name"
+                  type="text"
+                  maxlength="6"
+                  class="mt-1 w-full rounded-xl bg-canvas border border-line px-3.5 py-2.5 text-xs text-zinc-100 uppercase"
+                  placeholder="SOUL"
+                />
+              </label>
+            </div>
+
+            <div
+              v-if="!form.team_id && isLoggedInPlayer && savedLineups.length"
+              class="flex flex-col sm:flex-row sm:items-end gap-2 p-3 rounded-xl bg-canvas border border-line"
+            >
+              <label class="flex-1 min-w-0">
+                <span class="text-[11px] font-medium text-zinc-400">Autofill from saved lineup</span>
+                <select
+                  v-model="selectedLineupKey"
+                  class="mt-1 w-full rounded-xl bg-surface border border-line px-3 py-2 text-xs text-zinc-100"
+                >
+                  <option v-for="lineup in savedLineups" :key="lineup.key" :value="lineup.key">
+                    {{ lineup.team_name }}{{ lineup.is_default ? ' (default)' : '' }}
+                  </option>
+                </select>
+              </label>
+              <button
+                type="button"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 cursor-pointer"
+                @click="applySavedLineup"
+              >
+                <i class="bi bi-magic"></i>
+                Apply
+              </button>
+            </div>
+            <p v-if="autofillNotice" class="text-[11px] text-emerald-300">{{ autofillNotice }}</p>
+          </div>
+
+          <!-- Player roster (new squad only) -->
+          <div v-if="!form.team_id" class="pt-5 border-t border-line space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <h2 class="text-sm font-bold text-zinc-100 flex flex-wrap items-center gap-2">
+                  <span>4. Player Roster</span>
+                  <span class="px-2 py-0.5 rounded-md bg-elevated border border-line text-[11px] font-mono text-blue-300">
+                    {{ form.players.length }} / {{ maxPlayers }} Players
+                  </span>
+                </h2>
+                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                  Sized for <span class="uppercase font-semibold text-zinc-200">{{ series.mode }}</span> mode
+                  (max {{ maxPlayers }} player{{ maxPlayers === 1 ? '' : 's' }} per team).
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                <button
+                  v-if="isLoggedInPlayer && defaultGameProfile"
+                  type="button"
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-emerald-950/40 hover:bg-emerald-950/70 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition-colors cursor-pointer"
+                  :title="`Fill Slot #1 with ${defaultGameProfile.in_game_name} (${defaultGameProfile.game_uid})`"
+                  @click="fillMyGameProfile"
+                >
+                  <i class="bi bi-person-badge"></i>
+                  <span>Fill My IGN / UID</span>
+                </button>
+
+                <button
+                  v-if="isLoggedInPlayer"
+                  type="button"
+                  :disabled="savingLineup"
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-cyan-950/40 hover:bg-cyan-950/70 disabled:opacity-50 border border-cyan-500/30 text-xs font-semibold text-cyan-300 transition-colors cursor-pointer"
+                  @click="saveCurrentLineup"
+                >
+                  <i class="bi bi-bookmark-plus"></i>
+                  <span>{{ savingLineup ? 'Saving Preset...' : 'Save Current Lineup' }}</span>
+                </button>
+
+                <button
+                  v-if="maxPlayers > 1 && form.players.length < maxPlayers"
+                  type="button"
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+                  @click="addPlayer"
+                >
+                  <i class="bi bi-person-plus"></i>
+                  <span>Add Player ({{ form.players.length }}/{{ maxPlayers }})</span>
+                </button>
+              </div>
+            </div>
+
+            <p v-if="form.errors.players" class="text-xs text-red-400 break-words">{{ form.errors.players }}</p>
+
+            <div class="space-y-3">
+              <div
+                v-for="(player, idx) in form.players"
+                :key="idx"
+                class="p-3.5 sm:p-4 rounded-xl bg-canvas border border-line space-y-3 min-w-0"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-zinc-300">
+                    Player #{{ idx + 1 }}
+                    <span v-if="idx === 0" class="text-[10px] text-blue-300 ml-1">(Primary / Captain)</span>
+                  </span>
+
+                  <button
+                    v-if="form.players.length > 1"
+                    type="button"
+                    class="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-red-400 cursor-pointer"
+                    @click="removePlayer(idx)"
+                  >
+                    <i class="bi bi-trash"></i>
+                    <span>Remove</span>
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3">
+                  <div v-if="isLoggedInPlayer" class="sm:col-span-2 md:col-span-12 min-w-0 relative">
+                    <label class="block text-[11px] font-medium text-zinc-400 mb-1">
+                      Search Registered Player <span class="text-zinc-500">(optional — autofills IGN &amp; UID)</span>
+                    </label>
+                    <div class="relative">
+                      <input
+                        v-model="playerSearchQuery[idx]"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="Type name or username to search..."
+                        class="w-full min-w-0 px-3 py-2 bg-surface border border-line rounded-xl text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+                        @input="onPlayerSearchInput(idx)"
+                        @blur="closeSearch(idx)"
+                      />
+                      <span v-if="playerSearchLoading[idx]" class="absolute right-3 top-1/2 -translate-y-1/2">
+                        <i class="bi bi-arrow-repeat animate-spin text-zinc-400 text-xs"></i>
+                      </span>
+                    </div>
+                    <div
+                      v-if="playerSearchOpen[idx] && playerSearchResults[idx].length > 0"
+                      class="absolute z-20 mt-1 w-full bg-elevated border border-line rounded-xl shadow-xl overflow-hidden"
+                    >
+                      <button
+                        v-for="user in playerSearchResults[idx]"
+                        :key="user.id"
+                        type="button"
+                        class="w-full text-left px-3.5 py-2.5 hover:bg-line transition-colors flex items-center justify-between gap-3 border-b border-line/50 last:border-0"
+                        @mousedown.prevent="selectSearchedPlayer(idx, user)"
+                      >
+                        <div class="min-w-0">
+                          <p class="text-xs font-semibold text-zinc-100 truncate">{{ user.name }}</p>
+                          <p v-if="user.username" class="text-[11px] text-zinc-400">@{{ user.username }}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <template v-if="(user.game_profiles || []).length > 0">
+                            <p class="text-[11px] font-mono text-blue-300">
+                              {{ (user.game_profiles.find((p) => p.game_id == series.game?.id) || user.game_profiles[0])?.in_game_name }}
+                            </p>
+                            <p class="text-[10px] text-zinc-500 font-mono">
+                              UID: {{ (user.game_profiles.find((p) => p.game_id == series.game?.id) || user.game_profiles[0])?.game_uid }}
+                            </p>
+                          </template>
+                          <p v-else class="text-[11px] text-zinc-500 italic">No game profile</p>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="sm:col-span-2 md:col-span-5 min-w-0">
+                    <label class="block text-[11px] font-medium text-zinc-400 mb-1">
+                      In-Game Name (IGN) <span class="text-red-400">*</span>
+                    </label>
+                    <input
+                      v-model="player.name"
+                      type="text"
+                      required
+                      maxlength="20"
+                      placeholder="e.g. MortalOP"
+                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                    />
+                    <p v-if="form.errors[`players.${idx}.name`]" class="text-[11px] text-red-400 mt-1 break-words">
+                      {{ form.errors[`players.${idx}.name`] }}
+                    </p>
+                  </div>
+
+                  <div class="md:col-span-4 min-w-0">
+                    <label class="block text-[11px] font-medium text-zinc-400 mb-1">
+                      Game UID <span class="text-red-400">*</span>
+                    </label>
+                    <UidInput
+                      v-model="player.game_uid"
+                      required
+                      placeholder="e.g. 5123456789"
+                      input-class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                    />
+                    <p v-if="form.errors[`players.${idx}.game_uid`]" class="text-[11px] text-red-400 mt-1 break-words">
+                      {{ form.errors[`players.${idx}.game_uid`] }}
+                    </p>
+                  </div>
+
+                  <div class="md:col-span-3 min-w-0">
+                    <label class="block text-[11px] font-medium text-zinc-400 mb-1">
+                      Role <span class="text-red-400">*</span>
+                    </label>
+                    <select
+                      v-model="player.role"
+                      required
+                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent"
+                    >
+                      <option v-for="role in playerRoles" :key="role.value" :value="role.value">
+                        {{ role.label }}
+                      </option>
+                    </select>
+                    <p v-if="form.errors[`players.${idx}.role`]" class="text-[11px] text-red-400 mt-1 break-words">
+                      {{ form.errors[`players.${idx}.role`] }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-line">
+            <p class="text-xs text-zinc-500 leading-relaxed">
+              {{ form.team_id
+                ? 'Booking your existing squad into the selected session.'
+                : 'Submitting creates your squad roster and books the selected session.' }}
+            </p>
+            <div class="flex justify-end gap-2 flex-shrink-0">
+              <Link
+                :href="`/scrims/${series.slug}`"
+                class="px-4 py-2.5 rounded-xl bg-elevated border border-line text-xs font-bold text-zinc-300"
+              >
+                Cancel
+              </Link>
+              <button
+                type="submit"
+                :disabled="submitting || !form.session_id || sessions.length === 0"
+                class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+              >
+                <i v-if="submitting" class="bi bi-arrow-repeat animate-spin mr-1"></i>
+                {{ submitting ? 'Submitting...' : 'Submit Participation' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </PublicLayout>
+</template>
+
+<script setup>
+import { computed, ref, watch } from 'vue';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import axios from 'axios';
+import PublicLayout from '@/Layouts/PublicLayout.vue';
+import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
+import UidInput from '@/Components/Form/UidInput.vue';
+import {
+  applyValidationErrors,
+  validateNumericUid,
+  validatePlayerIgn,
+} from '@/Utils/formValidation';
+
+const props = defineProps({
+  series: { type: Object, required: true },
+  sessions: { type: Array, default: () => [] },
+  teams: { type: Array, default: () => [] },
+  filters: { type: Object, default: () => ({ date: '' }) },
+  isPlayer: { type: Boolean, default: false },
+  isLoggedIn: { type: Boolean, default: false },
+  playerRoles: { type: Array, default: () => [] },
+  savedLineups: { type: Array, default: () => [] },
+  defaultGameProfile: { type: Object, default: null },
+  submittedBooking: { type: Object, default: null },
+  lookupResult: { type: Object, default: null },
+});
+
+const page = usePage();
+const authUser = computed(() => page.props.auth?.user || null);
+const isLoggedIn = computed(() => props.isLoggedIn || Boolean(authUser.value));
+const isLoggedInPlayer = computed(
+  () => props.isPlayer || Boolean(authUser.value?.roles?.includes('Player')),
+);
+
+const showNewSubmissionForm = ref(false);
+const showingReceipt = computed(
+  () => Boolean(props.submittedBooking) && !showNewSubmissionForm.value,
+);
+
+const refCopied = ref(false);
+const lookupCodeInput = ref(props.lookupResult?.query || '');
+const lookupLoading = ref(false);
+
+const copyReferenceCode = async (code) => {
+  if (!code || typeof navigator === 'undefined') return;
+  try {
+    await navigator.clipboard.writeText(code);
+    refCopied.value = true;
+    setTimeout(() => {
+      refCopied.value = false;
+    }, 2000);
+  } catch {
+    refCopied.value = false;
+  }
+};
+
+const lookupStatusLabel = (status) => {
+  if (status === 'confirmed') return 'Confirmed';
+  if (status === 'waitlisted') return 'Waitlisted';
+  if (status === 'rejected') return 'Rejected';
+  if (status === 'cancelled') return 'Cancelled';
+  return 'Pending Organiser Approval';
+};
+
+const lookupStatusBadgeClass = (status) => {
+  const base = 'px-2.5 py-1 rounded-lg border text-[11px] font-bold flex-shrink-0';
+  if (status === 'confirmed') return `${base} bg-emerald-500/15 border-emerald-500/35 text-emerald-300`;
+  if (status === 'waitlisted') return `${base} bg-blue-500/15 border-blue-500/35 text-blue-300`;
+  if (status === 'rejected' || status === 'cancelled') return `${base} bg-red-500/15 border-red-500/35 text-red-300`;
+  return `${base} bg-amber-500/15 border-amber-500/35 text-amber-300`;
+};
+
+const formatLookupDate = (value) => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+
+const submitLookup = () => {
+  const code = lookupCodeInput.value.trim().toUpperCase();
+  if (!code) return;
+  lookupLoading.value = true;
+  router.get(
+    `/scrims/${props.series.slug}/register`,
+    { ref: code, date: props.filters?.date || undefined },
+    {
+      preserveState: true,
+      preserveScroll: true,
+      onFinish: () => {
+        lookupLoading.value = false;
+      },
+    },
+  );
+};
+
+const maxPlayers = computed(() =>
+  Math.max(1, Number(props.series?.max_players_per_team || 4)),
+);
+
+const createEmptyPlayer = (index) => ({
+  user_id: null,
+  name: '',
+  game_uid: '',
+  role: index === 0 ? 'igl' : 'fragger',
+  country: '',
+});
+
+const defaultLineup = props.savedLineups?.find((item) => item.is_default) || props.savedLineups?.[0] || null;
+const selectedLineupKey = ref(defaultLineup?.key || '');
+const autofillNotice = ref('');
+const savingLineup = ref(false);
+const submitting = ref(false);
+
+const buildInitialPlayers = () => {
+  const row = createEmptyPlayer(0);
+  if (isLoggedInPlayer.value && props.defaultGameProfile) {
+    row.user_id = authUser.value?.id || null;
+    row.name = props.defaultGameProfile.in_game_name || '';
+    row.game_uid = props.defaultGameProfile.game_uid || '';
+    row.role = props.defaultGameProfile.preferred_role || row.role;
+  }
+  return [row];
+};
+
+const initialPlayers = buildInitialPlayers();
+
+const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+const initialSession = params?.get('session_id') || (props.sessions[0] ? String(props.sessions[0].id) : '');
+
+const form = useForm({
+  session_id: initialSession,
+  team_id: '',
+  name: '',
+  short_name: '',
+  country: 'IN',
+  players: initialPlayers,
+});
+
+watch(() => props.sessions, (sessions) => {
+  if (!sessions.some((s) => String(s.id) === String(form.session_id))) {
+    form.session_id = sessions[0] ? String(sessions[0].id) : '';
+  }
+}, { deep: true });
+
+const playerSearchQuery = ref([]);
+const playerSearchResults = ref([]);
+const playerSearchLoading = ref([]);
+const playerSearchOpen = ref([]);
+let playerSearchTimers = [];
+
+const initSearchSlots = (count) => {
+  playerSearchQuery.value = Array(count).fill('');
+  playerSearchResults.value = Array(count).fill([]);
+  playerSearchLoading.value = Array(count).fill(false);
+  playerSearchOpen.value = Array(count).fill(false);
+  playerSearchTimers = Array(count).fill(null);
+};
+
+initSearchSlots(initialPlayers.length);
+
+const formHasVisibleErrors = computed(() => Object.keys(form.errors || {}).length > 0);
+
+const scrollToFirstError = () => {
+  if (typeof document === 'undefined') return;
+  requestAnimationFrame(() => {
+    const el = document.querySelector('.text-red-400, .border-red-500\\/35');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+};
+
+const pruneEmptyPlayers = () => {
+  const filled = form.players.filter((p) => {
+    const name = (p.name || '').trim();
+    const uid = (p.game_uid || '').trim();
+    return name !== '' || uid !== '' || p.user_id;
+  });
+
+  if (filled.length === 0) {
+    form.players = [createEmptyPlayer(0)];
+    initSearchSlots(1);
+    return;
+  }
+
+  if (filled.length !== form.players.length) {
+    form.players = filled.slice(0, maxPlayers.value);
+    initSearchSlots(form.players.length);
+  }
+};
+
+const onPlayerSearchInput = (idx) => {
+  clearTimeout(playerSearchTimers[idx]);
+  const q = (playerSearchQuery.value[idx] || '').trim();
+  if (q.length < 2) {
+    playerSearchResults.value[idx] = [];
+    playerSearchOpen.value[idx] = false;
+    return;
+  }
+  playerSearchLoading.value[idx] = true;
+  playerSearchTimers[idx] = setTimeout(async () => {
+    try {
+      const { data } = await axios.get('/player/players/search', { params: { q } });
+      playerSearchResults.value[idx] = data.data || [];
+      playerSearchOpen.value[idx] = playerSearchResults.value[idx].length > 0;
+    } catch {
+      playerSearchResults.value[idx] = [];
+    } finally {
+      playerSearchLoading.value[idx] = false;
+    }
+  }, 300);
+};
+
+const selectSearchedPlayer = (idx, user) => {
+  const profile = (user.game_profiles || []).find(
+    (p) => Number(p.game_id) === Number(props.series?.game?.id),
+  ) || user.game_profiles?.[0] || null;
+
+  form.players[idx] = {
+    ...form.players[idx],
+    user_id: user.id || null,
+    name: profile?.in_game_name || user.name || form.players[idx].name,
+    game_uid: profile?.game_uid || form.players[idx].game_uid,
+    role: profile?.preferred_role || form.players[idx].role,
+  };
+
+  playerSearchQuery.value[idx] = user.name + (user.username ? ` @${user.username}` : '');
+  playerSearchOpen.value[idx] = false;
+  playerSearchResults.value[idx] = [];
+};
+
+const closeSearch = (idx) => {
+  setTimeout(() => {
+    playerSearchOpen.value[idx] = false;
+  }, 150);
+};
+
+const addPlayer = () => {
+  if (form.players.length >= maxPlayers.value) return;
+  form.players.push(createEmptyPlayer(form.players.length));
+  playerSearchQuery.value.push('');
+  playerSearchResults.value.push([]);
+  playerSearchLoading.value.push(false);
+  playerSearchOpen.value.push(false);
+  playerSearchTimers.push(null);
+};
+
+const removePlayer = (index) => {
+  if (form.players.length <= 1) return;
+  form.players.splice(index, 1);
+  playerSearchQuery.value.splice(index, 1);
+  playerSearchResults.value.splice(index, 1);
+  playerSearchLoading.value.splice(index, 1);
+  playerSearchOpen.value.splice(index, 1);
+  playerSearchTimers.splice(index, 1);
+};
+
+const applySavedLineup = () => {
+  const chosen = props.savedLineups?.find((item) => item.key === selectedLineupKey.value);
+  if (!chosen) return;
+
+  form.name = chosen.team_name || form.name;
+  form.short_name = chosen.short_name || '';
+  form.country = chosen.country || form.country;
+
+  const trimmed = (chosen.players || []).slice(0, maxPlayers.value).map((p, index) => ({
+    user_id: p.user_id || null,
+    name: p.name || '',
+    game_uid: p.game_uid || '',
+    role: p.role || (index === 0 ? 'igl' : 'fragger'),
+    country: p.country || '',
+  }));
+
+  form.players = trimmed.length > 0
+    ? trimmed
+    : Array.from({ length: maxPlayers.value }, (_, index) => createEmptyPlayer(index));
+
+  initSearchSlots(form.players.length);
+  autofillNotice.value = `Lineup filled from "${chosen.team_name}". Review and submit when ready.`;
+  setTimeout(() => {
+    autofillNotice.value = '';
+  }, 4000);
+};
+
+const fillMyGameProfile = () => {
+  if (!props.defaultGameProfile || form.players.length === 0) return;
+
+  form.players[0] = {
+    ...form.players[0],
+    user_id: authUser.value?.id || form.players[0].user_id,
+    name: props.defaultGameProfile.in_game_name || form.players[0].name,
+    game_uid: props.defaultGameProfile.game_uid || form.players[0].game_uid,
+    role: props.defaultGameProfile.preferred_role || form.players[0].role,
+  };
+
+  autofillNotice.value = `Slot #1 filled from your saved Game Profile (${props.defaultGameProfile.in_game_name}).`;
+  setTimeout(() => {
+    autofillNotice.value = '';
+  }, 4000);
+};
+
+const saveCurrentLineup = () => {
+  const validPlayers = form.players
+    .map((p) => ({
+      user_id: p.user_id || null,
+      name: (p.name || '').trim(),
+      game_uid: (p.game_uid || '').trim(),
+      role: p.role || 'fragger',
+      country: (p.country || '').trim(),
+    }))
+    .filter((p) => p.name !== '' && p.game_uid !== '');
+
+  if (!form.name.trim() || validPlayers.length === 0) {
+    autofillNotice.value = 'Enter a Team Name and at least one player with IGN & Game UID before saving a preset.';
+    return;
+  }
+
+  savingLineup.value = true;
+  router.post(
+    '/player/squads/presets',
+    {
+      name: form.name.trim(),
+      short_name: form.short_name.trim() || null,
+      country: form.country.trim() || null,
+      game_id: props.series?.game?.id || null,
+      players: validPlayers,
+      is_default: props.savedLineups.length === 0,
+    },
+    {
+      preserveState: true,
+      preserveScroll: true,
+      onSuccess: () => {
+        autofillNotice.value = `Saved "${form.name.trim()}" to My Squads for future autofill.`;
+      },
+      onError: (errors) => {
+        autofillNotice.value = errors.name || errors['players.0.game_uid'] || 'Unable to save squad preset.';
+      },
+      onFinish: () => {
+        savingLineup.value = false;
+      },
+    },
+  );
+};
+
+function changeDate(date) {
+  router.get(`/scrims/${props.series.slug}/register`, { date }, { preserveState: true, replace: true });
+}
+
+function submit() {
+  const usingExisting = Boolean(form.team_id);
+  const errors = {};
+
+  if (!form.session_id) {
+    errors.session_id = 'Please select an open session.';
+  }
+
+  if (!usingExisting) {
+    pruneEmptyPlayers();
+
+    const trimmedName = form.name.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 40) {
+      errors.name = 'Team / squad name must be between 2 and 40 characters.';
+    }
+    if (form.short_name && form.short_name.trim().length > 6) {
+      errors.short_name = 'Short tag cannot exceed 6 characters.';
+    }
+
+    const seenUids = new Set();
+    const hasAnyPlayer = form.players.some(
+      (p) => (p.name || '').trim() !== '' && (p.game_uid || '').trim() !== '',
+    );
+    if (!hasAnyPlayer) {
+      errors.players = 'Please add at least one player with IGN and Game UID.';
+    }
+
+    form.players.forEach((player, idx) => {
+      const ignError = validatePlayerIgn(player.name, { required: true, max: 20 });
+      if (ignError) errors[`players.${idx}.name`] = ignError;
+
+      const uidError = validateNumericUid(player.game_uid, { required: true, min: 2, max: 18 });
+      if (uidError) {
+        errors[`players.${idx}.game_uid`] = uidError;
+      } else if (seenUids.has(player.game_uid.trim())) {
+        errors[`players.${idx}.game_uid`] = `Duplicate Game UID '${player.game_uid}' inside your roster.`;
+      } else {
+        seenUids.add(player.game_uid.trim());
+      }
+
+      if (!player.role) {
+        errors[`players.${idx}.role`] = 'Please choose a role for each player.';
+      }
+    });
+  }
+
+  if (!applyValidationErrors(form, errors)) {
+    scrollToFirstError();
+    return;
+  }
+
+  const teamId = form.team_id === '' ? null : Number(form.team_id);
+  const payload = {
+    session_id: Number(form.session_id),
+    team_id: teamId,
+    name: teamId ? null : form.name,
+    short_name: teamId ? null : (form.short_name || null),
+    country: teamId ? null : (form.country || null),
+  };
+
+  if (!teamId) {
+    payload.players = form.players.map((p) => ({
+      user_id: p.user_id || null,
+      name: (p.name || '').trim(),
+      game_uid: (p.game_uid || '').trim(),
+      role: p.role || 'fragger',
+      country: (p.country || '').trim() || null,
+    }));
+  }
+
+  submitting.value = true;
+  router.post(`/scrims/${props.series.slug}/register`, payload, {
+    preserveScroll: false,
+    onSuccess: () => {
+      showNewSubmissionForm.value = false;
+      form.clearErrors();
+      form.reset();
+      form.session_id = props.sessions[0] ? String(props.sessions[0].id) : '';
+      form.team_id = '';
+      form.players = buildInitialPlayers();
+      initSearchSlots(form.players.length);
+    },
+    onError: (errors) => {
+      form.clearErrors();
+      Object.entries(errors || {}).forEach(([key, message]) => {
+        form.setError(key, Array.isArray(message) ? message[0] : message);
+      });
+      scrollToFirstError();
+    },
+    onFinish: () => {
+      submitting.value = false;
+    },
+  });
+}
+</script>

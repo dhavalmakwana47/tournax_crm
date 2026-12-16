@@ -7,8 +7,10 @@ namespace App\Services;
 use App\DTOs\OrganizerPlanSummaryDTO;
 use App\Enums\PaymentProvider;
 use App\Enums\PaymentType;
+use App\Enums\ScrimSeriesStatus;
 use App\Enums\TournamentStatus;
 use App\Exceptions\PlanQuotaException;
+use App\Models\ScrimSeries;
 use App\Models\SubscriptionPlan;
 use App\Models\Tournament;
 use App\Repositories\Contracts\PlanQuotaRepositoryInterface;
@@ -77,6 +79,18 @@ final readonly class PlanQuotaService
 
         $activeStatuses = (array) config('plans.active_tournament_statuses', ['draft', 'published', 'live']);
         $activeCount    = $this->repository->countActiveTournamentsForOrganizer($organizerId, $activeStatuses);
+        $activeScrimStatuses = (array) config('plans.active_scrim_series_statuses', ['active', 'paused']);
+        $activeScrimCount = 0;
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('scrim_series')) {
+                $activeScrimCount = ScrimSeries::query()
+                    ->where('created_by', $organizerId)
+                    ->whereIn('status', $activeScrimStatuses)
+                    ->count();
+            }
+        } catch (\Throwable) {
+            $activeScrimCount = 0;
+        }
 
         return new OrganizerPlanSummaryDTO(
             planSlug: $slug,
@@ -98,12 +112,46 @@ final readonly class PlanQuotaService
             maxTeams: $maxTeams,
             maxStagesPerTournament: $this->resolveFeatureLimit($featureMap, 'Max Stages Per Tournament', $tierDefaults['max_stages_per_tournament'] ?? null),
             maxRoundsPerTournament: $this->resolveFeatureLimit($featureMap, 'Max Rounds Per Tournament', $tierDefaults['max_rounds_per_tournament'] ?? null),
+            maxActiveScrimSeries: $this->resolveFeatureLimit($featureMap, 'Max Active Scrim Series', $tierDefaults['max_active_scrim_series'] ?? null),
+            activeScrimSeriesCount: $activeScrimCount,
             allowAutoGenerate: $this->resolveFeatureBool($featureMap, 'Auto-Generate Groups & Matches', (bool) ($tierDefaults['allow_auto_generate'] ?? false)),
             allowBulkSeeding: $this->resolveFeatureBool($featureMap, 'Bulk Seeding & Auto-Distribute', (bool) ($tierDefaults['allow_bulk_seeding'] ?? false)),
             allowCustomPointSystem: $this->resolveFeatureBool($featureMap, 'Custom Point Systems', (bool) ($tierDefaults['allow_custom_point_system'] ?? false)),
             allowLiveScorer: $this->resolveFeatureBool($featureMap, 'Live Scorer & OBS Overlay', (bool) ($tierDefaults['allow_live_scorer'] ?? false)),
             allowWhiteLabelObs: $this->resolveFeatureBool($featureMap, 'White-Label OBS Overlay', (bool) ($tierDefaults['allow_white_label_obs'] ?? false)),
         );
+    }
+
+    public function assertCanCreateScrimSeries(int $organizerId): void
+    {
+        $summary = $this->getOrganizerPlanSummary($organizerId);
+
+        if ($summary->maxActiveScrimSeries !== null && $summary->activeScrimSeriesCount >= $summary->maxActiveScrimSeries) {
+            throw new PlanQuotaException(
+                "Your {$summary->planName} plan allows up to {$summary->maxActiveScrimSeries} active scrim series ({$summary->activeScrimSeriesCount} active). Close a series or upgrade your plan.",
+                'max_active_scrim_series',
+            );
+        }
+    }
+
+    public function assertCanActivateScrimSeries(int $organizerId, ScrimSeries $series): void
+    {
+        $activeStatuses = (array) config('plans.active_scrim_series_statuses', ['active', 'paused']);
+        $current = $series->status instanceof ScrimSeriesStatus
+            ? $series->status->value
+            : (string) $series->status;
+
+        if (in_array($current, $activeStatuses, true)) {
+            return;
+        }
+
+        $summary = $this->getOrganizerPlanSummary($organizerId);
+        if ($summary->maxActiveScrimSeries !== null && $summary->activeScrimSeriesCount >= $summary->maxActiveScrimSeries) {
+            throw new PlanQuotaException(
+                "Your {$summary->planName} plan allows up to {$summary->maxActiveScrimSeries} active scrim series. Close another series or upgrade your plan.",
+                'max_active_scrim_series',
+            );
+        }
     }
 
     public function assertCanCreateTournament(int $organizerId, int $requestedMaxTeams): void

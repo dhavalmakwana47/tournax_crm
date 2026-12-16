@@ -4,6 +4,7 @@ use App\Enums\RoleEnum;
 use App\Exceptions\AuthException;
 use App\Exceptions\GroupException;
 use App\Exceptions\MatchException;
+use App\Exceptions\ScrimException;
 use App\Exceptions\OtpException;
 use App\Exceptions\PlanQuotaException;
 use App\Exceptions\PlayerSlotClaimException;
@@ -187,6 +188,14 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (MatchException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
+            if (! $wantsApiJson($request)) {
+                return null;
+            }
+
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+        });
+
+        $exceptions->render(function (ScrimException $e, Request $request) use ($wantsApiJson): ?JsonResponse {
             if (! $wantsApiJson($request)) {
                 return null;
             }

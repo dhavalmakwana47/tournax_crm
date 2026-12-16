@@ -21,32 +21,55 @@ class MatchService
      */
     public function addTeam(GameMatch $match, int $teamId, ?int $slot, ?string $lane): void
     {
-        $match->loadMissing('group.round.stage');
-        $group        = $match->group;
-        $tournamentId = (int) $group->round->stage->tournament_id;
+        if ($match->isScrimMatch()) {
+            $this->assertScrimTeamEligible($match, $teamId);
+        } else {
+            $match->loadMissing('group.round.stage');
+            $group = $match->group;
+            if ($group === null) {
+                throw new MatchException('Tournament match is missing its group.', 400);
+            }
 
-        // 1. Verify the team is registered in the tournament
-        if (! $this->teamRepository->isRegistered($teamId, $tournamentId)) {
-            throw new MatchException('This team is not registered in the tournament.', 400);
+            $tournamentId = (int) $group->round->stage->tournament_id;
+
+            if (! $this->teamRepository->isRegistered($teamId, $tournamentId)) {
+                throw new MatchException('This team is not registered in the tournament.', 400);
+            }
+
+            $isAssignedToGroup = $group->teams()->where('team_id', $teamId)->exists();
+            if (! $isAssignedToGroup) {
+                throw new MatchException('This team is not assigned to the parent group of this match.', 400);
+            }
         }
 
-        // 2. Verify the team is assigned to the parent group
-        $isAssignedToGroup = $group->teams()->where('team_id', $teamId)->exists();
-        if (! $isAssignedToGroup) {
-            throw new MatchException('This team is not assigned to the parent group of this match.', 400);
-        }
-
-        // 3. Verify if the team is already in this match
         if ($match->teams()->where('team_id', $teamId)->exists()) {
             throw new MatchException('This team is already assigned to this match.', 400);
         }
 
-        // 4. Prevent assigning two teams to the same slot number in this match
         if ($slot !== null && $match->teams()->wherePivot('slot', $slot)->exists()) {
             throw new MatchException("Slot #{$slot} is already assigned to another squad in this match.", 400);
         }
 
         $this->repository->addTeam($match, $teamId, $slot, $lane);
+    }
+
+    private function assertScrimTeamEligible(GameMatch $match, int $teamId): void
+    {
+        $match->loadMissing('scrimSession');
+        $sessionId = (int) $match->scrim_session_id;
+        if ($sessionId <= 0) {
+            throw new MatchException('Scrim match is missing its session.', 400);
+        }
+
+        $confirmed = \App\Models\ScrimBooking::query()
+            ->where('scrim_session_id', $sessionId)
+            ->where('team_id', $teamId)
+            ->where('status', \App\Enums\ScrimBookingStatus::Confirmed->value)
+            ->exists();
+
+        if (! $confirmed) {
+            throw new MatchException('Only confirmed scrim bookings can be assigned to match slots.', 400);
+        }
     }
 
     /**

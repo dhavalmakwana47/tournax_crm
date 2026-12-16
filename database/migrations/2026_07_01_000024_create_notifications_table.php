@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('message');
             $table->enum('type', [
-                'match_scheduled', 'result_uploaded', 'team_approved',
+                'match_scheduled', 'room_published', 'result_uploaded', 'team_approved',
                 'team_rejected', 'stage_advanced', 'tournament_update',
             ]);
             $table->timestamp('read_at')->nullable();

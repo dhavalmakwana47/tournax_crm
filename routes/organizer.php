@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\Tournament\TournamentMetaController;
 use App\Http\Controllers\Api\Tournament\TournamentTeamController;
 use App\Http\Controllers\Api\Organizer\OrganizerDashboardController;
 use App\Http\Controllers\Api\Organizer\OrganizerParticipationRequestController;
+use App\Http\Controllers\Api\Organizer\OrganizerScrimController;
 use App\Http\Controllers\OrganizerSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,21 @@ Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(funct
         Route::post('/participation-requests', [OrganizerParticipationRequestController::class, 'index']);
         Route::post('/participation-requests/approve', [OrganizerParticipationRequestController::class, 'approve']);
         Route::post('/participation-requests/reject', [OrganizerParticipationRequestController::class, 'reject']);
+
+        // Scrims
+        Route::post('/scrims', [OrganizerScrimController::class, 'index']);
+        Route::post('/scrims/store', [OrganizerScrimController::class, 'store']);
+        Route::post('/scrims/show', [OrganizerScrimController::class, 'show']);
+        Route::post('/scrims/update', [OrganizerScrimController::class, 'update']);
+        Route::post('/scrims/activate', [OrganizerScrimController::class, 'activate']);
+        Route::post('/scrims/pause', [OrganizerScrimController::class, 'pause']);
+        Route::post('/scrims/close', [OrganizerScrimController::class, 'close']);
+        Route::post('/scrims/generate-sessions', [OrganizerScrimController::class, 'generateSessions']);
+        Route::post('/scrims/bookings/approve', [OrganizerScrimController::class, 'approveBooking']);
+        Route::post('/scrims/bookings/reject', [OrganizerScrimController::class, 'rejectBooking']);
+        Route::post('/scrims/sessions/lock', [OrganizerScrimController::class, 'lockSession']);
+        Route::post('/scrims/sessions/register-team', [OrganizerScrimController::class, 'registerTeam']);
+        Route::post('/scrims/sessions/publish-room', [OrganizerScrimController::class, 'publishRoom']);
 
         // Subscription
         Route::get('/subscription/plans',   [OrganizerSubscriptionController::class, 'plans']);

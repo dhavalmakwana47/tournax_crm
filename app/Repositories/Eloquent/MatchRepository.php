@@ -61,6 +61,7 @@ class MatchRepository implements MatchRepositoryInterface
         return GameMatch::with([
             'group.round.stage.tournament',
             'group.teams',
+            'scrimSession.series',
             'teams.players',
             'results.team',
             'playerResults.team',
@@ -111,10 +112,16 @@ class MatchRepository implements MatchRepositoryInterface
 
     public function countByOrganizerGroupedByStatus(int $organizerId): array
     {
-        $counts = GameMatch::whereHas(
-            'group.round.stage.tournament',
-            fn ($q) => $q->where('created_by', $organizerId),
-        )
+        $counts = GameMatch::query()
+            ->where(function ($query) use ($organizerId): void {
+                $query->whereHas(
+                    'group.round.stage.tournament',
+                    fn ($q) => $q->where('created_by', $organizerId),
+                )->orWhereHas(
+                    'scrimSession.series',
+                    fn ($q) => $q->where('created_by', $organizerId),
+                );
+            })
             ->selectRaw('status, COUNT(*) as aggregate')
             ->groupBy('status')
             ->toBase()

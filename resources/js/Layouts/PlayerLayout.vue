@@ -305,6 +305,7 @@ const navItems = [
   { href: '/player/requests', label: 'My Requests', icon: 'bi-clipboard2-check', matchPrefix: '/player/requests' },
   { href: '/player/squads', label: 'My Squads', icon: 'bi-people', matchPrefix: '/player/squads' },
   { href: '/player/teams', label: 'Tournament Teams', icon: 'bi-trophy', matchPrefix: '/player/teams' },
+  { href: '/player/scrims', label: 'Scrims', icon: 'bi-joystick', matchPrefix: '/player/scrims' },
   { href: '/player/matches', label: 'Matches', icon: 'bi-controller', matchPrefix: '/player/matches' },
   { href: '/player/calendar', label: 'Calendar', icon: 'bi-calendar3', matchPrefix: '/player/calendar' },
   { href: '/player/stats', label: 'Stats & UIDs', icon: 'bi-bar-chart-line', matchPrefix: '/player/stats' },

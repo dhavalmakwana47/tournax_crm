@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Player\PlayerSquadController;
 use App\Http\Controllers\Api\Player\PlayerMatchesController;
 use App\Http\Controllers\Api\Player\PlayerStatsController;
 use App\Http\Controllers\Api\Player\PlayerDashboardController;
+use App\Http\Controllers\Api\Player\PlayerScrimController;
 use App\Http\Controllers\Api\PlayerSearchController;
 use App\Http\Controllers\Api\ProfileController;
 
@@ -56,5 +57,14 @@ Route::middleware(['auth:sanctum', 'update_activity', 'role:Player'])->group(fun
         Route::post('stats', [PlayerStatsController::class, 'index']);
         Route::post('game-profiles', [PlayerStatsController::class, 'upsertGameProfile']);
         Route::post('game-profiles/delete', [PlayerStatsController::class, 'destroyGameProfile']);
+
+        // Scrims
+        Route::post('scrims', [PlayerScrimController::class, 'series']);
+        Route::post('scrims/sessions', [PlayerScrimController::class, 'openSessions']);
+        Route::post('scrims/book', [PlayerScrimController::class, 'book']);
+        Route::post('scrims/bookings', [PlayerScrimController::class, 'myBookings']);
+        Route::post('scrims/bookings/cancel', [PlayerScrimController::class, 'cancel']);
+        Route::post('scrims/standings', [PlayerScrimController::class, 'sessionStandings']);
+        Route::post('scrims/room', [PlayerScrimController::class, 'matchRoom']);
     });
 });

@@ -10,6 +10,7 @@ use App\Http\Requests\Public\ListPublicTournamentsRequest;
 use App\Http\Resources\Tournament\PublicTournamentDetailResource;
 use App\Http\Resources\Tournament\PublicTournamentResource;
 use App\Models\Game;
+use App\Services\PublicScrimService;
 use App\Services\PublicTournamentService;
 use App\Services\Seo\SeoService;
 use App\Services\TournamentPollService;
@@ -22,6 +23,7 @@ class PublicTournamentController extends Controller
 {
     public function __construct(
         private readonly PublicTournamentService $publicTournamentService,
+        private readonly PublicScrimService $publicScrimService,
         private readonly GetTournamentLeaderboardsAction $leaderboardsAction,
         private readonly SeoService $seoService,
         private readonly TournamentPollService $pollService,
@@ -79,10 +81,22 @@ class PublicTournamentController extends Controller
 
     private function renderShowcase(PublicTournamentFilterDTO $filter, ?Game $activeGame = null): InertiaResponse
     {
+        $type = request()->string('type')->toString() ?: 'tournaments';
+        if (! in_array($type, ['tournaments', 'scrims'], true)) {
+            $type = 'tournaments';
+        }
+
         $data = $this->publicTournamentService->getShowcaseData($filter);
+        $scrimData = $this->publicScrimService->listShowcase(
+            $filter->search,
+            $filter->gameId ?? ($activeGame?->id),
+        );
 
         return Inertia::render('Tournaments/Index', [
+            'type'        => $type,
             'tournaments' => PublicTournamentResource::collection($data['tournaments']),
+            'scrims'      => $scrimData['series'],
+            'scrimCounts' => $scrimData['counts'],
             'counts'      => $data['counts'],
             'games'       => $data['games']->map(static fn (Game $game): array => [
                 'id'   => $game->id,
@@ -95,6 +109,7 @@ class PublicTournamentController extends Controller
                 'slug' => $activeGame->slug,
             ] : null,
             'filters'     => [
+                'type'    => $type,
                 'status'  => $filter->status,
                 'search'  => $filter->search ?? '',
                 'game_id' => $filter->gameId ? (string) $filter->gameId : '',

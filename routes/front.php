@@ -21,7 +21,10 @@ use App\Http\Controllers\OrganizerStageController;
 use App\Http\Controllers\OrganizerSubscriptionController;
 use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTeamImportController;
+use App\Http\Controllers\OrganizerScrimController;
 use App\Http\Controllers\OrganizerTournamentController;
+use App\Http\Controllers\PlayerScrimController;
+use App\Http\Controllers\PublicScrimController;
 use App\Http\Controllers\OrganizerTournamentCopilotController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\OrganizerTournamentPollController;
@@ -89,6 +92,12 @@ Route::post('/tournaments/{slug}/polls/{poll}/vote', [PublicTournamentPollContro
     ->middleware('throttle:30,1')
     ->name('tournaments.polls.vote');
 
+Route::get('/scrims/{slug}', [PublicScrimController::class, 'show'])->name('scrims.show');
+Route::get('/scrims/{slug}/register', [PublicScrimController::class, 'register'])->name('scrims.register');
+Route::post('/scrims/{slug}/register', [PublicScrimController::class, 'store'])
+    ->middleware(['auth', 'throttle:15,1'])
+    ->name('scrims.register.store');
+
 Route::get('/players/{username}', [PublicPlayerController::class, 'show'])
     ->where('username', '[a-zA-Z0-9_.-]+')
     ->name('players.show');
@@ -132,6 +141,36 @@ Route::middleware('auth')->group(function () {
         Route::put('/organizer/profile/gemini-key', [PortalProfileController::class, 'updateGeminiKey'])->name('organizer.profile.gemini-key');
         Route::get('/organizer/organization', [OrganizerOrganizationController::class, 'edit'])->name('organizer.organization.edit');
         Route::put('/organizer/organization', [OrganizerOrganizationController::class, 'update'])->name('organizer.organization.update');
+        Route::get('/organizer/scrims', [OrganizerScrimController::class, 'index'])->name('organizer.scrims.index');
+        Route::get('/organizer/scrims/create', [OrganizerScrimController::class, 'create'])->name('organizer.scrims.create');
+        Route::post('/organizer/scrims', [OrganizerScrimController::class, 'store'])->name('organizer.scrims.store');
+        Route::get('/organizer/scrims/{scrim}', [OrganizerScrimController::class, 'show'])->name('organizer.scrims.show')->whereNumber('scrim');
+        Route::put('/organizer/scrims/{scrim}', [OrganizerScrimController::class, 'update'])->name('organizer.scrims.update')->whereNumber('scrim');
+        Route::post('/organizer/scrims/{scrim}/point-systems', [OrganizerScrimController::class, 'storePointSystem'])->name('organizer.scrims.point-systems.store')->whereNumber('scrim');
+        Route::put('/organizer/scrims/{scrim}/point-systems', [OrganizerScrimController::class, 'updatePointSystem'])->name('organizer.scrims.point-systems.update')->whereNumber('scrim');
+        Route::post('/organizer/scrims/{scrim}/activate', [OrganizerScrimController::class, 'activate'])->name('organizer.scrims.activate')->whereNumber('scrim');
+        Route::post('/organizer/scrims/{scrim}/pause', [OrganizerScrimController::class, 'pause'])->name('organizer.scrims.pause')->whereNumber('scrim');
+        Route::post('/organizer/scrims/{scrim}/close', [OrganizerScrimController::class, 'close'])->name('organizer.scrims.close')->whereNumber('scrim');
+        Route::post('/organizer/scrims/{scrim}/generate-sessions', [OrganizerScrimController::class, 'generateSessions'])->name('organizer.scrims.generate')->whereNumber('scrim');
+        Route::post('/organizer/scrims/{scrim}/sessions', [OrganizerScrimController::class, 'storeSession'])->name('organizer.scrims.sessions.store')->whereNumber('scrim');
+        Route::post('/organizer/scrims/{scrim}/sessions/custom', [OrganizerScrimController::class, 'storeCustomSession'])->name('organizer.scrims.sessions.custom')->whereNumber('scrim');
+        Route::post('/organizer/scrims/bookings/{booking}/approve', [OrganizerScrimController::class, 'approveBooking'])->name('organizer.scrims.bookings.approve')->whereNumber('booking');
+        Route::post('/organizer/scrims/bookings/{booking}/reject', [OrganizerScrimController::class, 'rejectBooking'])->name('organizer.scrims.bookings.reject')->whereNumber('booking');
+        Route::post('/organizer/scrims/sessions/{session}/lock', [OrganizerScrimController::class, 'lockSession'])->name('organizer.scrims.sessions.lock')->whereNumber('session');
+        Route::post('/organizer/scrims/sessions/{session}/unlock', [OrganizerScrimController::class, 'unlockSession'])->name('organizer.scrims.sessions.unlock')->whereNumber('session');
+        Route::delete('/organizer/scrims/sessions/{session}', [OrganizerScrimController::class, 'destroySession'])->name('organizer.scrims.sessions.destroy')->whereNumber('session');
+        Route::put('/organizer/scrims/sessions/{session}/point-system', [OrganizerScrimController::class, 'updateSessionPointSystem'])->name('organizer.scrims.sessions.point-system')->whereNumber('session');
+        Route::post('/organizer/scrims/sessions/{session}/matches', [OrganizerScrimController::class, 'storeMatch'])->name('organizer.scrims.sessions.matches.store')->whereNumber('session');
+        Route::post('/organizer/scrims/sessions/{session}/matches/generate', [OrganizerScrimController::class, 'generateMatches'])->name('organizer.scrims.sessions.matches.generate')->whereNumber('session');
+        Route::delete('/organizer/scrims/sessions/{session}/matches', [OrganizerScrimController::class, 'destroyMatch'])->name('organizer.scrims.sessions.matches.destroy')->whereNumber('session');
+        Route::post('/organizer/scrims/sessions/{session}/update-slots', [OrganizerScrimController::class, 'updateSessionSlots'])->name('organizer.scrims.sessions.update-slots')->whereNumber('session');
+        Route::post('/organizer/scrims/sessions/{session}/import-match-teams', [OrganizerScrimController::class, 'importMatchTeams'])->name('organizer.scrims.sessions.import-match-teams')->whereNumber('session');
+        Route::post('/organizer/scrims/sessions/{session}/register-team', [OrganizerScrimController::class, 'registerTeam'])->name('organizer.scrims.sessions.register-team')->whereNumber('session');
+        Route::post('/organizer/scrims/sessions/{session}/publish-room', [OrganizerScrimController::class, 'publishRoom'])->name('organizer.scrims.sessions.publish-room')->whereNumber('session');
+        Route::post('/organizer/scrims/{scrim}/players', [OrganizerScrimController::class, 'storePlayer'])->name('organizer.scrims.players.store')->whereNumber('scrim');
+        Route::put('/organizer/scrims/{scrim}/players', [OrganizerScrimController::class, 'updatePlayer'])->name('organizer.scrims.players.update')->whereNumber('scrim');
+        Route::delete('/organizer/scrims/{scrim}/players', [OrganizerScrimController::class, 'destroyPlayer'])->name('organizer.scrims.players.destroy')->whereNumber('scrim');
+
         Route::get('/organizer/tournaments', [OrganizerTournamentController::class, 'index'])->name('organizer.tournaments.index');
         Route::get('/organizer/tournaments/create', [OrganizerTournamentController::class, 'create'])->name('organizer.tournaments.create');
         Route::post('/organizer/tournaments/copilot/generate', [OrganizerTournamentCopilotController::class, 'generate'])
@@ -265,6 +304,9 @@ Route::middleware('auth')->group(function () {
         Route::delete('/player/squads/presets/{preset}', [PlayerSquadController::class, 'destroyPreset'])->name('player.squads.presets.destroy');
         Route::post('/player/squads/claim', [PlayerSquadController::class, 'claimSlot'])->name('player.squads.claim');
         Route::post('/player/squads/teams/{team}/players/{player}/claim-token', [PlayerSquadController::class, 'generateClaimToken'])->name('player.squads.claim-token');
+        Route::get('/player/scrims', [PlayerScrimController::class, 'index'])->name('player.scrims.index');
+        Route::post('/player/scrims/book', [PlayerScrimController::class, 'book'])->name('player.scrims.book');
+        Route::post('/player/scrims/bookings/{booking}/cancel', [PlayerScrimController::class, 'cancel'])->name('player.scrims.cancel')->whereNumber('booking');
         Route::get('/player/matches', PlayerMatchesController::class)->name('player.matches');
         Route::get('/player/calendar', PlayerCalendarController::class)->name('player.calendar');
         Route::post('/player/matches/submissions', [PlayerMatchProofController::class, 'store'])->name('player.matches.submissions.store');

@@ -6,6 +6,7 @@ namespace App\Http\Requests\Tournament;
 
 use App\Enums\OcrDriver;
 use App\Repositories\Contracts\MatchRepositoryInterface;
+use App\Support\OrganizerMatchAuthorization;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -25,7 +26,7 @@ class ParseMatchResultsOcrRequest extends FormRequest
             return false;
         }
 
-        return (int) $match->group?->round?->stage?->tournament?->created_by === (int) $this->user()?->id;
+        return OrganizerMatchAuthorization::owns($match, $this->user());
     }
 
     /**

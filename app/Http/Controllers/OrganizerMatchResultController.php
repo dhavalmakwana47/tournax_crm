@@ -28,20 +28,20 @@ class OrganizerMatchResultController extends Controller
     {
         $matchId = (int) $request->validated('match_id');
         $match = $this->matchRepository->findById($matchId);
-        $match->loadMissing('group.round.stage');
+        $match->loadMissing(['group.round.stage', 'scrimSession']);
 
         $dto = SubmitMatchResultsDTO::fromArray($request->validated(), $matchId);
 
         try {
             $this->service->submitResults($dto);
-            $this->notificationService->notifyResultsUploaded($match);
+            if ($match->isTournamentMatch()) {
+                $this->notificationService->notifyResultsUploaded($match);
+            }
         } catch (MatchException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()
-            ->route('organizer.tournaments.show', $match->group->round->stage->tournament_id)
-            ->with('success', 'Match results saved and leaderboards updated!');
+        return $this->redirectAfterMatchMutation($match, 'Match results saved and leaderboards updated!');
     }
 
     /**
@@ -51,13 +51,39 @@ class OrganizerMatchResultController extends Controller
     {
         $matchId = (int) $request->validated('match_id');
         $match = $this->matchRepository->findById($matchId);
-        $match->loadMissing('group.round.stage');
+        $match->loadMissing(['group.round.stage', 'scrimSession']);
 
         $this->service->deleteResults($matchId);
 
+        return $this->redirectAfterMatchMutation($match, 'Match results reset and leaderboards recalculated.');
+    }
+
+    private function redirectAfterMatchMutation(\App\Models\GameMatch $match, string $message): RedirectResponse
+    {
+        if ($match->isScrimMatch()) {
+            $match->loadMissing('scrimSession');
+            $seriesId = (int) ($match->scrimSession?->scrim_series_id
+                ?? $match->fresh()?->scrimSession?->scrim_series_id);
+
+            if ($seriesId > 0) {
+                return redirect()
+                    ->route('organizer.scrims.show', [
+                        'scrim' => $seriesId,
+                        'date' => $match->scrimSession?->session_date?->toDateString(),
+                        'tab' => 'matches',
+                        'results_match' => $match->id,
+                    ])
+                    ->with('success', $message);
+            }
+
+            return back()->with('success', $message);
+        }
+
+        $match->loadMissing('group.round.stage');
+
         return redirect()
             ->route('organizer.tournaments.show', $match->group->round->stage->tournament_id)
-            ->with('success', 'Match results reset and leaderboards recalculated.');
+            ->with('success', $message);
     }
 }
 

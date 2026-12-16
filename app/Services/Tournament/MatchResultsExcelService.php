@@ -186,12 +186,19 @@ class MatchResultsExcelService
             ));
         });
 
-        $this->notificationService->notifyResultsUploaded($match);
+        if ($match->isTournamentMatch()) {
+            $this->notificationService->notifyResultsUploaded($match);
+        }
 
         $totalProcessed = count($parsedSheets['team_rows']) + count($parsedSheets['player_rows']);
         $teamsCount     = count($planned['team_dtos']);
         $playersCount   = $planned['players_count'];
-        $tournamentId   = (int) $match->group->round->stage->tournament_id;
+        $tournamentId   = $match->isTournamentMatch()
+            ? (int) $match->group?->round?->stage?->tournament_id
+            : 0;
+        $scrimSeriesId  = $match->isScrimMatch()
+            ? (int) ($match->scrimSession?->scrim_series_id ?? 0)
+            : 0;
 
         $report = $this->workbookService->buildImportReport(
             scope:     'match_results',
@@ -206,7 +213,8 @@ class MatchResultsExcelService
 
         Log::info('Organizer imported 2-sheet match results from spreadsheet', [
             'organizer_id'     => $dto->organizerId,
-            'tournament_id'    => $tournamentId,
+            'tournament_id'    => $tournamentId ?: null,
+            'scrim_series_id'  => $scrimSeriesId ?: null,
             'match_id'         => $match->id,
             'teams_recorded'   => $teamsCount,
             'players_recorded' => $playersCount,
@@ -217,6 +225,7 @@ class MatchResultsExcelService
             'players_recorded' => $playersCount,
             'rows_processed'   => $totalProcessed,
             'tournament_id'    => $tournamentId,
+            'scrim_series_id'  => $scrimSeriesId,
             'match_id'         => $match->id,
             'report'           => $report,
         ];
@@ -650,8 +659,8 @@ class MatchResultsExcelService
 
     private function assertOrganizer(GameMatch $match, int $userId): void
     {
-        if ((int) $match->group?->round?->stage?->tournament?->created_by !== $userId) {
-            throw new MatchException('Only the tournament organizer can perform this action.', 403);
+        if (! \App\Support\OrganizerMatchAuthorization::ownsByUserId($match, $userId)) {
+            throw new MatchException('Only the organizer can perform this action.', 403);
         }
     }
 }

@@ -15,7 +15,7 @@ class GameMatch extends Model
     protected $table = 'matches';
 
     protected $fillable = [
-        'group_id', 'match_number', 'name', 'map',
+        'group_id', 'scrim_session_id', 'match_number', 'name', 'map',
         'room_id', 'room_password', 'room_published_at',
         'scheduled_at', 'started_at', 'ended_at', 'status',
     ];
@@ -39,6 +39,21 @@ class GameMatch extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);
+    }
+
+    public function scrimSession(): BelongsTo
+    {
+        return $this->belongsTo(ScrimSession::class, 'scrim_session_id');
+    }
+
+    public function isScrimMatch(): bool
+    {
+        return $this->scrim_session_id !== null;
+    }
+
+    public function isTournamentMatch(): bool
+    {
+        return $this->group_id !== null && $this->scrim_session_id === null;
     }
 
     public function matchTeams(): HasMany

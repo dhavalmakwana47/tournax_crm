@@ -17,9 +17,21 @@ class DeleteMatchResultsRequest extends FormRequest
             return false;
         }
 
-        $match = GameMatch::with('group.round.stage.tournament')->find($matchId);
+        $match = GameMatch::with([
+            'group.round.stage.tournament',
+            'scrimSession.series',
+        ])->find($matchId);
 
-        return $match !== null && $match->group->round->stage->tournament->created_by === $this->user()->id;
+        if ($match === null || $this->user() === null) {
+            return false;
+        }
+
+        if ($match->isScrimMatch()) {
+            return (int) ($match->scrimSession?->series?->created_by) === (int) $this->user()->id;
+        }
+
+        return $match->group?->round?->stage?->tournament !== null
+            && (int) $match->group->round->stage->tournament->created_by === (int) $this->user()->id;
     }
 
     public function rules(): array
