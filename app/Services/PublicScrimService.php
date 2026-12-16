@@ -77,7 +77,12 @@ final class PublicScrimService
         return ScrimSession::query()
             ->with(['slotTemplate', 'bookings' => fn ($q) => $q->where('status', ScrimBookingStatus::Confirmed)])
             ->where('scrim_series_id', $series->id)
-            ->where('status', ScrimSessionStatus::Open)
+            ->whereIn('status', [
+                ScrimSessionStatus::Open->value,
+                ScrimSessionStatus::Locked->value,
+                ScrimSessionStatus::Live->value,
+                ScrimSessionStatus::Completed->value,
+            ])
             ->whereDate('session_date', $date)
             ->orderBy('starts_at')
             ->get()
@@ -85,10 +90,18 @@ final class PublicScrimService
                 $capacity = $session->slotTemplate?->resolvedCapacity()
                     ?? (int) $series->max_teams_per_slot;
                 $confirmed = $session->bookings->count();
+                $status = $session->status instanceof \BackedEnum ? $session->status->value : (string) $session->status;
+                $now = now();
+                $opensAt = $session->booking_opens_at;
+                $closesAt = $session->booking_closes_at;
+                $withinWindow = ($opensAt === null || $now->gte($opensAt))
+                    && ($closesAt === null || $now->lte($closesAt));
+                $bookable = $status === ScrimSessionStatus::Open->value && $withinWindow;
 
                 return [
                     'id' => $session->id,
-                    'status' => $session->status instanceof \BackedEnum ? $session->status->value : $session->status,
+                    'status' => $status,
+                    'bookable' => $bookable,
                     'slot_label' => $session->slotTemplate?->displayLabel() ?? 'Slot',
                     'starts_at' => $session->starts_at?->format('H:i'),
                     'ends_at' => $session->ends_at?->format('H:i'),

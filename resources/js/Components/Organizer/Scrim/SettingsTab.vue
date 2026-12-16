@@ -94,7 +94,10 @@
       </div>
       <div v-for="(slot, idx) in form.slots" :key="idx" class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
         <label class="block">
-          <span class="text-[10px] text-zinc-500">Label</span>
+          <span class="text-[10px] text-zinc-500">
+            Label
+            <span v-if="slot.is_active === false" class="text-amber-400">(one-off)</span>
+          </span>
           <input v-model="slot.label" type="text" class="mt-1 w-full rounded-lg bg-canvas border border-line px-2.5 py-2 text-xs text-zinc-100" />
         </label>
         <label class="block">
@@ -109,7 +112,14 @@
           <span class="text-[10px] text-zinc-500">Capacity</span>
           <input v-model="slot.capacity" type="number" min="2" placeholder="Default" class="mt-1 w-full rounded-lg bg-canvas border border-line px-2.5 py-2 text-xs text-zinc-100" />
         </label>
-        <button type="button" @click="removeSlot(idx)" class="text-xs text-red-400 py-2 cursor-pointer">Remove</button>
+        <button
+          type="button"
+          @click="removeSlot(idx)"
+          class="text-xs text-red-400 py-2 cursor-pointer"
+          :title="slot.is_active === false ? 'One-off slots with sessions are kept (deactivated) if removed here' : 'Remove slot'"
+        >
+          Remove
+        </button>
       </div>
     </div>
 

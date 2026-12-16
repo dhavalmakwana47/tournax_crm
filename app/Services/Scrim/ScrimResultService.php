@@ -210,17 +210,12 @@ final class ScrimResultService
             ]);
         }
 
-        $pending = GameMatch::query()
-            ->where('scrim_session_id', $match->scrim_session_id)
-            ->whereNotIn('status', [MatchStatus::Completed->value, MatchStatus::Cancelled->value])
-            ->count();
-
         $session = ScrimSession::find($match->scrim_session_id);
         if ($session === null) {
             return;
         }
 
-        if ($pending === 0) {
+        if ($this->allActiveMatchesCompleted($session)) {
             $this->finalizeSession($session);
 
             return;
@@ -247,12 +242,15 @@ final class ScrimResultService
             return;
         }
 
-        $pending = GameMatch::query()
-            ->where('scrim_session_id', $session->id)
-            ->whereNotIn('status', [MatchStatus::Completed->value, MatchStatus::Cancelled->value])
-            ->count();
+        $this->rebuildStandingsForSession($session);
+    }
 
-        if ($pending === 0 && $session->matches()->exists()) {
+    /**
+     * Rebuild session standings (and reopen completed sessions when matches remain unfinished).
+     */
+    public function rebuildStandingsForSession(ScrimSession $session): void
+    {
+        if ($this->allActiveMatchesCompleted($session)) {
             $this->finalizeSession($session->fresh() ?? $session);
 
             return;
@@ -263,6 +261,40 @@ final class ScrimResultService
         }
 
         $this->rebuildStandings($session->fresh() ?? $session);
+    }
+
+    /**
+     * Auto-complete only when every non-cancelled match is completed and at least one has results.
+     * Cancelling leftover shells alone must not finalize the session.
+     */
+    private function allActiveMatchesCompleted(ScrimSession $session): bool
+    {
+        $matches = GameMatch::query()
+            ->where('scrim_session_id', $session->id)
+            ->get(['id', 'status']);
+
+        if ($matches->isEmpty()) {
+            return false;
+        }
+
+        $active = $matches->filter(
+            static fn (GameMatch $m): bool => $m->status !== MatchStatus::Cancelled,
+        );
+
+        if ($active->isEmpty()) {
+            return false;
+        }
+
+        $allCompleted = $active->every(
+            static fn (GameMatch $m): bool => $m->status === MatchStatus::Completed,
+        );
+        if (! $allCompleted) {
+            return false;
+        }
+
+        return MatchResult::query()
+            ->whereIn('match_id', $active->pluck('id')->all())
+            ->exists();
     }
 
     private function rebuildStandings(?ScrimSession $session): void

@@ -183,7 +183,7 @@
         <button
           type="button"
           class="px-3 py-2 rounded-xl bg-elevated border border-line text-zinc-200 text-xs font-semibold cursor-pointer"
-          @click="emit('create-point-system', { assignTo: 'none' })"
+          @click="emit('create-point-system', { assignTo: 'series' })"
         >
           + New custom
         </button>

@@ -222,29 +222,40 @@
           </div>
 
           <div class="space-y-2">
-            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">2. Open session *</label>
+            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">2. Session *</label>
             <div v-if="sessions.length === 0" class="rounded-xl border border-dashed border-line p-6 text-center text-xs text-zinc-500">
-              No open sessions on this date.
+              No sessions on this date.
             </div>
             <div v-else class="space-y-2">
               <label
                 v-for="session in sessions"
                 :key="session.id"
                 :class="[
-                  'flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 cursor-pointer transition-colors',
-                  Number(form.session_id) === Number(session.id)
-                    ? 'bg-accent/10 border-accent'
-                    : 'bg-canvas border-line hover:border-zinc-600',
+                  'flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-colors',
+                  session.bookable === false
+                    ? 'bg-canvas/60 border-line opacity-70 cursor-not-allowed'
+                    : Number(form.session_id) === Number(session.id)
+                      ? 'bg-accent/10 border-accent cursor-pointer'
+                      : 'bg-canvas border-line hover:border-zinc-600 cursor-pointer',
                 ]"
               >
                 <div class="flex items-center gap-3 min-w-0">
-                  <input v-model="form.session_id" type="radio" :value="String(session.id)" class="accent-accent" />
+                  <input
+                    v-model="form.session_id"
+                    type="radio"
+                    :value="String(session.id)"
+                    class="accent-accent"
+                    :disabled="session.bookable === false"
+                  />
                   <div class="min-w-0">
                     <p class="text-xs font-bold text-zinc-100">{{ session.slot_label }}</p>
                     <p class="text-[10px] text-zinc-500">
                       {{ session.starts_at }}–{{ session.ends_at }}
                       · {{ session.confirmed_count }}/{{ session.capacity }}
                       · {{ session.spots_left }} left
+                      <span v-if="session.bookable === false" class="text-amber-400 font-semibold">
+                        · {{ sessionStatusHint(session) }}
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -585,6 +596,13 @@ const copyReferenceCode = async (code) => {
   }
 };
 
+const sessionStatusHint = (session) => {
+  if (session?.status === 'locked') return 'locked — booking closed';
+  if (session?.status === 'live') return 'live — booking closed';
+  if (session?.status === 'completed') return 'completed';
+  return 'not open for booking';
+};
+
 const lookupStatusLabel = (status) => {
   if (status === 'confirmed') return 'Confirmed';
   if (status === 'waitlisted') return 'Waitlisted';
@@ -663,7 +681,11 @@ const buildInitialPlayers = () => {
 const initialPlayers = buildInitialPlayers();
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-const initialSession = params?.get('session_id') || (props.sessions[0] ? String(props.sessions[0].id) : '');
+const firstBookableSession = (list) =>
+  (list || []).find((s) => s.bookable !== false) || (list || [])[0] || null;
+
+const initialSession = params?.get('session_id')
+  || (firstBookableSession(props.sessions) ? String(firstBookableSession(props.sessions).id) : '');
 
 const form = useForm({
   session_id: initialSession,
@@ -675,8 +697,10 @@ const form = useForm({
 });
 
 watch(() => props.sessions, (sessions) => {
-  if (!sessions.some((s) => String(s.id) === String(form.session_id))) {
-    form.session_id = sessions[0] ? String(sessions[0].id) : '';
+  const selected = sessions.find((s) => String(s.id) === String(form.session_id));
+  if (!selected || selected.bookable === false) {
+    const next = firstBookableSession(sessions);
+    form.session_id = next ? String(next.id) : '';
   }
 }, { deep: true });
 
@@ -959,7 +983,8 @@ function submit() {
       showNewSubmissionForm.value = false;
       form.clearErrors();
       form.reset();
-      form.session_id = props.sessions[0] ? String(props.sessions[0].id) : '';
+      const next = firstBookableSession(props.sessions);
+      form.session_id = next ? String(next.id) : '';
       form.team_id = '';
       form.players = buildInitialPlayers();
       initSearchSlots(form.players.length);

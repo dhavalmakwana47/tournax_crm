@@ -697,7 +697,7 @@ class OrganizerScrimController extends Controller
             'game_id' => $series->game_id,
             'slots' => $series->slotTemplates->map(static fn ($s) => [
                 'id' => $s->id,
-                'label' => $s->displayLabel(),
+                'label' => $s->label,
                 'start_time' => substr((string) $s->start_time, 0, 5),
                 'end_time' => substr((string) $s->end_time, 0, 5),
                 'capacity' => $s->capacity,

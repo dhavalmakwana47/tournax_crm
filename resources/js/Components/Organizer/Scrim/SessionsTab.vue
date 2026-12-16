@@ -271,6 +271,7 @@
                 <option v-for="slot in slotTemplates" :key="slot.id" :value="String(slot.id)">
                   {{ slot.label || `${slot.start_time} – ${slot.end_time}` }}
                   <template v-if="slot.capacity"> (cap {{ slot.capacity }})</template>
+                  <template v-if="slot.is_active === false"> · one-off</template>
                 </option>
               </select>
               <p v-if="slotTemplates.length === 0" class="text-amber-400 text-[11px]">
@@ -394,9 +395,8 @@ const selectedSession = computed(() =>
 const canAddSession = computed(() => props.series.status !== 'closed');
 
 const slotTemplates = computed(() => {
-  const slots = props.series.slots || [];
-  // Include inactive one-offs in Settings? For "from template" only show schedule templates (active).
-  return slots.filter((s) => s.is_active !== false);
+  // Include inactive one-off templates so organizers can re-add them on another date.
+  return props.series.slots || [];
 });
 
 const addForm = reactive({

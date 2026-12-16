@@ -66,7 +66,7 @@
                   class="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wide px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300"
                 >
                   <i class="bi bi-inbox-fill text-[9px]"></i>
-                  {{ pendingCount(item) }} pending
+                  {{ pendingCount(item) }} request{{ pendingCount(item) === 1 ? '' : 's' }}
                 </span>
               </div>
               <p class="text-[11px] text-zinc-500 mt-1">{{ item.game?.name || 'Game' }} · {{ item.mode }}</p>

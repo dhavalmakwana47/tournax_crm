@@ -217,8 +217,14 @@ final class ScrimSessionMatchService
             throw new ScrimException('Cannot delete a live match. Mark it completed or cancelled first.');
         }
 
+        if ($match->results()->exists()) {
+            throw new ScrimException('Cannot delete a match that already has results. Reset results first.');
+        }
+
         $match->teams()->detach();
         $match->delete();
+
+        $this->resultService->rebuildStandingsForSession($session->fresh() ?? $session);
     }
 
     /**
@@ -465,6 +471,45 @@ final class ScrimSessionMatchService
                 'status' => MatchTeamStatus::Confirmed->value,
             ]);
         }
+    }
+
+    /**
+     * Remove a team from all session matches (and clear their match results).
+     * Used when a confirmed booking is rejected or cancelled.
+     */
+    public function detachTeamFromSessionMatches(ScrimSession $session, int $teamId): void
+    {
+        DB::transaction(function () use ($session, $teamId): void {
+            $session->loadMissing('matches');
+
+            $matchIds = $session->matches->pluck('id')->all();
+            if ($matchIds === []) {
+                return;
+            }
+
+            $hadResults = \App\Models\MatchResult::query()
+                ->whereIn('match_id', $matchIds)
+                ->where('team_id', $teamId)
+                ->exists();
+
+            \App\Models\MatchResult::query()
+                ->whereIn('match_id', $matchIds)
+                ->where('team_id', $teamId)
+                ->delete();
+
+            \App\Models\PlayerResult::query()
+                ->whereIn('match_id', $matchIds)
+                ->where('team_id', $teamId)
+                ->delete();
+
+            foreach ($session->matches as $match) {
+                $match->teams()->detach($teamId);
+            }
+
+            if ($hadResults) {
+                $this->resultService->rebuildStandingsForSession($session->fresh() ?? $session);
+            }
+        });
     }
 
     /**

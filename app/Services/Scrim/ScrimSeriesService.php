@@ -161,9 +161,12 @@ final class ScrimSeriesService
             ->withCount([
                 'sessions',
                 'slotTemplates',
-                'bookings as pending_requests_count' => fn ($q) => $q->where(
+                'bookings as pending_requests_count' => fn ($q) => $q->whereIn(
                     'scrim_bookings.status',
-                    \App\Enums\ScrimBookingStatus::Pending->value,
+                    [
+                        \App\Enums\ScrimBookingStatus::Pending->value,
+                        \App\Enums\ScrimBookingStatus::Waitlisted->value,
+                    ],
                 ),
             ])
             ->where('created_by', $organizerId)
@@ -230,10 +233,23 @@ final class ScrimSeriesService
             $keptIds[] = $created->id;
         }
 
+        $orphanQuery = $series->slotTemplates();
         if ($keptIds !== []) {
-            $series->slotTemplates()->whereNotIn('id', $keptIds)->delete();
-        } elseif ($slots === []) {
-            $series->slotTemplates()->delete();
+            $orphanQuery->whereNotIn('id', $keptIds);
+        }
+
+        // Never cascade-delete templates that still have sessions (custom one-offs, etc.).
+        // Deactivate them instead so bulk generate will not recreate weekday copies.
+        $orphans = $orphanQuery->withCount('sessions')->get();
+        foreach ($orphans as $template) {
+            if ((int) $template->sessions_count > 0) {
+                if ($template->is_active) {
+                    $template->update(['is_active' => false]);
+                }
+                continue;
+            }
+
+            $template->delete();
         }
     }
 

@@ -156,8 +156,16 @@ final class ScrimBookingService
                 : null;
 
             if ($teamId) {
-                $team = Team::findOrFail($teamId);
+                $team = Team::with('players')->findOrFail($teamId);
                 $this->assertUserCanBookTeam($team, $userId);
+
+                $rosterPlayers = $team->players->map(static fn (Player $player): array => [
+                    'user_id' => $player->user_id,
+                    'name' => $player->name,
+                    'game_uid' => $player->game_uid,
+                ])->all();
+
+                $this->assertUniquePlayersOnSession((int) $session->id, $rosterPlayers, (int) $team->id);
             } else {
                 $name = trim((string) ($payload['name'] ?? ''));
                 if ($name === '') {
@@ -205,7 +213,7 @@ final class ScrimBookingService
      *
      * @param  array<int, array{user_id?: ?int, name?: string, game_uid?: string, role?: string}>  $players
      */
-    private function assertUniquePlayersOnSession(int $sessionId, array $players): void
+    private function assertUniquePlayersOnSession(int $sessionId, array $players, ?int $excludeTeamId = null): void
     {
         $seenUids = [];
         $seenUserIds = [];
@@ -224,6 +232,7 @@ final class ScrimBookingService
                 $uidTaken = Player::query()
                     ->whereNotNull('game_uid')
                     ->whereRaw('LOWER(game_uid) = ?', [$uidKey])
+                    ->when($excludeTeamId !== null, static fn ($q) => $q->where('team_id', '!=', $excludeTeamId))
                     ->whereIn('team_id', function ($sub) use ($sessionId): void {
                         $sub->select('team_id')
                             ->from('scrim_bookings')
@@ -256,6 +265,7 @@ final class ScrimBookingService
 
                 $userTaken = Player::query()
                     ->where('user_id', $linkedUserId)
+                    ->when($excludeTeamId !== null, static fn ($q) => $q->where('team_id', '!=', $excludeTeamId))
                     ->whereIn('team_id', function ($sub) use ($sessionId): void {
                         $sub->select('team_id')
                             ->from('scrim_bookings')
@@ -333,14 +343,12 @@ final class ScrimBookingService
             $autoConfirm = (bool) $session->series->auto_confirm_bookings;
             $status = ScrimBookingStatus::Pending;
 
+            // Manual-approval series stay pending so organizers always see requests.
+            // Auto-confirm: confirm when capacity allows, otherwise waitlist.
             if ($autoConfirm) {
-                if ($confirmedCount >= $capacity) {
-                    $status = ScrimBookingStatus::Waitlisted;
-                } else {
-                    $status = ScrimBookingStatus::Confirmed;
-                }
-            } elseif ($confirmedCount >= $capacity) {
-                $status = ScrimBookingStatus::Waitlisted;
+                $status = $confirmedCount >= $capacity
+                    ? ScrimBookingStatus::Waitlisted
+                    : ScrimBookingStatus::Confirmed;
             }
 
             $booking = ScrimBooking::create([
@@ -423,45 +431,129 @@ final class ScrimBookingService
 
     public function reject(ScrimBooking $booking, int $reviewerId, ?string $reason = null): ScrimBooking
     {
-        if (! in_array($booking->status, [ScrimBookingStatus::Pending, ScrimBookingStatus::Waitlisted, ScrimBookingStatus::Confirmed], true)) {
-            throw new ScrimException('This booking cannot be rejected.');
-        }
+        return DB::transaction(function () use ($booking, $reviewerId, $reason): ScrimBooking {
+            $booking = ScrimBooking::with(['session.series', 'team', 'booker'])
+                ->lockForUpdate()
+                ->findOrFail($booking->id);
 
-        if ($booking->session && in_array($booking->session->status, [ScrimSessionStatus::Live, ScrimSessionStatus::Completed], true)) {
-            throw new ScrimException('Cannot reject bookings on a live or completed session.');
-        }
+            if (! in_array($booking->status, [ScrimBookingStatus::Pending, ScrimBookingStatus::Waitlisted, ScrimBookingStatus::Confirmed], true)) {
+                throw new ScrimException('This booking cannot be rejected.');
+            }
 
-        $booking->update([
-            'status' => ScrimBookingStatus::Rejected,
-            'rejection_reason' => $reason,
-            'reviewed_by' => $reviewerId,
-            'reviewed_at' => now(),
-        ]);
+            $session = $booking->session;
+            if ($session && in_array($session->status, [ScrimSessionStatus::Live, ScrimSessionStatus::Completed], true)) {
+                throw new ScrimException('Cannot reject bookings on a live or completed session.');
+            }
 
-        $fresh = $booking->fresh(['team', 'session.series', 'booker']);
-        $this->notifyBookingRejected($fresh);
+            $wasConfirmed = $booking->status === ScrimBookingStatus::Confirmed;
+            $teamId = (int) $booking->team_id;
 
-        return $fresh;
+            $booking->update([
+                'status' => ScrimBookingStatus::Rejected,
+                'rejection_reason' => $reason,
+                'reviewed_by' => $reviewerId,
+                'reviewed_at' => now(),
+                'slot' => null,
+            ]);
+
+            if ($wasConfirmed && $session !== null) {
+                $this->matchService->detachTeamFromSessionMatches($session, $teamId);
+                $this->promoteNextWaitlisted($session->fresh(['series', 'slotTemplate', 'matches.teams']) ?? $session);
+            }
+
+            $fresh = $booking->fresh(['team', 'session.series', 'booker']);
+            $this->notifyBookingRejected($fresh);
+
+            return $fresh;
+        });
     }
 
     public function cancel(ScrimBooking $booking, int $userId): ScrimBooking
     {
-        if (! in_array($booking->status, [ScrimBookingStatus::Pending, ScrimBookingStatus::Confirmed, ScrimBookingStatus::Waitlisted], true)) {
-            throw new ScrimException('This booking cannot be cancelled.');
+        return DB::transaction(function () use ($booking, $userId): ScrimBooking {
+            $booking = ScrimBooking::with(['session', 'team'])
+                ->lockForUpdate()
+                ->findOrFail($booking->id);
+
+            if (! in_array($booking->status, [ScrimBookingStatus::Pending, ScrimBookingStatus::Confirmed, ScrimBookingStatus::Waitlisted], true)) {
+                throw new ScrimException('This booking cannot be cancelled.');
+            }
+
+            $session = $booking->session;
+            if ($session && in_array($session->status, [ScrimSessionStatus::Live, ScrimSessionStatus::Completed], true)) {
+                throw new ScrimException('Cannot cancel after the session has started.');
+            }
+
+            $wasConfirmed = $booking->status === ScrimBookingStatus::Confirmed;
+            $teamId = (int) $booking->team_id;
+
+            $booking->update([
+                'status' => ScrimBookingStatus::Cancelled,
+                'reviewed_by' => $userId,
+                'reviewed_at' => now(),
+                'slot' => null,
+            ]);
+
+            if ($wasConfirmed && $session !== null) {
+                $this->matchService->detachTeamFromSessionMatches($session, $teamId);
+                $this->promoteNextWaitlisted($session->fresh(['series', 'slotTemplate', 'matches.teams']) ?? $session);
+            }
+
+            return $booking->fresh(['team', 'session']);
+        });
+    }
+
+    /**
+     * When a confirmed spot frees, auto-confirm the oldest waitlisted booking (if any).
+     */
+    private function promoteNextWaitlisted(ScrimSession $session): void
+    {
+        $session->loadMissing(['series', 'slotTemplate', 'matches.teams']);
+
+        if (! in_array($session->status, [
+            ScrimSessionStatus::Open,
+            ScrimSessionStatus::Locked,
+            ScrimSessionStatus::Live,
+        ], true)) {
+            return;
         }
 
-        $session = $booking->session;
-        if ($session && in_array($session->status, [ScrimSessionStatus::Live, ScrimSessionStatus::Completed], true)) {
-            throw new ScrimException('Cannot cancel after the session has started.');
+        try {
+            $this->assertCapacity($session);
+        } catch (ScrimException) {
+            return;
         }
 
-        $booking->update([
-            'status' => ScrimBookingStatus::Cancelled,
-            'reviewed_by' => $userId,
+        /** @var ScrimBooking|null $next */
+        $next = ScrimBooking::query()
+            ->where('scrim_session_id', $session->id)
+            ->where('status', ScrimBookingStatus::Waitlisted)
+            ->orderBy('created_at')
+            ->lockForUpdate()
+            ->first();
+
+        if ($next === null) {
+            return;
+        }
+
+        $next->update([
+            'status' => ScrimBookingStatus::Confirmed,
+            'rejection_reason' => null,
             'reviewed_at' => now(),
         ]);
 
-        return $booking->fresh(['team', 'session']);
+        $next = $this->matchService->assignNextBookingSlot($next->fresh());
+
+        if (in_array($session->status, [ScrimSessionStatus::Locked, ScrimSessionStatus::Live], true)
+            && $session->matches()->exists()) {
+            $this->matchService->attachTeamToSessionMatches(
+                $session->fresh(['matches.teams']) ?? $session,
+                (int) $next->team_id,
+                $next->slot !== null ? (int) $next->slot : null,
+            );
+        }
+
+        $this->notifyBookingConfirmed($next->fresh(['team', 'session.series']));
     }
 
     /**
