@@ -390,10 +390,10 @@ class PlayerSquadsTest extends TestCase
         $rules = (new SaveSquadPresetRequest())->rules();
 
         $tooLongValidator = Validator::make([
-            'name'          => str_repeat('A', 21),
+            'name'          => str_repeat('A', 41),
             'short_name'    => 'ABCDEFG',
             'captain_name'  => str_repeat('B', 21),
-            'captain_email' => 'very.long.captain.email@team.gg',
+            'captain_email' => str_repeat('a', 93).'@team.gg',
             'captain_phone' => '9876543210abc',
             'players'       => [['name' => 'DevanshIGL', 'game_uid' => '512345678', 'role' => 'igl']],
         ], $rules);
@@ -418,7 +418,7 @@ class PlayerSquadsTest extends TestCase
             'name'          => str_repeat('A', 20),
             'short_name'    => 'ABCDEF',
             'captain_name'  => str_repeat('B', 20),
-            'captain_email' => 'capt@tournax-esports.gg',
+            'captain_email' => str_repeat('a', 92).'@team.gg',
             'captain_phone' => str_repeat('9', 20),
             'players'       => [['name' => 'DevanshIGL', 'game_uid' => '512345678', 'role' => 'igl']],
         ], $rules);

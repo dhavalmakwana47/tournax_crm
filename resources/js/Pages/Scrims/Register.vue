@@ -267,20 +267,20 @@
           <div class="space-y-3 pt-2 border-t border-line">
             <p class="text-[11px] font-semibold text-zinc-400 uppercase">3. Squad</p>
 
-            <div v-if="teams.length" class="space-y-2">
-              <label class="block text-[11px] font-medium text-zinc-400">Use existing team (optional)</label>
-              <select v-model="form.team_id" class="w-full rounded-xl bg-canvas border border-line px-3.5 py-2.5 text-xs text-zinc-100">
+            <div v-if="presets.length" class="space-y-2">
+              <label class="block text-[11px] font-medium text-zinc-400">Use saved squad preset (optional)</label>
+              <select v-model="form.preset_id" class="w-full rounded-xl bg-canvas border border-line px-3.5 py-2.5 text-xs text-zinc-100">
                 <option value="">Create new squad with roster…</option>
-                <option v-for="team in teams" :key="team.id" :value="String(team.id)">
-                  {{ team.name }}{{ team.short_name ? ` [${team.short_name}]` : '' }}
+                <option v-for="preset in presets" :key="preset.id" :value="String(preset.id)">
+                  {{ preset.name }}{{ preset.short_name ? ` [${preset.short_name}]` : '' }}{{ preset.is_default ? ' (default)' : '' }}
                 </option>
               </select>
-              <p v-if="form.team_id" class="text-[11px] text-zinc-500">
-                Existing squad roster is used as-is. Switch to “Create new squad” to add players and search.
+              <p v-if="form.preset_id" class="text-[11px] text-zinc-500">
+                Saved preset roster is used as-is. Switch to “Create new squad” to add players and search.
               </p>
             </div>
 
-            <div v-if="!form.team_id" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div v-if="!form.preset_id" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label class="block sm:col-span-2">
                 <span class="text-[11px] font-medium text-zinc-400">Team name *</span>
                 <input
@@ -306,17 +306,17 @@
             </div>
 
             <div
-              v-if="!form.team_id && isLoggedInPlayer && savedLineups.length"
+              v-if="!form.preset_id && isLoggedInPlayer && savedLineups.length"
               class="flex flex-col sm:flex-row sm:items-end gap-2 p-3 rounded-xl bg-canvas border border-line"
             >
               <label class="flex-1 min-w-0">
-                <span class="text-[11px] font-medium text-zinc-400">Autofill from saved lineup</span>
+                <span class="text-[11px] font-medium text-zinc-400">Autofill from saved preset</span>
                 <select
                   v-model="selectedLineupKey"
                   class="mt-1 w-full rounded-xl bg-surface border border-line px-3 py-2 text-xs text-zinc-100"
                 >
                   <option v-for="lineup in savedLineups" :key="lineup.key" :value="lineup.key">
-                    {{ lineup.team_name }}{{ lineup.is_default ? ' (default)' : '' }}
+                    {{ lineup.label || lineup.team_name }}{{ lineup.is_default ? ' (default)' : '' }}
                   </option>
                 </select>
               </label>
@@ -333,7 +333,7 @@
           </div>
 
           <!-- Player roster (new squad only) -->
-          <div v-if="!form.team_id" class="pt-5 border-t border-line space-y-4">
+          <div v-if="!form.preset_id" class="pt-5 border-t border-line space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="min-w-0">
                 <h2 class="text-sm font-bold text-zinc-100 flex flex-wrap items-center gap-2">
@@ -536,8 +536,8 @@
 
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-line">
             <p class="text-xs text-zinc-500 leading-relaxed">
-              {{ form.team_id
-                ? 'Booking your existing squad into the selected slot.'
+              {{ form.preset_id
+                ? 'Booking your saved squad preset into the selected slot.'
                 : 'Submitting creates your squad roster and books the selected slot.' }}
             </p>
             <div class="flex justify-end gap-2 flex-shrink-0">
@@ -579,7 +579,7 @@ import {
 const props = defineProps({
   series: { type: Object, required: true },
   sessions: { type: Array, default: () => [] },
-  teams: { type: Array, default: () => [] },
+  presets: { type: Array, default: () => [] },
   filters: { type: Object, default: () => ({ date: '' }) },
   isPlayer: { type: Boolean, default: false },
   isLoggedIn: { type: Boolean, default: false },
@@ -720,7 +720,7 @@ const initialSession = params?.get('session_id')
 
 const form = useForm({
   session_id: initialSession,
-  team_id: '',
+  preset_id: '',
   name: '',
   short_name: '',
   country: 'IN',
@@ -969,14 +969,14 @@ function changeDate(date) {
 }
 
 function submit() {
-  const usingExisting = Boolean(form.team_id);
+  const usingPreset = Boolean(form.preset_id);
   const errors = {};
 
   if (!form.session_id) {
     errors.session_id = 'Please select an open slot.';
   }
 
-  if (!usingExisting) {
+  if (!usingPreset) {
     pruneEmptyPlayers();
 
     const trimmedName = form.name.trim();
@@ -1019,16 +1019,16 @@ function submit() {
     return;
   }
 
-  const teamId = form.team_id === '' ? null : Number(form.team_id);
+  const presetId = form.preset_id === '' ? null : Number(form.preset_id);
   const payload = {
     session_id: Number(form.session_id),
-    team_id: teamId,
-    name: teamId ? null : form.name,
-    short_name: teamId ? null : (form.short_name || null),
-    country: teamId ? null : (form.country || null),
+    preset_id: presetId,
+    name: presetId ? null : form.name,
+    short_name: presetId ? null : (form.short_name || null),
+    country: presetId ? null : (form.country || null),
   };
 
-  if (!teamId) {
+  if (!presetId) {
     payload.players = form.players.map((p) => ({
       user_id: p.user_id || null,
       name: (p.name || '').trim(),
@@ -1047,7 +1047,7 @@ function submit() {
       form.reset();
       const next = firstBookableSession(props.sessions);
       form.session_id = next ? String(next.id) : '';
-      form.team_id = '';
+      form.preset_id = '';
       form.players = buildInitialPlayers();
       initSearchSlots(form.players.length);
     },

@@ -195,14 +195,52 @@ class PlayerMatchesApiTest extends TestCase
 
         $repo = Mockery::mock(PlayerMatchesRepositoryInterface::class);
         $repo->shouldReceive('getTeamIdsForUser')->with(18)->andReturn([25]);
-        $repo->shouldReceive('getMatchesForTeams')->with([25])->andReturn(new EloquentCollection([$liveMatch, $completedMatch]));
-        $repo->shouldReceive('getGroupStandingsForTeams')->with([63], [25])->andReturn(new EloquentCollection([$standing]));
-        $repo->shouldReceive('getTournamentEntriesForTeams')->with([60], [25])->andReturn(new EloquentCollection);
+        $repo->shouldReceive('countMatchesByStatusForTeams')
+            ->andReturn(['live' => 1, 'upcoming' => 0, 'completed' => 1, 'total' => 2]);
+        $repo->shouldReceive('getGameOptionsForTeams')->with([25])->andReturn([]);
+        $repo->shouldReceive('paginateMatchesForTeams')
+            ->andReturnUsing(function (
+                array $teamIds,
+                string $status = 'all',
+                string $search = '',
+                int $page = 1,
+                int $perPage = 10,
+                ?int $focusedMatchId = null,
+                string $type = 'all',
+                ?int $gameId = null,
+                string $action = 'all',
+            ) use ($liveMatch, $completedMatch) {
+                $items = collect([$liveMatch, $completedMatch]);
+
+                if ($focusedMatchId !== null && $focusedMatchId > 0) {
+                    $items = $items->where('id', $focusedMatchId)->values();
+                } elseif ($status === 'live') {
+                    $items = $items->where('status', MatchStatus::Live)->values();
+                } elseif ($status === 'completed') {
+                    $items = $items->where('status', MatchStatus::Completed)->values();
+                } elseif ($status === 'upcoming') {
+                    $items = $items->where('status', MatchStatus::Scheduled)->values();
+                }
+
+                return new \Illuminate\Pagination\LengthAwarePaginator(
+                    $items->all(),
+                    $items->count(),
+                    $perPage,
+                    $page,
+                );
+            });
+        $repo->shouldReceive('getGroupStandingsForTeams')
+            ->andReturnUsing(fn (array $groupIds, array $teamIds): EloquentCollection => $groupIds === []
+                ? new EloquentCollection
+                : new EloquentCollection([$standing]));
+        $repo->shouldReceive('getTournamentEntriesForTeams')
+            ->andReturnUsing(fn (array $tournamentIds, array $teamIds): EloquentCollection => $tournamentIds === []
+                ? new EloquentCollection
+                : new EloquentCollection);
         $this->app->instance(PlayerMatchesRepositoryInterface::class, $repo);
 
         $list = $this->postJson('/api/v1/player/matches', [
             'status' => 'all',
-            'match_id' => 701,
         ]);
 
         $list->assertOk()
@@ -210,8 +248,7 @@ class PlayerMatchesApiTest extends TestCase
             ->assertJsonPath('data.summary.live_count', 1)
             ->assertJsonPath('data.summary.completed_count', 1)
             ->assertJsonPath('data.filter', 'all')
-            ->assertJsonPath('data.focused_match_id', 701)
-            ->assertJsonPath('data.focused_match.is_live', true)
+            ->assertJsonPath('data.pagination.total', 2)
             ->assertJsonPath('data.live_matches.0.hierarchy.stage', 'Playoffs')
             ->assertJsonPath('data.live_matches.0.team.slot', 12)
             ->assertJsonPath('data.live_matches.0.tournament.slug', 'bgmi-masters-league')
@@ -219,6 +256,16 @@ class PlayerMatchesApiTest extends TestCase
             ->assertJsonPath('data.completed_matches.0.scorecard.total_points', 21)
             ->assertJsonPath('data.completed_matches.0.scorecard.players.0.name', 'RohanOP')
             ->assertJsonPath('data.completed_matches.0.group_standing.rank', 1);
+
+        $this->postJson('/api/v1/player/matches', [
+            'status' => 'all',
+            'match_id' => 701,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.focused_match_id', 701)
+            ->assertJsonPath('data.focused_match.is_live', true)
+            ->assertJsonPath('data.matches.0.id', 701)
+            ->assertJsonCount(1, 'data.matches');
 
         $this->postJson('/api/v1/player/matches', ['status' => 'live'])
             ->assertOk()

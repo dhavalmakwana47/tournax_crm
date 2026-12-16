@@ -16,6 +16,7 @@ use App\Models\PlayerStatistic;
 use App\Models\TournamentLeaderboard;
 use App\Models\User;
 use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 class PlayerStatsRepository implements PlayerStatsRepositoryInterface
@@ -106,15 +107,24 @@ class PlayerStatsRepository implements PlayerStatsRepositoryInterface
             return collect();
         }
 
-        return TournamentLeaderboard::query()
-            ->whereIn('team_id', $teamIds)
-            ->with([
-                'tournament:id,game_id,name,slug,status,mode,start_date',
-                'tournament.game:id,name,slug',
-                'team:id,name,short_name',
-            ])
-            ->orderByDesc('tournament_id')
+        return $this->tournamentBreakdownQuery($teamIds)
             ->get(['tournament_id', 'team_id', 'matches', 'wins', 'kills', 'placement_points', 'points', 'rank']);
+    }
+
+    public function paginateTournamentBreakdown(array $teamIds, int $page = 1, int $perPage = 10): LengthAwarePaginator
+    {
+        if ($teamIds === []) {
+            return new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage, $page);
+        }
+
+        return $this->tournamentBreakdownQuery($teamIds)
+            ->paginate(
+                max(1, min(50, $perPage)),
+                ['tournament_id', 'team_id', 'matches', 'wins', 'kills', 'placement_points', 'points', 'rank'],
+                'b_page',
+                max(1, $page),
+            )
+            ->withQueryString();
     }
 
     public function getRecentPlayerMatchHistory(array $playerIds, int $limit = 15): Collection
@@ -123,21 +133,20 @@ class PlayerStatsRepository implements PlayerStatsRepositoryInterface
             return collect();
         }
 
-        return PlayerResult::query()
-            ->whereIn('player_id', $playerIds)
-            ->with([
-                'match:id,group_id,match_number,name,map,scheduled_at,ended_at,status',
-                'match.group:id,round_id,name',
-                'match.group.round:id,stage_id,name',
-                'match.group.round.stage:id,tournament_id,name',
-                'match.group.round.stage.tournament:id,game_id,name,slug',
-                'match.group.round.stage.tournament.game:id,name',
-                'team:id,name,short_name',
-            ])
-            ->orderByDesc('match_id')
-            ->orderByDesc('id')
+        return $this->playerMatchHistoryQuery($playerIds)
             ->limit($limit)
             ->get();
+    }
+
+    public function paginatePlayerMatchHistory(array $playerIds, int $page = 1, int $perPage = 10): LengthAwarePaginator
+    {
+        if ($playerIds === []) {
+            return new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage, $page);
+        }
+
+        return $this->playerMatchHistoryQuery($playerIds)
+            ->paginate(max(1, min(50, $perPage)), ['*'], 'h_page', max(1, $page))
+            ->withQueryString();
     }
 
     public function getTeamMatchResults(array $matchIds, array $teamIds): Collection
@@ -158,6 +167,61 @@ class PlayerStatsRepository implements PlayerStatsRepositoryInterface
             return collect();
         }
 
+        return $this->awardsQuery($playerIds, $teamIds)->get();
+    }
+
+    public function paginateAwardsForUser(array $playerIds, array $teamIds, int $page = 1, int $perPage = 10): LengthAwarePaginator
+    {
+        if ($playerIds === [] && $teamIds === []) {
+            return new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage, $page);
+        }
+
+        return $this->awardsQuery($playerIds, $teamIds)
+            ->paginate(max(1, min(50, $perPage)), ['*'], 'a_page', max(1, $page))
+            ->withQueryString();
+    }
+
+    /**
+     * @param  array<int, int>  $teamIds
+     */
+    private function tournamentBreakdownQuery(array $teamIds): \Illuminate\Database\Eloquent\Builder
+    {
+        return TournamentLeaderboard::query()
+            ->whereIn('team_id', $teamIds)
+            ->with([
+                'tournament:id,game_id,name,slug,status,mode,start_date',
+                'tournament.game:id,name,slug',
+                'team:id,name,short_name',
+            ])
+            ->orderByDesc('tournament_id');
+    }
+
+    /**
+     * @param  array<int, int>  $playerIds
+     */
+    private function playerMatchHistoryQuery(array $playerIds): \Illuminate\Database\Eloquent\Builder
+    {
+        return PlayerResult::query()
+            ->whereIn('player_id', $playerIds)
+            ->with([
+                'match:id,group_id,match_number,name,map,scheduled_at,ended_at,status',
+                'match.group:id,round_id,name',
+                'match.group.round:id,stage_id,name',
+                'match.group.round.stage:id,tournament_id,name',
+                'match.group.round.stage.tournament:id,game_id,name,slug',
+                'match.group.round.stage.tournament.game:id,name',
+                'team:id,name,short_name',
+            ])
+            ->orderByDesc('match_id')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * @param  array<int, int>  $playerIds
+     * @param  array<int, int>  $teamIds
+     */
+    private function awardsQuery(array $playerIds, array $teamIds): \Illuminate\Database\Eloquent\Builder
+    {
         return Award::query()
             ->where(function ($query) use ($playerIds, $teamIds): void {
                 if ($playerIds !== []) {
@@ -170,8 +234,7 @@ class PlayerStatsRepository implements PlayerStatsRepositoryInterface
                 }
             })
             ->with(['tournament:id,name,slug', 'team:id,name,short_name', 'player:id,name'])
-            ->orderByDesc('id')
-            ->get();
+            ->orderByDesc('id');
     }
 
     public function getGameProfilesForUser(int $userId): Collection

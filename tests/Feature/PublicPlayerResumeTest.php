@@ -129,18 +129,18 @@ class PublicPlayerResumeTest extends TestCase
                 'mvp_count'              => 2,
                 'best_tournament_finish' => 1,
             ]);
-        $repo->shouldReceive('getTournamentBreakdown')
+        $repo->shouldReceive('paginateTournamentBreakdown')
             ->once()
-            ->with([10])
-            ->andReturn(new EloquentCollection([$standing]));
-        $repo->shouldReceive('getRecentPlayerMatchHistory')
+            ->with([10], 1, 10)
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([$standing], 1, 10, 1));
+        $repo->shouldReceive('paginatePlayerMatchHistory')
             ->once()
-            ->with([101])
-            ->andReturn(new EloquentCollection());
-        $repo->shouldReceive('getAwardsForUser')
+            ->with([101], 1, 10)
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10, 1));
+        $repo->shouldReceive('paginateAwardsForUser')
             ->once()
-            ->with([101], [10])
-            ->andReturn(new EloquentCollection([$award]));
+            ->with([101], [10], 1, 10)
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([$award], 1, 10, 1));
         $repo->shouldReceive('getGameProfilesForUser')
             ->once()
             ->with(42)

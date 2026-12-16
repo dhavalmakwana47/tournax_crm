@@ -30,15 +30,55 @@ final readonly class PlayerMatchesService
     /**
      * @return array<string, mixed>
      */
-    public function buildMatchesPage(int $userId): array
-    {
+    public function buildMatchesPage(
+        int $userId,
+        string $status = 'all',
+        string $search = '',
+        int $page = 1,
+        int $perPage = 10,
+        ?int $focusedMatchId = null,
+        string $type = 'all',
+        ?int $gameId = null,
+        string $action = 'all',
+    ): array {
         $teamIds = $this->matchesRepository->getTeamIdsForUser($userId);
 
         if ($teamIds === []) {
             return $this->emptyPayload();
         }
 
-        $matches = $this->matchesRepository->getMatchesForTeams($teamIds);
+        $status = strtolower(trim($status));
+        if (! in_array($status, ['all', 'live', 'upcoming', 'completed'], true)) {
+            $status = 'all';
+        }
+
+        $type = strtolower(trim($type));
+        if (! in_array($type, ['all', 'tournament', 'scrim'], true)) {
+            $type = 'all';
+        }
+
+        $action = strtolower(trim($action));
+        if (! in_array($action, ['all', 'check_in', 'room_ready', 'proof', 'dispute'], true)) {
+            $action = 'all';
+        }
+
+        $gameId = ($gameId !== null && $gameId > 0) ? $gameId : null;
+
+        $paginator = $this->matchesRepository->paginateMatchesForTeams(
+            $teamIds,
+            $status,
+            $search,
+            $page,
+            $perPage,
+            $focusedMatchId,
+            $type,
+            $gameId,
+            $action,
+        );
+
+        /** @var Collection<int, GameMatch> $matches */
+        $matches = Collection::make($paginator->items());
+
         $groupIds = $matches->pluck('group_id')->filter()->unique()->map(fn ($id): int => (int) $id)->values()->all();
         $standings = $this->matchesRepository->getGroupStandingsForTeams($groupIds, $teamIds);
         $tournamentIds = $matches->map(fn (GameMatch $match): ?int => $match->group?->round?->stage?->tournament_id)
@@ -66,18 +106,49 @@ final readonly class PlayerMatchesService
             ->values()
             ->all();
         $completedMatches = $formatted->where('status', MatchStatus::Completed->value)->values()->all();
+        $counts = $this->matchesRepository->countMatchesByStatusForTeams(
+            $teamIds,
+            $type,
+            $gameId,
+            $action,
+            $search,
+        );
 
         return [
             'summary' => [
-                'liveCount'      => count($liveMatches),
-                'upcomingCount'  => count($upcomingMatches),
-                'completedCount' => count($completedMatches),
-                'totalCount'     => $formatted->count(),
+                'liveCount'      => $counts['live'],
+                'upcomingCount'  => $counts['upcoming'],
+                'completedCount' => $counts['completed'],
+                'totalCount'     => $counts['total'],
             ],
+            'matches'          => $formatted->all(),
             'liveMatches'      => $liveMatches,
             'upcomingMatches'  => $upcomingMatches,
             'completedMatches' => $completedMatches,
-            'allMatches'       => array_merge($liveMatches, $upcomingMatches, $completedMatches),
+            'allMatches'       => $formatted->all(),
+            'filterOptions'    => [
+                'games' => $this->matchesRepository->getGameOptionsForTeams($teamIds),
+                'types' => [
+                    ['key' => 'all', 'label' => 'All types'],
+                    ['key' => 'tournament', 'label' => 'Tournaments'],
+                    ['key' => 'scrim', 'label' => 'Scrims'],
+                ],
+                'actions' => [
+                    ['key' => 'all', 'label' => 'Any action'],
+                    ['key' => 'check_in', 'label' => 'Needs check-in'],
+                    ['key' => 'room_ready', 'label' => 'Room unlocked'],
+                    ['key' => 'proof', 'label' => 'Can upload proof'],
+                    ['key' => 'dispute', 'label' => 'Open dispute'],
+                ],
+            ],
+            'pagination'       => [
+                'current_page' => $paginator->currentPage(),
+                'last_page'    => $paginator->lastPage(),
+                'per_page'     => $paginator->perPage(),
+                'total'        => $paginator->total(),
+                'from'         => $paginator->firstItem(),
+                'to'           => $paginator->lastItem(),
+            ],
         ];
     }
 
@@ -275,10 +346,34 @@ final readonly class PlayerMatchesService
                 'completedCount' => 0,
                 'totalCount'     => 0,
             ],
+            'matches'          => [],
             'liveMatches'      => [],
             'upcomingMatches'  => [],
             'completedMatches' => [],
             'allMatches'       => [],
+            'filterOptions'    => [
+                'games' => [],
+                'types' => [
+                    ['key' => 'all', 'label' => 'All types'],
+                    ['key' => 'tournament', 'label' => 'Tournaments'],
+                    ['key' => 'scrim', 'label' => 'Scrims'],
+                ],
+                'actions' => [
+                    ['key' => 'all', 'label' => 'Any action'],
+                    ['key' => 'check_in', 'label' => 'Needs check-in'],
+                    ['key' => 'room_ready', 'label' => 'Room unlocked'],
+                    ['key' => 'proof', 'label' => 'Can upload proof'],
+                    ['key' => 'dispute', 'label' => 'Open dispute'],
+                ],
+            ],
+            'pagination'       => [
+                'current_page' => 1,
+                'last_page'    => 1,
+                'per_page'     => 10,
+                'total'        => 0,
+                'from'         => null,
+                'to'           => null,
+            ],
         ];
     }
 

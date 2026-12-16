@@ -137,9 +137,18 @@ class PlayerStatsApiTest extends TestCase
             'mvp_count' => 1,
             'best_tournament_finish' => 2,
         ]);
-        $repo->shouldReceive('getTournamentBreakdown')->once()->with([25])->andReturn(new EloquentCollection([$leaderboardRow]));
-        $repo->shouldReceive('getRecentPlayerMatchHistory')->once()->with([301])->andReturn(new EloquentCollection);
-        $repo->shouldReceive('getAwardsForUser')->once()->with([301], [25])->andReturn(new EloquentCollection([$award]));
+        $repo->shouldReceive('paginateTournamentBreakdown')
+            ->once()
+            ->with([25], 1, 10)
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([$leaderboardRow], 1, 10, 1));
+        $repo->shouldReceive('paginatePlayerMatchHistory')
+            ->once()
+            ->with([301], 1, 10)
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10, 1));
+        $repo->shouldReceive('paginateAwardsForUser')
+            ->once()
+            ->with([301], [25], 1, 10)
+            ->andReturn(new \Illuminate\Pagination\LengthAwarePaginator([$award], 1, 10, 1));
         $repo->shouldReceive('getGameProfilesForUser')->once()->with(18)->andReturn(new EloquentCollection([$gameProfile]));
         $repo->shouldReceive('getActiveGames')->once()->andReturn(new EloquentCollection([$game]));
         $this->app->instance(PlayerStatsRepositoryInterface::class, $repo);

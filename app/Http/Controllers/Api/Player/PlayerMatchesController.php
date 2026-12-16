@@ -29,20 +29,31 @@ class PlayerMatchesController extends Controller
 
     public function index(ApiListPlayerMatchesRequest $request): JsonResponse
     {
-        $payload = $this->matchesService->buildMatchesPage((int) $request->user()->id);
         $status = strtolower((string) ($request->validated('status') ?? 'all'));
+        $type = strtolower((string) ($request->validated('type') ?? 'all'));
+        $action = strtolower((string) ($request->validated('action') ?? 'all'));
+        $gameId = (int) ($request->validated('game_id') ?? 0);
+        $search = trim((string) ($request->validated('q') ?? ''));
+        $page = max(1, (int) ($request->validated('page') ?? 1));
         $focusedMatchId = (int) ($request->validated('match_id') ?? 0);
 
-        $matches = match ($status) {
-            'live' => $payload['liveMatches'] ?? [],
-            'upcoming' => $payload['upcomingMatches'] ?? [],
-            'completed' => $payload['completedMatches'] ?? [],
-            default => $payload['allMatches'] ?? [],
-        };
+        $payload = $this->matchesService->buildMatchesPage(
+            (int) $request->user()->id,
+            $status !== '' ? $status : 'all',
+            $search,
+            $page,
+            20,
+            $focusedMatchId > 0 ? $focusedMatchId : null,
+            $type !== '' ? $type : 'all',
+            $gameId > 0 ? $gameId : null,
+            $action !== '' ? $action : 'all',
+        );
+
+        $matches = $payload['matches'] ?? $payload['allMatches'] ?? [];
 
         $focusedMatch = null;
         if ($focusedMatchId > 0) {
-            $focusedMatch = collect($payload['allMatches'] ?? [])
+            $focusedMatch = collect($matches)
                 ->first(static fn (array $row): bool => (int) ($row['id'] ?? 0) === $focusedMatchId);
         }
 
@@ -51,6 +62,15 @@ class PlayerMatchesController extends Controller
             'data' => [
                 'summary' => $this->summaryToApi($payload['summary'] ?? []),
                 'filter' => $status === '' ? 'all' : $status,
+                'filters' => [
+                    'status' => $status === '' ? 'all' : $status,
+                    'type' => $type === '' ? 'all' : $type,
+                    'action' => $action === '' ? 'all' : $action,
+                    'game_id' => $gameId > 0 ? $gameId : null,
+                    'q' => $search !== '' ? $search : null,
+                ],
+                'filter_options' => $payload['filterOptions'] ?? null,
+                'pagination' => $payload['pagination'] ?? null,
                 'focused_match_id' => $focusedMatchId > 0 ? $focusedMatchId : null,
                 'focused_match' => $focusedMatch ? $this->matchToApi($focusedMatch) : null,
                 'matches' => array_map(fn (array $row): array => $this->matchToApi($row), $matches),
@@ -64,9 +84,16 @@ class PlayerMatchesController extends Controller
     public function show(ApiShowPlayerMatchRequest $request): JsonResponse
     {
         $matchId = (int) $request->validated('match_id');
-        $payload = $this->matchesService->buildMatchesPage((int) $request->user()->id);
+        $payload = $this->matchesService->buildMatchesPage(
+            (int) $request->user()->id,
+            'all',
+            '',
+            1,
+            1,
+            $matchId,
+        );
 
-        $match = collect($payload['allMatches'] ?? [])
+        $match = collect($payload['matches'] ?? $payload['allMatches'] ?? [])
             ->first(static fn (array $row): bool => (int) ($row['id'] ?? 0) === $matchId);
 
         if ($match === null) {

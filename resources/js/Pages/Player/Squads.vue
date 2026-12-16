@@ -154,7 +154,7 @@
               <input
                 v-model="presetForm.captain_email"
                 type="email"
-                maxlength="30"
+                maxlength="100"
                 placeholder="captain@team.gg"
                 class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
               />
@@ -552,7 +552,7 @@ function cloneTeamToPreset(team) {
   presetForm.short_name = String(team.shortName || '').slice(0, 6);
   presetForm.country = team.country || '';
   presetForm.captain_name = String(authUser.value?.name || '').slice(0, 20);
-  presetForm.captain_email = String(authUser.value?.email || '').slice(0, 30);
+  presetForm.captain_email = String(authUser.value?.email || '').slice(0, 100);
   presetForm.captain_phone = '';
   presetForm.game_id = '';
   presetForm.is_default = false;
@@ -670,8 +670,8 @@ function submitPreset() {
     const trimmedEmail = presetForm.captain_email.trim();
     if (!isValidEmail(trimmedEmail)) {
       errors.captain_email = 'Please enter a valid captain email address.';
-    } else if (trimmedEmail.length > 30) {
-      errors.captain_email = 'Captain email cannot exceed 30 characters.';
+    } else if (trimmedEmail.length > 100) {
+      errors.captain_email = 'Captain email cannot exceed 100 characters.';
     }
   }
   if (presetForm.captain_phone && !/^\d{1,20}$/.test(presetForm.captain_phone.trim())) {

@@ -8,8 +8,8 @@ use App\Enums\PlayerRole;
 use App\Enums\RoleEnum;
 use App\Enums\ScrimSessionStatus;
 use App\Exceptions\ScrimException;
+use App\Models\PlayerSquadPreset;
 use App\Models\ScrimSession;
-use App\Models\Team;
 use App\Services\Player\PlayerSquadService;
 use App\Services\Player\PlayerStatsService;
 use App\Services\PublicScrimService;
@@ -66,7 +66,7 @@ class PublicScrimController extends Controller
             ? $this->bookingService->lookupStatus((int) $series->id, $lookupCode)
             : null;
 
-        $teams = [];
+        $presets = [];
         $savedLineups = [];
         $defaultGameProfile = null;
         $isPlayer = false;
@@ -74,20 +74,9 @@ class PublicScrimController extends Controller
         if ($user !== null) {
             $userId = (int) $user->id;
             $isPlayer = $user->hasRole(RoleEnum::Player->value);
-            $teams = Team::query()
-                ->where(function ($q) use ($userId): void {
-                    $q->where('owner_id', $userId)->orWhere('created_by', $userId);
-                })
-                ->orWhereHas('players', fn ($q) => $q->where('user_id', $userId))
-                ->orderBy('name')
-                ->get(['id', 'name', 'short_name'])
-                ->map(static fn (Team $t) => [
-                    'id' => $t->id,
-                    'name' => $t->name,
-                    'short_name' => $t->short_name,
-                ])
-                ->values()
-                ->all();
+            $presets = $isPlayer
+                ? $this->playerSquadService->listPresetsForUser($userId)
+                : [];
 
             $savedLineups = $isPlayer
                 ? $this->playerSquadService->getAutofillOptionsForRegistration($userId)
@@ -103,7 +92,7 @@ class PublicScrimController extends Controller
         return Inertia::render('Scrims/Register', [
             'series' => $this->scrimService->serializeSeriesDetail($series),
             'sessions' => $this->scrimService->openSessionsForDate($series, $date),
-            'teams' => $teams,
+            'presets' => $presets,
             'filters' => ['date' => $date],
             'isPlayer' => $isPlayer,
             'isLoggedIn' => $user !== null,
@@ -129,15 +118,15 @@ class PublicScrimController extends Controller
 
         $data = $request->validate([
             'session_id' => ['required', 'integer', 'exists:scrim_sessions,id'],
-            'team_id' => ['nullable', 'integer', 'exists:teams,id'],
-            'name' => ['required_without:team_id', 'nullable', 'string', 'min:2', 'max:40'],
+            'preset_id' => ['nullable', 'integer', 'exists:player_squad_presets,id'],
+            'name' => ['required_without:preset_id', 'nullable', 'string', 'min:2', 'max:40'],
             'short_name' => ['nullable', 'string', 'max:6'],
             'country' => ['nullable', 'string', 'max:4'],
-            'players' => ['required_without:team_id', 'nullable', 'array', 'min:1', 'max:'.$maxPlayers],
+            'players' => ['required_without:preset_id', 'nullable', 'array', 'min:1', 'max:'.$maxPlayers],
             'players.*.user_id' => ['nullable', 'integer', 'exists:users,id'],
-            'players.*.name' => ['required_without:team_id', 'nullable', 'string', 'min:1', 'max:20'],
-            'players.*.game_uid' => ['required_without:team_id', 'nullable', 'string', 'regex:/^\d{2,18}$/'],
-            'players.*.role' => ['required_without:team_id', 'nullable', Rule::enum(PlayerRole::class)],
+            'players.*.name' => ['required_without:preset_id', 'nullable', 'string', 'min:1', 'max:20'],
+            'players.*.game_uid' => ['required_without:preset_id', 'nullable', 'string', 'regex:/^\d{2,18}$/'],
+            'players.*.role' => ['required_without:preset_id', 'nullable', Rule::enum(PlayerRole::class)],
             'players.*.country' => ['nullable', 'string', 'max:3'],
         ], [
             'players.required_without' => 'Please add at least one player to your roster.',
@@ -158,11 +147,49 @@ class PublicScrimController extends Controller
             return back()->withInput()->with('error', 'That slot is not open for booking.');
         }
 
+        $payload = $data;
+        unset($payload['preset_id']);
+
+        if (! empty($data['preset_id'])) {
+            $preset = PlayerSquadPreset::query()
+                ->with('players')
+                ->where('user_id', (int) $user->id)
+                ->whereKey((int) $data['preset_id'])
+                ->first();
+
+            if ($preset === null) {
+                throw ValidationException::withMessages([
+                    'preset_id' => 'Select one of your saved squad presets.',
+                ]);
+            }
+
+            $players = $preset->players->map(static fn ($row): array => [
+                'user_id' => $row->user_id ? (int) $row->user_id : null,
+                'name' => (string) $row->name,
+                'game_uid' => (string) $row->game_uid,
+                'role' => (string) $row->role,
+                'country' => $row->country,
+            ])->values()->all();
+
+            if ($players === []) {
+                throw ValidationException::withMessages([
+                    'preset_id' => 'This preset has no players. Edit it under My Squads first.',
+                ]);
+            }
+
+            $payload = [
+                'name' => (string) $preset->name,
+                'short_name' => $preset->short_name,
+                'country' => $preset->country,
+                'players' => $players,
+            ];
+        }
+
         try {
             $booking = $this->bookingService->registerPlayer(
                 (int) $data['session_id'],
                 (int) $user->id,
-                $data,
+                $payload,
             )->loadMissing(['team.players', 'session.slotTemplate']);
         } catch (ValidationException $e) {
             throw $e;
@@ -173,7 +200,7 @@ class PublicScrimController extends Controller
         $teamName = $booking->team?->name ?? 'Squad';
         $status = $booking->status instanceof \BackedEnum ? $booking->status->value : (string) $booking->status;
         $playerCount = $booking->team?->players?->count()
-            ?? count((array) ($data['players'] ?? []));
+            ?? count((array) ($payload['players'] ?? []));
         $date = $booking->session?->session_date;
         $dateString = $date instanceof \DateTimeInterface
             ? $date->format('Y-m-d')

@@ -25,7 +25,7 @@ class ApiSaveSquadPresetRequest extends FormRequest
             'short_name' => ['nullable', 'string', 'max:6'],
             'country' => ['nullable', 'string', 'max:3'],
             'captain_name' => ['nullable', 'string', 'max:20'],
-            'captain_email' => ['nullable', 'string', 'email:rfc', 'max:30'],
+            'captain_email' => ['nullable', 'string', 'email:rfc', 'max:100'],
             'captain_phone' => ['nullable', 'string', 'regex:/^\d{1,20}$/'],
             'game_id' => ['nullable', 'integer', 'min:1'],
             'is_default' => ['nullable', 'boolean'],
