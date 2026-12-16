@@ -30,7 +30,7 @@ final class ScrimSeriesService
                 'game_id' => (int) $data['game_id'],
                 'created_by' => $organizerId,
                 'name' => trim((string) $data['name']),
-                'description' => isset($data['description']) ? trim((string) $data['description']) : null,
+                'description' => $this->nullableText($data['description'] ?? null),
                 'mode' => $data['mode'] ?? 'squad',
                 'status' => ScrimSeriesStatus::Draft,
                 'start_date' => $this->nullableDate($data['start_date'] ?? null),
@@ -62,7 +62,7 @@ final class ScrimSeriesService
                 'game_id' => array_key_exists('game_id', $data) ? (int) $data['game_id'] : $series->game_id,
                 'name' => array_key_exists('name', $data) ? trim((string) $data['name']) : $series->name,
                 'description' => array_key_exists('description', $data)
-                    ? (isset($data['description']) ? trim((string) $data['description']) : null)
+                    ? $this->nullableText($data['description'])
                     : $series->description,
                 'mode' => $data['mode'] ?? $series->mode,
                 'start_date' => array_key_exists('start_date', $data)
@@ -281,6 +281,17 @@ final class ScrimSeriesService
     }
 
     private function nullableDate(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim((string) $value);
+
+        return $trimmed === '' ? null : $trimmed;
+    }
+
+    private function nullableText(mixed $value): ?string
     {
         if ($value === null) {
             return null;

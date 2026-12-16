@@ -35,6 +35,15 @@
               Confirmation is per slot
               {{ series.auto_confirm_bookings ? '(auto-confirm when capacity allows)' : '(organizer approval may be required)' }}.
             </p>
+            <div
+              v-if="series.description"
+              class="rounded-xl bg-canvas border border-line p-3.5 space-y-1.5"
+            >
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">About this scrim</p>
+              <p class="text-xs text-zinc-300 leading-relaxed whitespace-pre-wrap break-words">
+                {{ series.description }}
+              </p>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-line text-xs">

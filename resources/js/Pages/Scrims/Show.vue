@@ -28,7 +28,7 @@
               </div>
               <h1 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">{{ series.name }}</h1>
               <p class="text-sm text-zinc-400 leading-relaxed">
-                {{ series.description || 'Daily scrim slots — book your squad into an open slot and compete for instant standings.' }}
+                {{ descriptionPreview }}
               </p>
               <p class="text-[11px] text-zinc-500">
                 Hosted by {{ organizerName }}
@@ -50,6 +50,19 @@
       </section>
 
       <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div
+          v-if="series.description"
+          class="bg-surface border border-line rounded-2xl p-5 space-y-2"
+        >
+          <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+            <i class="bi bi-info-circle text-accent"></i>
+            About this scrim
+          </h2>
+          <p class="text-sm text-zinc-300 leading-relaxed whitespace-pre-wrap break-words">
+            {{ series.description }}
+          </p>
+        </div>
+
         <div class="bg-surface border border-line rounded-2xl p-4 flex flex-wrap items-center gap-3">
           <ScrimDateNav :date="filters.date" label="Slot date" @change="changeDate" />
           <span class="text-[11px] text-zinc-500">{{ sessions.length }} open slot(s)</span>
@@ -138,6 +151,14 @@ const props = defineProps({
 const organizerName = computed(() =>
   props.series?.organizer?.organization?.name || props.series?.organizer?.name || 'TournaX Organizer',
 );
+
+const descriptionPreview = computed(() => {
+  const raw = String(props.series?.description || '').trim();
+  if (!raw) {
+    return 'Daily scrim slots — book your squad into an open slot and compete for instant standings.';
+  }
+  return raw.length > 220 ? `${raw.slice(0, 220).trim()}…` : raw;
+});
 
 function changeDate(date) {
   router.get(`/scrims/${props.series.slug}`, { date }, { preserveState: true, replace: true });

@@ -15,6 +15,21 @@
             <input v-model="form.name" type="text" required class="mt-1.5 w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-sm text-zinc-100" />
           </label>
 
+          <label class="block sm:col-span-2">
+            <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wide">Description</span>
+            <textarea
+              v-model="form.description"
+              rows="4"
+              maxlength="2000"
+              placeholder="Rules, entry notes, Discord link, map pool, prize info — shown on the public scrim page."
+              class="mt-1.5 w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 resize-y min-h-[96px]"
+            />
+            <span class="mt-1 block text-[10px] text-zinc-500">
+              Players read this on the public scrim details page (max 2000 characters).
+            </span>
+            <p v-if="form.errors.description" class="text-[11px] text-red-400 mt-1">{{ form.errors.description }}</p>
+          </label>
+
           <label class="block">
             <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wide">Game</span>
             <select v-model="form.game_id" required class="mt-1.5 w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-sm text-zinc-100">
@@ -168,6 +183,7 @@ const weekdays = [
 
 const form = useForm({
   name: '',
+  description: '',
   game_id: '',
   mode: 'squad',
   start_date: '',

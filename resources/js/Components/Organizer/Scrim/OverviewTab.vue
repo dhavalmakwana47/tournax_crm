@@ -67,6 +67,27 @@
           Series snapshot
         </h3>
         <div class="space-y-2 text-xs">
+          <div
+            v-if="series.description"
+            class="p-3 bg-canvas border border-line rounded-xl space-y-1"
+          >
+            <span class="text-zinc-400 block">Public description</span>
+            <p class="text-zinc-200 leading-relaxed whitespace-pre-wrap break-words">{{ series.description }}</p>
+          </div>
+          <div
+            v-else
+            class="p-3 bg-canvas border border-dashed border-line rounded-xl space-y-1"
+          >
+            <span class="text-zinc-400 block">Public description</span>
+            <p class="text-zinc-500">Not set — add one in Settings so players see it on the public page.</p>
+            <button
+              type="button"
+              class="text-[11px] font-bold text-accent hover:text-accent-hover cursor-pointer"
+              @click="emit('navigate-tab', 'settings')"
+            >
+              Open Settings →
+            </button>
+          </div>
           <div class="flex justify-between gap-2 p-3 bg-canvas border border-line rounded-xl">
             <span class="text-zinc-400">Game</span>
             <span class="text-zinc-200 font-bold">{{ series.game?.name || '—' }}</span>
