@@ -16,18 +16,32 @@ class LeaderboardRepository implements LeaderboardRepositoryInterface
 {
     public function recalculateGroup(int $groupId): void
     {
+        // Include host matches and multi-group (round robin) matches linked via group_match.
+        // Only count results for teams seeded into this lobby group.
         $results = DB::table('match_results')
             ->join('matches', 'matches.id', '=', 'match_results.match_id')
+            ->join('group_team', function ($join) use ($groupId): void {
+                $join->on('group_team.team_id', '=', 'match_results.team_id')
+                    ->where('group_team.group_id', '=', $groupId);
+            })
             ->select(
                 'match_results.team_id',
-                DB::raw('COUNT(match_results.match_id) as matches'),
+                DB::raw('COUNT(DISTINCT match_results.match_id) as matches'),
                 DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
                 DB::raw('SUM(match_results.kills) as kills'),
                 DB::raw('SUM(match_results.kill_points) as kill_points'),
                 DB::raw('SUM(match_results.placement_points) as placement_points'),
                 DB::raw('SUM(match_results.total_points) as points')
             )
-            ->where('matches.group_id', $groupId)
+            ->where(function ($query) use ($groupId): void {
+                $query->where('matches.group_id', $groupId)
+                    ->orWhereExists(function ($sub) use ($groupId): void {
+                        $sub->select(DB::raw(1))
+                            ->from('group_match')
+                            ->whereColumn('group_match.match_id', 'matches.id')
+                            ->where('group_match.group_id', $groupId);
+                    });
+            })
             ->groupBy('match_results.team_id')
             ->get();
 
