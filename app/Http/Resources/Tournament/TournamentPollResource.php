@@ -33,6 +33,8 @@ class TournamentPollResource extends JsonResource
         return [
             'id' => $this->id,
             'tournament_id' => $this->tournament_id,
+            'scrim_series_id' => $this->scrim_series_id,
+            'scrim_session_id' => $this->scrim_session_id,
             'title' => $this->title,
             'description' => $this->description,
             'scope' => $this->scope?->value ?? PollScope::Tournament->value,
@@ -83,10 +85,21 @@ class TournamentPollResource extends JsonResource
             return "Round · {$roundName}";
         }
 
+        if ($this->scope === PollScope::ScrimSession && $this->relationLoaded('scrimSession') && $this->scrimSession) {
+            $slotLabel = $this->scrimSession->slotTemplate?->displayLabel() ?? 'Slot';
+            $dateLabel = $this->scrimSession->session_date?->format('M d');
+
+            return trim($slotLabel . ($dateLabel ? " ({$dateLabel})" : ''));
+        }
+
         if ($this->scope === PollScope::Match && $this->relationLoaded('match') && $this->match) {
             $matchLabel = $this->match->name ?: "Match {$this->match->match_number}";
 
             return $this->match->map ? "{$matchLabel} ({$this->match->map})" : $matchLabel;
+        }
+
+        if ($this->scrim_series_id !== null) {
+            return 'Overall Series';
         }
 
         return 'Overall Tournament';

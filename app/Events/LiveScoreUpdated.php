@@ -27,11 +27,19 @@ class LiveScoreUpdated implements ShouldBroadcastNow
         public readonly int $matchId,
         public readonly string $action = 'updated',
         public readonly ?array $matchPayload = null,
+        public readonly ?int $scrimSeriesId = null,
+        public readonly int $scrimSessionId = 0,
     ) {}
 
     /** @return array<int, Channel> */
     public function broadcastOn(): array
     {
+        if ($this->scrimSeriesId !== null) {
+            return [
+                new Channel("obs.scrim.{$this->scrimSeriesId}"),
+            ];
+        }
+
         return [
             new Channel("obs.tournament.{$this->tournamentId}"),
         ];
@@ -50,13 +58,15 @@ class LiveScoreUpdated implements ShouldBroadcastNow
     public function broadcastWith(): array
     {
         $payload = [
-            'tournament_id' => $this->tournamentId,
-            'stage_id'      => $this->stageId,
-            'round_id'      => $this->roundId,
-            'group_id'      => $this->groupId,
-            'match_id'      => $this->matchId,
-            'action'        => $this->action,
-            'updated_at'    => now()->toISOString(),
+            'tournament_id'    => $this->tournamentId,
+            'stage_id'         => $this->stageId,
+            'round_id'         => $this->roundId,
+            'group_id'         => $this->groupId,
+            'scrim_series_id'  => $this->scrimSeriesId,
+            'scrim_session_id' => $this->scrimSessionId,
+            'match_id'         => $this->matchId,
+            'action'           => $this->action,
+            'updated_at'       => now()->toISOString(),
         ];
 
         if ($this->matchPayload !== null) {

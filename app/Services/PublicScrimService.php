@@ -60,9 +60,10 @@ final class PublicScrimService
             ->with([
                 'game:id,name,slug',
                 'creator:id,name',
-                'creator.organization:id,user_id,name,logo_path',
+                'creator.organization:id,user_id,name,contact_email,description,logo_path',
+                'creator.organization.links:id,organization_id,title,url,sort_order',
                 'slotTemplates' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order'),
-                'pointSystem:id,name,kill_point',
+                'pointSystem.rules' => fn ($q) => $q->orderBy('placement'),
             ])
             ->where('slug', $slug)
             ->where('status', ScrimSeriesStatus::Active)
@@ -80,7 +81,10 @@ final class PublicScrimService
                 'bookings' => fn ($q) => $q->whereIn('status', [
                     ScrimBookingStatus::Confirmed->value,
                     ScrimBookingStatus::Pending->value,
-                ]),
+                ])->orderBy('slot_number')->orderBy('id'),
+                'bookings.team:id,name,short_name,country',
+                'bookings.team.players:id,team_id,name,role',
+                'standings.team:id,name,short_name',
             ])
             ->withCount('standings')
             ->where('scrim_series_id', $series->id)
@@ -150,6 +154,38 @@ final class PublicScrimService
                     'booking_closes_label' => \App\Support\TimeDisplay::dateTimeShort($session->booking_closes_at),
                     'has_standings' => (int) ($session->standings_count ?? 0) > 0,
                     'leaderboard_url' => '/scrims/'.$series->slug.'/slots/'.$session->id.'/leaderboard',
+                    'standings' => $session->standings
+                        ->sortBy('rank')
+                        ->values()
+                        ->map(static fn ($row): array => [
+                            'rank'       => (int) $row->rank,
+                            'points'     => (int) $row->points,
+                            'kills'      => (int) $row->kills,
+                            'wins'       => (int) $row->wins,
+                            'matches'    => (int) $row->matches,
+                            'team_id'    => (int) $row->team_id,
+                            'team_name'  => $row->team?->name,
+                            'short_name' => $row->team?->short_name,
+                        ])
+                        ->all(),
+                    'participants' => $session->bookings
+                        ->where('status', ScrimBookingStatus::Confirmed)
+                        ->filter(static fn ($booking): bool => $booking->team !== null)
+                        ->values()
+                        ->map(static fn ($booking): array => [
+                            'booking_id'  => $booking->id,
+                            'slot_number' => $booking->slot_number,
+                            'team_id'     => $booking->team->id,
+                            'name'        => $booking->team->name,
+                            'short_name'  => $booking->team->short_name,
+                            'country'     => $booking->team->country,
+                            'players'     => $booking->team->players->map(static fn ($player): array => [
+                                'id'   => $player->id,
+                                'name' => $player->name,
+                                'role' => $player->role instanceof \BackedEnum ? $player->role->value : $player->role,
+                            ])->values()->all(),
+                        ])
+                        ->all(),
                 ];
             })
             ->values()
@@ -218,11 +254,20 @@ final class PublicScrimService
             'max_teams_per_slot' => $series->max_teams_per_slot,
             'max_players_per_team' => $series->max_players_per_team,
             'auto_confirm_bookings' => (bool) $series->auto_confirm_bookings,
+            'booking_opens_hours_before' => $series->booking_opens_hours_before,
+            'booking_closes_minutes_before' => $series->booking_closes_minutes_before,
             'start_date' => $series->start_date?->toDateString(),
             'end_date' => $series->end_date?->toDateString(),
             'point_system' => $series->pointSystem ? [
                 'id' => $series->pointSystem->id,
                 'name' => $series->pointSystem->name,
+                'kill_point' => (float) $series->pointSystem->kill_point,
+                'rules' => $series->pointSystem->relationLoaded('rules')
+                    ? $series->pointSystem->rules->map(static fn ($r): array => [
+                        'placement'        => (int) $r->placement,
+                        'placement_points' => (int) $r->placement_points,
+                    ])->values()->all()
+                    : [],
             ] : null,
             'slots' => $series->slotTemplates->map(static fn ($s) => [
                 'id' => $s->id,
@@ -259,7 +304,15 @@ final class PublicScrimService
                 'name' => $series->creator?->name,
                 'organization' => $org ? [
                     'name' => $org->name,
+                    'contact_email' => $org->contact_email,
+                    'description' => $org->description,
                     'logo_url' => $org->logoPublicUrl(),
+                    'links' => $org->relationLoaded('links')
+                        ? $org->links->map(static fn ($link): array => [
+                            'title' => $link->title,
+                            'url'   => $link->url,
+                        ])->values()->all()
+                        : [],
                 ] : null,
             ],
             'max_teams_per_slot' => $series->max_teams_per_slot,

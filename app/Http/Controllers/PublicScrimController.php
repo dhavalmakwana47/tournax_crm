@@ -14,6 +14,9 @@ use App\Services\Player\PlayerSquadService;
 use App\Services\Player\PlayerStatsService;
 use App\Services\PublicScrimService;
 use App\Services\Scrim\ScrimBookingService;
+use App\Services\Scrim\ScrimResultService;
+use App\Services\Seo\SeoService;
+use App\Services\TournamentPollService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -28,24 +31,51 @@ class PublicScrimController extends Controller
         private readonly ScrimBookingService $bookingService,
         private readonly PlayerSquadService $playerSquadService,
         private readonly PlayerStatsService $playerStatsService,
+        private readonly SeoService $seoService,
+        private readonly ScrimResultService $scrimResultService,
+        private readonly TournamentPollService $pollService,
     ) {}
 
     public function show(Request $request, string $slug): InertiaResponse
     {
         $series = $this->scrimService->findActiveBySlug($slug);
         $date = $request->string('date')->toString() ?: now()->toDateString();
+        $standingsPeriod = $request->string('standings_period')->toString() ?: 'all';
+        $standingsFrom = $request->string('standings_from')->toString() ?: null;
+        $standingsTo = $request->string('standings_to')->toString() ?: null;
+
+        $guestToken = $request->cookie(PublicTournamentPollController::VOTER_COOKIE_NAME);
+        $voterKey = $this->pollService->resolveVoterKey(
+            $request->user()?->id,
+            is_string($guestToken) ? $guestToken : null,
+            $request->ip(),
+        );
 
         return Inertia::render('Scrims/Show', [
             'series' => $this->scrimService->serializeSeriesDetail($series),
             'sessions' => $this->scrimService->openSessionsForDate($series, $date),
-            'filters' => ['date' => $date],
-        ]);
+            'seriesStandings' => $this->scrimResultService->getCumulativeStandingsPayload(
+                $series,
+                $standingsPeriod,
+                $standingsFrom,
+                $standingsTo,
+            ),
+            'polls' => $this->pollService->listForPublicScrim($series, $request->user()?->id, $voterKey),
+            'filters' => [
+                'date'             => $date,
+                'standings_period' => $standingsPeriod,
+                'standings_from'   => $standingsFrom,
+                'standings_to'     => $standingsTo,
+            ],
+            'initialTab' => $request->string('tab')->toString() ?: 'format',
+        ])->withViewData('seo', $this->seoService->forScrimDetail($series));
     }
 
     public function leaderboard(string $slug, int $session): InertiaResponse
     {
         $series = $this->scrimService->findActiveBySlug($slug);
         $scrimSession = ScrimSession::query()
+            ->with(['slotTemplate'])
             ->where('scrim_series_id', $series->id)
             ->whereKey($session)
             ->firstOrFail();
@@ -53,7 +83,7 @@ class PublicScrimController extends Controller
         return Inertia::render('Scrims/Leaderboard', [
             'series' => $this->scrimService->serializeSeriesDetail($series),
             'session' => $this->scrimService->serializeSessionLeaderboard($series, $scrimSession),
-        ]);
+        ])->withViewData('seo', $this->seoService->forScrimLeaderboard($series, $scrimSession));
     }
 
     public function register(Request $request, string $slug): InertiaResponse
@@ -101,7 +131,7 @@ class PublicScrimController extends Controller
             'defaultGameProfile' => $defaultGameProfile,
             'submittedBooking' => session('submitted_scrim_booking'),
             'lookupResult' => $lookupResult,
-        ]);
+        ])->withViewData('seo', $this->seoService->forScrimRegistration($series));
     }
 
     public function store(Request $request, string $slug): RedirectResponse

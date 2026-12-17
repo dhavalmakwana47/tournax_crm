@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Repositories\Eloquent;
 
 use App\Enums\PollStatus;
+use App\Enums\ScrimBookingStatus;
 use App\Models\GameMatch;
 use App\Models\Player;
 use App\Models\Round;
+use App\Models\ScrimBooking;
+use App\Models\ScrimSession;
 use App\Models\Stage;
 use App\Models\TournamentPoll;
 use App\Models\TournamentPollOption;
@@ -21,14 +24,17 @@ class TournamentPollRepository implements TournamentPollRepositoryInterface
     {
         return TournamentPoll::query()
             ->where('tournament_id', $tournamentId)
-            ->with([
-                'options' => static fn ($q) => $q->orderBy('display_order')->orderBy('id'),
-                'options.team:id,name,short_name',
-                'options.player:id,name',
-                'stage:id,name',
-                'round:id,name,round_number',
-                'match:id,name,match_number,map',
-            ])
+            ->with($this->pollRelations())
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    public function listByScrimSeries(int $seriesId): Collection
+    {
+        return TournamentPoll::query()
+            ->where('scrim_series_id', $seriesId)
+            ->with($this->pollRelations())
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->get();
@@ -39,15 +45,40 @@ class TournamentPollRepository implements TournamentPollRepositoryInterface
         return TournamentPoll::query()
             ->where('id', $pollId)
             ->where('tournament_id', $tournamentId)
-            ->with([
-                'options' => static fn ($q) => $q->orderBy('display_order')->orderBy('id'),
-                'options.team:id,name,short_name',
-                'options.player:id,name',
-                'stage:id,name',
-                'round:id,name,round_number',
-                'match:id,name,match_number,map',
-            ])
+            ->with($this->pollRelations())
             ->first();
+    }
+
+    public function findByIdForScrimSeries(int $pollId, int $seriesId): ?TournamentPoll
+    {
+        return TournamentPoll::query()
+            ->where('id', $pollId)
+            ->where('scrim_series_id', $seriesId)
+            ->with($this->pollRelations())
+            ->first();
+    }
+
+    /** @return array<int|string, mixed> */
+    private function pollRelations(): array
+    {
+        return [
+            'options' => static fn ($q) => $q->orderBy('display_order')->orderBy('id'),
+            'options.team:id,name,short_name',
+            'options.player:id,name',
+            'stage:id,name',
+            'round:id,name,round_number',
+            'match:id,name,match_number,map',
+            'scrimSession.slotTemplate',
+        ];
+    }
+
+    private function reloadPoll(TournamentPoll $poll): TournamentPoll
+    {
+        if ($poll->scrim_series_id !== null) {
+            return $this->findByIdForScrimSeries($poll->id, (int) $poll->scrim_series_id) ?? $poll->refresh();
+        }
+
+        return $this->findByIdForTournament($poll->id, (int) $poll->tournament_id) ?? $poll->refresh();
     }
 
     public function createPollWithOptions(array $pollAttributes, array $options): TournamentPoll
@@ -65,7 +96,7 @@ class TournamentPollRepository implements TournamentPollRepositoryInterface
             ]);
         }
 
-        return $this->findByIdForTournament($poll->id, (int) $poll->tournament_id) ?? $poll;
+        return $this->reloadPoll($poll);
     }
 
     public function updatePollWithOptions(TournamentPoll $poll, array $pollAttributes, array $options): TournamentPoll
@@ -108,14 +139,14 @@ class TournamentPollRepository implements TournamentPollRepositoryInterface
             ->whereNotIn('id', $retainedIds)
             ->delete();
 
-        return $this->findByIdForTournament($poll->id, (int) $poll->tournament_id) ?? $poll->refresh();
+        return $this->reloadPoll($poll);
     }
 
     public function updateStatus(TournamentPoll $poll, PollStatus $status): TournamentPoll
     {
         $poll->update(['status' => $status]);
 
-        return $this->findByIdForTournament($poll->id, (int) $poll->tournament_id) ?? $poll->refresh();
+        return $this->reloadPoll($poll);
     }
 
     public function deletePoll(TournamentPoll $poll): void
@@ -206,6 +237,42 @@ class TournamentPollRepository implements TournamentPollRepositoryInterface
         return Player::query()
             ->where('user_id', $userId)
             ->whereHas('team.tournamentTeams', static fn ($q) => $q->where('tournament_id', $tournamentId))
+            ->exists();
+    }
+
+    public function sessionBelongsToScrimSeries(int $sessionId, int $seriesId): bool
+    {
+        return ScrimSession::query()
+            ->where('id', $sessionId)
+            ->where('scrim_series_id', $seriesId)
+            ->exists();
+    }
+
+    public function matchBelongsToScrimSeries(int $matchId, int $seriesId): bool
+    {
+        return GameMatch::query()
+            ->where('id', $matchId)
+            ->whereHas('scrimSession', static fn ($q) => $q->where('scrim_series_id', $seriesId))
+            ->exists();
+    }
+
+    public function isUserParticipantInScrimSeries(int $seriesId, int $userId): bool
+    {
+        $isBooker = ScrimBooking::query()
+            ->where('booked_by', $userId)
+            ->where('status', ScrimBookingStatus::Confirmed->value)
+            ->whereHas('session', static fn ($q) => $q->where('scrim_series_id', $seriesId))
+            ->exists();
+
+        if ($isBooker) {
+            return true;
+        }
+
+        return Player::query()
+            ->where('user_id', $userId)
+            ->whereHas('team.scrimBookings', static fn ($q) => $q
+                ->where('status', ScrimBookingStatus::Confirmed->value)
+                ->whereHas('session', static fn ($sq) => $sq->where('scrim_series_id', $seriesId)))
             ->exists();
     }
 }

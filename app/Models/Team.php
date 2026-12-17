@@ -31,4 +31,9 @@ class Team extends Model
     {
         return $this->hasMany(TournamentTeam::class);
     }
+
+    public function scrimBookings(): HasMany
+    {
+        return $this->hasMany(ScrimBooking::class);
+    }
 }

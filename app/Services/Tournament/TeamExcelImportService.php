@@ -8,15 +8,23 @@ use App\DTOs\CreatePlayerDTO;
 use App\DTOs\CreateTeamDTO;
 use App\DTOs\ImportedTeamPlayerRowDTO;
 use App\DTOs\ImportTeamsPlayersDTO;
+use App\DTOs\Scrim\ImportScrimTeamsDTO;
 use App\Enums\PlayerRole;
 use App\Enums\TournamentTeamStatus;
+use App\Exceptions\ScrimException;
 use App\Exceptions\SpreadsheetImportValidationException;
 use App\Exceptions\TeamException;
+use App\Models\ScrimSeries;
+use App\Models\ScrimSession;
+use App\Models\Team;
 use App\Models\Tournament;
+use App\Repositories\Contracts\ScrimRepositoryInterface;
 use App\Repositories\Contracts\TeamRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class TeamExcelImportService
@@ -40,6 +48,7 @@ class TeamExcelImportService
         private readonly TournamentRepositoryInterface $tournamentRepository,
         private readonly TeamRepositoryInterface $teamRepository,
         private readonly SpreadsheetWorkbookService $workbookService,
+        private readonly ?ScrimRepositoryInterface $scrimRepository = null,
     ) {}
 
     private const SAMPLE_HEADER_ROW = ['team_name', 'short_name', 'country', 'player_name', 'game_uid', 'role'];
@@ -49,8 +58,24 @@ class TeamExcelImportService
      */
     public function generateSampleWorkbook(Tournament $tournament): string
     {
-        $rolesPerSquad  = [PlayerRole::IGL->value, PlayerRole::Fragger->value, PlayerRole::Support->value, PlayerRole::Sniper->value, PlayerRole::Scout->value];
-        $playersPerTeam = max(1, min(4, (int) ($tournament->max_players_per_team ?: 4)));
+        return $this->generateSampleWorkbookForRosterSize(
+            max(1, min(4, (int) ($tournament->max_players_per_team ?: 4))),
+        );
+    }
+
+    /**
+     * Build a downloadable sample .xlsx workbook tailored to a scrim series roster size.
+     */
+    public function generateScrimSampleWorkbook(ScrimSeries $series): string
+    {
+        return $this->generateSampleWorkbookForRosterSize(
+            max(1, min(4, (int) ($series->max_players_per_team ?: 4))),
+        );
+    }
+
+    private function generateSampleWorkbookForRosterSize(int $playersPerTeam): string
+    {
+        $rolesPerSquad = [PlayerRole::IGL->value, PlayerRole::Fragger->value, PlayerRole::Support->value, PlayerRole::Sniper->value, PlayerRole::Scout->value];
 
         $sampleSquads = [
             ['name' => 'Alpha Warriors', 'tag' => 'ALPH', 'country' => 'IND', 'prefix' => 'Alpha', 'uidBase' => 5123456701],
@@ -80,7 +105,30 @@ class TeamExcelImportService
     public function exportTournamentWorkbook(Tournament $tournament): string
     {
         $teams = $this->teamRepository->getByTournament($tournament->id);
-        $rows  = [];
+
+        return $this->serializeTeamsToWorkbook($teams, 'tournax-teams-export-');
+    }
+
+    /**
+     * Export all active squads booked in a scrim slot session using the import-compatible .xlsx format.
+     */
+    public function exportScrimSessionWorkbook(ScrimSession $session): string
+    {
+        $bookings = $this->scrimRepository
+            ? $this->scrimRepository->getSessionBookingsWithPlayers($session->id)
+            : collect();
+
+        $teams = $bookings->map(static fn ($booking): ?Team => $booking->team)->filter()->values();
+
+        return $this->serializeTeamsToWorkbook($teams, "tournax-scrim-slot-{$session->id}-");
+    }
+
+    /**
+     * @param iterable<int, Team> $teams
+     */
+    private function serializeTeamsToWorkbook(iterable $teams, string $filenamePrefix): string
+    {
+        $rows = [];
 
         foreach ($teams as $team) {
             if ($team->players->isEmpty()) {
@@ -111,7 +159,7 @@ class TeamExcelImportService
             }
         }
 
-        return $this->writeTeamsWorkbook('tournax-teams-export-', $rows);
+        return $this->writeTeamsWorkbook($filenamePrefix, $rows);
     }
 
     /**
@@ -132,96 +180,65 @@ class TeamExcelImportService
      */
     public function import(ImportTeamsPlayersDTO $dto): array
     {
-        $rows = $this->readSpreadsheetRows($dto);
-
-        if ($rows === []) {
-            $report = $this->workbookService->buildImportReport(
-                scope:     'teams',
-                title:     'Squads & Players Import Report',
-                processed: 0,
-                succeeded: 0,
-                skipped:   0,
-                failed:    1,
-                details:   ['teams_created' => 0, 'players_created' => 0],
-                logs:      [['row' => 'File', 'status' => 'failed', 'label' => 'Spreadsheet', 'message' => 'No team rows were found in the uploaded spreadsheet.']],
-            );
-
-            throw SpreadsheetImportValidationException::withReport([
-                'file' => 'No team rows were found in the uploaded spreadsheet.',
-            ], $report);
-        }
+        $rows = $this->readSpreadsheetRows($dto->file);
+        $this->assertRowsNotEmpty($rows);
 
         return DB::transaction(function () use ($dto, $rows): array {
             $tournament = $this->tournamentRepository->lockForRegistration($dto->tournamentId);
             $this->assertOrganizer($tournament, $dto->organizerId);
 
-            $grouped = $this->validateAndGroupRows($rows, $tournament, $dto->skipExisting);
+            $maxPlayers     = max(1, (int) ($tournament->max_players_per_team ?: 4));
+            $currentTeams   = $this->teamRepository->countTournamentTeams($tournament->id);
+            $maxTeams       = (int) $tournament->max_teams;
+            $availableSlots = max(0, $maxTeams - $currentTeams);
 
-            $teamsCreated   = 0;
-            $playersCreated = 0;
-            $successLogs    = [];
+            $grouped = $this->validateAndGroupRowsForContext(
+                rows:              $rows,
+                existingTeamNames: $this->teamRepository->getRegisteredTeamNamesInTournament($tournament->id),
+                existingGameUids:  $this->teamRepository->getRegisteredGameUidsInTournament($tournament->id),
+                maxPlayers:        $maxPlayers,
+                availableSlots:    $availableSlots,
+                maxCapacity:       $maxTeams,
+                contextLabel:      'this tournament',
+                skipExisting:      $dto->skipExisting,
+            );
 
-            foreach ($grouped['teams_to_create'] as $teamGroup) {
-                $team = $this->teamRepository->create(new CreateTeamDTO(
-                    name:      $teamGroup['name'],
-                    shortName: $teamGroup['short_name'],
-                    country:   $teamGroup['country'],
-                    createdBy: $dto->organizerId,
-                ));
+            $created = $this->persistGroupedTeams(
+                $grouped['teams_to_create'],
+                $dto->organizerId,
+                function (Team $team) use ($tournament): void {
+                    $this->teamRepository->registerToTournament(
+                        $team->id,
+                        $tournament->id,
+                        TournamentTeamStatus::Approved,
+                    );
+                },
+            );
 
-                $this->teamRepository->registerToTournament(
-                    $team->id,
-                    $tournament->id,
-                    TournamentTeamStatus::Approved,
-                );
-
-                $teamsCreated++;
-
-                foreach ($teamGroup['players'] as $playerRow) {
-                    $this->teamRepository->addPlayer(new CreatePlayerDTO(
-                        teamId:  $team->id,
-                        name:    (string) $playerRow->playerName,
-                        gameUid: $playerRow->gameUid,
-                        role:    $playerRow->role ?? PlayerRole::Fragger->value,
-                        country: $playerRow->country ?? $teamGroup['country'],
-                        addedBy: $dto->organizerId,
-                    ));
-                    $playersCreated++;
-                }
-
-                $playerCount   = count($teamGroup['players']);
-                $successLogs[] = [
-                    'row'     => $teamGroup['row_label'],
-                    'status'  => 'success',
-                    'label'   => $teamGroup['name'],
-                    'message' => "Imported squad with {$playerCount} player(s).",
-                ];
-            }
-
-            $logs   = array_merge($successLogs, $grouped['skipped_logs']);
+            $logs   = array_merge($created['success_logs'], $grouped['skipped_logs']);
             $report = $this->workbookService->buildImportReport(
                 scope:     'teams',
                 title:     'Squads & Players Import Report',
                 processed: count($rows),
-                succeeded: $teamsCreated,
+                succeeded: $created['teams_created'],
                 skipped:   $grouped['teams_skipped'],
                 failed:    0,
-                details:   ['teams_created' => $teamsCreated, 'players_created' => $playersCreated],
+                details:   ['teams_created' => $created['teams_created'], 'players_created' => $created['players_created']],
                 logs:      $logs,
             );
 
             Log::info('Organizer imported teams and players from spreadsheet', [
                 'organizer_id'    => $dto->organizerId,
                 'tournament_id'   => $tournament->id,
-                'teams_created'   => $teamsCreated,
-                'players_created' => $playersCreated,
+                'teams_created'   => $created['teams_created'],
+                'players_created' => $created['players_created'],
                 'teams_skipped'   => $grouped['teams_skipped'],
                 'rows_processed'  => count($rows),
             ]);
 
             return [
-                'teams_created'   => $teamsCreated,
-                'players_created' => $playersCreated,
+                'teams_created'   => $created['teams_created'],
+                'players_created' => $created['players_created'],
                 'teams_skipped'   => $grouped['teams_skipped'],
                 'rows_processed'  => count($rows),
                 'report'          => $report,
@@ -230,14 +247,166 @@ class TeamExcelImportService
     }
 
     /**
+     * Parse, validate, and enroll squads + confirmed bookings into a Scrim Session from a spreadsheet.
+     *
+     * @return array{teams_created: int, players_created: int, teams_skipped: int, rows_processed: int, report: array<string, mixed>}
+     */
+    public function importForScrimSession(ImportScrimTeamsDTO $dto): array
+    {
+        $rows = $this->readSpreadsheetRows($dto->file);
+        $this->assertRowsNotEmpty($rows);
+
+        return DB::transaction(function () use ($dto, $rows): array {
+            if ($this->scrimRepository === null) {
+                throw new ScrimException('Scrim repository is not configured.');
+            }
+
+            $session = $this->scrimRepository->lockSessionForImport($dto->sessionId);
+            $series  = $session->series;
+
+            if ($series === null || (int) $series->created_by !== $dto->organizerId) {
+                throw new ScrimException('Only the scrim organizer can perform this action.', 403);
+            }
+
+            $maxPlayers     = max(1, (int) ($series->max_players_per_team ?: 4));
+            $existingNames  = $this->scrimRepository->getRegisteredTeamNamesInSession($session->id);
+            $existingUids   = $this->scrimRepository->getRegisteredGameUidsInSession($session->id);
+            $capacity       = $session->slotTemplate?->resolvedCapacity() ?? (int) ($series->max_teams_per_slot ?: 16);
+            $availableSlots = max(0, $capacity - count($existingNames));
+
+            $grouped = $this->validateAndGroupRowsForContext(
+                rows:              $rows,
+                existingTeamNames: $existingNames,
+                existingGameUids:  $existingUids,
+                maxPlayers:        $maxPlayers,
+                availableSlots:    $availableSlots,
+                maxCapacity:       $capacity,
+                contextLabel:      'this scrim slot',
+                skipExisting:      $dto->skipExisting,
+            );
+
+            $nextSlot = $this->scrimRepository->nextAvailableSlotNumber($session->id);
+
+            $created = $this->persistGroupedTeams(
+                $grouped['teams_to_create'],
+                $dto->organizerId,
+                function (Team $team) use ($session, $dto, &$nextSlot): void {
+                    $this->scrimRepository->createConfirmedBooking(
+                        sessionId:     $session->id,
+                        teamId:        $team->id,
+                        organizerId:   $dto->organizerId,
+                        slotNumber:    $nextSlot++,
+                        referenceCode: 'SCR-' . Str::upper(Str::random(6)),
+                    );
+                },
+            );
+
+            $logs   = array_merge($created['success_logs'], $grouped['skipped_logs']);
+            $report = $this->workbookService->buildImportReport(
+                scope:     'teams',
+                title:     'Scrim Squads & Players Import Report',
+                processed: count($rows),
+                succeeded: $created['teams_created'],
+                skipped:   $grouped['teams_skipped'],
+                failed:    0,
+                details:   ['teams_created' => $created['teams_created'], 'players_created' => $created['players_created']],
+                logs:      $logs,
+            );
+
+            return [
+                'teams_created'   => $created['teams_created'],
+                'players_created' => $created['players_created'],
+                'teams_skipped'   => $grouped['teams_skipped'],
+                'rows_processed'  => count($rows),
+                'report'          => $report,
+            ];
+        });
+    }
+
+    /**
+     * @param list<ImportedTeamPlayerRowDTO> $rows
+     */
+    private function assertRowsNotEmpty(array $rows): void
+    {
+        if ($rows !== []) {
+            return;
+        }
+
+        $report = $this->workbookService->buildImportReport(
+            scope:     'teams',
+            title:     'Squads & Players Import Report',
+            processed: 0,
+            succeeded: 0,
+            skipped:   0,
+            failed:    1,
+            details:   ['teams_created' => 0, 'players_created' => 0],
+            logs:      [['row' => 'File', 'status' => 'failed', 'label' => 'Spreadsheet', 'message' => 'No team rows were found in the uploaded spreadsheet.']],
+        );
+
+        throw SpreadsheetImportValidationException::withReport([
+            'file' => 'No team rows were found in the uploaded spreadsheet.',
+        ], $report);
+    }
+
+    /**
+     * @param list<array{name: string, short_name: ?string, country: ?string, row_label: string, players: list<ImportedTeamPlayerRowDTO>}> $teamsToCreate
+     * @param callable(Team): void $attachTeamCallback
+     * @return array{teams_created: int, players_created: int, success_logs: list<array{row: string, status: string, label: string, message: string}>}
+     */
+    private function persistGroupedTeams(array $teamsToCreate, int $organizerId, callable $attachTeamCallback): array
+    {
+        $teamsCreated   = 0;
+        $playersCreated = 0;
+        $successLogs    = [];
+
+        foreach ($teamsToCreate as $teamGroup) {
+            $team = $this->teamRepository->create(new CreateTeamDTO(
+                name:      $teamGroup['name'],
+                shortName: $teamGroup['short_name'],
+                country:   $teamGroup['country'],
+                createdBy: $organizerId,
+            ));
+
+            $attachTeamCallback($team);
+            $teamsCreated++;
+
+            foreach ($teamGroup['players'] as $playerRow) {
+                $this->teamRepository->addPlayer(new CreatePlayerDTO(
+                    teamId:  $team->id,
+                    name:    (string) $playerRow->playerName,
+                    gameUid: $playerRow->gameUid,
+                    role:    $playerRow->role ?? PlayerRole::Fragger->value,
+                    country: $playerRow->country ?? $teamGroup['country'],
+                    addedBy: $organizerId,
+                ));
+                $playersCreated++;
+            }
+
+            $playerCount   = count($teamGroup['players']);
+            $successLogs[] = [
+                'row'     => $teamGroup['row_label'],
+                'status'  => 'success',
+                'label'   => $teamGroup['name'],
+                'message' => "Imported squad with {$playerCount} player(s).",
+            ];
+        }
+
+        return [
+            'teams_created'   => $teamsCreated,
+            'players_created' => $playersCreated,
+            'success_logs'    => $successLogs,
+        ];
+    }
+
+    /**
      * @return list<ImportedTeamPlayerRowDTO>
      *
      * @throws ValidationException
      */
-    private function readSpreadsheetRows(ImportTeamsPlayersDTO $dto): array
+    private function readSpreadsheetRows(UploadedFile $file): array
     {
         $sheetData = $this->workbookService->readSpreadsheet(
-            file:                 $dto->file,
+            file:                 $file,
             headerAliases:        self::HEADER_ALIASES,
             requiredColumns:      ['team_name'],
             missingHeaderMessage: 'The spreadsheet must include a header row with a "team_name" column.',
@@ -264,29 +433,37 @@ class TeamExcelImportService
 
     /**
      * @param list<ImportedTeamPlayerRowDTO> $rows
+     * @param list<string> $existingTeamNames
+     * @param list<string> $existingGameUids
      * @return array{
      *     teams_to_create: list<array{name: string, short_name: ?string, country: ?string, row_label: string, players: list<ImportedTeamPlayerRowDTO>}>,
      *     teams_skipped: int,
      *     skipped_logs: list<array{row: string, status: string, label: string, message: string}>
      * }
      *
-     * @throws TeamException
      * @throws ValidationException
      */
-    private function validateAndGroupRows(array $rows, Tournament $tournament, bool $skipExisting): array
-    {
+    private function validateAndGroupRowsForContext(
+        array $rows,
+        array $existingTeamNames,
+        array $existingGameUids,
+        int $maxPlayers,
+        int $availableSlots,
+        int $maxCapacity,
+        string $contextLabel,
+        bool $skipExisting,
+    ): array {
         $errors            = [];
         $failedLogs        = [];
         $failedRowNumbers  = [];
         $skippedLogs       = [];
-        $existingTeamNames = array_flip($this->teamRepository->getRegisteredTeamNamesInTournament($tournament->id));
-        $existingUids      = array_flip($this->teamRepository->getRegisteredGameUidsInTournament($tournament->id));
+        $existingTeamMap   = array_flip($existingTeamNames);
+        $existingUidMap    = array_flip($existingGameUids);
         $seenUidsInSheet   = [];
         $groupedTeams      = [];
         $skippedTeamKeys   = [];
 
         $validRoles = array_map(static fn (PlayerRole $r): string => $r->value, PlayerRole::cases());
-        $maxPlayers = max(1, (int) ($tournament->max_players_per_team ?: 4));
 
         $recordFailure = static function (int $rowNumber, string $label, string $message) use (&$errors, &$failedLogs, &$failedRowNumbers): void {
             $errors[]                       = "Row {$rowNumber}: {$message}";
@@ -316,7 +493,7 @@ class TeamExcelImportService
 
             $teamKey = mb_strtolower($row->teamName);
 
-            if (isset($existingTeamNames[$teamKey])) {
+            if (isset($existingTeamMap[$teamKey])) {
                 if ($skipExisting) {
                     if (! isset($skippedTeamKeys[$teamKey])) {
                         $skippedTeamKeys[$teamKey] = true;
@@ -324,12 +501,12 @@ class TeamExcelImportService
                             'row'     => "Row {$row->rowNumber}",
                             'status'  => 'skipped',
                             'label'   => $row->teamName,
-                            'message' => 'Skipped (already registered in this tournament).',
+                            'message' => "Skipped (already registered in {$contextLabel}).",
                         ];
                     }
                     continue;
                 }
-                $recordFailure($row->rowNumber, $row->teamName, "Squad '{$row->teamName}' is already registered in this tournament.");
+                $recordFailure($row->rowNumber, $row->teamName, "Squad '{$row->teamName}' is already registered in {$contextLabel}.");
                 continue;
             }
 
@@ -362,8 +539,8 @@ class TeamExcelImportService
                         $recordFailure($row->rowNumber, $row->teamName, "game_uid '{$row->gameUid}' must contain 2 to 18 digits.");
                     } else {
                         $uidKey = strtolower($row->gameUid);
-                        if (isset($existingUids[$uidKey])) {
-                            $recordFailure($row->rowNumber, $row->teamName, "Game UID '{$row->gameUid}' is already registered in this tournament.");
+                        if (isset($existingUidMap[$uidKey])) {
+                            $recordFailure($row->rowNumber, $row->teamName, "Game UID '{$row->gameUid}' is already registered in {$contextLabel}.");
                         } elseif (isset($seenUidsInSheet[$uidKey])) {
                             $recordFailure($row->rowNumber, $row->teamName, "Duplicate Game UID '{$row->gameUid}' in spreadsheet (first seen at row {$seenUidsInSheet[$uidKey]}).");
                         } else {
@@ -382,15 +559,13 @@ class TeamExcelImportService
             }
         }
 
-        $teamsToCreate  = array_values($groupedTeams);
-        $currentTeams   = $this->teamRepository->countTournamentTeams($tournament->id);
-        $availableSlots = max(0, (int) $tournament->max_teams - $currentTeams);
+        $teamsToCreate = array_values($groupedTeams);
 
         if (count($teamsToCreate) > $availableSlots) {
-            $capacityMessage = 'Import contains ' . count($teamsToCreate) . " new squad(s), but only {$availableSlots} team slot(s) remain (Max {$tournament->max_teams}).";
+            $capacityMessage = 'Import contains ' . count($teamsToCreate) . " new squad(s), but only {$availableSlots} team slot(s) remain (Max {$maxCapacity}).";
             $errors[]        = $capacityMessage;
             $failedLogs[]    = [
-                'row'     => 'Tournament',
+                'row'     => 'Capacity',
                 'status'  => 'failed',
                 'label'   => 'Slot Capacity',
                 'message' => $capacityMessage,

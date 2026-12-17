@@ -194,6 +194,26 @@
               </button>
 
               <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                <Link
+                  :href="`/organizer/matches/${match.id}/live`"
+                  class="text-[10px] font-bold text-rose-300 px-2.5 py-1 rounded-lg border border-rose-500/30 hover:bg-rose-500/10 inline-flex items-center gap-1"
+                >
+                  <i class="bi bi-broadcast"></i>
+                  <span>Live Scorer</span>
+                </Link>
+                <Link
+                  :href="`/organizer/matches/${match.id}/proofs`"
+                  class="text-[10px] font-bold text-cyan-300 px-2.5 py-1 rounded-lg border border-cyan-500/30 hover:bg-cyan-500/10 inline-flex items-center gap-1"
+                >
+                  <i class="bi bi-images"></i>
+                  <span>Proofs ({{ match.submissions_count || 0 }})</span>
+                  <span
+                    v-if="(match.pending_submissions_count || 0) > 0"
+                    class="px-1 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black leading-none"
+                  >
+                    {{ match.pending_submissions_count }}
+                  </span>
+                </Link>
                 <button
                   type="button"
                   class="text-[10px] font-bold text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-500/30 cursor-pointer"
@@ -330,7 +350,7 @@
 
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
 import DeleteConfirmModal from '@/Components/Organizer/Tournament/DeleteConfirmModal.vue';
 

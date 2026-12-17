@@ -5,7 +5,7 @@
     <template #title>
       <div class="flex items-center gap-2 min-w-0">
         <Link
-          :href="`/organizer/tournaments/${tournament.id}?tab=matches`"
+          :href="resolvedBackUrl"
           class="text-zinc-400 hover:text-white transition-colors"
           title="Back to Match Schedule"
         >
@@ -53,7 +53,7 @@
 
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
           <Link
-            :href="`/organizer/tournaments/${tournament.id}?tab=matches`"
+            :href="resolvedBackUrl"
             class="px-4 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-bold text-zinc-200 inline-flex items-center gap-1.5"
           >
             <i class="bi bi-arrow-left text-[11px]"></i>
@@ -61,7 +61,7 @@
           </Link>
 
           <Link
-            :href="`/organizer/tournaments/${tournament.id}?tab=matches&results_match=${match.id}`"
+            :href="resolvedScoreboardUrl"
             class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold inline-flex items-center gap-1.5"
           >
             <i class="bi bi-trophy-fill text-[11px]"></i>
@@ -443,12 +443,23 @@ const props = defineProps({
   tournament: { type: Object, required: true },
   hierarchy: { type: Object, required: true },
   match: { type: Object, required: true },
+  is_scrim: { type: Boolean, default: false },
+  back_url: { type: String, default: '' },
+  scoreboard_url: { type: String, default: '' },
   summary: {
     type: Object,
     default: () => ({ total: 0, pending: 0, disputes: 0, approved: 0, rejected: 0 }),
   },
   submissions: { type: Array, default: () => [] },
 });
+
+const resolvedBackUrl = computed(() =>
+  props.back_url || `/organizer/tournaments/${props.tournament.id}?tab=matches`,
+);
+
+const resolvedScoreboardUrl = computed(() =>
+  props.scoreboard_url || `/organizer/tournaments/${props.tournament.id}?tab=matches&results_match=${props.match.id}`,
+);
 
 const activeFilter = ref('all');
 const searchQuery = ref('');
@@ -522,7 +533,7 @@ function applyOcrAndOpenScoreboard(submissionId) {
     );
   }
 
-  router.visit(`/organizer/tournaments/${props.tournament.id}?tab=matches&results_match=${props.match.id}`);
+  router.visit(resolvedScoreboardUrl.value);
 }
 
 async function review(sub, decision) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\PointSystem\EnsureGlobalPointSystemsAction;
+use App\Enums\MatchSubmissionStatus;
 use App\Enums\ScrimBookingStatus;
 use App\Exceptions\PlanQuotaException;
 use App\Exceptions\PointSystemException;
@@ -24,6 +25,7 @@ use App\Services\Scrim\ScrimRosterService;
 use App\Services\Scrim\ScrimSessionMatchService;
 use App\Services\Scrim\ScrimSessionScheduler;
 use App\Services\Scrim\ScrimSeriesService;
+use App\Services\TournamentPollService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -43,6 +45,7 @@ class OrganizerScrimController extends Controller
         private readonly PointSystemRepositoryInterface $pointSystemRepository,
         private readonly EnsureGlobalPointSystemsAction $ensureGlobalPointSystems,
         private readonly ScrimPointSystemService $scrimPointSystemService,
+        private readonly ?TournamentPollService $pollService = null,
     ) {}
 
     public function index(Request $request): InertiaResponse
@@ -93,6 +96,9 @@ class OrganizerScrimController extends Controller
     {
         $series = $this->seriesService->findOwnedOrFail($scrim, (int) $request->user()->id);
         $date = $request->string('date')->toString() ?: now()->toDateString();
+        $standingsPeriod = $request->string('standings_period')->toString() ?: 'all';
+        $standingsFrom = $request->string('standings_from')->toString() ?: null;
+        $standingsTo = $request->string('standings_to')->toString() ?: null;
 
         $series->loadMissing(['pointSystem.rules', 'customPointSystems.rules', 'game', 'slotTemplates']);
 
@@ -105,6 +111,11 @@ class OrganizerScrimController extends Controller
                 'matches.teams.players',
                 'matches.results.team',
                 'matches.playerResults.player',
+                'matches.submissions' => fn ($s) => $s->with([
+                    'team:id,name,short_name',
+                    'submittedBy:id,name,username,avatar',
+                    'reviewer:id,name',
+                ])->orderByDesc('created_at'),
                 'standings.team',
             ])
             ->withCount([
@@ -152,6 +163,13 @@ class OrganizerScrimController extends Controller
                 ->all(),
             'pointSystems' => $this->serializeSelectablePointSystems($series),
             'teams' => $this->serializeSeriesTeams($sessions),
+            'seriesStandings' => $this->resultService->getCumulativeStandingsPayload(
+                $series,
+                $standingsPeriod,
+                $standingsFrom,
+                $standingsTo,
+            ),
+            'polls' => $this->pollService ? $this->pollService->listForOrganizerScrim($series) : [],
             'initialTab' => $request->string('tab')->toString() ?: 'overview',
         ]);
     }
@@ -889,6 +907,9 @@ class OrganizerScrimController extends Controller
      */
     private function serializeMatch(\App\Models\GameMatch $match): array
     {
+        $submissions = $match->relationLoaded('submissions') ? $match->submissions : collect();
+        $pendingSubmissionsCount = $submissions->where('status', MatchSubmissionStatus::Pending)->count();
+
         return [
             'id' => $match->id,
             'match_number' => $match->match_number,
@@ -899,6 +920,9 @@ class OrganizerScrimController extends Controller
             'room_id' => $match->room_id,
             'room_password' => $match->room_password,
             'room_published_at' => $match->room_published_at?->toIso8601String(),
+            'submissions_count' => $submissions->count(),
+            'pending_submissions_count' => $pendingSubmissionsCount,
+            'submissions' => \App\Http\Resources\Tournament\MatchResultSubmissionResource::collection($submissions)->resolve(),
             'teams_count' => $match->teams->count(),
             'teams' => $match->teams->map(static fn ($t) => [
                 'id' => $t->id,

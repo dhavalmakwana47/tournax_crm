@@ -23,6 +23,10 @@ class LiveObsOverlayTest extends TestCase
             ->once()
             ->with('invalid-token')
             ->andReturnNull();
+        $repo->shouldReceive('findScrimSeriesByObsToken')
+            ->once()
+            ->with('invalid-token')
+            ->andReturnNull();
         $this->app->instance(LiveMatchScoreRepositoryInterface::class, $repo);
 
         $response = $this->get('/obs/invalid-token?scope=match&target_id=1');

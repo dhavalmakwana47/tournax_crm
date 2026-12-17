@@ -12,8 +12,10 @@ use App\Models\GameMatch;
 use App\Models\MatchResult;
 use App\Models\PointSystem;
 use App\Models\ScrimBooking;
+use App\Models\ScrimSeries;
 use App\Models\ScrimSession;
 use App\Models\ScrimSessionStanding;
+use App\Repositories\Contracts\ScrimRepositoryInterface;
 use App\Services\Player\PlayerNotificationService;
 use Illuminate\Support\Facades\DB;
 
@@ -21,6 +23,7 @@ final class ScrimResultService
 {
     public function __construct(
         private readonly PlayerNotificationService $notifications,
+        private readonly ?ScrimRepositoryInterface $scrimRepository = null,
     ) {}
 
     /**
@@ -374,5 +377,57 @@ final class ScrimResultService
                 $rank++;
             }
         });
+    }
+
+    /**
+     * Build aggregated cumulative standings across multiple scrim dates/slots for a Scrim Series.
+     *
+     * @return array{
+     *     period: string,
+     *     from_date: ?string,
+     *     to_date: ?string,
+     *     rows: list<array<string, mixed>>
+     * }
+     */
+    public function getCumulativeStandingsPayload(
+        ScrimSeries $series,
+        string $period = 'all',
+        ?string $fromDate = null,
+        ?string $toDate = null,
+    ): array {
+        [$resolvedFrom, $resolvedTo] = match ($period) {
+            '7d'     => [now()->subDays(6)->toDateString(), now()->toDateString()],
+            '30d'    => [now()->subDays(29)->toDateString(), now()->toDateString()],
+            'custom' => [$fromDate, $toDate],
+            default  => [null, null],
+        };
+
+        $rawRows = $this->scrimRepository
+            ? $this->scrimRepository->getCumulativeStandings((int) $series->id, $resolvedFrom, $resolvedTo)
+            : collect();
+
+        $ranked = $rawRows->values()->map(static function (object $row, int $idx): array {
+            return [
+                'rank'             => $idx + 1,
+                'team_id'          => (int) $row->team_id,
+                'team_name'        => (string) $row->team_name,
+                'short_name'       => $row->short_name ? (string) $row->short_name : null,
+                'country'          => $row->country ? (string) $row->country : null,
+                'matches'          => (int) $row->matches_played,
+                'sessions_played'  => (int) $row->sessions_played,
+                'wins'             => (int) $row->wins,
+                'kills'            => (int) $row->total_kills,
+                'placement_points' => (int) $row->placement_points,
+                'kill_points'      => (int) $row->kill_points,
+                'points'           => (int) $row->total_points,
+            ];
+        })->all();
+
+        return [
+            'period'    => $period,
+            'from_date' => $resolvedFrom,
+            'to_date'   => $resolvedTo,
+            'rows'      => $ranked,
+        ];
     }
 }

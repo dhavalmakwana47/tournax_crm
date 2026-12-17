@@ -34,9 +34,7 @@ class OrganizerMatchResultController extends Controller
 
         try {
             $this->service->submitResults($dto);
-            if ($match->isTournamentMatch()) {
-                $this->notificationService->notifyResultsUploaded($match);
-            }
+            $this->notificationService->notifyResultsUploaded($match);
         } catch (MatchException $e) {
             return back()->with('error', $e->getMessage());
         }

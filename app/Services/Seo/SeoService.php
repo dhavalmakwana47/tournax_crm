@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Seo;
 
+use App\Enums\ScrimSeriesStatus;
 use App\Enums\TournamentStatus;
 use App\Models\Game;
+use App\Models\ScrimSeries;
+use App\Models\ScrimSession;
 use App\Models\Tournament;
 use Illuminate\Support\Str;
 
@@ -102,6 +105,66 @@ class SeoService
             title: $title,
             description: $description,
             canonical: url("/tournaments/{$tournament->slug}/register"),
+            image: url($this->resolveGameCover($gameName)),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function forScrimDetail(ScrimSeries $series): array
+    {
+        $gameName    = $series->game?->name ?? 'Esports';
+        $modeLabel   = ucfirst(strtolower((string) ($series->mode?->value ?? $series->mode ?? 'squad')));
+        $title       = "{$series->name} — {$gameName} {$modeLabel} Daily Scrims & Standings | TournaX";
+        $canonical   = url("/scrims/{$series->slug}");
+        $fallback    = "Book your {$gameName} {$modeLabel} scrim slot in {$series->name} on TournaX. View schedules, confirmed squads, polls, and live points standings.";
+        $description = $series->description
+            ? Str::limit(trim((string) preg_replace('/\s+/', ' ', strip_tags($series->description))), 155)
+            : $fallback;
+
+        return $this->buildPayload(
+            title: $title,
+            description: $description,
+            canonical: $canonical,
+            image: url($this->resolveGameCover($gameName)),
+            schema: $this->buildScrimEventSchema($series, $gameName, $description, $canonical),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function forScrimLeaderboard(ScrimSeries $series, ScrimSession $session): array
+    {
+        $gameName    = $series->game?->name ?? 'Esports';
+        $slotLabel   = $session->slotTemplate?->displayLabel() ?? 'Slot';
+        $dateLabel   = $session->session_date?->format('M d, Y') ?? '';
+        $title       = trim("{$slotLabel} {$dateLabel} Leaderboard — {$series->name} ({$gameName}) | TournaX");
+        $canonical   = url("/scrims/{$series->slug}/slots/{$session->id}/leaderboard");
+        $description = "Official points table, squad kills, wins, and rankings for {$series->name} ({$slotLabel}" . ($dateLabel !== '' ? " · {$dateLabel}" : '') . ') on TournaX.';
+
+        return $this->buildPayload(
+            title: $title,
+            description: $description,
+            canonical: $canonical,
+            image: url($this->resolveGameCover($gameName)),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function forScrimRegistration(ScrimSeries $series): array
+    {
+        $gameName    = $series->game?->name ?? 'Esports';
+        $title       = "Book Scrim Slot — {$series->name} ({$gameName}) | TournaX";
+        $description = "Book an open custom room slot and submit your {$gameName} squad roster & UIDs for {$series->name} on TournaX.";
+
+        return $this->buildPayload(
+            title: $title,
+            description: $description,
+            canonical: url("/scrims/{$series->slug}/register"),
             image: url($this->resolveGameCover($gameName)),
         );
     }
@@ -361,6 +424,34 @@ class SeoService
             'startDate'               => $tournament->start_date?->toIso8601String(),
             'endDate'                 => $tournament->end_date?->toIso8601String(),
             'maximumAttendeeCapacity' => $tournament->max_teams ? (int) $tournament->max_teams : null,
+            'organizer'               => ['@type' => 'Organization', 'name' => $organizerName],
+        ], static fn ($value): bool => $value !== null);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildScrimEventSchema(
+        ScrimSeries $series,
+        string $gameName,
+        string $description,
+        string $canonical,
+    ): array {
+        $organizerName = $series->creator?->organization?->name ?? $series->creator?->name ?? 'TournaX Organizer';
+
+        return array_filter([
+            '@context'                => 'https://schema.org',
+            '@type'                   => 'SportsEvent',
+            'name'                    => $series->name,
+            'description'             => $description,
+            'url'                     => $canonical,
+            'sport'                   => $gameName,
+            'eventStatus'             => $series->status === ScrimSeriesStatus::Closed
+                ? 'https://schema.org/EventCompleted'
+                : 'https://schema.org/EventScheduled',
+            'startDate'               => $series->start_date?->toIso8601String(),
+            'endDate'                 => $series->end_date?->toIso8601String(),
+            'maximumAttendeeCapacity' => $series->max_teams_per_slot ? (int) $series->max_teams_per_slot : null,
             'organizer'               => ['@type' => 'Organization', 'name' => $organizerName],
         ], static fn ($value): bool => $value !== null);
     }

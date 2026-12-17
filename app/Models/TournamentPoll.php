@@ -15,6 +15,8 @@ class TournamentPoll extends Model
 {
     protected $fillable = [
         'tournament_id',
+        'scrim_series_id',
+        'scrim_session_id',
         'stage_id',
         'round_id',
         'match_id',
@@ -46,6 +48,16 @@ class TournamentPoll extends Model
     public function tournament(): BelongsTo
     {
         return $this->belongsTo(Tournament::class);
+    }
+
+    public function scrimSeries(): BelongsTo
+    {
+        return $this->belongsTo(ScrimSeries::class, 'scrim_series_id');
+    }
+
+    public function scrimSession(): BelongsTo
+    {
+        return $this->belongsTo(ScrimSession::class, 'scrim_session_id');
     }
 
     public function stage(): BelongsTo

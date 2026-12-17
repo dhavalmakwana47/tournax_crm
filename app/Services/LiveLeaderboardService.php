@@ -8,6 +8,8 @@ use App\Enums\MatchStatus;
 use App\Enums\ObsLeaderboardScope;
 use App\Models\GameMatch;
 use App\Models\PointSystem;
+use App\Models\ScrimSeries;
+use App\Models\ScrimSession;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
@@ -30,11 +32,7 @@ class LiveLeaderboardService
         int $targetId,
         ?int $activeMatchId = null
     ): array {
-        $maxPlayers = match ($tournament->mode?->value ?? 'squad') {
-            'solo' => 1,
-            'duo'  => 2,
-            default => 4,
-        };
+        $maxPlayers = $this->resolveModeMaxPlayers($tournament->mode?->value);
         $meta       = $this->resolveScopeMeta($tournament, $scope, $targetId);
 
         if ($scope === ObsLeaderboardScope::Match) {
@@ -42,6 +40,77 @@ class LiveLeaderboardService
         }
 
         return $this->buildAggregateScopePayload($tournament, $scope, $targetId, $meta, $maxPlayers, $activeMatchId);
+    }
+
+    /**
+     * Build live broadcast standings for a Scrim Series (Match live or Slot Session standings).
+     *
+     * @return array<string, mixed>
+     */
+    public function getScrimScopeStandings(
+        ScrimSeries $series,
+        ObsLeaderboardScope $scope,
+        int $targetId,
+        ?int $activeMatchId = null
+    ): array {
+        $maxPlayers = $this->resolveModeMaxPlayers($series->mode?->value);
+
+        if ($scope === ObsLeaderboardScope::Match) {
+            $match = $this->repository->findMatchInScrimSeries((int) $series->id, $targetId);
+            $meta  = $this->resolveScrimMatchMeta($match);
+            if (! $match) {
+                return $this->formatScrimPayload($series, ObsLeaderboardScope::Match, 0, $meta, [], false, $maxPlayers);
+            }
+
+            $matchData = $this->buildSingleMatchData($match, $maxPlayers);
+
+            return $this->formatScrimPayload(
+                $series,
+                ObsLeaderboardScope::Match,
+                $targetId,
+                $meta,
+                $matchData['rows'],
+                $matchData['is_live'],
+                $maxPlayers
+            );
+        }
+
+        $session = $this->resolveTargetScrimSession((int) $series->id, $targetId, $activeMatchId);
+        $meta    = $this->resolveScrimSessionMeta($series, $session);
+        if (! $session) {
+            return $this->formatScrimPayload($series, ObsLeaderboardScope::Group, $targetId, $meta, [], false, $maxPlayers);
+        }
+
+        $rowsByTeam = [];
+        foreach ($this->repository->getTeamsInScrimSession((int) $session->id) as $team) {
+            $rowsByTeam[$team->id] = $this->zeroTeamRow($team, $maxPlayers);
+        }
+
+        $completedAgg = $this->repository->getCompletedResultsForScrimSession((int) $session->id, $activeMatchId);
+        $liveMatches  = $this->repository->getLiveMatchesForScrimSession((int) $session->id);
+        $fallbackTeamIds = $activeMatchId !== null
+            ? $this->resolveScrimMatchParticipantTeamIds((int) $series->id, $activeMatchId)
+            : [];
+
+        $compiled = $this->compileAggregateRows(
+            $rowsByTeam,
+            $completedAgg,
+            $liveMatches,
+            $maxPlayers,
+            $activeMatchId,
+            $fallbackTeamIds
+        );
+
+        return $this->formatScrimPayload(
+            $series,
+            ObsLeaderboardScope::Group,
+            (int) $session->id,
+            $meta,
+            $compiled['rows'],
+            $compiled['is_live'],
+            $maxPlayers,
+            $compiled['has_match_kills']
+        );
     }
 
     /**
@@ -101,7 +170,12 @@ class LiveLeaderboardService
      */
     public function resolveScoringRules(GameMatch $match): array
     {
-        $pointSystem = $match->group?->pointSystems?->where('status', true)->first();
+        if ($match->isScrimMatch()) {
+            $pointSystem = $match->scrimSession?->pointSystem
+                ?? $match->scrimSession?->series?->pointSystem;
+        } else {
+            $pointSystem = $match->group?->pointSystems?->where('status', true)->first();
+        }
 
         if (! $pointSystem instanceof PointSystem) {
             $pointSystem = $this->repository->getDefaultPointSystem();
@@ -134,23 +208,43 @@ class LiveLeaderboardService
             return $this->emptyPayload($tournament, ObsLeaderboardScope::Match, $meta, $maxPlayers);
         }
 
+        $matchData = $this->buildSingleMatchData($match, $maxPlayers);
+
+        return $this->formatPayload(
+            $tournament,
+            ObsLeaderboardScope::Match,
+            $matchId,
+            $meta,
+            $matchData['rows'],
+            $matchData['is_live'],
+            $maxPlayers
+        );
+    }
+
+    /**
+     * Build ranked rows + live flag for a single tournament or scrim match.
+     *
+     * @return array{rows: list<array<string, mixed>>, is_live: bool}
+     */
+    private function buildSingleMatchData(GameMatch $match, int $maxPlayers): array
+    {
         $slottedTeams   = $this->resolveSlottedTeams($match);
         $slottedTeamIds = $slottedTeams->pluck('id')->map(static fn ($id): int => (int) $id)->all();
 
-        $liveScores = $this->repository->getByMatch($matchId);
+        $liveScores = $this->repository->getByMatch($match->id);
 
         if ($liveScores->isNotEmpty()) {
             $scopedLiveScores = $match->status === MatchStatus::Completed && $slottedTeamIds === []
                 ? $liveScores
                 : $liveScores->whereIn('team_id', $slottedTeamIds)->values();
 
-            $rows   = $this->buildMatchLiveRows($match, $scopedLiveScores, $maxPlayers);
-            $isLive = $match->status === MatchStatus::Live;
-
-            return $this->formatPayload($tournament, ObsLeaderboardScope::Match, $matchId, $meta, $rows, $isLive, $maxPlayers);
+            return [
+                'rows'    => $this->buildMatchLiveRows($match, $scopedLiveScores, $maxPlayers),
+                'is_live' => $match->status === MatchStatus::Live,
+            ];
         }
 
-        $completed = $this->repository->getCompletedMatchResults($matchId);
+        $completed = $this->repository->getCompletedMatchResults($match->id);
         if ($completed->isNotEmpty()) {
             $slotByTeam = $this->resolveSlotMap($match);
             $rows = $completed->map(fn ($res) => [
@@ -177,30 +271,18 @@ class LiveLeaderboardService
                 'wwcd'             => (int) $res->rank === 1,
             ])->values()->all();
 
-            return $this->formatPayload(
-                $tournament,
-                ObsLeaderboardScope::Match,
-                $matchId,
-                $meta,
-                $this->sortAndRank($rows),
-                false,
-                $maxPlayers
-            );
+            return [
+                'rows'    => $this->sortAndRank($rows),
+                'is_live' => false,
+            ];
         }
 
-        // Scheduled match with lineup assigned but live scorer not yet started
-        $roster = $slottedTeams;
-        $rows   = $roster->map(fn (Team $team) => $this->zeroTeamRow($team, $maxPlayers))->values()->all();
+        $rows = $slottedTeams->map(fn (Team $team) => $this->zeroTeamRow($team, $maxPlayers))->values()->all();
 
-        return $this->formatPayload(
-            $tournament,
-            ObsLeaderboardScope::Match,
-            $matchId,
-            $meta,
-            $this->sortAndRank($rows),
-            $match->status === MatchStatus::Live,
-            $maxPlayers
-        );
+        return [
+            'rows'    => $this->sortAndRank($rows),
+            'is_live' => $match->status === MatchStatus::Live,
+        ];
     }
 
     /**
@@ -221,7 +303,49 @@ class LiveLeaderboardService
             $rowsByTeam[$team->id] = $this->zeroTeamRow($team, $maxPlayers);
         }
 
-        foreach ($this->repository->getCompletedResultsForScope($tournament->id, $scope, $targetId, $activeMatchId) as $agg) {
+        $completedAgg    = $this->repository->getCompletedResultsForScope($tournament->id, $scope, $targetId, $activeMatchId);
+        $liveMatches     = $this->repository->getLiveMatchesForScope($tournament->id, $scope, $targetId);
+        $fallbackTeamIds = $activeMatchId !== null
+            ? $this->resolveMatchParticipantTeamIds($tournament->id, $activeMatchId)
+            : [];
+
+        $compiled = $this->compileAggregateRows(
+            $rowsByTeam,
+            $completedAgg,
+            $liveMatches,
+            $maxPlayers,
+            $activeMatchId,
+            $fallbackTeamIds
+        );
+
+        return $this->formatPayload(
+            $tournament,
+            $scope,
+            $targetId,
+            $meta,
+            $compiled['rows'],
+            $compiled['is_live'],
+            $maxPlayers,
+            $compiled['has_match_kills']
+        );
+    }
+
+    /**
+     * Merge cumulative completed results + active live match scores across Tournament or Scrim aggregate scopes.
+     *
+     * @param array<int, array<string, mixed>> $rowsByTeam
+     * @param list<int> $fallbackTeamIds
+     * @return array{rows: list<array<string, mixed>>, is_live: bool, has_match_kills: bool}
+     */
+    private function compileAggregateRows(
+        array $rowsByTeam,
+        Collection $completedAgg,
+        Collection $liveMatches,
+        int $maxPlayers,
+        ?int $activeMatchId,
+        array $fallbackTeamIds
+    ): array {
+        foreach ($completedAgg as $agg) {
             $teamId = (int) $agg->team_id;
             $rowsByTeam[$teamId] = [
                 'team_id'          => $teamId,
@@ -250,10 +374,8 @@ class LiveLeaderboardService
         $hasMatchKills        = false;
         $hasSelectedLiveMatch = false;
         $activeMatchTeamIds   = [];
-        $liveMatches          = $this->repository->getLiveMatchesForScope($tournament->id, $scope, $targetId);
 
         foreach ($liveMatches as $liveMatch) {
-            // When scoped to a selected match, never merge unfinalized live_match_scores from other concurrent live matches.
             if ($activeMatchId !== null && (int) $liveMatch->id !== $activeMatchId) {
                 continue;
             }
@@ -262,12 +384,12 @@ class LiveLeaderboardService
                 $hasSelectedLiveMatch = true;
             }
 
-            $slottedIds       = $this->resolveSlottedTeams($liveMatch)->pluck('id')->map(static fn ($id): int => (int) $id)->all();
-            $scopedScores     = $slottedIds !== []
+            $slottedIds      = $this->resolveSlottedTeams($liveMatch)->pluck('id')->map(static fn ($id): int => (int) $id)->all();
+            $scopedScores    = $slottedIds !== []
                 ? $liveMatch->liveScores->whereIn('team_id', $slottedIds)->values()
                 : $liveMatch->liveScores;
-            $liveRows         = $this->buildMatchLiveRows($liveMatch, $scopedScores, $maxPlayers);
-            $isChosenOrFirst  = $activeMatchId === null || (int) $liveMatch->id === $activeMatchId;
+            $liveRows        = $this->buildMatchLiveRows($liveMatch, $scopedScores, $maxPlayers);
+            $isChosenOrFirst = $activeMatchId === null || (int) $liveMatch->id === $activeMatchId;
 
             if ($activeMatchId !== null && (int) $liveMatch->id === $activeMatchId) {
                 $activeMatchTeamIds = $slottedIds !== []
@@ -310,7 +432,6 @@ class LiveLeaderboardService
             }
         }
 
-        // If an explicit completed match_id was requested (e.g. inspecting a finished match with Stage/Tournament overall HUD)
         if ($activeMatchId !== null && ! $hasMatchKills) {
             $chosenCompleted = $this->repository->getCompletedMatchResults($activeMatchId);
             if ($chosenCompleted->isNotEmpty()) {
@@ -341,7 +462,7 @@ class LiveLeaderboardService
         }
 
         if ($activeMatchId !== null && $activeMatchTeamIds === []) {
-            $activeMatchTeamIds = $this->resolveMatchParticipantTeamIds($tournament->id, $activeMatchId);
+            $activeMatchTeamIds = $fallbackTeamIds;
         }
 
         $rankedRows = $this->sortAndRank(array_values($rowsByTeam));
@@ -349,16 +470,11 @@ class LiveLeaderboardService
             ? $this->filterRowsForActiveMatch($rankedRows, $activeMatchTeamIds)
             : $rankedRows;
 
-        return $this->formatPayload(
-            $tournament,
-            $scope,
-            $targetId,
-            $meta,
-            $scopedRows,
-            $activeMatchId !== null ? $hasSelectedLiveMatch : $liveMatches->isNotEmpty(),
-            $maxPlayers,
-            $hasMatchKills
-        );
+        return [
+            'rows'            => $scopedRows,
+            'is_live'         => $activeMatchId !== null ? $hasSelectedLiveMatch : $liveMatches->isNotEmpty(),
+            'has_match_kills' => $hasMatchKills,
+        ];
     }
 
     /**
@@ -493,13 +609,77 @@ class LiveLeaderboardService
         int $maxPlayers,
         ?bool $hasMatchKills = null
     ): array {
-        $aliveSquads = count(array_filter($rows, static fn (array $r): bool => ! $r['is_eliminated']));
+        return $this->buildFormattedPayload(
+            tournamentId:  (int) $tournament->id,
+            scrimSeriesId: null,
+            eventName:     $tournament->name,
+            gameName:      $tournament->game?->name ?? 'BGMI',
+            scope:         $scope,
+            targetId:      $targetId,
+            meta:          $meta,
+            rows:          $rows,
+            isLive:        $isLive,
+            maxPlayers:    $maxPlayers,
+            hasMatchKills: $hasMatchKills,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     * @param list<array<string, mixed>> $rows
+     * @return array<string, mixed>
+     */
+    private function formatScrimPayload(
+        ScrimSeries $series,
+        ObsLeaderboardScope $scope,
+        int $targetId,
+        array $meta,
+        array $rows,
+        bool $isLive,
+        int $maxPlayers,
+        ?bool $hasMatchKills = null
+    ): array {
+        return $this->buildFormattedPayload(
+            tournamentId:  0,
+            scrimSeriesId: (int) $series->id,
+            eventName:     $series->name,
+            gameName:      $series->game?->name ?? 'BGMI',
+            scope:         $scope,
+            targetId:      $targetId,
+            meta:          $meta,
+            rows:          $rows,
+            isLive:        $isLive,
+            maxPlayers:    $maxPlayers,
+            hasMatchKills: $hasMatchKills,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $meta
+     * @param list<array<string, mixed>> $rows
+     * @return array<string, mixed>
+     */
+    private function buildFormattedPayload(
+        int $tournamentId,
+        ?int $scrimSeriesId,
+        string $eventName,
+        string $gameName,
+        ObsLeaderboardScope $scope,
+        int $targetId,
+        array $meta,
+        array $rows,
+        bool $isLive,
+        int $maxPlayers,
+        ?bool $hasMatchKills = null
+    ): array {
+        $aliveSquads  = count(array_filter($rows, static fn (array $r): bool => ! $r['is_eliminated']));
         $alivePlayers = array_sum(array_map(static fn (array $r): int => (int) $r['alive_players'], $rows));
 
         return [
-            'tournament_id'   => (int) $tournament->id,
-            'tournament_name' => $tournament->name,
-            'game_name'       => $tournament->game?->name ?? 'BGMI',
+            'tournament_id'   => $tournamentId,
+            'scrim_series_id' => $scrimSeriesId,
+            'tournament_name' => $eventName,
+            'game_name'       => $gameName,
             'scope'           => $scope->value,
             'scope_label'     => $meta['scope_label'],
             'subtitle'        => $meta['subtitle'],
@@ -513,6 +693,95 @@ class LiveLeaderboardService
             'max_players'     => $maxPlayers,
             'standings'       => $rows,
             'updated_at'      => now()->toISOString(),
+        ];
+    }
+
+    private function resolveModeMaxPlayers(?string $mode): int
+    {
+        return match ($mode ?? 'squad') {
+            'solo' => 1,
+            'duo'  => 2,
+            default => 4,
+        };
+    }
+
+    private function resolveTargetScrimSession(int $seriesId, int $targetId, ?int $activeMatchId): ?ScrimSession
+    {
+        if ($targetId > 0) {
+            $session = $this->repository->findScrimSessionInSeries($seriesId, $targetId);
+            if ($session instanceof ScrimSession) {
+                return $session;
+            }
+        }
+
+        if ($activeMatchId !== null) {
+            $match = $this->repository->findMatchInScrimSeries($seriesId, $activeMatchId);
+            if ($match?->scrimSession instanceof ScrimSession) {
+                return $match->scrimSession;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<int> */
+    private function resolveScrimMatchParticipantTeamIds(int $seriesId, int $matchId): array
+    {
+        $match = $this->repository->findMatchInScrimSeries($seriesId, $matchId);
+        if (! $match) {
+            return [];
+        }
+
+        $slottedIds = $this->resolveSlottedTeams($match)
+            ->pluck('id')
+            ->map(static fn ($id): int => (int) $id)
+            ->values()
+            ->all();
+
+        if ($slottedIds !== []) {
+            return $slottedIds;
+        }
+
+        return $match->scrim_session_id
+            ? $this->repository->getTeamsInScrimSession((int) $match->scrim_session_id)
+                ->pluck('id')
+                ->map(static fn ($id): int => (int) $id)
+                ->values()
+                ->all()
+            : [];
+    }
+
+    /** @return array<string, mixed> */
+    private function resolveScrimMatchMeta(?GameMatch $match): array
+    {
+        $slotLabel = $match?->scrimSession?->slotTemplate?->displayLabel();
+
+        return [
+            'scope_label' => $match ? ($match->name ?: "Match {$match->match_number}") : 'Match',
+            'subtitle'    => $match
+                ? trim(($slotLabel ? "{$slotLabel} · " : '') . ($match->map ?: 'Erangel'))
+                : 'Scrim Match Standings',
+            'scope_ids'   => [
+                'match_id'         => $match?->id,
+                'scrim_session_id' => $match?->scrim_session_id,
+                'scrim_series_id'  => $match?->scrimSession?->scrim_series_id,
+            ],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function resolveScrimSessionMeta(ScrimSeries $series, ?ScrimSession $session): array
+    {
+        $slotLabel = $session?->slotTemplate?->displayLabel();
+        $dateLabel = $session?->session_date?->format('M d');
+
+        return [
+            'scope_label' => $slotLabel ? "Slot · {$slotLabel}" : 'Slot Standings',
+            'subtitle'    => trim(implode(' · ', array_filter([$series->name, $dateLabel]))),
+            'scope_ids'   => [
+                'scrim_session_id' => $session?->id,
+                'scrim_series_id'  => $series->id,
+            ],
         ];
     }
 

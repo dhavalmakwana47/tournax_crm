@@ -35,7 +35,7 @@
               </p>
             </div>
             <a
-              :href="`/organizer/tournaments/${tournamentId}/teams/import-template`"
+              :href="resolvedTemplateUrl"
               class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-100 font-semibold whitespace-nowrap"
             >
               <i class="bi bi-download text-accent"></i>
@@ -75,7 +75,7 @@
             class="h-4 w-4 rounded bg-surface border-line text-accent focus:ring-0 cursor-pointer"
           />
           <div>
-            <span class="font-semibold text-zinc-200 block">Skip squads already in this tournament</span>
+            <span class="font-semibold text-zinc-200 block">Skip squads already in {{ contextLabel }}</span>
             <span class="text-[10px] text-zinc-500">Uncheck if you want duplicate squad names to fail with an error.</span>
           </div>
         </label>
@@ -126,12 +126,22 @@ import SpreadsheetDropzone from './SpreadsheetDropzone.vue';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
-  tournamentId: { type: Number, required: true },
+  tournamentId: { type: Number, default: 0 },
+  templateUrl: { type: String, default: '' },
+  submitUrl: { type: String, default: '' },
+  contextLabel: { type: String, default: 'this tournament' },
   maxPlayers: { type: Number, default: 4 },
   remainingSlots: { type: Number, default: 0 },
 });
 
 const emit = defineEmits(['close']);
+
+const resolvedTemplateUrl = computed(() =>
+  props.templateUrl || `/organizer/tournaments/${props.tournamentId}/teams/import-template`,
+);
+const resolvedSubmitUrl = computed(() =>
+  props.submitUrl || '/organizer/teams/import',
+);
 
 const page = usePage();
 const localError = ref('');
@@ -198,7 +208,7 @@ const submitImport = () => {
   submittedInModal.value = true;
   form.tournament_id = props.tournamentId;
 
-  form.post('/organizer/teams/import', {
+  form.post(resolvedSubmitUrl.value, {
     forceFormData: true,
     preserveScroll: true,
     onSuccess: () => closeModal(),

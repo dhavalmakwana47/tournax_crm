@@ -12,11 +12,13 @@ use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use App\Models\BlogTag;
 use App\Models\Game;
+use App\Models\ScrimSeries;
 use App\Models\Tournament;
 use App\Models\User;
 use App\Repositories\Contracts\BlogRepositoryInterface;
 use App\Repositories\Contracts\GameRepositoryInterface;
 use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
+use App\Repositories\Contracts\ScrimRepositoryInterface;
 use App\Repositories\Contracts\SubscriptionPlanRepositoryInterface;
 use App\Repositories\Contracts\TournamentPollRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
@@ -197,6 +199,13 @@ class PublicSeoTest extends TestCase
         $playerStatsRepo->shouldReceive('getPublicPlayerResumesForSitemap')->once()->andReturn(new EloquentCollection([$playerUser]));
         $this->app->instance(PlayerStatsRepositoryInterface::class, $playerStatsRepo);
 
+        $scrim = new ScrimSeries(['slug' => 'daily-bgmi-scrims']);
+        $scrim->id = 45;
+        $scrim->updated_at = Carbon::parse('2026-12-17 10:00:00');
+        $scrimRepo = Mockery::mock(ScrimRepositoryInterface::class);
+        $scrimRepo->shouldReceive('getPublicForSitemap')->once()->andReturn(new EloquentCollection([$scrim]));
+        $this->app->instance(ScrimRepositoryInterface::class, $scrimRepo);
+
         $response = $this->get('/sitemap.xml');
 
         $response->assertOk()
@@ -204,6 +213,7 @@ class PublicSeoTest extends TestCase
             ->assertSee('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', false)
             ->assertSee('/tournaments/game/bgmi</loc>', false)
             ->assertSee('/tournaments/bgmi-pro-cup</loc>', false)
+            ->assertSee('/scrims/daily-bgmi-scrims</loc>', false)
             ->assertSee('/blog/bgmi-scrims-guide</loc>', false)
             ->assertSee('/blog/category/guides</loc>', false)
             ->assertSee('/blog/tag/bgmi</loc>', false)

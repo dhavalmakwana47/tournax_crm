@@ -9,6 +9,12 @@
       No slots — switch date or generate slots first.
     </div>
 
+    <ImportReportPanel
+      v-if="flashImportReport && showImportReport"
+      :report="flashImportReport"
+      @dismiss="showImportReport = false"
+    />
+
     <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       <!-- Slot list -->
       <div class="lg:col-span-4 space-y-2">
@@ -50,14 +56,32 @@
                 {{ selectedSession.status }} · confirmed {{ selectedSession.confirmed_count }}/{{ selectedSession.slot?.capacity || '—' }}
               </p>
             </div>
-            <button
-              v-if="!['completed', 'cancelled'].includes(selectedSession.status)"
-              type="button"
-              class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
-              @click="toggleRegisterForm(selectedSession.id)"
-            >
-              {{ registerOpen[selectedSession.id] ? 'Close form' : '+ Register squad' }}
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                :href="`/organizer/scrims/sessions/${selectedSession.id}/teams/export`"
+                class="px-3 py-2 rounded-xl bg-canvas hover:bg-elevated border border-line text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <i class="bi bi-download text-sky-400"></i>
+                <span>Export .xlsx</span>
+              </a>
+              <button
+                v-if="!['completed', 'cancelled'].includes(selectedSession.status)"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                @click="importModalOpen = true"
+              >
+                <i class="bi bi-file-earmark-spreadsheet"></i>
+                <span>Import Excel</span>
+              </button>
+              <button
+                v-if="!['completed', 'cancelled'].includes(selectedSession.status)"
+                type="button"
+                class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
+                @click="toggleRegisterForm(selectedSession.id)"
+              >
+                {{ registerOpen[selectedSession.id] ? 'Close form' : '+ Register squad' }}
+              </button>
+            </div>
           </div>
 
           <form
@@ -205,13 +229,26 @@
         </div>
       </div>
     </div>
+
+    <TeamImportModal
+      v-if="selectedSession"
+      :open="importModalOpen"
+      :template-url="`/organizer/scrims/${series.id}/teams/import-template`"
+      :submit-url="`/organizer/scrims/sessions/${selectedSession.id}/teams/import`"
+      context-label="this scrim slot"
+      :max-players="Number(series.max_players_per_team || 4)"
+      :remaining-slots="Math.max(0, Number(selectedSession.slot?.capacity || series.max_teams_per_slot || 16) - Number(selectedSession.confirmed_count || 0))"
+      @close="importModalOpen = false"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
+import TeamImportModal from '@/Components/Organizer/Tournament/TeamImportModal.vue';
+import ImportReportPanel from '@/Components/Organizer/Tournament/ImportReportPanel.vue';
 
 const props = defineProps({
   series: { type: Object, required: true },
@@ -228,6 +265,18 @@ const registeringSessionId = ref(null);
 const rosterOpen = reactive({});
 const playerForms = reactive({});
 const addingPlayerTeamId = ref(null);
+
+const page = usePage();
+const importModalOpen = ref(false);
+const showImportReport = ref(true);
+const flashImportReport = computed(() => {
+  const report = page.props.flash?.import_report;
+  return report && report.scope === 'teams' ? report : null;
+});
+
+watch(flashImportReport, (next) => {
+  if (next) showImportReport.value = true;
+});
 
 const selectedSession = computed(() =>
   props.sessions.find((s) => s.id === selectedSessionId.value) || null,
