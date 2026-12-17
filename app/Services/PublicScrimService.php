@@ -81,7 +81,7 @@ final class PublicScrimService
                 'bookings' => fn ($q) => $q->whereIn('status', [
                     ScrimBookingStatus::Confirmed->value,
                     ScrimBookingStatus::Pending->value,
-                ])->orderBy('slot_number')->orderBy('id'),
+                ])->orderBy('slot')->orderBy('id'),
                 'bookings.team:id,name,short_name,country',
                 'bookings.team.players:id,team_id,name,role',
                 'standings.team:id,name,short_name',
@@ -174,7 +174,7 @@ final class PublicScrimService
                         ->values()
                         ->map(static fn ($booking): array => [
                             'booking_id'  => $booking->id,
-                            'slot_number' => $booking->slot_number,
+                            'slot_number' => $booking->slot !== null ? (int) $booking->slot : null,
                             'team_id'     => $booking->team->id,
                             'name'        => $booking->team->name,
                             'short_name'  => $booking->team->short_name,

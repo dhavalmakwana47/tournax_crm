@@ -83,7 +83,7 @@ class ScrimRepository implements ScrimRepositoryInterface
                 ScrimBookingStatus::Cancelled->value,
                 ScrimBookingStatus::Rejected->value,
             ])
-            ->orderBy('slot_number')
+            ->orderBy('slot')
             ->orderBy('id')
             ->get();
     }
@@ -92,7 +92,7 @@ class ScrimRepository implements ScrimRepositoryInterface
     {
         $max = ScrimBooking::query()
             ->where('scrim_session_id', $sessionId)
-            ->max('slot_number');
+            ->max('slot');
 
         return ((int) ($max ?? 0)) + 1;
     }
@@ -108,10 +108,10 @@ class ScrimRepository implements ScrimRepositoryInterface
             'scrim_session_id' => $sessionId,
             'team_id'          => $teamId,
             'booked_by'        => $organizerId,
-            'slot_number'      => $slotNumber,
+            'slot'             => $slotNumber,
             'reference_code'   => $referenceCode,
             'status'           => ScrimBookingStatus::Confirmed->value,
-            'confirmed_at'     => now(),
+            'reviewed_at'      => now(),
         ]);
     }
 
