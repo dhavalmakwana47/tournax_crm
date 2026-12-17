@@ -7,9 +7,11 @@ namespace App\Repositories\Eloquent;
 use App\Enums\MatchSubmissionStatus;
 use App\Enums\MatchSubmissionType;
 use App\Enums\ParticipationRequestStatusEnum;
+use App\Enums\ScrimBookingStatus;
 use App\Models\GameMatch;
 use App\Models\MatchResultSubmission;
 use App\Models\Player;
+use App\Models\ScrimBooking;
 use App\Models\Team;
 use App\Models\TournamentParticipationRequest;
 use App\Repositories\Contracts\MatchResultSubmissionRepositoryInterface;
@@ -21,6 +23,8 @@ class MatchResultSubmissionRepository implements MatchResultSubmissionRepository
     {
         return MatchResultSubmission::with([
             'match.group.round.stage.tournament',
+            'match.scrimSession.series',
+            'match.scrimSession.slotTemplate',
             'match.teams.players',
             'team:id,name,short_name',
             'submittedBy:id,name,username,email',
@@ -34,7 +38,12 @@ class MatchResultSubmissionRepository implements MatchResultSubmissionRepository
             'group:id,round_id,name,status',
             'group.round:id,stage_id,name,status',
             'group.round.stage:id,tournament_id,name,status',
-            'group.round.stage.tournament:id,name,slug,status,created_by',
+            'group.round.stage.tournament:id,name,slug,status,created_by,game_id',
+            'group.round.stage.tournament.game:id,name',
+            'scrimSession:id,scrim_series_id,slot_template_id,session_date,starts_at,status',
+            'scrimSession.slotTemplate:id,label,start_time,end_time',
+            'scrimSession.series:id,name,slug,status,created_by,game_id',
+            'scrimSession.series.game:id,name',
             'teams:id,name,short_name',
             'results:id,match_id,team_id,rank,kills,total_points',
         ])->findOrFail($matchId);
@@ -57,6 +66,7 @@ class MatchResultSubmissionRepository implements MatchResultSubmissionRepository
 
         return $submission->fresh([
             'match.group.round.stage.tournament',
+            'match.scrimSession.series',
             'team:id,name,short_name',
             'submittedBy:id,name,username,avatar',
             'reviewer:id,name,username',
@@ -90,6 +100,16 @@ class MatchResultSubmissionRepository implements MatchResultSubmissionRepository
             }
         }
 
+        $confirmedScrimBooker = ScrimBooking::query()
+            ->where('team_id', $teamId)
+            ->where('booked_by', $userId)
+            ->where('status', ScrimBookingStatus::Confirmed->value)
+            ->exists();
+
+        if ($confirmedScrimBooker) {
+            return true;
+        }
+
         return Player::query()
             ->where('team_id', $teamId)
             ->where('user_id', $userId)
@@ -98,9 +118,19 @@ class MatchResultSubmissionRepository implements MatchResultSubmissionRepository
 
     public function teamIsAssignedToMatch(GameMatch $match, int $teamId): bool
     {
-        return $match->teams->contains(
-            static fn ($team): bool => (int) $team->id === $teamId
-        );
+        if ($match->teams->contains(static fn ($team): bool => (int) $team->id === $teamId)) {
+            return true;
+        }
+
+        if ($match->isScrimMatch() && $match->scrim_session_id !== null && $match->teams->isEmpty()) {
+            return ScrimBooking::query()
+                ->where('scrim_session_id', $match->scrim_session_id)
+                ->where('team_id', $teamId)
+                ->where('status', ScrimBookingStatus::Confirmed->value)
+                ->exists();
+        }
+
+        return false;
     }
 
     public function countPendingDisputesForTeamInMatch(int $matchId, int $teamId): int

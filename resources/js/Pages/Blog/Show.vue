@@ -145,10 +145,10 @@
                   {{ t.registered_teams_count ?? 0 }}/{{ t.max_teams || '∞' }} teams
                 </span>
                 <Link
-                  :href="t.registration?.is_open && t.registration?.public_register_url ? t.registration.public_register_url : `/tournaments/${t.slug}`"
+                  :href="tournamentCtaHref(t)"
                   class="font-semibold text-accent hover:underline"
                 >
-                  {{ t.registration?.is_open ? 'Join Now →' : 'View Event →' }}
+                  {{ tournamentCtaLabel(t) }}
                 </Link>
               </div>
             </div>
@@ -188,7 +188,8 @@
 </template>
 
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
 
 defineProps({
@@ -196,6 +197,26 @@ defineProps({
   relatedPosts: { type: Array, default: () => [] },
   ctaWidget: { type: Object, default: null },
 });
+
+const page = usePage();
+const authUser = computed(() => page.props.auth?.user || null);
+const isPlayerUser = computed(() => Boolean(authUser.value?.roles?.includes('Player')));
+
+const tournamentCtaHref = (t) => {
+  if (t.registration?.is_open && t.registration?.public_register_url) {
+    if (isPlayerUser.value) return t.registration.public_register_url;
+    if (!authUser.value) return `/portal/login?role=player&redirect=${encodeURIComponent(t.registration.public_register_url)}`;
+  }
+  return `/tournaments/${t.slug}`;
+};
+
+const tournamentCtaLabel = (t) => {
+  if (t.registration?.is_open && t.registration?.public_register_url) {
+    if (isPlayerUser.value) return 'Join Now →';
+    if (!authUser.value) return 'Sign in to Join →';
+  }
+  return 'View Event →';
+};
 
 const formatDate = (iso) => {
   if (!iso) return 'Recently Published';

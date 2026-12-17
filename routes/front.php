@@ -22,9 +22,12 @@ use App\Http\Controllers\OrganizerSubscriptionController;
 use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTeamImportController;
 use App\Http\Controllers\OrganizerScrimController;
+use App\Http\Controllers\OrganizerScrimPollController;
+use App\Http\Controllers\OrganizerScrimTeamImportController;
 use App\Http\Controllers\OrganizerTournamentController;
 use App\Http\Controllers\PlayerScrimController;
 use App\Http\Controllers\PublicScrimController;
+use App\Http\Controllers\PublicScrimPollController;
 use App\Http\Controllers\OrganizerTournamentCopilotController;
 use App\Http\Controllers\OrganizerTournamentParticipationController;
 use App\Http\Controllers\OrganizerTournamentPollController;
@@ -85,7 +88,7 @@ Route::get('/tournaments/game/{slug}', [PublicTournamentController::class, 'byGa
 Route::get('/tournaments/{slug}', [PublicTournamentController::class, 'show'])->name('tournaments.show');
 Route::get('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'show'])->name('tournaments.register');
 Route::post('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'store'])
-    ->middleware('throttle:15,1')
+    ->middleware(['auth', 'role:Player', 'throttle:15,1'])
     ->name('tournaments.register.store');
 Route::post('/tournaments/{slug}/polls/{poll}/vote', [PublicTournamentPollController::class, 'vote'])
     ->whereNumber('poll')
@@ -98,8 +101,12 @@ Route::get('/scrims/{slug}/slots/{session}/leaderboard', [PublicScrimController:
     ->name('scrims.leaderboard');
 Route::get('/scrims/{slug}/register', [PublicScrimController::class, 'register'])->name('scrims.register');
 Route::post('/scrims/{slug}/register', [PublicScrimController::class, 'store'])
-    ->middleware(['auth', 'throttle:15,1'])
+    ->middleware(['auth', 'role:Player', 'throttle:15,1'])
     ->name('scrims.register.store');
+Route::post('/scrims/{slug}/polls/{poll}/vote', [PublicScrimPollController::class, 'vote'])
+    ->whereNumber('poll')
+    ->middleware('throttle:30,1')
+    ->name('scrims.polls.vote');
 
 Route::get('/players/{username}', [PublicPlayerController::class, 'show'])
     ->where('username', '[a-zA-Z0-9_.-]+')
@@ -174,6 +181,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/organizer/scrims/{scrim}/players', [OrganizerScrimController::class, 'storePlayer'])->name('organizer.scrims.players.store')->whereNumber('scrim');
         Route::put('/organizer/scrims/{scrim}/players', [OrganizerScrimController::class, 'updatePlayer'])->name('organizer.scrims.players.update')->whereNumber('scrim');
         Route::delete('/organizer/scrims/{scrim}/players', [OrganizerScrimController::class, 'destroyPlayer'])->name('organizer.scrims.players.destroy')->whereNumber('scrim');
+        Route::get('/organizer/scrims/{scrim}/teams/import-template', [OrganizerScrimTeamImportController::class, 'template'])->name('organizer.scrims.teams.import-template')->whereNumber('scrim');
+        Route::get('/organizer/scrims/sessions/{session}/teams/export', [OrganizerScrimTeamImportController::class, 'export'])->name('organizer.scrims.teams.export')->whereNumber('session');
+        Route::post('/organizer/scrims/sessions/{session}/teams/import', [OrganizerScrimTeamImportController::class, 'store'])->name('organizer.scrims.teams.import')->whereNumber('session');
+        Route::post('/organizer/scrims/{scrim}/polls', [OrganizerScrimPollController::class, 'store'])->name('organizer.scrims.polls.store')->whereNumber('scrim');
+        Route::put('/organizer/scrims/{scrim}/polls/{poll}', [OrganizerScrimPollController::class, 'update'])->name('organizer.scrims.polls.update')->whereNumber(['scrim', 'poll']);
+        Route::patch('/organizer/scrims/{scrim}/polls/{poll}/status', [OrganizerScrimPollController::class, 'toggleStatus'])->name('organizer.scrims.polls.status')->whereNumber(['scrim', 'poll']);
+        Route::delete('/organizer/scrims/{scrim}/polls/{poll}', [OrganizerScrimPollController::class, 'destroy'])->name('organizer.scrims.polls.destroy')->whereNumber(['scrim', 'poll']);
 
         Route::get('/organizer/tournaments', [OrganizerTournamentController::class, 'index'])->name('organizer.tournaments.index');
         Route::get('/organizer/tournaments/create', [OrganizerTournamentController::class, 'create'])->name('organizer.tournaments.create');

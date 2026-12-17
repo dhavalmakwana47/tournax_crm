@@ -48,6 +48,7 @@ class UpdateTournamentPollRequest extends CreateTournamentPollRequest
             opensAt: ! empty($validated['opens_at']) ? Carbon::parse((string) $validated['opens_at']) : null,
             closesAt: ! empty($validated['closes_at']) ? Carbon::parse((string) $validated['closes_at']) : null,
             options: $options,
+            scrimSessionId: $scope === PollScope::ScrimSession && isset($validated['scrim_session_id']) ? (int) $validated['scrim_session_id'] : null,
         );
     }
 }

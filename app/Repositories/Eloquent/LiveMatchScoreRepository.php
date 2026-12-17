@@ -6,12 +6,15 @@ namespace App\Repositories\Eloquent;
 
 use App\Enums\MatchStatus;
 use App\Enums\ObsLeaderboardScope;
+use App\Enums\ScrimBookingStatus;
 use App\Models\GameMatch;
 use App\Models\Group;
 use App\Models\LiveMatchScore;
 use App\Models\MatchResult;
 use App\Models\PointSystem;
 use App\Models\Round;
+use App\Models\ScrimSeries;
+use App\Models\ScrimSession;
 use App\Models\Stage;
 use App\Models\Team;
 use App\Models\Tournament;
@@ -31,6 +34,11 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
             'group.pointSystems' => fn ($q) => $q->where('status', true)->with([
                 'rules' => fn ($r) => $r->orderBy('placement'),
             ]),
+            'scrimSession.series.game',
+            'scrimSession.series.pointSystem.rules' => fn ($r) => $r->orderBy('placement'),
+            'scrimSession.slotTemplate',
+            'scrimSession.pointSystem.rules' => fn ($r) => $r->orderBy('placement'),
+            'scrimSession.matches' => fn ($q) => $q->orderBy('match_number'),
             'teams',
             'liveScores.team',
             'results.team',
@@ -58,9 +66,28 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
         return $token;
     }
 
+    public function ensureScrimObsToken(ScrimSeries $series): string
+    {
+        if (! empty($series->obs_token)) {
+            return $series->obs_token;
+        }
+
+        $token = Str::random(32);
+        $series->update(['obs_token' => $token]);
+
+        return $token;
+    }
+
     public function findTournamentByObsToken(string $token): ?Tournament
     {
         return Tournament::with('game')
+            ->where('obs_token', $token)
+            ->first();
+    }
+
+    public function findScrimSeriesByObsToken(string $token): ?ScrimSeries
+    {
+        return ScrimSeries::with(['game', 'pointSystem.rules'])
             ->where('obs_token', $token)
             ->first();
     }
@@ -76,6 +103,37 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
             ->where('id', $matchId)
             ->whereHas('group.round.stage', fn ($q) => $q->where('tournament_id', $tournamentId))
             ->first();
+    }
+
+    public function findMatchInScrimSeries(int $seriesId, int $matchId): ?GameMatch
+    {
+        return GameMatch::with([
+            'scrimSession.series.pointSystem.rules' => fn ($r) => $r->orderBy('placement'),
+            'scrimSession.slotTemplate',
+            'scrimSession.pointSystem.rules' => fn ($r) => $r->orderBy('placement'),
+            'teams',
+        ])
+            ->where('id', $matchId)
+            ->whereHas('scrimSession', fn ($q) => $q->where('scrim_series_id', $seriesId))
+            ->first();
+    }
+
+    public function findScrimSessionInSeries(int $seriesId, int $sessionId): ?ScrimSession
+    {
+        return ScrimSession::with(['slotTemplate', 'series.game'])
+            ->where('id', $sessionId)
+            ->where('scrim_series_id', $seriesId)
+            ->first();
+    }
+
+    public function loadScrimSessionsForLiveScorer(ScrimSeries $series, int $sessionId): ScrimSeries
+    {
+        return $series->load([
+            'sessions' => fn ($q) => $q->where('id', $sessionId)->with([
+                'slotTemplate',
+                'matches' => fn ($m) => $m->orderBy('match_number'),
+            ]),
+        ]);
     }
 
     public function findGroupInTournament(int $tournamentId, int $groupId): ?Group
@@ -311,5 +369,61 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
                 fn ($q) => $q->where('tournament_id', $tournamentId)
             )->get(),
         };
+    }
+
+    public function getCompletedResultsForScrimSession(int $sessionId, ?int $activeMatchId = null): SupportCollection
+    {
+        $query = DB::table('match_results')
+            ->join('matches', 'matches.id', '=', 'match_results.match_id')
+            ->join('teams', 'teams.id', '=', 'match_results.team_id')
+            ->where('matches.scrim_session_id', $sessionId);
+
+        if ($activeMatchId !== null) {
+            $query->where(function ($q) use ($activeMatchId): void {
+                $q->where('matches.id', '!=', $activeMatchId)
+                    ->orWhere('matches.status', '!=', MatchStatus::Live->value);
+            });
+        } else {
+            $query->where('matches.status', '!=', MatchStatus::Live->value);
+        }
+
+        return $query->select(
+            'match_results.team_id',
+            'teams.name as team_name',
+            'teams.short_name as team_short_name',
+            'teams.logo as team_logo',
+            DB::raw('COUNT(match_results.match_id) as matches'),
+            DB::raw('SUM(CASE WHEN match_results.rank = 1 THEN 1 ELSE 0 END) as wins'),
+            DB::raw('SUM(match_results.kills) as kills'),
+            DB::raw('SUM(match_results.kill_points) as kill_points'),
+            DB::raw('SUM(match_results.placement_points) as placement_points'),
+            DB::raw('SUM(match_results.total_points) as points')
+        )
+            ->groupBy('match_results.team_id', 'teams.name', 'teams.short_name', 'teams.logo')
+            ->get();
+    }
+
+    public function getLiveMatchesForScrimSession(int $sessionId): Collection
+    {
+        return GameMatch::with([
+            'liveScores.team',
+            'teams',
+            'scrimSession.pointSystem.rules' => fn ($r) => $r->orderBy('placement'),
+            'scrimSession.series.pointSystem.rules' => fn ($r) => $r->orderBy('placement'),
+        ])
+            ->where('scrim_session_id', $sessionId)
+            ->where('status', MatchStatus::Live->value)
+            ->whereHas('liveScores')
+            ->get();
+    }
+
+    public function getTeamsInScrimSession(int $sessionId): Collection
+    {
+        return Team::whereIn('id', function ($sub) use ($sessionId): void {
+            $sub->select('team_id')
+                ->from('scrim_bookings')
+                ->where('scrim_session_id', $sessionId)
+                ->where('status', ScrimBookingStatus::Confirmed->value);
+        })->get();
     }
 }

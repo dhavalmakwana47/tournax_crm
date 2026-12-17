@@ -114,7 +114,22 @@ class NotificationRepository implements NotificationRepositoryInterface
                 ->all();
         }
 
-        return $this->resolveUserIdsForTeams($teamIds, $tournamentId);
+        $userIds = $this->resolveUserIdsForTeams($teamIds, $tournamentId);
+
+        if ($match->isScrimMatch() && $match->scrim_session_id !== null) {
+            $scrimBookerIds = \App\Models\ScrimBooking::query()
+                ->where('scrim_session_id', $match->scrim_session_id)
+                ->whereIn('team_id', $teamIds)
+                ->where('status', \App\Enums\ScrimBookingStatus::Confirmed->value)
+                ->whereNotNull('booked_by')
+                ->pluck('booked_by')
+                ->map(static fn ($id): int => (int) $id)
+                ->all();
+
+            $userIds = array_values(array_unique(array_merge($userIds, $scrimBookerIds)));
+        }
+
+        return $userIds;
     }
 }
 

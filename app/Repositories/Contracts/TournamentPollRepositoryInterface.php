@@ -17,7 +17,14 @@ interface TournamentPollRepositoryInterface
      */
     public function listByTournament(int $tournamentId): Collection;
 
+    /**
+     * @return Collection<int, TournamentPoll>
+     */
+    public function listByScrimSeries(int $seriesId): Collection;
+
     public function findByIdForTournament(int $pollId, int $tournamentId): ?TournamentPoll;
+
+    public function findByIdForScrimSeries(int $pollId, int $seriesId): ?TournamentPoll;
 
     public function createPollWithOptions(array $pollAttributes, array $options): TournamentPoll;
 
@@ -48,6 +55,12 @@ interface TournamentPollRepositoryInterface
 
     public function matchBelongsToTournament(int $matchId, int $tournamentId): bool;
 
+    public function sessionBelongsToScrimSeries(int $sessionId, int $seriesId): bool;
+
+    public function matchBelongsToScrimSeries(int $matchId, int $seriesId): bool;
+
     public function isUserParticipantInTournament(int $tournamentId, int $userId): bool;
+
+    public function isUserParticipantInScrimSeries(int $seriesId, int $userId): bool;
 }
 

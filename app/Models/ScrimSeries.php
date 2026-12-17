@@ -21,6 +21,7 @@ class ScrimSeries extends Model
         'created_by',
         'name',
         'slug',
+        'obs_token',
         'description',
         'mode',
         'status',
@@ -41,6 +42,9 @@ class ScrimSeries extends Model
         static::creating(function (ScrimSeries $series): void {
             if (empty($series->slug)) {
                 $series->slug = Str::slug($series->name).'-'.Str::lower(Str::random(6));
+            }
+            if (empty($series->obs_token)) {
+                $series->obs_token = Str::random(32);
             }
         });
     }

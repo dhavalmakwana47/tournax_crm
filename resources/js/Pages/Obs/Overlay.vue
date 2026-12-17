@@ -135,6 +135,7 @@ import { usePusherLiveOverlay } from '@/Composables/usePusherLiveOverlay';
 const props = defineProps({
   obsToken: { type: String, required: true },
   initialData: { type: Object, required: true },
+  channelName: { type: String, default: '' },
   scope: { type: String, default: 'tournament' },
   targetId: { type: Number, required: true },
   matchId: { type: Number, default: null },
@@ -171,14 +172,23 @@ const refreshStandings = async () => {
 const eventAppliesToScope = (eventPayload) => {
   if (!eventPayload) return true;
   if (props.scope === 'match') return Number(eventPayload.match_id) === Number(props.targetId);
-  if (props.scope === 'group') return Number(eventPayload.group_id) === Number(props.targetId);
+  if (props.scope === 'group') {
+    return (
+      Number(eventPayload.group_id) === Number(props.targetId) ||
+      Number(eventPayload.scrim_session_id) === Number(props.targetId)
+    );
+  }
   if (props.scope === 'round') return Number(eventPayload.round_id) === Number(props.targetId);
   if (props.scope === 'stage') return Number(eventPayload.stage_id) === Number(props.targetId);
+  if (props.initialData?.scrim_series_id && eventPayload.scrim_series_id) {
+    return Number(eventPayload.scrim_series_id) === Number(props.initialData.scrim_series_id);
+  }
   return Number(eventPayload.tournament_id) === Number(props.initialData.tournament_id);
 };
 
 const { connectionStatus } = usePusherLiveOverlay({
   tournamentId: props.initialData.tournament_id,
+  channelName: props.channelName,
   pusherConfig: resolvedPusherConfig.value,
   onScoreEvent: (payload) => {
     if (!eventAppliesToScope(payload)) return;

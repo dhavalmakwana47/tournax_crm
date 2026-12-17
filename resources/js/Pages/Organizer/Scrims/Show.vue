@@ -173,8 +173,20 @@
       <StandingsTab
         v-else-if="activeTab === 'standings'"
         :sessions="sessions"
+        :series-standings="seriesStandings"
         :filters="filters"
         @change-date="changeDate"
+        @change-standings-period="changeStandingsPeriod"
+      />
+
+      <VotingTab
+        v-else-if="activeTab === 'polls'"
+        parent-type="scrim"
+        :tournament="series"
+        :sessions="sessions"
+        :teams="teams"
+        :polls="pollList"
+        @update:polls="pollList = $event"
       />
     </div>
 
@@ -186,7 +198,7 @@
       @close="closeMatchResults"
       @reset-results="resetMatchResults"
       @open-lineup="openLineupFromResults"
-      @open-seeding="closeMatchResults"
+      @open-seeding="closeMatchResults(); switchTab('squads')"
       @open-teams="closeMatchResults(); switchTab('squads')"
     />
 
@@ -220,7 +232,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import OrganizerLayout from '@/Layouts/OrganizerLayout.vue';
 import OverviewTab from '@/Components/Organizer/Scrim/OverviewTab.vue';
@@ -232,6 +244,7 @@ import SquadsTab from '@/Components/Organizer/Scrim/SquadsTab.vue';
 import MatchesTab from '@/Components/Organizer/Scrim/MatchesTab.vue';
 import StandingsTab from '@/Components/Organizer/Scrim/StandingsTab.vue';
 import MatchResultsDrawer from '@/Components/Organizer/Tournament/MatchResultsDrawer.vue';
+import VotingTab from '@/Components/Organizer/Tournament/VotingTab.vue';
 import ScrimLineupDrawer from '@/Components/Organizer/Scrim/ScrimLineupDrawer.vue';
 import ScrimPointSystemModal from '@/Components/Organizer/Scrim/ScrimPointSystemModal.vue';
 import DeleteConfirmModal from '@/Components/Organizer/Tournament/DeleteConfirmModal.vue';
@@ -244,11 +257,20 @@ const props = defineProps({
   filters: { type: Object, default: () => ({ date: '' }) },
   pointSystems: { type: Array, default: () => [] },
   teams: { type: Array, default: () => [] },
+  seriesStandings: {
+    type: Object,
+    default: () => ({ period: 'all', from_date: null, to_date: null, rows: [] }),
+  },
+  polls: { type: Array, default: () => [] },
   initialTab: { type: String, default: 'overview' },
 });
 
-const validTabs = ['overview', 'settings', 'points', 'sessions', 'requests', 'squads', 'matches', 'standings'];
+const validTabs = ['overview', 'settings', 'points', 'sessions', 'requests', 'squads', 'matches', 'standings', 'polls'];
 const activeTab = ref(validTabs.includes(props.initialTab) ? props.initialTab : 'overview');
+const pollList = ref([...(props.polls || [])]);
+watch(() => props.polls, (next) => {
+  pollList.value = [...(next || [])];
+});
 const activeResultsMatchId = ref(null);
 const activeLineupMatchId = ref(null);
 const pointSystemModal = ref(null);
@@ -315,6 +337,7 @@ const tabs = computed(() => [
   { id: 'squads', label: 'Squads & Rosters', icon: 'bi-people-fill', badge: bookingsCount.value },
   { id: 'matches', label: 'Matches', icon: 'bi-controller', badge: matchesCount.value },
   { id: 'standings', label: 'Standings', icon: 'bi-bar-chart-line' },
+  { id: 'polls', label: 'Polls', icon: 'bi-check2-square', badge: pollList.value.length || undefined },
 ]);
 
 const activeResultsContext = computed(() => {
@@ -390,7 +413,17 @@ function statusClass(status) {
 }
 
 function changeDate(date) {
-  router.get(`/organizer/scrims/${props.series.id}`, { date }, { preserveState: true, replace: true });
+  router.get(`/organizer/scrims/${props.series.id}`, { date, tab: activeTab.value }, { preserveState: true, replace: true });
+}
+
+function changeStandingsPeriod({ period, from, to }) {
+  router.get(`/organizer/scrims/${props.series.id}`, {
+    date: props.filters?.date || undefined,
+    tab: 'standings',
+    standings_period: period || 'all',
+    standings_from: from || undefined,
+    standings_to: to || undefined,
+  }, { preserveState: true, replace: true });
 }
 
 function postAction(url) {

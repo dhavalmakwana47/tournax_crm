@@ -8,6 +8,7 @@ use App\Enums\TournamentStatus;
 use App\Repositories\Contracts\BlogRepositoryInterface;
 use App\Repositories\Contracts\GameRepositoryInterface;
 use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
+use App\Repositories\Contracts\ScrimRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Support\Carbon;
 
@@ -18,6 +19,7 @@ class SitemapService
         private readonly GameRepositoryInterface $gameRepository,
         private readonly BlogRepositoryInterface $blogRepository,
         private readonly PlayerStatsRepositoryInterface $playerStatsRepository,
+        private readonly ?ScrimRepositoryInterface $scrimRepository = null,
     ) {}
 
     public function buildXml(): string
@@ -76,6 +78,17 @@ class SitemapService
                 changefreq: $tournament->status === TournamentStatus::Live ? 'hourly' : 'daily',
                 priority: '0.9',
             );
+        }
+
+        if ($this->scrimRepository !== null) {
+            foreach ($this->scrimRepository->getPublicForSitemap() as $series) {
+                $entries[] = $this->entry(
+                    loc: url("/scrims/{$series->slug}"),
+                    lastmod: $series->updated_at,
+                    changefreq: 'daily',
+                    priority: '0.85',
+                );
+            }
         }
 
         $this->appendBlogEntries($entries);

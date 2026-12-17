@@ -27,6 +27,7 @@ readonly class UpdateTournamentPollDTO
         public ?Carbon $opensAt,
         public ?Carbon $closesAt,
         public array $options,
+        public ?int $scrimSessionId = null,
     ) {}
 }
 

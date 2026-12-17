@@ -12,6 +12,8 @@ use App\Enums\MatchStatus;
 use App\Enums\MatchSubmissionStatus;
 use App\Enums\MatchSubmissionType;
 use App\Enums\RoundStatus;
+use App\Enums\ScrimSeriesStatus;
+use App\Enums\ScrimSessionStatus;
 use App\Enums\StageStatus;
 use App\Enums\TournamentStatus;
 use App\Exceptions\MatchSubmissionException;
@@ -46,14 +48,25 @@ class MatchResultSubmissionService
     public function getOrganizerProofListData(int $matchId, int $organizerId): array
     {
         $match = $this->findMatchOrFail($matchId);
-        $match->loadMissing(['group.round.stage.tournament.game:id,name']);
+        $match->loadMissing([
+            'group.round.stage.tournament.game:id,name',
+            'scrimSession.series.game:id,name',
+            'scrimSession.slotTemplate:id,label,start_time',
+        ]);
 
-        $group      = $match->group;
-        $round      = $group?->round;
-        $stage      = $round?->stage;
-        $tournament = $stage?->tournament;
+        $isScrim      = $match->isScrimMatch();
+        $group        = $match->group;
+        $round        = $group?->round;
+        $stage        = $round?->stage;
+        $tournament   = $stage?->tournament;
+        $scrimSession = $match->scrimSession;
+        $scrimSeries  = $scrimSession?->series;
 
-        if ((int) ($tournament?->created_by ?? 0) !== $organizerId) {
+        $ownerId = $isScrim
+            ? (int) ($scrimSeries?->created_by ?? 0)
+            : (int) ($tournament?->created_by ?? 0);
+
+        if ($ownerId !== $organizerId) {
             throw new MatchSubmissionException('Unauthorized access to this match.', 403);
         }
 
@@ -83,14 +96,54 @@ class MatchResultSubmissionService
         $approvedCount = $submissions->where('status', MatchSubmissionStatus::Approved)->count();
         $rejectedCount = $submissions->where('status', MatchSubmissionStatus::Rejected)->count();
 
+        $slotLabel = $scrimSession?->slotTemplate?->displayLabel()
+            ?? (\App\Support\TimeDisplay::time($scrimSession?->starts_at) ?? 'Scrim Slot');
+        $dateString = $scrimSession?->session_date?->toDateString();
+
+        $backUrl = $isScrim && $scrimSeries !== null
+            ? route('organizer.scrims.show', array_filter([
+                'scrim' => $scrimSeries->id,
+                'date'  => $dateString,
+                'tab'   => 'matches',
+            ]))
+            : route('organizer.tournaments.show', [
+                'tournament' => $tournament?->id,
+                'tab'        => 'matches',
+            ]);
+
+        $scoreboardUrl = $isScrim && $scrimSeries !== null
+            ? route('organizer.scrims.show', array_filter([
+                'scrim'         => $scrimSeries->id,
+                'date'          => $dateString,
+                'tab'           => 'matches',
+                'results_match' => $match->id,
+            ]))
+            : route('organizer.tournaments.show', [
+                'tournament'    => $tournament?->id,
+                'tab'           => 'matches',
+                'results_match' => $match->id,
+            ]);
+
         return [
-            'tournament' => [
+            'is_scrim'       => $isScrim,
+            'back_url'       => $backUrl,
+            'scoreboard_url' => $scoreboardUrl,
+            'tournament'     => $isScrim ? [
+                'id'   => $scrimSeries?->id,
+                'name' => $scrimSeries?->name ?? 'Scrim Series',
+                'slug' => $scrimSeries?->slug,
+                'game' => $scrimSeries?->game?->name,
+            ] : [
                 'id'   => $tournament?->id,
                 'name' => $tournament?->name ?? 'Tournament',
                 'slug' => $tournament?->slug,
                 'game' => $tournament?->game?->name,
             ],
-            'hierarchy' => [
+            'hierarchy' => $isScrim ? [
+                'stage' => 'Scrim Series',
+                'round' => $scrimSession?->session_date?->format('M d, Y') ?? 'Session',
+                'group' => $slotLabel,
+            ] : [
                 'stage' => $stage?->name ?? 'Stage',
                 'round' => $round?->name ?? 'Round',
                 'group' => $group?->name ?? 'Lobby',
@@ -230,6 +283,28 @@ class MatchResultSubmissionService
             return 'This match was cancelled.';
         }
 
+        if ($match->isScrimMatch()) {
+            $session = $match->scrimSession;
+            $series  = $session?->series;
+
+            if ($this->enumValue($series?->status) === ScrimSeriesStatus::Closed->value) {
+                return 'Scrim series is closed and locked.';
+            }
+
+            if (in_array($this->enumValue($session?->status), [
+                ScrimSessionStatus::Completed->value,
+                ScrimSessionStatus::Cancelled->value,
+            ], true)) {
+                return 'Scrim slot standings are finalized and locked.';
+            }
+
+            if ($status === MatchStatus::Scheduled->value && $match->scheduled_at !== null && $match->scheduled_at->isFuture()) {
+                return 'Scoreboard proof upload opens once the match starts or finishes.';
+            }
+
+            return null;
+        }
+
         if ($this->enumValue($tournament?->status) === TournamentStatus::Completed->value) {
             return 'Tournament standings are finalized and locked.';
         }
@@ -273,7 +348,10 @@ class MatchResultSubmissionService
 
     private function assertOrganizerOwnership(MatchResultSubmission $submission, int $organizerId): void
     {
-        $ownerId = (int) ($submission->match?->group?->round?->stage?->tournament?->created_by ?? 0);
+        $match = $submission->match;
+        $ownerId = $match?->isScrimMatch()
+            ? (int) ($match->scrimSession?->series?->created_by ?? 0)
+            : (int) ($match?->group?->round?->stage?->tournament?->created_by ?? 0);
 
         if ($ownerId !== $organizerId) {
             throw new MatchSubmissionException('Unauthorized access to this submission.', 403);

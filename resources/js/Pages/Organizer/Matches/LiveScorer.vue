@@ -5,7 +5,7 @@
     <template #title>
       <div class="flex items-center gap-2 min-w-0">
         <Link
-          :href="`/organizer/tournaments/${tournament.id}?tab=matches`"
+          :href="resolvedBackUrl"
           class="text-zinc-400 hover:text-white transition-colors"
         >
           <i class="bi bi-arrow-left"></i>
@@ -47,7 +47,7 @@
                 {{ matchStatus }}
               </span>
               <span class="text-xs font-semibold text-zinc-300">
-                {{ tournament.name }} &middot; {{ match.group?.name }} &middot; {{ match.map || 'Erangel' }}
+                {{ eventTitle }} &middot; {{ subContextName }} &middot; {{ match.map || 'Erangel' }}
               </span>
             </div>
             <p class="text-xs text-zinc-400">
@@ -176,10 +176,10 @@
             class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
           >
             <option value="match">Match Live</option>
-            <option value="group">Group Standings</option>
-            <option value="round">Round Standings</option>
-            <option value="stage">Stage Standings</option>
-            <option value="tournament">Tournament Overall</option>
+            <option value="group">{{ isScrim ? 'Slot Standings' : 'Group Standings' }}</option>
+            <option v-if="!isScrim" value="round">Round Standings</option>
+            <option v-if="!isScrim" value="stage">Stage Standings</option>
+            <option v-if="!isScrim" value="tournament">Tournament Overall</option>
           </select>
 
           <select
@@ -508,7 +508,10 @@ import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
 
 const props = defineProps({
   match: { type: Object, required: true },
-  tournament: { type: Object, required: true },
+  tournament: { type: Object, default: null },
+  scrimSeries: { type: Object, default: null },
+  isScrim: { type: Boolean, default: false },
+  backUrl: { type: String, default: '' },
   obsToken: { type: String, required: true },
   maxPlayers: { type: Number, default: 4 },
   killMultiplier: { type: Number, default: 1 },
@@ -522,6 +525,26 @@ const props = defineProps({
 
 const page = usePage();
 const pageFlashError = computed(() => page.props.flash?.error);
+
+const resolvedBackUrl = computed(() => {
+  if (props.backUrl) return props.backUrl;
+  if (props.isScrim && props.scrimSeries?.id) {
+    return `/organizer/scrims/${props.scrimSeries.id}?tab=matches`;
+  }
+  return props.tournament?.id ? `/organizer/tournaments/${props.tournament.id}?tab=matches` : '/organizer/dashboard';
+});
+
+const eventTitle = computed(() => (props.isScrim ? props.scrimSeries?.name : props.tournament?.name) || 'Event');
+const currentScrimSession = computed(() => {
+  const sessions = props.scrimSeries?.sessions || [];
+  return sessions.find((s) => Number(s.id) === Number(props.match.scrim_session_id)) || sessions[0] || null;
+});
+const subContextName = computed(() => {
+  if (props.isScrim) {
+    return currentScrimSession.value?.slot_template?.label || 'Scrim Slot';
+  }
+  return props.match.group?.name || 'Group';
+});
 
 const liveRows = ref(props.liveScores);
 const previewState = ref(props.preview);
@@ -578,6 +601,29 @@ const filteredOperatorTeams = computed(() => {
 });
 
 const obsTargetOptions = computed(() => {
+  if (props.isScrim) {
+    const sessions = props.scrimSeries?.sessions || [];
+    if (obsScope.value === 'group') {
+      return sessions.map((s) => ({
+        id: String(s.id),
+        label: s.slot_template?.label || `Slot #${s.id}`,
+      }));
+    }
+    const out = [];
+    sessions.forEach((s) =>
+      (s.matches || []).forEach((m) =>
+        out.push({
+          id: String(m.id),
+          label: `${s.slot_template?.label || 'Slot'} → M${m.match_number} (${m.map || 'Erangel'})`,
+        }),
+      ),
+    );
+    if (out.length === 0) {
+      out.push({ id: String(props.match.id), label: `M${props.match.match_number} (${props.match.map || 'Erangel'})` });
+    }
+    return out;
+  }
+
   const stages = props.tournament?.stages || [];
   if (obsScope.value === 'stage') {
     return stages.map((s) => ({ id: String(s.id), label: s.name }));
@@ -609,18 +655,25 @@ const obsTargetOptions = computed(() => {
     );
     return out;
   }
-  return [{ id: String(props.tournament.id), label: props.tournament.name }];
+  return [{ id: String(props.tournament?.id || props.match.id), label: props.tournament?.name || '' }];
 });
 
 const resolvedTargetId = computed(() => {
-  if (obsScope.value === 'tournament') return String(props.tournament.id);
+  if (!props.isScrim && obsScope.value === 'tournament') return String(props.tournament?.id || '');
   const exists = obsTargetOptions.value.some((o) => o.id === obsTargetId.value);
-  return exists ? obsTargetId.value : (obsTargetOptions.value[0]?.id || String(props.tournament.id));
+  return exists ? obsTargetId.value : (obsTargetOptions.value[0]?.id || String(props.match.id));
 });
 
 const selectedObsMatchStatus = computed(() => {
   const targetMatchId = obsScope.value === 'match' ? Number(resolvedTargetId.value) : Number(props.match.id);
   if (targetMatchId === Number(props.match.id)) {
+    return matchStatus.value;
+  }
+  if (props.isScrim) {
+    for (const session of props.scrimSeries?.sessions || []) {
+      const found = (session.matches || []).find((m) => Number(m.id) === targetMatchId);
+      if (found) return found.status;
+    }
     return matchStatus.value;
   }
   for (const stage of props.tournament?.stages || []) {
@@ -638,7 +691,7 @@ const isSelectedObsMatchLive = computed(() => selectedObsMatchStatus.value === '
 
 const obsScopeLabel = computed(() => {
   if (obsScope.value === 'match') return 'Match Live';
-  if (obsScope.value === 'group') return 'Group Standings';
+  if (obsScope.value === 'group') return props.isScrim ? 'Slot Standings' : 'Group Standings';
   if (obsScope.value === 'round') return 'Round Standings';
   if (obsScope.value === 'stage') return 'Stage Standings';
   return 'Tournament Overall';
@@ -682,18 +735,18 @@ const refreshObsMirror = async () => {
 watch(obsScope, (newScope) => {
   if (newScope === 'match') {
     obsTargetId.value = String(props.match.id);
-  } else if (newScope === 'group' && props.match.group_id) {
-    obsTargetId.value = String(props.match.group_id);
+  } else if (newScope === 'group') {
+    obsTargetId.value = String(props.isScrim ? (props.match.scrim_session_id || '') : (props.match.group_id || ''));
   } else if (newScope === 'round' && props.match.group?.round_id) {
     obsTargetId.value = String(props.match.group.round_id);
   } else if (newScope === 'stage' && props.match.group?.round?.stage_id) {
     obsTargetId.value = String(props.match.group.round.stage_id);
-  } else if (newScope === 'tournament') {
+  } else if (newScope === 'tournament' && props.tournament?.id) {
     obsTargetId.value = String(props.tournament.id);
   }
 
   if (!obsTargetOptions.value.some((o) => o.id === obsTargetId.value)) {
-    obsTargetId.value = obsTargetOptions.value[0]?.id || String(props.tournament.id);
+    obsTargetId.value = obsTargetOptions.value[0]?.id || String(props.tournament?.id || props.match.id);
   }
 });
 

@@ -9,7 +9,9 @@
             <span>Community Polls</span>
           </h3>
           <p class="text-xs text-zinc-400 mt-0.5">
-            Create match predictions, fan-favorite squad polls, MVP polls, or map choices linked directly to your tournament structure.
+            {{ isScrim
+              ? 'Create fan-favorite squad polls, slot predictions, MVP polls, or map choices linked to your scrim series.'
+              : 'Create match predictions, fan-favorite squad polls, MVP polls, or map choices linked directly to your tournament structure.' }}
           </p>
         </div>
 
@@ -101,14 +103,28 @@
             @change="onScopeChange"
             class="w-full bg-canvas border border-line focus:border-accent focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100"
           >
-            <option value="tournament">Overall Tournament</option>
-            <option value="stage" :disabled="stages.length === 0">Specific Stage</option>
-            <option value="round" :disabled="flatRounds.length === 0">Specific Round</option>
+            <option value="tournament">{{ isScrim ? 'Overall Scrim Series' : 'Overall Tournament' }}</option>
+            <option v-if="isScrim" value="scrim_session" :disabled="sessions.length === 0">Specific Slot Session</option>
+            <option v-if="!isScrim" value="stage" :disabled="stages.length === 0">Specific Stage</option>
+            <option v-if="!isScrim" value="round" :disabled="flatRounds.length === 0">Specific Round</option>
             <option value="match" :disabled="flatMatches.length === 0">Specific Match</option>
           </select>
         </div>
 
-        <div v-if="form.scope === 'stage'" class="space-y-1.5">
+        <div v-if="form.scope === 'scrim_session'" class="space-y-1.5">
+          <label class="block text-xs font-semibold text-zinc-300">Select Slot Session <span class="text-rose-400">*</span></label>
+          <select
+            v-model="form.scrim_session_id"
+            class="w-full bg-canvas border border-line focus:border-accent focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100"
+          >
+            <option value="">Choose slot session...</option>
+            <option v-for="s in sessions" :key="s.id" :value="s.id">
+              {{ s.slot?.label || 'Slot' }} ({{ s.session_date || 'Scheduled' }})
+            </option>
+          </select>
+        </div>
+
+        <div v-else-if="form.scope === 'stage'" class="space-y-1.5">
           <label class="block text-xs font-semibold text-zinc-300">Select Stage <span class="text-rose-400">*</span></label>
           <select
             v-model="form.stage_id"
@@ -468,12 +484,20 @@ import { getGroups, getMatches, getRounds, getTeamPlayers } from './tournamentHe
 
 const props = defineProps({
   tournament: { type: Object, required: true },
+  parentType: { type: String, default: 'tournament' },
   stages: { type: Array, default: () => [] },
+  sessions: { type: Array, default: () => [] },
   teams: { type: Array, default: () => [] },
   polls: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits(['update:polls']);
+const isScrim = computed(() => props.parentType === 'scrim');
+const pollApiBase = computed(() =>
+  isScrim.value
+    ? `/organizer/scrims/${props.tournament.id}/polls`
+    : `/organizer/tournaments/${props.tournament.id}/polls`,
+);
 
 const pollItems = ref([...props.polls]);
 const pollStatusTab = ref('live');
@@ -505,6 +529,7 @@ const form = reactive({
   stage_id: '',
   round_id: '',
   match_id: '',
+  scrim_session_id: '',
   opens_at: '',
   closes_at: '',
   options: [{ label: '' }, { label: '' }],
@@ -525,6 +550,20 @@ const flatRounds = computed(() => {
 
 const flatMatches = computed(() => {
   const rows = [];
+  if (isScrim.value) {
+    props.sessions.forEach((session) => {
+      const slotName = session.slot?.label || 'Slot';
+      (session.matches || []).forEach((match) => {
+        const matchName = match.name || `Match ${match.match_number}`;
+        rows.push({
+          id: match.id,
+          label: `${slotName} → ${matchName}${match.map ? ` (${match.map})` : ''}`,
+          raw: match,
+        });
+      });
+    });
+    return rows;
+  }
   props.stages.forEach((stage) => {
     getRounds(stage).forEach((round) => {
       getGroups(round).forEach((group) => {
@@ -561,6 +600,7 @@ function onScopeChange() {
   form.stage_id = '';
   form.round_id = '';
   form.match_id = '';
+  form.scrim_session_id = '';
 }
 
 function addOptionRow() {
@@ -609,7 +649,8 @@ function loadMapsPreset() {
 async function copyShareLink() {
   const slug = props.tournament?.slug;
   if (!slug || typeof window === 'undefined') return;
-  const shareUrl = `${window.location.origin}/tournaments/${slug}?tab=polls`;
+  const prefix = isScrim.value ? 'scrims' : 'tournaments';
+  const shareUrl = `${window.location.origin}/${prefix}/${slug}?tab=polls`;
   try {
     await navigator.clipboard.writeText(shareUrl);
     copiedLink.value = true;
@@ -632,6 +673,7 @@ function resetForm() {
   form.stage_id = '';
   form.round_id = '';
   form.match_id = '';
+  form.scrim_session_id = '';
   form.opens_at = '';
   form.closes_at = '';
   form.options = [{ label: '' }, { label: '' }];
@@ -663,6 +705,7 @@ function openEditForm(poll) {
   form.stage_id = poll.stage_id || '';
   form.round_id = poll.round_id || '';
   form.match_id = poll.match_id || '';
+  form.scrim_session_id = poll.scrim_session_id || '';
   form.opens_at = toDatetimeLocalValue(poll.opens_at);
   form.closes_at = toDatetimeLocalValue(poll.closes_at);
   form.options = (poll.options || []).map((opt) => ({
@@ -702,6 +745,7 @@ async function submitPollForm() {
     stage_id: form.stage_id || null,
     round_id: form.round_id || null,
     match_id: form.match_id || null,
+    scrim_session_id: form.scrim_session_id || null,
     opens_at: form.opens_at || null,
     closes_at: form.closes_at || null,
     options: form.options,
@@ -710,14 +754,14 @@ async function submitPollForm() {
   try {
     if (editingPollId.value) {
       const targetId = editingPollId.value;
-      const res = await axios.put(`/organizer/tournaments/${props.tournament.id}/polls/${targetId}`, payload);
+      const res = await axios.put(`${pollApiBase.value}/${targetId}`, payload);
       if (res.data?.data) {
         pollItems.value = pollItems.value.map((p) => (p.id === targetId ? res.data.data : p));
         emit('update:polls', pollItems.value);
       }
       feedbackMessage.value = res.data?.message || 'Poll updated!';
     } else {
-      const res = await axios.post(`/organizer/tournaments/${props.tournament.id}/polls`, payload);
+      const res = await axios.post(pollApiBase.value, payload);
       if (res.data?.data) {
         pollItems.value = [res.data.data, ...pollItems.value];
         emit('update:polls', pollItems.value);
@@ -742,7 +786,7 @@ async function togglePollStatus(poll) {
   const nextStatus = poll.status === 'active' ? 'closed' : 'active';
   try {
     const res = await axios.patch(
-      `/organizer/tournaments/${props.tournament.id}/polls/${poll.id}/status`,
+      `${pollApiBase.value}/${poll.id}/status`,
       { status: nextStatus }
     );
     if (res.data?.data) {
@@ -759,7 +803,7 @@ async function togglePollStatus(poll) {
 
 async function deletePoll(poll) {
   try {
-    await axios.delete(`/organizer/tournaments/${props.tournament.id}/polls/${poll.id}`);
+    await axios.delete(`${pollApiBase.value}/${poll.id}`);
     pollItems.value = pollItems.value.filter((p) => p.id !== poll.id);
     emit('update:polls', pollItems.value);
     feedbackError.value = false;

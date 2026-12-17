@@ -5,13 +5,14 @@ import Pusher from 'pusher-js';
  * Subscribe to public tournament live score updates via Pusher Channels.
  * Falls back cleanly when Pusher keys are not yet configured.
  */
-export function usePusherLiveOverlay({ tournamentId, pusherConfig, onScoreEvent }) {
+export function usePusherLiveOverlay({ tournamentId, channelName = '', pusherConfig, onScoreEvent }) {
   const connectionStatus = ref('idle');
+  const resolvedChannelName = channelName || (tournamentId ? `obs.tournament.${tournamentId}` : '');
   let pusher = null;
   let channel = null;
 
   onMounted(() => {
-    if (!pusherConfig?.enabled || !pusherConfig?.key || !tournamentId) {
+    if (!pusherConfig?.enabled || !pusherConfig?.key || !resolvedChannelName) {
       connectionStatus.value = 'polling';
       return;
     }
@@ -34,7 +35,7 @@ export function usePusherLiveOverlay({ tournamentId, pusherConfig, onScoreEvent 
       connectionStatus.value = 'error';
     });
 
-    channel = pusher.subscribe(`obs.tournament.${tournamentId}`);
+    channel = pusher.subscribe(resolvedChannelName);
     channel.bind('live-score.updated', (payload) => {
       if (typeof onScoreEvent === 'function') {
         onScoreEvent(payload);
@@ -47,7 +48,9 @@ export function usePusherLiveOverlay({ tournamentId, pusherConfig, onScoreEvent 
       channel.unbind_all();
     }
     if (pusher) {
-      pusher.unsubscribe(`obs.tournament.${tournamentId}`);
+      if (resolvedChannelName) {
+        pusher.unsubscribe(resolvedChannelName);
+      }
       pusher.disconnect();
     }
   });

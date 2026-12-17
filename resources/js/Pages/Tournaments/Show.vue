@@ -46,15 +46,32 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto flex-shrink-0">
-              <Link
-                v-if="tournament.registration?.is_open && tournament.registration?.public_register_url"
-                :href="tournament.registration.public_register_url"
-                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
-              >
-                <i class="bi bi-pencil-square"></i>
-                <span>Register Team</span>
-                <i class="bi bi-arrow-right"></i>
-              </Link>
+              <template v-if="tournament.registration?.is_open && tournament.registration?.public_register_url">
+                <Link
+                  v-if="isPlayerUser"
+                  :href="tournament.registration.public_register_url"
+                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
+                >
+                  <i class="bi bi-pencil-square"></i>
+                  <span>Register Team</span>
+                  <i class="bi bi-arrow-right"></i>
+                </Link>
+                <Link
+                  v-else-if="!authUser"
+                  :href="`/portal/login?role=player&redirect=${encodeURIComponent(tournament.registration.public_register_url)}`"
+                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
+                >
+                  <i class="bi bi-box-arrow-in-right"></i>
+                  <span>Sign in as Player to Register</span>
+                </Link>
+                <span
+                  v-else
+                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-elevated border border-line text-zinc-400 text-xs font-semibold"
+                >
+                  <i class="bi bi-shield-lock"></i>
+                  <span>Registration Open (Players Only)</span>
+                </span>
+              </template>
               <span
                 v-else-if="tournament.status === 'published'"
                 class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-elevated border border-line text-zinc-400 text-xs font-semibold"
@@ -2142,6 +2159,9 @@ const joinUrl = computed(() => {
   if (user.roles?.includes('Player')) return '/player/dashboard';
   return '/dashboard';
 });
+
+const authUser = computed(() => page.props.auth?.user || null);
+const isPlayerUser = computed(() => Boolean(authUser.value?.roles?.includes('Player')));
 
 const organizerDisplayName = computed(
   () =>

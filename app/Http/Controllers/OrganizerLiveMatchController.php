@@ -28,37 +28,59 @@ class OrganizerLiveMatchController extends Controller
     public function show(Request $request, int $match): InertiaResponse|RedirectResponse
     {
         $matchModel = $this->authorizeMatchOwner($request, $match);
-        $tournament = $matchModel->group->round->stage->tournament;
+        $isScrim    = $matchModel->isScrimMatch();
+        $tournament = $isScrim ? null : $matchModel->group->round->stage->tournament;
+        $series     = $isScrim ? $matchModel->scrimSession->series : null;
+        $backUrl    = $isScrim
+            ? route('organizer.scrims.show', ['scrim' => $series->id, 'tab' => 'matches'])
+            : route('organizer.tournaments.show', ['tournament' => $tournament->id, 'tab' => 'matches']);
 
         try {
             $this->assertLiveScorerAccess((int) $request->user()->id);
         } catch (PlanQuotaException $e) {
-            return redirect()
-                ->route('organizer.tournaments.show', ['tournament' => $tournament->id, 'tab' => 'matches'])
+            return redirect($backUrl)
                 ->with('error', $e->getMessage())
                 ->with('upgrade_required', true);
         }
-        $tournament->load([
-            'stages' => fn ($s) => $s->orderBy('order')->with([
-                'rounds' => fn ($r) => $r->orderBy('round_number')->with([
-                    'groups' => fn ($g) => $g->orderBy('display_order')->with([
-                        'matches' => fn ($m) => $m->orderBy('match_number'),
+
+        if ($isScrim) {
+            $this->repository->loadScrimSessionsForLiveScorer($series, (int) $matchModel->scrim_session_id);
+        } else {
+            $tournament->load([
+                'stages' => fn ($s) => $s->orderBy('order')->with([
+                    'rounds' => fn ($r) => $r->orderBy('round_number')->with([
+                        'groups' => fn ($g) => $g->orderBy('display_order')->with([
+                            'matches' => fn ($m) => $m->orderBy('match_number'),
+                        ]),
                     ]),
                 ]),
-            ]),
-        ]);
+            ]);
+        }
 
         try {
             $panel = $this->liveService->getPanelState($matchModel->id, (int) $request->user()->id);
             $setupError = null;
         } catch (LiveScoreException $e) {
+            $obsToken   = $isScrim
+                ? $this->repository->ensureScrimObsToken($series)
+                : $this->repository->ensureTournamentObsToken($tournament);
+            $maxPlayers = $isScrim
+                ? match ($series->mode?->value ?? 'squad') {
+                    'solo' => 1,
+                    'duo'  => 2,
+                    default => 4,
+                }
+                : min(4, max(1, (int) ($tournament->max_players_per_team ?: 4)));
+
             $panel = [
-                'match'           => $matchModel,
-                'tournament'      => $tournament,
-                'obs_token'       => $this->repository->ensureTournamentObsToken($tournament),
-                'max_players'     => min(4, max(1, (int) ($tournament->max_players_per_team ?: 4))),
-                'kill_multiplier' => 1.0,
-                'placement_rules' => [],
+                'match'                 => $matchModel,
+                'tournament'            => $tournament,
+                'scrim_series'          => $series,
+                'is_scrim'              => $isScrim,
+                'obs_token'             => $obsToken,
+                'max_players'           => $maxPlayers,
+                'kill_multiplier'       => 1.0,
+                'placement_rules'       => [],
                 'live_scores'           => [],
                 'preview'               => ['standings' => []],
                 'has_submitted_results' => $matchModel->results->isNotEmpty(),
@@ -69,6 +91,9 @@ class OrganizerLiveMatchController extends Controller
         return Inertia::render('Organizer/Matches/LiveScorer', [
             'match'               => $panel['match'],
             'tournament'          => $tournament,
+            'scrimSeries'         => $series,
+            'isScrim'             => $isScrim,
+            'backUrl'             => $backUrl,
             'obsToken'            => $panel['obs_token'],
             'maxPlayers'          => $panel['max_players'],
             'killMultiplier'      => $panel['kill_multiplier'],
@@ -158,12 +183,22 @@ class OrganizerLiveMatchController extends Controller
 
     public function finalize(Request $request, int $match): RedirectResponse
     {
-        $matchModel   = $this->authorizeMatchOwner($request, $match);
-        $tournamentId = (int) $matchModel->group->round->stage->tournament_id;
+        $matchModel = $this->authorizeMatchOwner($request, $match);
+        $isScrim    = $matchModel->isScrimMatch();
 
         try {
             $this->assertLiveScorerAccess((int) $request->user()->id);
             $this->liveService->finalizeOfficialResult($matchModel->id, (int) $request->user()->id);
+
+            if ($isScrim) {
+                $seriesId = (int) $matchModel->scrimSession->scrim_series_id;
+
+                return redirect()
+                    ->route('organizer.scrims.show', ['scrim' => $seriesId, 'tab' => 'standings'])
+                    ->with('success', 'Official match results saved and scrim standings updated!');
+            }
+
+            $tournamentId = (int) $matchModel->group->round->stage->tournament_id;
 
             return redirect()
                 ->route('organizer.tournaments.show', ['tournament' => $tournamentId, 'tab' => 'leaderboards'])
@@ -187,8 +222,13 @@ class OrganizerLiveMatchController extends Controller
     private function authorizeMatchOwner(Request $request, int $matchId): \App\Models\GameMatch
     {
         $matchModel = $this->repository->findMatchWithContext($matchId);
+
+        $ownerId = $matchModel->isScrimMatch()
+            ? (int) ($matchModel->scrimSession?->series?->created_by ?? 0)
+            : (int) ($matchModel->group?->round?->stage?->tournament?->created_by ?? 0);
+
         abort_if(
-            (int) $matchModel->group->round->stage->tournament->created_by !== (int) $request->user()->id,
+            $ownerId !== (int) $request->user()->id,
             403,
             'Unauthorized access to this match.'
         );

@@ -170,7 +170,7 @@ final readonly class PlayerNotificationService
 
     public function notifyResultsUploaded(GameMatch $match): void
     {
-        $match->loadMissing(['group.round.stage.tournament', 'teams:id']);
+        $match->loadMissing(['group.round.stage.tournament', 'scrimSession.series', 'teams:id']);
         $userIds = $this->notificationRepository->resolveUserIdsForMatch($match);
 
         if ($userIds === []) {

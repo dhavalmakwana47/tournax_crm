@@ -10,6 +10,7 @@ enum PollScope: string
     case Stage = 'stage';
     case Round = 'round';
     case Match = 'match';
+    case ScrimSession = 'scrim_session';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum PollScope: string
             self::Stage => 'Stage',
             self::Round => 'Round',
             self::Match => 'Match',
+            self::ScrimSession => 'Scrim Slot',
         };
     }
 }

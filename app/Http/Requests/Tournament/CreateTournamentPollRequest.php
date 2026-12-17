@@ -30,6 +30,7 @@ class CreateTournamentPollRequest extends FormRequest
             'stage_id' => ['nullable', 'integer', 'exists:stages,id'],
             'round_id' => ['nullable', 'integer', 'exists:rounds,id'],
             'match_id' => ['nullable', 'integer', 'exists:matches,id'],
+            'scrim_session_id' => ['nullable', 'integer', 'exists:scrim_sessions,id'],
             'opens_at' => ['nullable', 'date'],
             'closes_at' => ['nullable', 'date', 'after:opens_at'],
             'options' => ['required', 'array', 'min:2', 'max:32'],
@@ -95,6 +96,7 @@ class CreateTournamentPollRequest extends FormRequest
             opensAt: ! empty($validated['opens_at']) ? Carbon::parse((string) $validated['opens_at']) : null,
             closesAt: ! empty($validated['closes_at']) ? Carbon::parse((string) $validated['closes_at']) : null,
             options: $options,
+            scrimSessionId: $scope === PollScope::ScrimSession && isset($validated['scrim_session_id']) ? (int) $validated['scrim_session_id'] : null,
         );
     }
 }

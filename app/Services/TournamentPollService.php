@@ -12,6 +12,7 @@ use App\Enums\PollStatus;
 use App\Enums\PollVoterScope;
 use App\Exceptions\TournamentPollException;
 use App\Http\Resources\Tournament\TournamentPollResource;
+use App\Models\ScrimSeries;
 use App\Models\Tournament;
 use App\Models\TournamentPoll;
 use App\Repositories\Contracts\TournamentPollRepositoryInterface;
@@ -29,9 +30,18 @@ class TournamentPollService
      */
     public function listForOrganizer(Tournament $tournament): array
     {
-        $items = $this->polls->listByTournament($tournament->id);
+        return $this->polls->listByTournament($tournament->id)
+            ->map(static fn (TournamentPoll $poll): array => (new TournamentPollResource($poll))->resolve())
+            ->values()
+            ->all();
+    }
 
-        return $items
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function listForOrganizerScrim(ScrimSeries $series): array
+    {
+        return $this->polls->listByScrimSeries($series->id)
             ->map(static fn (TournamentPoll $poll): array => (new TournamentPollResource($poll))->resolve())
             ->values()
             ->all();
@@ -43,12 +53,46 @@ class TournamentPollService
     public function listForPublic(Tournament $tournament, ?int $userId, string $voterKey): array
     {
         $items = $this->polls->listByTournament($tournament->id);
+
+        return $this->formatPollsForPublic(
+            $items,
+            $userId,
+            $voterKey,
+            fn (int $uid): bool => $this->polls->isUserParticipantInTournament($tournament->id, $uid),
+        );
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function listForPublicScrim(ScrimSeries $series, ?int $userId, string $voterKey): array
+    {
+        $items = $this->polls->listByScrimSeries($series->id);
+
+        return $this->formatPollsForPublic(
+            $items,
+            $userId,
+            $voterKey,
+            fn (int $uid): bool => $this->polls->isUserParticipantInScrimSeries($series->id, $uid),
+        );
+    }
+
+    /**
+     * @param callable(int): bool $isParticipantResolver
+     * @return array<int, array<string, mixed>>
+     */
+    private function formatPollsForPublic(
+        \Illuminate\Support\Collection $items,
+        ?int $userId,
+        string $voterKey,
+        callable $isParticipantResolver
+    ): array {
         $pollIds = $items->pluck('id')->map(static fn ($id): int => (int) $id)->all();
         $choiceMap = $this->polls->getVoterChoiceMap($pollIds, $voterKey);
         $isParticipant = $userId !== null && $items->contains(
             static fn (TournamentPoll $p): bool => $p->voter_scope === PollVoterScope::Participants
         )
-            ? $this->polls->isUserParticipantInTournament($tournament->id, $userId)
+            ? $isParticipantResolver($userId)
             : false;
 
         return $items
@@ -98,6 +142,31 @@ class TournamentPollService
         ], $dto->options));
     }
 
+    public function createScrimPoll(ScrimSeries $series, CreateTournamentPollDTO $dto): TournamentPoll
+    {
+        if ((int) $series->created_by !== $dto->organizerId) {
+            throw TournamentPollException::unauthorized();
+        }
+
+        $this->assertValidScrimScopeTarget($series, $dto->scope, $dto->scrimSessionId, $dto->matchId);
+
+        return DB::transaction(fn (): TournamentPoll => $this->polls->createPollWithOptions([
+            'tournament_id' => null,
+            'scrim_series_id' => $series->id,
+            'scrim_session_id' => $dto->scrimSessionId,
+            'created_by' => $dto->organizerId,
+            'title' => $dto->title,
+            'description' => $dto->description,
+            'scope' => $dto->scope,
+            'voter_scope' => $dto->voterScope,
+            'allow_multiple' => $dto->allowMultiple,
+            'max_selections' => $dto->maxSelections,
+            'status' => PollStatus::Active,
+            'opens_at' => $dto->opensAt,
+            'closes_at' => $dto->closesAt,
+        ], $dto->options));
+    }
+
     public function updatePoll(Tournament $tournament, int $pollId, UpdateTournamentPollDTO $dto): TournamentPoll
     {
         if ((int) $tournament->created_by !== $dto->organizerId) {
@@ -114,6 +183,33 @@ class TournamentPollService
         return DB::transaction(fn (): TournamentPoll => $this->polls->updatePollWithOptions($poll, [
             'stage_id' => $dto->stageId,
             'round_id' => $dto->roundId,
+            'match_id' => $dto->matchId,
+            'title' => $dto->title,
+            'description' => $dto->description,
+            'scope' => $dto->scope,
+            'voter_scope' => $dto->voterScope,
+            'allow_multiple' => $dto->allowMultiple,
+            'max_selections' => $dto->maxSelections,
+            'opens_at' => $dto->opensAt,
+            'closes_at' => $dto->closesAt,
+        ], $dto->options));
+    }
+
+    public function updateScrimPoll(ScrimSeries $series, int $pollId, UpdateTournamentPollDTO $dto): TournamentPoll
+    {
+        if ((int) $series->created_by !== $dto->organizerId) {
+            throw TournamentPollException::unauthorized();
+        }
+
+        $poll = $this->polls->findByIdForScrimSeries($pollId, $series->id);
+        if (! $poll) {
+            throw TournamentPollException::notFound();
+        }
+
+        $this->assertValidScrimScopeTarget($series, $dto->scope, $dto->scrimSessionId, $dto->matchId);
+
+        return DB::transaction(fn (): TournamentPoll => $this->polls->updatePollWithOptions($poll, [
+            'scrim_session_id' => $dto->scrimSessionId,
             'match_id' => $dto->matchId,
             'title' => $dto->title,
             'description' => $dto->description,
@@ -158,6 +254,38 @@ class TournamentPollService
         $this->polls->deletePoll($poll);
     }
 
+    public function toggleScrimStatus(
+        ScrimSeries $series,
+        int $pollId,
+        PollStatus $status,
+        int $organizerId
+    ): TournamentPoll {
+        if ((int) $series->created_by !== $organizerId) {
+            throw TournamentPollException::unauthorized();
+        }
+
+        $poll = $this->polls->findByIdForScrimSeries($pollId, $series->id);
+        if (! $poll) {
+            throw TournamentPollException::notFound();
+        }
+
+        return $this->polls->updateStatus($poll, $status);
+    }
+
+    public function deleteScrimPoll(ScrimSeries $series, int $pollId, int $organizerId): void
+    {
+        if ((int) $series->created_by !== $organizerId) {
+            throw TournamentPollException::unauthorized();
+        }
+
+        $poll = $this->polls->findByIdForScrimSeries($pollId, $series->id);
+        if (! $poll) {
+            throw TournamentPollException::notFound();
+        }
+
+        $this->polls->deletePoll($poll);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -168,11 +296,60 @@ class TournamentPollService
             throw TournamentPollException::notFound();
         }
 
+        return $this->performCastVote(
+            $poll,
+            $dto,
+            fn (int $uid): bool => $this->polls->isUserParticipantInTournament($tournament->id, $uid),
+            fn (): ?TournamentPoll => $this->polls->findByIdForTournament($poll->id, $tournament->id),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function castScrimVote(ScrimSeries $series, int $pollId, CastPollVoteDTO $dto): array
+    {
+        $poll = $this->polls->findByIdForScrimSeries($pollId, $series->id);
+        if (! $poll) {
+            throw TournamentPollException::notFound();
+        }
+
+        return $this->performCastVote(
+            $poll,
+            $dto,
+            fn (int $uid): bool => $this->polls->isUserParticipantInScrimSeries($series->id, $uid),
+            fn (): ?TournamentPoll => $this->polls->findByIdForScrimSeries($poll->id, $series->id),
+        );
+    }
+
+    /**
+     * @param callable(int): bool $isParticipantResolver
+     * @param callable(): ?TournamentPoll $reloadPoll
+     * @return array<string, mixed>
+     */
+    private function performCastVote(
+        TournamentPoll $poll,
+        CastPollVoteDTO $dto,
+        callable $isParticipantResolver,
+        callable $reloadPoll
+    ): array {
         if (! $poll->isOpenForVoting()) {
             throw TournamentPollException::pollClosed();
         }
 
-        $this->assertVoterAllowed($poll, $tournament->id, $dto->userId);
+        if ($poll->voter_scope === PollVoterScope::Authenticated && $dto->userId === null) {
+            throw TournamentPollException::loginRequired();
+        }
+
+        if ($poll->voter_scope === PollVoterScope::Participants) {
+            if ($dto->userId === null) {
+                throw TournamentPollException::loginRequired();
+            }
+
+            if (! $isParticipantResolver($dto->userId)) {
+                throw TournamentPollException::participantsOnly();
+            }
+        }
 
         if ($this->polls->hasVoterVoted($poll->id, $dto->voterKey)) {
             throw TournamentPollException::alreadyVoted();
@@ -201,7 +378,7 @@ class TournamentPollService
             throw TournamentPollException::alreadyVoted();
         }
 
-        $updatedPoll = $this->polls->findByIdForTournament($poll->id, $tournament->id) ?? $poll;
+        $updatedPoll = $reloadPoll() ?? $poll;
 
         return (new TournamentPollResource(
             $updatedPoll,
@@ -250,19 +427,21 @@ class TournamentPollService
         }
     }
 
-    private function assertVoterAllowed(TournamentPoll $poll, int $tournamentId, ?int $userId): void
-    {
-        if ($poll->voter_scope === PollVoterScope::Authenticated && $userId === null) {
-            throw TournamentPollException::loginRequired();
+    private function assertValidScrimScopeTarget(
+        ScrimSeries $series,
+        PollScope $scope,
+        ?int $scrimSessionId,
+        ?int $matchId
+    ): void {
+        if ($scope === PollScope::ScrimSession) {
+            if ($scrimSessionId === null || ! $this->polls->sessionBelongsToScrimSeries($scrimSessionId, $series->id)) {
+                throw TournamentPollException::invalidHierarchy('Selected scrim slot session does not belong to this scrim series.');
+            }
         }
 
-        if ($poll->voter_scope === PollVoterScope::Participants) {
-            if ($userId === null) {
-                throw TournamentPollException::loginRequired();
-            }
-
-            if (! $this->polls->isUserParticipantInTournament($tournamentId, $userId)) {
-                throw TournamentPollException::participantsOnly();
+        if ($scope === PollScope::Match) {
+            if ($matchId === null || ! $this->polls->matchBelongsToScrimSeries($matchId, $series->id)) {
+                throw TournamentPollException::invalidHierarchy('Selected match does not belong to this scrim series.');
             }
         }
     }

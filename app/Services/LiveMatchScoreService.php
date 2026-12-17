@@ -34,8 +34,12 @@ class LiveMatchScoreService
     public function getPanelState(int $matchId, int $userId): array
     {
         $match      = $this->repository->findMatchWithContext($matchId);
-        $tournament = $match->group->round->stage->tournament;
-        $obsToken   = $this->repository->ensureTournamentObsToken($tournament);
+        $isScrim    = $match->isScrimMatch();
+        $tournament = $isScrim ? null : $match->group->round->stage->tournament;
+        $series     = $isScrim ? $match->scrimSession?->series : null;
+        $obsToken   = $isScrim
+            ? ($series ? $this->repository->ensureScrimObsToken($series) : '')
+            : $this->repository->ensureTournamentObsToken($tournament);
         $maxPlayers = $this->resolveMaxPlayers($match);
 
         $liveScores = $this->repository->getByMatch($matchId);
@@ -46,15 +50,13 @@ class LiveMatchScoreService
 
         [$killMultiplier, $placementRules] = $this->liveLeaderboardService->resolveScoringRules($match);
 
-        $standingsPayload = $this->liveLeaderboardService->getScopeStandings(
-            $tournament,
-            ObsLeaderboardScope::Match,
-            $match->id
-        );
+        $standingsPayload = $this->buildMatchPreviewPayload($match);
 
         return [
             'match'                 => $match,
             'tournament'            => $tournament,
+            'scrim_series'          => $series,
+            'is_scrim'              => $isScrim,
             'obs_token'             => $obsToken,
             'max_players'           => $maxPlayers,
             'kill_multiplier'       => $killMultiplier,
@@ -85,12 +87,7 @@ class LiveMatchScoreService
         $this->repository->upsertRowsForMatch($rows);
 
         $freshScores = $this->repository->getByMatch($match->id);
-        $tournament  = $match->group->round->stage->tournament;
-        $preview     = $this->liveLeaderboardService->getScopeStandings(
-            $tournament,
-            ObsLeaderboardScope::Match,
-            $match->id
-        );
+        $preview     = $this->buildMatchPreviewPayload($match);
 
         $this->broadcast($match, 'loaded_submitted', $preview);
 
@@ -120,8 +117,7 @@ class LiveMatchScoreService
         $this->repository->markMatchLive($match);
         $match->status = MatchStatus::Live;
 
-        $tournament = $match->group->round->stage->tournament;
-        $preview    = $this->liveLeaderboardService->getScopeStandings($tournament, ObsLeaderboardScope::Match, $match->id);
+        $preview = $this->buildMatchPreviewPayload($match);
         $this->broadcast($match, 'initialized', $preview);
 
         return $scores;
@@ -159,12 +155,7 @@ class LiveMatchScoreService
         $this->repository->saveTeamScore($targetScore, $attributes);
 
         $freshScores = $this->repository->getByMatch($match->id);
-        $tournament  = $match->group->round->stage->tournament;
-        $preview     = $this->liveLeaderboardService->getScopeStandings(
-            $tournament,
-            ObsLeaderboardScope::Match,
-            $match->id
-        );
+        $preview     = $this->buildMatchPreviewPayload($match);
 
         $this->broadcast($match, $dto->action, $preview);
 
@@ -189,12 +180,7 @@ class LiveMatchScoreService
             $this->repository->resetMatchScores($matchId, $maxPlayers);
         }
 
-        $tournament = $match->group->round->stage->tournament;
-        $preview    = $this->liveLeaderboardService->getScopeStandings(
-            $tournament,
-            ObsLeaderboardScope::Match,
-            $match->id
-        );
+        $preview = $this->buildMatchPreviewPayload($match);
 
         $this->broadcast($match, 'reset', $preview);
 
@@ -245,12 +231,7 @@ class LiveMatchScoreService
             $this->repository->clearByMatch($matchId);
         });
 
-        $tournament = $match->group->round->stage->tournament;
-        $preview    = $this->liveLeaderboardService->getScopeStandings(
-            $tournament,
-            ObsLeaderboardScope::Match,
-            $match->id
-        );
+        $preview = $this->buildMatchPreviewPayload($match);
 
         $this->broadcast($match, 'finalized', $preview);
     }
@@ -577,9 +558,36 @@ class LiveMatchScoreService
         return $assigned;
     }
 
+    /** @return array<string, mixed> */
+    private function buildMatchPreviewPayload(GameMatch $match): array
+    {
+        if ($match->isScrimMatch()) {
+            $series = $match->scrimSession?->series;
+            if (! $series) {
+                return [];
+            }
+
+            return $this->liveLeaderboardService->getScrimScopeStandings(
+                $series,
+                ObsLeaderboardScope::Match,
+                $match->id
+            );
+        }
+
+        return $this->liveLeaderboardService->getScopeStandings(
+            $match->group->round->stage->tournament,
+            ObsLeaderboardScope::Match,
+            $match->id
+        );
+    }
+
     private function resolveMaxPlayers(GameMatch $match): int
     {
-        return match ($match->group->round->stage->tournament->mode?->value ?? 'squad') {
+        $mode = $match->isScrimMatch()
+            ? ($match->scrimSession?->series?->mode?->value ?? 'squad')
+            : ($match->group?->round?->stage?->tournament?->mode?->value ?? 'squad');
+
+        return match ($mode) {
             'solo' => 1,
             'duo'  => 2,
             default => 4,
@@ -589,14 +597,20 @@ class LiveMatchScoreService
     /** @param array<string, mixed>|null $preview */
     private function broadcast(GameMatch $match, string $action, ?array $preview = null): void
     {
+        $isScrim = $match->isScrimMatch();
+
         $event = new LiveScoreUpdated(
-            tournamentId: (int) $match->group->round->stage->tournament_id,
-            stageId:      (int) $match->group->round->stage_id,
-            roundId:      (int) $match->group->round_id,
-            groupId:      (int) $match->group_id,
-            matchId:      (int) $match->id,
-            action:       $action,
-            matchPayload: $preview,
+            tournamentId:   $isScrim ? 0 : (int) ($match->group?->round?->stage?->tournament_id ?? 0),
+            stageId:        $isScrim ? 0 : (int) ($match->group?->round?->stage_id ?? 0),
+            roundId:        $isScrim ? 0 : (int) ($match->group?->round_id ?? 0),
+            groupId:        $isScrim ? 0 : (int) ($match->group_id ?? 0),
+            matchId:        (int) $match->id,
+            action:         $action,
+            matchPayload:   $preview,
+            scrimSeriesId:  $isScrim && $match->scrimSession?->scrim_series_id !== null
+                ? (int) $match->scrimSession->scrim_series_id
+                : null,
+            scrimSessionId: $isScrim ? (int) ($match->scrim_session_id ?? 0) : 0,
         );
 
         $dispatch = static function () use ($event, $match, $action): void {
