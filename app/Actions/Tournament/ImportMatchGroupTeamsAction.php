@@ -15,24 +15,51 @@ class ImportMatchGroupTeamsAction
     ) {}
 
     /**
-     * Import all unassigned teams from the match's parent lobby group with sequential slots.
+     * Import unassigned teams from the match's linked lobby groups with sequential slots.
      *
      * @return array{imported: int, tournament_id: int}
      */
     public function handle(int $matchId, bool $shuffle = false): array
     {
         $match = $this->matchRepository->findById($matchId);
-        $match->loadMissing('group.teams', 'group.round.stage', 'teams');
+        $match->loadMissing('group.round.stage', 'groups.teams', 'teams');
 
-        $tournamentId = (int) $match->group->round->stage->tournament_id;
-        $groupTeams = $match->group->teams->sortBy(fn ($t) => $t->pivot?->seed ?? PHP_INT_MAX)->values();
+        $group = $match->group;
+        if ($group === null) {
+            throw new MatchException('Tournament match is missing its lobby group.', 400);
+        }
 
-        if ($groupTeams->isEmpty()) {
-            throw new MatchException('No squads are assigned to this lobby group yet. Seed teams into the group first.', 400);
+        $tournamentId = (int) $group->round->stage->tournament_id;
+
+        $linkedGroups = $match->groups;
+        if ($linkedGroups->isEmpty()) {
+            $match->syncLinkedGroups([(int) $group->id], (int) $group->id);
+            $match->load('groups.teams');
+            $linkedGroups = $match->groups;
+        }
+
+        $poolTeams = collect();
+        $seen = [];
+        foreach ($linkedGroups->sortBy('display_order') as $linkedGroup) {
+            $teams = $linkedGroup->teams
+                ->sortBy(fn ($t) => $t->pivot?->seed ?? PHP_INT_MAX)
+                ->values();
+            foreach ($teams as $team) {
+                $teamId = (int) $team->id;
+                if (isset($seen[$teamId])) {
+                    continue;
+                }
+                $seen[$teamId] = true;
+                $poolTeams->push($team);
+            }
+        }
+
+        if ($poolTeams->isEmpty()) {
+            throw new MatchException('No squads are assigned to this match\'s lobby groups yet. Seed teams first.', 400);
         }
 
         $existingTeamIds = $match->teams->pluck('id')->all();
-        $missingTeams = $groupTeams->reject(fn ($t) => in_array($t->id, $existingTeamIds, true))->values();
+        $missingTeams = $poolTeams->reject(fn ($t) => in_array($t->id, $existingTeamIds, true))->values();
 
         if ($missingTeams->isEmpty()) {
             return ['imported' => 0, 'tournament_id' => $tournamentId];
@@ -67,4 +94,3 @@ class ImportMatchGroupTeamsAction
         return ['imported' => $imported, 'tournament_id' => $tournamentId];
     }
 }
-

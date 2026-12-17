@@ -49,9 +49,7 @@ class OrganizerGroupController extends Controller
         $dto = CreateGroupDTO::fromArray($data, $round->id);
         $group = $this->createAction->handle($dto, $round);
 
-        return redirect()
-            ->route('organizer.tournaments.show', $round->stage->tournament_id)
-            ->with('success', "Group '{$group->name}' created successfully!");
+        return back()->with('success', "Group '{$group->name}' created successfully!");
     }
 
     /**
@@ -110,9 +108,7 @@ class OrganizerGroupController extends Controller
             $createdCount++;
         }
 
-        return redirect()
-            ->route('organizer.tournaments.show', $round->stage->tournament_id)
-            ->with('success', "{$createdCount} group(s) generated successfully for {$round->name}!");
+        return back()->with('success', "{$createdCount} group(s) generated successfully for {$round->name}!");
     }
 
     /**
@@ -128,9 +124,7 @@ class OrganizerGroupController extends Controller
 
         $updated = $this->groupRepository->update($group, $data);
 
-        return redirect()
-            ->route('organizer.tournaments.show', $group->round->stage->tournament_id)
-            ->with('success', "Group '{$updated->name}' updated successfully!");
+        return back()->with('success', "Group '{$updated->name}' updated successfully!");
     }
 
     /**
@@ -149,8 +143,6 @@ class OrganizerGroupController extends Controller
 
         $this->leaderboardService->recalculateFromRound($roundId, $stageId, $tournamentId);
 
-        return redirect()
-            ->route('organizer.tournaments.show', $tournamentId)
-            ->with('success', 'Group removed successfully.');
+        return back()->with('success', 'Group removed successfully.');
     }
 }

@@ -11,9 +11,14 @@ class MatchResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $groupIds = $this->relationLoaded('groups')
+            ? $this->groups->pluck('id')->map(static fn ($id): int => (int) $id)->values()->all()
+            : ($this->group_id !== null ? [(int) $this->group_id] : []);
+
         return [
             'id'           => $this->id,
             'group_id'     => $this->group_id,
+            'group_ids'    => $groupIds,
             'match_number' => $this->match_number,
             'name'         => $this->name,
             'map'               => $this->map,
@@ -24,6 +29,7 @@ class MatchResource extends JsonResource
             'started_at'   => $this->started_at,
             'ended_at'     => $this->ended_at,
             'status'       => $this->status->value,
+            'match_type'   => $this->match_type?->value ?? 'simple',
             'created_at'   => $this->created_at,
             'teams'        => $this->whenLoaded('teams', function () {
                 return $this->teams->sortBy(fn ($team) => $team->pivot?->slot)->values()->map(function ($team) {

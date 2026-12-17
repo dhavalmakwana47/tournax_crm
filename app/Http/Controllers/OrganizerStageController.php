@@ -44,9 +44,7 @@ class OrganizerStageController extends Controller
             return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
 
-        return redirect()
-            ->route('organizer.tournaments.show', $tournament->id)
-            ->with('success', "Stage '{$stage->name}' created successfully!");
+        return back()->with('success', "Stage '{$stage->name}' created successfully!");
     }
 
     /**
@@ -61,9 +59,7 @@ class OrganizerStageController extends Controller
 
         $updated = $this->stageRepository->update($stage, $data);
 
-        return redirect()
-            ->route('organizer.tournaments.show', $updated->tournament_id)
-            ->with('success', "Stage '{$updated->name}' updated successfully!");
+        return back()->with('success', "Stage '{$updated->name}' updated successfully!");
     }
 
     /**
@@ -78,8 +74,6 @@ class OrganizerStageController extends Controller
 
         $this->leaderboardService->recalculateTournament($tournamentId);
 
-        return redirect()
-            ->route('organizer.tournaments.show', $tournamentId)
-            ->with('success', 'Stage removed successfully.');
+        return back()->with('success', 'Stage removed successfully.');
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\DTOs;
 
 use App\Enums\MatchStatus;
+use App\Enums\MatchType;
 use DateTimeInterface;
 
 final readonly class CreateMatchDTO
@@ -19,6 +20,7 @@ final readonly class CreateMatchDTO
         public ?string            $roomId = null,
         public ?string            $roomPassword = null,
         public ?DateTimeInterface $roomPublishedAt = null,
+        public MatchType          $matchType = MatchType::Simple,
     ) {}
 
     public static function fromArray(array $data, int $groupId): self
@@ -37,6 +39,7 @@ final readonly class CreateMatchDTO
             roomId:          $roomId !== '' ? $roomId : null,
             roomPassword:    $roomPassword !== '' ? $roomPassword : null,
             roomPublishedAt: ($publishRoom && $roomId !== '') ? now() : null,
+            matchType:       MatchType::tryFrom((string) ($data['match_type'] ?? '')) ?? MatchType::Simple,
         );
     }
 }

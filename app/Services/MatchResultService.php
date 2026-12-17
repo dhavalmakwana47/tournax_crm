@@ -29,7 +29,7 @@ class MatchResultService
      */
     public function submitResults(SubmitMatchResultsDTO $dto): void
     {
-        $match = GameMatch::with(['group.round.stage', 'scrimSession.series'])->findOrFail($dto->matchId);
+        $match = GameMatch::with(['group.round.stage', 'groups', 'scrimSession.series'])->findOrFail($dto->matchId);
 
         // 1. Validate team assignments in the match slots
         $slottedTeamIds = $match->teams()
@@ -43,23 +43,11 @@ class MatchResultService
             throw new MatchException('No squads have a slot assigned in this match yet. Assign slots first.', 400);
         }
 
-        $allowedTeamIds = $slottedTeamIds;
-        if ($match->isTournamentMatch()) {
-            $group = $match->group;
-            if ($group === null) {
-                throw new MatchException('Tournament match is missing its group.', 400);
-            }
-            $groupTeamIds = $group->teams()->pluck('teams.id')->map(static fn ($id): int => (int) $id)->all();
-            $allowedTeamIds = array_values(array_intersect($slottedTeamIds, $groupTeamIds));
-        }
-
+        // Slotted squads may come from sibling lobby groups in the same round
+        // (multi-group / round-robin style matches). Slot membership is enough.
         foreach ($dto->results as $teamResultDto) {
             if (! in_array($teamResultDto->teamId, $slottedTeamIds, true)) {
                 throw new MatchException('Only squads with an assigned slot in this match can have results submitted.', 400);
-            }
-
-            if ($match->isTournamentMatch() && ! in_array($teamResultDto->teamId, $allowedTeamIds, true)) {
-                throw new MatchException('This team is not assigned to the parent group of this match.', 400);
             }
 
             // 2. Validate player assignments to teams and player kill totals
@@ -166,16 +154,11 @@ class MatchResultService
         // 5. Persist calculated results
         $this->repository->saveResults($match->id, $teamResultsData, $playerResultsData);
 
-        // 6. Recalculate standings
+        // 6. Recalculate standings (all linked lobby groups for round-robin matches)
         if ($match->isScrimMatch()) {
             $this->scrimResultService->maybeFinalizeAfterMatch($match->fresh() ?? $match);
         } elseif ($match->isTournamentMatch() && $match->group) {
-            $this->leaderboardService->recalculate(
-                (int) $match->group_id,
-                (int) $match->group->round_id,
-                (int) $match->group->round->stage_id,
-                (int) $match->group->round->stage->tournament_id
-            );
+            $this->recalculateTournamentStandings($match);
             $this->broadcastOfficialLeaderboardChange($match);
         }
     }
@@ -185,7 +168,7 @@ class MatchResultService
      */
     public function deleteResults(int $matchId): void
     {
-        $match = GameMatch::with(['group.round.stage', 'scrimSession.series'])->findOrFail($matchId);
+        $match = GameMatch::with(['group.round.stage', 'groups', 'scrimSession.series'])->findOrFail($matchId);
 
         $this->repository->deleteResults($matchId);
 
@@ -203,14 +186,43 @@ class MatchResultService
         }
 
         if ($match->isTournamentMatch() && $match->group) {
-            $this->leaderboardService->recalculate(
-                (int) $match->group_id,
-                (int) $match->group->round_id,
-                (int) $match->group->round->stage_id,
-                (int) $match->group->round->stage->tournament_id
-            );
+            $this->recalculateTournamentStandings($match);
             $this->broadcastOfficialLeaderboardChange($match);
         }
+    }
+
+    private function recalculateTournamentStandings(GameMatch $match): void
+    {
+        $match->loadMissing(['group.round.stage', 'groups']);
+
+        $roundId = (int) $match->group->round_id;
+        $stageId = (int) $match->group->round->stage_id;
+        $tournamentId = (int) $match->group->round->stage->tournament_id;
+
+        $groupIds = $match->groups
+            ->pluck('id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+
+        if ($groupIds === [] && $match->group_id !== null) {
+            $groupIds = [(int) $match->group_id];
+        }
+
+        $scopes = array_map(
+            static fn (int $groupId): array => [
+                'group_id' => $groupId,
+                'round_id' => $roundId,
+                'stage_id' => $stageId,
+                'tournament_id' => $tournamentId,
+            ],
+            array_values(array_unique($groupIds)),
+        );
+
+        if ($scopes === []) {
+            return;
+        }
+
+        $this->leaderboardService->recalculateScopes($scopes);
     }
 
     /**

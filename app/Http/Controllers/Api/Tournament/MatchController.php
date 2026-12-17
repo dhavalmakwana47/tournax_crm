@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Tournament;
 
 use App\Actions\Tournament\CreateMatchAction;
+use App\Actions\Tournament\SyncMatchLinkedGroupsAction;
 use App\DTOs\CreateMatchDTO;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tournament\CreateMatchRequest;
@@ -25,6 +26,7 @@ class MatchController extends Controller
 {
     public function __construct(
         private readonly CreateMatchAction             $createAction,
+        private readonly SyncMatchLinkedGroupsAction   $syncLinkedGroupsAction,
         private readonly MatchRepositoryInterface      $repository,
         private readonly MatchService                  $service,
     ) {}
@@ -158,10 +160,23 @@ class MatchController extends Controller
     {
         $data  = $request->validated();
         $match = $this->repository->findById((int) $data['match_id']);
+        $match->loadMissing(['groups', 'group']);
 
         unset($data['match_id']);
+        $groupIds = array_key_exists('group_ids', $data)
+            ? array_map('intval', (array) $data['group_ids'])
+            : null;
+        unset($data['group_ids']);
 
         $updated = $this->repository->update($match, $data);
+
+        if ($groupIds !== null && $updated->isTournamentMatch()) {
+            if ($updated->match_type?->value === 'simple') {
+                $groupIds = $updated->group_id !== null ? [(int) $updated->group_id] : $groupIds;
+            }
+            $this->syncLinkedGroupsAction->handle($updated, $groupIds);
+            $updated = $updated->fresh(['teams', 'groups', 'results']);
+        }
 
         return response()->json([
             'success' => true,

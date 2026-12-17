@@ -15,6 +15,9 @@
             </h3>
             <p class="text-[11px] text-zinc-400">
               Lobby: <strong class="text-zinc-200">{{ group?.name }}</strong>
+              <template v-if="roundGroups.length > 1">
+                · Pool: <strong class="text-zinc-200">{{ roundGroups.length }} groups</strong>
+              </template>
               • {{ match.map || 'Erangel' }}
               • {{ matchTeams.length }} squad(s) in match
             </p>
@@ -34,12 +37,12 @@
       <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-xs">
         <!-- 1-Click Import Lobby Squads Banner -->
         <div
-          v-if="groupTeams.length === 0"
+          v-if="poolTeams.length === 0"
           class="p-4 rounded-xl bg-canvas border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div class="space-y-0.5">
-            <div class="font-bold text-zinc-200">No squads assigned to {{ group?.name }} yet</div>
-            <p class="text-[11px] text-zinc-400">Seed squads into this lobby group first before assigning match slots.</p>
+            <div class="font-bold text-zinc-200">No squads in this round's lobby groups yet</div>
+            <p class="text-[11px] text-zinc-400">Seed squads into the round's groups first before assigning match slots.</p>
           </div>
           <button
             type="button"
@@ -56,10 +59,10 @@
         >
           <div>
             <div class="font-bold text-zinc-100">
-              {{ availableGroupTeams.length }} lobby squad(s) ready to import
+              {{ availableGroupTeams.length }} squad(s) ready to import
             </div>
             <p class="text-[11px] text-zinc-400">
-              Auto-assign all remaining squads from {{ group?.name }} with sequential slot numbers.
+              Auto-assign remaining squads from {{ poolLabel }} with sequential slot numbers.
             </p>
           </div>
 
@@ -91,7 +94,7 @@
 
           <form @submit.prevent="submitAddTeam" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
             <div class="sm:col-span-5 space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-zinc-400">Lobby Squad *</label>
+              <label class="block text-[10px] font-bold uppercase text-zinc-400">Round Squad *</label>
               <select
                 v-model="addForm.team_id"
                 required
@@ -308,6 +311,7 @@ import { unwrapList } from './tournamentHelpers';
 const props = defineProps({
   match: { type: Object, default: null },
   group: { type: Object, default: null },
+  roundGroups: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits(['close', 'open-seeding']);
@@ -317,12 +321,39 @@ const isImporting = ref(false);
 const isSavingSlots = ref(false);
 const slotsError = ref('');
 
-const groupTeams = computed(() => unwrapList(props.group?.teams));
+const roundGroups = computed(() => {
+  if (Array.isArray(props.roundGroups) && props.roundGroups.length > 0) {
+    return props.roundGroups;
+  }
+  return props.group ? [props.group] : [];
+});
+
+const poolTeams = computed(() => {
+  const seen = new Set();
+  const teams = [];
+  for (const g of roundGroups.value) {
+    for (const t of unwrapList(g?.teams)) {
+      const id = Number(t.id);
+      if (seen.has(id)) continue;
+      seen.add(id);
+      teams.push(t);
+    }
+  }
+  return teams;
+});
+
+const poolLabel = computed(() => {
+  if (roundGroups.value.length <= 1) {
+    return props.group?.name || 'this lobby';
+  }
+  return `${roundGroups.value.length} lobby groups in this round`;
+});
+
 const matchTeams = computed(() => unwrapList(props.match?.teams));
 
 const availableGroupTeams = computed(() => {
   const assignedIds = new Set(matchTeams.value.map((t) => Number(t.id)));
-  return groupTeams.value.filter((t) => !assignedIds.has(Number(t.id)));
+  return poolTeams.value.filter((t) => !assignedIds.has(Number(t.id)));
 });
 
 const nextFreeSlot = computed(() => {

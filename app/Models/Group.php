@@ -32,9 +32,21 @@ class Group extends Model
             ->withPivot('seed', 'joined_at');
     }
 
+    /**
+     * Matches hosted under this lobby (matches.group_id).
+     */
     public function matches(): HasMany
     {
         return $this->hasMany(GameMatch::class, 'group_id');
+    }
+
+    /**
+     * Matches this lobby participates in (including multi-group matches).
+     */
+    public function linkedMatches(): BelongsToMany
+    {
+        return $this->belongsToMany(GameMatch::class, 'group_match', 'group_id', 'match_id')
+            ->withTimestamps();
     }
 
     public function pointSystems(): HasMany

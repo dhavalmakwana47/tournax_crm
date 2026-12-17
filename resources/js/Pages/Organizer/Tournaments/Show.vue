@@ -259,6 +259,7 @@
     <MatchLineupDrawer
       :match="activeLineupContext?.match || null"
       :group="activeLineupContext?.group || null"
+      :round-groups="activeLineupContext?.roundGroups || []"
       @close="activeLineupMatchId = null"
       @open-seeding="activeLineupMatchId = null; switchTab('seeding')"
     />
@@ -485,9 +486,22 @@ const activeLineupContext = computed(() => {
   if (!activeLineupMatchId.value) return null;
   for (const s of stageList.value) {
     for (const r of getRounds(s)) {
-      for (const g of getGroups(r)) {
+      const roundGroups = getGroups(r);
+      for (const g of roundGroups) {
         const found = getMatches(g).find((m) => Number(m.id) === Number(activeLineupMatchId.value));
-        if (found) return { group: g, match: found };
+        if (found) {
+          const linkedIds = Array.isArray(found.group_ids)
+            ? found.group_ids.map((id) => Number(id)).filter((id) => id > 0)
+            : [];
+          const linkedGroups = linkedIds.length > 0
+            ? roundGroups.filter((rg) => linkedIds.includes(Number(rg.id)))
+            : roundGroups;
+          return {
+            group: g,
+            match: found,
+            roundGroups: linkedGroups.length > 0 ? linkedGroups : [g],
+          };
+        }
       }
     }
   }

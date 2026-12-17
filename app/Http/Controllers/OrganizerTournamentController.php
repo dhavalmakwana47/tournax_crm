@@ -134,6 +134,7 @@ class OrganizerTournamentController extends Controller
                     'groups' => fn ($g) => $g->orderBy('display_order')->with([
                         'teams',
                         'matches' => fn ($m) => $m->orderBy('match_number')->with([
+                            'groups',
                             'teams',
                             'results.team',
                             'results.match.playerResults.player',

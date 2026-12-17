@@ -9,7 +9,9 @@
             Leaderboards & Standings
           </h3>
           <p class="text-xs text-zinc-400 mt-0.5">
-            View live standings by Tournament, Stage, Round, Lobby Group, or individual Match (tie-breaker: Points &gt; Placement Pts &gt; Kill Pts).
+            View standings by Tournament, Stage, Round, Lobby Group, or Match.
+            Round Robin multi-group matches count toward each linked lobby’s group standings (that lobby’s squads only).
+            Tie-breaker: Points &gt; Placement Pts &gt; Kill Pts.
           </p>
         </div>
 
