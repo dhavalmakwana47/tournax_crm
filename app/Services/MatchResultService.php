@@ -43,23 +43,11 @@ class MatchResultService
             throw new MatchException('No squads have a slot assigned in this match yet. Assign slots first.', 400);
         }
 
-        $allowedTeamIds = $slottedTeamIds;
-        if ($match->isTournamentMatch()) {
-            $group = $match->group;
-            if ($group === null) {
-                throw new MatchException('Tournament match is missing its group.', 400);
-            }
-            $groupTeamIds = $group->teams()->pluck('teams.id')->map(static fn ($id): int => (int) $id)->all();
-            $allowedTeamIds = array_values(array_intersect($slottedTeamIds, $groupTeamIds));
-        }
-
+        // Slotted squads may come from sibling lobby groups in the same round
+        // (multi-group / round-robin style matches). Slot membership is enough.
         foreach ($dto->results as $teamResultDto) {
             if (! in_array($teamResultDto->teamId, $slottedTeamIds, true)) {
                 throw new MatchException('Only squads with an assigned slot in this match can have results submitted.', 400);
-            }
-
-            if ($match->isTournamentMatch() && ! in_array($teamResultDto->teamId, $allowedTeamIds, true)) {
-                throw new MatchException('This team is not assigned to the parent group of this match.', 400);
             }
 
             // 2. Validate player assignments to teams and player kill totals

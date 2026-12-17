@@ -989,7 +989,7 @@ function changeDate(date) {
     date,
     tab: activeTab.value,
     standings_period: activePeriod.value,
-  }, { preserveState: true, replace: true });
+  }, { preserveState: true, preserveScroll: true, replace: true });
 }
 
 function changeStandingsPeriod(period) {
@@ -997,7 +997,7 @@ function changeStandingsPeriod(period) {
     date: props.filters?.date || undefined,
     tab: 'standings',
     standings_period: period,
-  }, { preserveState: true, replace: true });
+  }, { preserveState: true, preserveScroll: true, replace: true });
 }
 
 // Participants state

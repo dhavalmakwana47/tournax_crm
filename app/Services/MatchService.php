@@ -36,9 +36,19 @@ class MatchService
                 throw new MatchException('This team is not registered in the tournament.', 400);
             }
 
-            $isAssignedToGroup = $group->teams()->where('team_id', $teamId)->exists();
-            if (! $isAssignedToGroup) {
-                throw new MatchException('This team is not assigned to the parent group of this match.', 400);
+            $match->loadMissing('groups');
+            $linkedGroupIds = $match->groups->pluck('id')->map(static fn ($id): int => (int) $id)->all();
+            if ($linkedGroupIds === []) {
+                $linkedGroupIds = [(int) $group->id];
+            }
+
+            $isAssignedToLinkedGroup = \App\Models\Group::query()
+                ->whereIn('id', $linkedGroupIds)
+                ->whereHas('teams', static fn ($q) => $q->where('teams.id', $teamId))
+                ->exists();
+
+            if (! $isAssignedToLinkedGroup) {
+                throw new MatchException('This team is not assigned to a lobby group linked to this match.', 400);
             }
         }
 

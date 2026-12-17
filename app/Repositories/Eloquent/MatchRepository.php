@@ -6,6 +6,7 @@ namespace App\Repositories\Eloquent;
 
 use App\DTOs\CreateMatchDTO;
 use App\Enums\MatchStatus;
+use App\Enums\MatchType;
 use App\Models\GameMatch;
 use App\Models\LiveMatchScore;
 use App\Models\MatchResult;
@@ -27,6 +28,7 @@ class MatchRepository implements MatchRepositoryInterface
             'room_published_at' => $dto->roomPublishedAt,
             'scheduled_at'      => $dto->scheduledAt,
             'status'            => $dto->status,
+            'match_type'        => $dto->matchType ?? MatchType::Simple,
         ]);
     }
 

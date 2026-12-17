@@ -41,13 +41,7 @@ class OrganizerMatchTeamController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        if ($match->isScrimMatch()) {
-            return back()->with('success', 'Squad assigned to match!');
-        }
-
-        return redirect()
-            ->route('organizer.tournaments.show', $match->group->round->stage->tournament_id)
-            ->with('success', 'Squad assigned to match!');
+        return back()->with('success', 'Squad assigned to match!');
     }
 
     /**
@@ -67,13 +61,7 @@ class OrganizerMatchTeamController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        if ($match->isScrimMatch()) {
-            return back()->with('success', 'Squad removed from match.');
-        }
-
-        return redirect()
-            ->route('organizer.tournaments.show', $match->group->round->stage->tournament_id)
-            ->with('success', 'Squad removed from match.');
+        return back()->with('success', 'Squad removed from match.');
     }
 
     /**
@@ -106,12 +94,9 @@ class OrganizerMatchTeamController extends Controller
                 }
             }
 
-            return back()->with('success', 'Match slots updated successfully!');
         }
 
-        return redirect()
-            ->route('organizer.tournaments.show', $match->group->round->stage->tournament_id)
-            ->with('success', 'Match slots updated successfully!');
+        return back()->with('success', 'Match slots updated successfully!');
     }
 
     /**
@@ -129,12 +114,10 @@ class OrganizerMatchTeamController extends Controller
         }
 
         $message = $result['imported'] > 0
-            ? "{$result['imported']} squad(s) imported from lobby with slots!"
+            ? "{$result['imported']} squad(s) imported from round groups with slots!"
             : 'All lobby squads are already in this match.';
 
-        return redirect()
-            ->route('organizer.tournaments.show', $result['tournament_id'])
-            ->with('success', $message);
+        return back()->with('success', $message);
     }
 }
 

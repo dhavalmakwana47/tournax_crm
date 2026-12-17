@@ -21,9 +21,10 @@ class CreateMatchAction
     {
         return DB::transaction(function () use ($dto, $group): GameMatch {
             $match = $this->repository->create($dto);
+            $match->syncLinkedGroups([(int) $group->id], (int) $group->id);
             $this->ensurePointSystemAction->handle($group);
 
-            return $match;
+            return $match->fresh(['teams', 'groups']);
         });
     }
 }

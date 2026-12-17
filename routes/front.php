@@ -240,6 +240,7 @@ Route::middleware('auth')->group(function () {
         // Match management
         Route::post('/organizer/matches', [OrganizerMatchController::class, 'store'])->name('organizer.matches.store');
         Route::post('/organizer/matches/generate', [OrganizerMatchController::class, 'generate'])->name('organizer.matches.generate');
+        Route::post('/organizer/matches/round-robin', [OrganizerMatchController::class, 'generateRoundRobin'])->name('organizer.matches.round-robin');
         Route::put('/organizer/matches', [OrganizerMatchController::class, 'update'])->name('organizer.matches.update');
         Route::patch('/organizer/matches/room', [OrganizerMatchController::class, 'updateRoom'])->name('organizer.matches.room');
         Route::delete('/organizer/matches', [OrganizerMatchController::class, 'destroy'])->name('organizer.matches.destroy');

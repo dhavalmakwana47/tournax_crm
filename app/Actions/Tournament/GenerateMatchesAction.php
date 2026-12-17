@@ -66,7 +66,8 @@ class GenerateMatchesAction
                         status:      MatchStatus::Scheduled,
                     );
 
-                    $this->matchRepository->create($matchDto);
+                    $match = $this->matchRepository->create($matchDto);
+                    $match->syncLinkedGroups([(int) $group->id], (int) $group->id);
                     $created++;
                 }
             }

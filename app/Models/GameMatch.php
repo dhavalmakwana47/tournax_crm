@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\MatchStatus;
+use App\Enums\MatchType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,18 +18,24 @@ class GameMatch extends Model
     protected $fillable = [
         'group_id', 'scrim_session_id', 'match_number', 'name', 'map',
         'room_id', 'room_password', 'room_published_at',
-        'scheduled_at', 'started_at', 'ended_at', 'status',
+        'scheduled_at', 'started_at', 'ended_at', 'status', 'match_type',
     ];
 
     protected function casts(): array
     {
         return [
             'status'            => MatchStatus::class,
+            'match_type'        => MatchType::class,
             'scheduled_at'      => 'datetime',
             'started_at'        => 'datetime',
             'ended_at'          => 'datetime',
             'room_published_at' => 'datetime',
         ];
+    }
+
+    public function isRoundRobinMatch(): bool
+    {
+        return $this->match_type === MatchType::RoundRobin;
     }
 
     public function hasPublishedRoom(): bool
@@ -41,9 +48,39 @@ class GameMatch extends Model
         return $this->belongsTo(Group::class);
     }
 
+    /**
+     * Lobby groups linked to this match (host + any additional selected groups).
+     */
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(Group::class, 'group_match', 'match_id', 'group_id')
+            ->withTimestamps();
+    }
+
     public function scrimSession(): BelongsTo
     {
         return $this->belongsTo(ScrimSession::class, 'scrim_session_id');
+    }
+
+    /**
+     * @param  list<int>  $groupIds
+     */
+    public function syncLinkedGroups(array $groupIds, ?int $hostGroupId = null): void
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $groupIds),
+            static fn (int $id): bool => $id > 0,
+        )));
+
+        // Keep host as a fallback only when nothing was selected.
+        if ($ids === []) {
+            $host = $hostGroupId ?? ($this->group_id !== null ? (int) $this->group_id : null);
+            if ($host !== null && $host > 0) {
+                $ids = [$host];
+            }
+        }
+
+        $this->groups()->sync($ids);
     }
 
     public function isScrimMatch(): bool
