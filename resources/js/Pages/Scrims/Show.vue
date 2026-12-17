@@ -39,12 +39,28 @@
             </div>
 
             <Link
+              v-if="isPlayerUser"
               :href="series.register_url"
               class="inline-flex items-center justify-center gap-1.5 px-5 py-3 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-xl transition-colors"
             >
               <span>Register / Book Slot</span>
               <i class="bi bi-arrow-right"></i>
             </Link>
+            <Link
+              v-else-if="!authUser"
+              :href="`/portal/login?role=player&redirect=${encodeURIComponent(series.register_url)}`"
+              class="inline-flex items-center justify-center gap-1.5 px-5 py-3 bg-accent hover:bg-accent-hover text-white text-sm font-bold rounded-xl transition-colors"
+            >
+              <i class="bi bi-box-arrow-in-right"></i>
+              <span>Sign in as Player to Book</span>
+            </Link>
+            <span
+              v-else
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-elevated border border-line text-zinc-400 text-xs font-semibold"
+            >
+              <i class="bi bi-shield-lock"></i>
+              <span>Players Only</span>
+            </span>
           </div>
         </div>
       </section>
@@ -114,12 +130,25 @@
                     Leaderboard
                   </Link>
                   <Link
-                    v-if="session.bookable"
+                    v-if="session.bookable && isPlayerUser"
                     :href="`${series.register_url}?date=${filters.date}&session_id=${session.id}`"
                     class="px-3 py-1.5 rounded-lg bg-accent text-white text-[11px] font-bold"
                   >
                     Book
                   </Link>
+                  <Link
+                    v-else-if="session.bookable && !authUser"
+                    :href="`/portal/login?role=player&redirect=${encodeURIComponent(`${series.register_url}?date=${filters.date}&session_id=${session.id}`)}`"
+                    class="px-3 py-1.5 rounded-lg bg-accent text-white text-[11px] font-bold"
+                  >
+                    Sign in to Book
+                  </Link>
+                  <span
+                    v-else-if="session.bookable"
+                    class="px-2.5 py-1 rounded-lg border border-line text-[10px] font-bold uppercase text-zinc-500"
+                  >
+                    Players Only
+                  </span>
                   <span
                     v-else
                     class="px-2.5 py-1 rounded-lg border border-line text-[10px] font-bold uppercase text-zinc-500"
@@ -138,7 +167,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
 
@@ -147,6 +176,10 @@ const props = defineProps({
   sessions: { type: Array, default: () => [] },
   filters: { type: Object, default: () => ({ date: '' }) },
 });
+
+const page = usePage();
+const authUser = computed(() => page.props.auth?.user || null);
+const isPlayerUser = computed(() => Boolean(authUser.value?.roles?.includes('Player')));
 
 const organizerName = computed(() =>
   props.series?.organizer?.organization?.name || props.series?.organizer?.name || 'TournaX Organizer',

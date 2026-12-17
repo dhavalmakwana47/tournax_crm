@@ -109,9 +109,15 @@ class PublicScrimController extends Controller
         $user = $request->user();
         if ($user === null) {
             return redirect()
-                ->guest(route('login'))
-                ->with('error', 'Sign in to register for this scrim.');
+                ->guest(route('portal.login', ['role' => 'player']))
+                ->with('error', 'Sign in as a player to register for this scrim.');
         }
+
+        abort_unless(
+            $user->hasRole(RoleEnum::Player->value),
+            403,
+            'Only signed-in Player accounts can register squads for scrims.'
+        );
 
         $series = $this->scrimService->findActiveBySlug($slug);
         $maxPlayers = max(1, (int) $series->max_players_per_team);

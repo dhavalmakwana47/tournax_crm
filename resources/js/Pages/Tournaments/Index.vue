@@ -371,12 +371,27 @@
                 <span>Details</span>
               </Link>
               <Link
+                v-if="isPlayerUser"
                 :href="scrim.register_url"
                 class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
               >
                 <span>Register</span>
                 <i class="bi bi-arrow-right"></i>
               </Link>
+              <Link
+                v-else-if="!authUser"
+                :href="`/portal/login?role=player&redirect=${encodeURIComponent(scrim.register_url)}`"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
+              >
+                <span>Login to Register</span>
+              </Link>
+              <span
+                v-else
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium"
+              >
+                <i class="bi bi-shield-lock"></i>
+                <span>Players Only</span>
+              </span>
             </div>
           </article>
         </div>
@@ -491,14 +506,30 @@
                 <span>Details</span>
               </Link>
 
-              <Link
-                v-if="tournament.registration?.is_open && tournament.registration?.public_register_url"
-                :href="tournament.registration.public_register_url"
-                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
-              >
-                <span>Register</span>
-                <i class="bi bi-arrow-right"></i>
-              </Link>
+              <template v-if="tournament.registration?.is_open && tournament.registration?.public_register_url">
+                <Link
+                  v-if="isPlayerUser"
+                  :href="tournament.registration.public_register_url"
+                  class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
+                >
+                  <span>Register</span>
+                  <i class="bi bi-arrow-right"></i>
+                </Link>
+                <Link
+                  v-else-if="!authUser"
+                  :href="`/portal/login?role=player&redirect=${encodeURIComponent(tournament.registration.public_register_url)}`"
+                  class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
+                >
+                  <span>Login to Register</span>
+                </Link>
+                <span
+                  v-else
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium"
+                >
+                  <i class="bi bi-shield-lock"></i>
+                  <span>Players Only</span>
+                </span>
+              </template>
               <span
                 v-else-if="tournament.status === 'published'"
                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium"
@@ -709,6 +740,9 @@ const joinUrl = computed(() => {
   if (user.roles?.includes('Player')) return '/player/dashboard';
   return '/dashboard';
 });
+
+const authUser = computed(() => page.props.auth?.user || null);
+const isPlayerUser = computed(() => Boolean(authUser.value?.roles?.includes('Player')));
 
 const applyFilters = () => {
   isLoading.value = true;

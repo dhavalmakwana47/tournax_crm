@@ -85,7 +85,7 @@ Route::get('/tournaments/game/{slug}', [PublicTournamentController::class, 'byGa
 Route::get('/tournaments/{slug}', [PublicTournamentController::class, 'show'])->name('tournaments.show');
 Route::get('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'show'])->name('tournaments.register');
 Route::post('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'store'])
-    ->middleware('throttle:15,1')
+    ->middleware(['auth', 'role:Player', 'throttle:15,1'])
     ->name('tournaments.register.store');
 Route::post('/tournaments/{slug}/polls/{poll}/vote', [PublicTournamentPollController::class, 'vote'])
     ->whereNumber('poll')
@@ -98,7 +98,7 @@ Route::get('/scrims/{slug}/slots/{session}/leaderboard', [PublicScrimController:
     ->name('scrims.leaderboard');
 Route::get('/scrims/{slug}/register', [PublicScrimController::class, 'register'])->name('scrims.register');
 Route::post('/scrims/{slug}/register', [PublicScrimController::class, 'store'])
-    ->middleware(['auth', 'throttle:15,1'])
+    ->middleware(['auth', 'role:Player', 'throttle:15,1'])
     ->name('scrims.register.store');
 
 Route::get('/players/{username}', [PublicPlayerController::class, 'show'])

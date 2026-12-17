@@ -311,8 +311,11 @@ class TournamentParticipationTest extends TestCase
         $organizer = Mockery::mock(User::class);
         $organizer->shouldReceive('hasRole')->with(RoleEnum::Organizer->value)->andReturn(true);
 
+        $organizer->shouldReceive('hasRole')->with(RoleEnum::Player->value)->andReturn(false);
+
         $player = Mockery::mock(User::class);
         $player->shouldReceive('hasRole')->with(RoleEnum::Organizer->value)->andReturn(false);
+        $player->shouldReceive('hasRole')->with(RoleEnum::Player->value)->andReturn(true);
 
         $toggleReq = new ToggleTournamentRegistrationRequest();
         $toggleReq->setUserResolver(static fn () => $organizer);
@@ -326,8 +329,16 @@ class TournamentParticipationTest extends TestCase
         $reviewReq->setUserResolver(static fn () => $organizer);
         $this->assertTrue($reviewReq->authorize());
 
-        $publicFormReq = new SubmitPublicParticipationRequest();
-        $this->assertTrue($publicFormReq->authorize());
+        $publicFormReqGuest = new SubmitPublicParticipationRequest();
+        $this->assertFalse($publicFormReqGuest->authorize());
+
+        $publicFormReqOrganizer = new SubmitPublicParticipationRequest();
+        $publicFormReqOrganizer->setUserResolver(static fn () => $organizer);
+        $this->assertFalse($publicFormReqOrganizer->authorize());
+
+        $publicFormReqPlayer = new SubmitPublicParticipationRequest();
+        $publicFormReqPlayer->setUserResolver(static fn () => $player);
+        $this->assertTrue($publicFormReqPlayer->authorize());
 
         // Honeypot filled must fail validation
         $validator = Validator::make([
@@ -449,9 +460,11 @@ class TournamentParticipationTest extends TestCase
 
         $teamRepo = Mockery::mock(TeamRepositoryInterface::class);
         $teamRepo->shouldReceive('existsByNameInTournament')->with('Team Solo', 55)->andReturn(false);
+        $teamRepo->shouldReceive('isUserRegisteredInTournament')->with(42, 55)->andReturn(false);
 
         $participationRepo = Mockery::mock(TournamentParticipationRepositoryInterface::class);
         $participationRepo->shouldReceive('existsPendingTeamName')->with(55, 'Team Solo')->andReturn(false);
+        $participationRepo->shouldReceive('existsPendingByUser')->with(55, 42)->andReturn(false);
         $participationRepo->shouldReceive('findConflictingGameUids')->with(55, ['998877'])->andReturn([]);
         $participationRepo->shouldReceive('existsByReferenceCode')->once()->andReturn(false);
         $participationRepo->shouldReceive('create')
@@ -483,6 +496,48 @@ class TournamentParticipationTest extends TestCase
             ])
             ->assertRedirect(route('tournaments.register', 'winter-cup'))
             ->assertSessionHas('success');
+    }
+
+    public function test_guest_and_organizer_cannot_submit_tournament_or_scrim_registration(): void
+    {
+        $organizer = new class extends User {
+            public function hasRole($roles, ?string $guard = null): bool
+            {
+                return in_array(RoleEnum::Organizer->value, (array) $roles, true)
+                    || $roles === RoleEnum::Organizer->value;
+            }
+
+            public function hasAnyRole(...$roles): bool
+            {
+                $flat = is_array($roles[0] ?? null) ? $roles[0] : $roles;
+
+                return in_array(RoleEnum::Organizer->value, $flat, true);
+            }
+
+            public function getRoleNames(): \Illuminate\Support\Collection
+            {
+                return collect([RoleEnum::Organizer->value]);
+            }
+        };
+        $organizer->id = 77;
+        $organizer->name = 'Org Host';
+        $organizer->email = 'host@tournax.gg';
+
+        // Guests attempting to POST registration are redirected to player login
+        $this->post('/tournaments/winter-cup/register', ['team_name' => 'Guest Team'])
+            ->assertRedirect(route('portal.login', ['role' => 'player']));
+
+        $this->post('/scrims/daily-scrim/register', ['session_id' => 1])
+            ->assertRedirect(route('portal.login', ['role' => 'player']));
+
+        // Logged-in organizers attempting to POST tournament or scrim registration are rejected (403)
+        $this->actingAs($organizer)
+            ->post('/tournaments/winter-cup/register', ['team_name' => 'Org Team'])
+            ->assertForbidden();
+
+        $this->actingAs($organizer)
+            ->post('/scrims/daily-scrim/register', ['session_id' => 1])
+            ->assertForbidden();
     }
 
     private function makeService(): TournamentRegistrationService

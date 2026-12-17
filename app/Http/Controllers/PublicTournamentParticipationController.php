@@ -59,13 +59,15 @@ class PublicTournamentParticipationController extends Controller
 
     public function store(SubmitPublicParticipationRequest $request, string $slug): RedirectResponse
     {
-        $tournament = $this->registrationService->getPublicTournamentForForm($slug);
         $user = $request->user();
-        $playerUserId = ($user !== null && $user->hasRole(RoleEnum::Player->value))
-            ? (int) $user->id
-            : null;
+        abort_unless(
+            $user !== null && $user->hasRole(RoleEnum::Player->value),
+            403,
+            'Only signed-in Player accounts can register teams for tournaments or scrims.'
+        );
 
-        $dto = SubmitParticipationRequestDTO::fromArray($request->validated(), $playerUserId);
+        $tournament = $this->registrationService->getPublicTournamentForForm($slug);
+        $dto = SubmitParticipationRequestDTO::fromArray($request->validated(), (int) $user->id);
         $created = $this->registrationService->submitPublicRequest($tournament, $dto);
 
         return redirect()

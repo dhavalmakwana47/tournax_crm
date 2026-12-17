@@ -202,7 +202,7 @@
               <i class="bi bi-arrow-right"></i>
             </Link>
             <button
-              v-if="isRegistrationOpen"
+              v-if="isRegistrationOpen && isLoggedInPlayer"
               type="button"
               @click="showNewSubmissionForm = true"
               class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold transition-colors cursor-pointer"
@@ -319,6 +319,72 @@
             <i class="bi bi-trophy"></i>
             <span>Return to Tournament Overview</span>
           </Link>
+        </section>
+
+        <!-- Unauthenticated Guest Gate (No Registration Form) -->
+        <section
+          v-else-if="!showingReceipt && !authUser"
+          class="bg-surface border border-line rounded-2xl p-6 sm:p-8 text-center space-y-4"
+        >
+          <div class="w-12 h-12 rounded-2xl bg-elevated border border-line mx-auto flex items-center justify-center text-accent">
+            <i class="bi bi-person-lock text-xl"></i>
+          </div>
+
+          <div class="space-y-1.5 max-w-lg mx-auto">
+            <h2 class="text-lg font-bold text-zinc-100">Player Login Required to Register</h2>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              Sign in with a Player account to register your squad for this tournament.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <Link
+              :href="playerLoginHref"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
+            >
+              <i class="bi bi-box-arrow-in-right"></i>
+              <span>Sign in as Player</span>
+            </Link>
+            <Link
+              href="/portal/register?role=player"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold transition-colors"
+            >
+              <span>Create Player Account</span>
+            </Link>
+          </div>
+        </section>
+
+        <!-- Organizer / Non-Player Account Gate -->
+        <section
+          v-else-if="!showingReceipt && !isLoggedInPlayer"
+          class="bg-surface border border-amber-500/35 rounded-2xl p-6 sm:p-8 text-center space-y-4"
+        >
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 mx-auto flex items-center justify-center text-amber-300">
+            <i class="bi bi-shield-exclamation text-xl"></i>
+          </div>
+
+          <div class="space-y-1.5 max-w-lg mx-auto">
+            <h2 class="text-lg font-bold text-zinc-100">Player Account Required to Register</h2>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              You are signed in as an organizer or staff account. Only player accounts can register teams for tournaments.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <Link
+              :href="`/tournaments/${tournament.slug}`"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors"
+            >
+              <i class="bi bi-trophy"></i>
+              <span>Return to Tournament Overview</span>
+            </Link>
+            <Link
+              href="/organizer/dashboard"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
+            >
+              <span>Go to Organizer Dashboard</span>
+            </Link>
+          </div>
         </section>
 
         <!-- Open Team Participation Form -->
@@ -850,6 +916,9 @@ const createEmptyPlayer = (index) => ({
 const page = usePage();
 const authUser = computed(() => page.props.auth?.user || null);
 const isLoggedInPlayer = computed(() => Boolean(authUser.value?.roles?.includes('Player')));
+const playerLoginHref = computed(
+  () => `/portal/login?role=player&redirect=${encodeURIComponent(`/tournaments/${props.tournament.slug}/register`)}`,
+);
 
 const defaultLineup = props.savedLineups?.find((item) => item.is_default) || props.savedLineups?.[0] || null;
 const selectedLineupKey = ref(defaultLineup?.key || '');

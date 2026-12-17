@@ -57,8 +57,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 return route('portal.login', ['role' => 'organizer']);
             }
 
-            if ($request->is('player', 'player/*', 'portal/*')) {
-                return route('portal.login');
+            if ($request->is('player', 'player/*', 'portal/*', 'tournaments/*/register', 'scrims/*/register')) {
+                return route('portal.login', ['role' => 'player']);
             }
 
             return route('login');

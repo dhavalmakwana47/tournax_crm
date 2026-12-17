@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Tournament;
 
 use App\Enums\PlayerRole;
+use App\Enums\RoleEnum;
 use App\Services\TournamentRegistrationService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -13,7 +14,9 @@ class SubmitPublicParticipationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+
+        return $user !== null && $user->hasRole(RoleEnum::Player->value);
     }
 
     public function rules(): array
