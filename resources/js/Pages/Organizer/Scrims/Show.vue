@@ -308,13 +308,13 @@ function clearSessionPointSystem(sessionId) {
 }
 
 const bookingsCount = computed(() =>
-  props.sessions.reduce((n, s) => n + (s.bookings?.length || 0), 0),
+  (props.sessions || []).reduce((n, s) => n + (s.bookings?.length || 0), 0),
 );
 const matchesCount = computed(() =>
-  props.sessions.reduce((n, s) => n + (s.matches?.length || 0), 0),
+  (props.sessions || []).reduce((n, s) => n + (s.matches?.length || 0), 0),
 );
 const openRequestsCount = computed(() =>
-  props.pendingRequests.filter((r) => r.status === 'pending' || r.status === 'waitlisted').length,
+  (props.pendingRequests || []).filter((r) => r.status === 'pending' || r.status === 'waitlisted').length,
 );
 const pendingBadge = computed(() => props.pendingRequestsCount || openRequestsCount.value);
 
