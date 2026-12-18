@@ -4,8 +4,16 @@
   <PublicLayout>
     <div class="bg-canvas text-zinc-100 min-h-full overflow-x-hidden">
       <!-- Top Hero Header -->
-      <section class="border-b border-line bg-surface/40">
-        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6 min-w-0">
+      <section class="relative overflow-hidden border-b border-line bg-surface/40">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+          <img
+            :src="getTournamentBgUrl(tournament.id)"
+            alt=""
+            class="w-full h-full object-cover object-center opacity-20"
+          />
+          <div class="absolute inset-0 bg-gradient-to-b from-canvas/75 via-surface/85 to-canvas"></div>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
             <Link
               href="/tournaments"
@@ -1641,6 +1649,7 @@ import axios from 'axios';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
 import RichTextContent from '../../Components/Common/RichTextContent.vue';
 import { extractPlainText } from '../../Utils/richText';
+import { getTournamentBgUrl } from '@/Composables/useTournamentArtwork';
 
 const props = defineProps({
   tournament: {

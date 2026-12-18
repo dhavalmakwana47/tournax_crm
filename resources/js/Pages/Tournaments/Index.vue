@@ -4,8 +4,19 @@
   <PublicLayout>
     <div class="bg-canvas text-zinc-100 min-h-full">
       <!-- Tactical Esports Header -->
-      <section class="border-b border-line bg-surface/40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <section class="relative overflow-hidden border-b border-line bg-surface/40">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0"
+        >
+          <img
+            :src="activeType === 'scrims' ? getScrimBgUrl(1) : getTournamentBgUrl(1)"
+            alt=""
+            class="w-full h-full object-cover object-center opacity-20"
+          />
+          <div class="absolute inset-0 bg-gradient-to-b from-canvas/80 via-surface/85 to-canvas"></div>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
           <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div class="space-y-3 max-w-2xl">
               <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-zinc-300 text-[11px] font-semibold uppercase tracking-wider rounded-full">
@@ -293,26 +304,37 @@
           <article
             v-for="scrim in scrims"
             :key="scrim.id"
-            class="bg-surface border border-line hover:border-accent/50 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors min-w-0"
+            class="group bg-surface border border-line hover:border-accent/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors min-w-0"
           >
-            <div class="space-y-4 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border bg-emerald-500/15 border-emerald-500/30 text-emerald-300">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  Active
-                </span>
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span
-                    v-if="scrim.game?.name"
-                    class="px-2 py-0.5 rounded-lg bg-elevated border border-line text-[10px] font-semibold text-zinc-300 truncate max-w-[110px]"
-                  >
-                    {{ scrim.game.name }}
+            <div class="min-w-0">
+              <div class="relative h-32 sm:h-36 overflow-hidden bg-elevated border-b border-line/80">
+                <img
+                  :src="getScrimBgUrl(scrim.id)"
+                  :alt="scrim.name"
+                  loading="lazy"
+                  class="w-full h-full object-cover object-center opacity-80 group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/45 to-black/35"></div>
+                <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border backdrop-blur-sm bg-emerald-950/75 border-emerald-500/40 text-emerald-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    Active
                   </span>
-                  <span class="px-2 py-0.5 rounded-lg bg-canvas border border-line text-[10px] font-mono uppercase text-zinc-400 flex-shrink-0">
-                    {{ scrim.mode }}
-                  </span>
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span
+                      v-if="scrim.game?.name"
+                      class="px-2 py-0.5 rounded-lg bg-canvas/80 backdrop-blur-sm border border-line text-[10px] font-semibold text-zinc-200 truncate max-w-[110px]"
+                    >
+                      {{ scrim.game.name }}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-lg bg-canvas/80 backdrop-blur-sm border border-line text-[10px] font-mono uppercase text-zinc-300 flex-shrink-0">
+                      {{ scrim.mode }}
+                    </span>
+                  </div>
                 </div>
               </div>
+
+              <div class="p-5 pb-4 space-y-4 min-w-0">
 
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg bg-elevated border border-line flex items-center justify-center overflow-hidden flex-shrink-0">
@@ -344,25 +366,26 @@
                 </p>
               </div>
 
-              <div class="p-3 rounded-xl bg-canvas border border-line">
-                <div class="grid grid-cols-3 gap-2 text-center">
-                  <div class="min-w-0">
-                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Cap / Slot</p>
-                    <p class="text-xs font-mono font-bold text-zinc-100 mt-0.5">{{ scrim.max_teams_per_slot }}</p>
-                  </div>
-                  <div class="border-x border-line min-w-0 px-1">
-                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Roster</p>
-                    <p class="text-xs font-mono font-bold text-zinc-100 mt-0.5">{{ scrim.max_players_per_team }}P</p>
-                  </div>
-                  <div class="min-w-0">
-                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Open</p>
-                    <p class="text-xs font-mono font-semibold text-zinc-200 mt-0.5">{{ scrim.open_sessions_count || 0 }}</p>
+                <div class="p-3 rounded-xl bg-canvas border border-line">
+                  <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="min-w-0">
+                      <p class="text-[10px] uppercase tracking-wider text-zinc-500">Cap / Slot</p>
+                      <p class="text-xs font-mono font-bold text-zinc-100 mt-0.5">{{ scrim.max_teams_per_slot }}</p>
+                    </div>
+                    <div class="border-x border-line min-w-0 px-1">
+                      <p class="text-[10px] uppercase tracking-wider text-zinc-500">Roster</p>
+                      <p class="text-xs font-mono font-bold text-zinc-100 mt-0.5">{{ scrim.max_players_per_team }}P</p>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[10px] uppercase tracking-wider text-zinc-500">Open</p>
+                      <p class="text-xs font-mono font-semibold text-zinc-200 mt-0.5">{{ scrim.open_sessions_count || 0 }}</p>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="pt-3 border-t border-line flex items-center justify-between gap-2">
+            <div class="px-5 py-3.5 border-t border-line flex items-center justify-between gap-2">
               <Link
                 :href="scrim.detail_url"
                 class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold rounded-xl transition-colors"
@@ -404,28 +427,39 @@
           <article
             v-for="tournament in tournamentItems"
             :key="tournament.id"
-            class="bg-surface border border-line hover:border-accent/50 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors min-w-0"
+            class="group bg-surface border border-line hover:border-accent/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors min-w-0"
           >
-            <div class="space-y-4 min-w-0">
-              <!-- Card Top Status & Game Strip -->
-              <div class="flex items-center justify-between gap-2">
-                <span :class="statusBadgeClass(tournament.status)">
-                  <span :class="statusDotClass(tournament.status)"></span>
-                  <span>{{ statusBadgeText(tournament.status) }}</span>
-                </span>
+            <div class="min-w-0">
+              <!-- Card Backdrop Artwork & Status Strip -->
+              <div class="relative h-32 sm:h-36 overflow-hidden bg-elevated border-b border-line/80">
+                <img
+                  :src="getTournamentBgUrl(tournament.id)"
+                  :alt="tournament.name"
+                  loading="lazy"
+                  class="w-full h-full object-cover object-center opacity-80 group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/45 to-black/35"></div>
+                <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                  <span :class="[statusBadgeClass(tournament.status), 'backdrop-blur-sm']">
+                    <span :class="statusDotClass(tournament.status)"></span>
+                    <span>{{ statusBadgeText(tournament.status) }}</span>
+                  </span>
 
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span
-                    v-if="tournament.game?.name"
-                    class="px-2 py-0.5 rounded-lg bg-elevated border border-line text-[10px] font-semibold text-zinc-300 truncate max-w-[110px]"
-                  >
-                    {{ tournament.game.name }}
-                  </span>
-                  <span class="px-2 py-0.5 rounded-lg bg-canvas border border-line text-[10px] font-mono uppercase text-zinc-400 flex-shrink-0">
-                    {{ tournament.mode }}
-                  </span>
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span
+                      v-if="tournament.game?.name"
+                      class="px-2 py-0.5 rounded-lg bg-canvas/80 backdrop-blur-sm border border-line text-[10px] font-semibold text-zinc-200 truncate max-w-[110px]"
+                    >
+                      {{ tournament.game.name }}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-lg bg-canvas/80 backdrop-blur-sm border border-line text-[10px] font-mono uppercase text-zinc-300 flex-shrink-0">
+                      {{ tournament.mode }}
+                    </span>
+                  </div>
                 </div>
               </div>
+
+              <div class="p-5 pb-4 space-y-4 min-w-0">
 
               <!-- Organizer Identity -->
               <div class="flex items-center gap-2.5 min-w-0">
@@ -493,11 +527,12 @@
                     :style="{ width: `${slotFillPercent(tournament)}%` }"
                   ></div>
                 </div>
+                </div>
               </div>
             </div>
 
             <!-- Card Footer Actions -->
-            <div class="pt-3 border-t border-line flex items-center justify-between gap-2">
+            <div class="px-5 py-3.5 border-t border-line flex items-center justify-between gap-2">
               <Link
                 :href="`/tournaments/${tournament.slug}`"
                 class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold rounded-xl transition-colors"
@@ -640,6 +675,7 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
+import { getScrimBgUrl, getTournamentBgUrl } from '@/Composables/useTournamentArtwork';
 
 const props = defineProps({
   type: {

@@ -4,8 +4,16 @@
   <PublicLayout>
     <div class="bg-canvas text-zinc-100 min-h-full overflow-x-hidden">
       <!-- Top Hero Header -->
-      <section class="border-b border-line bg-surface/40">
-        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6 min-w-0">
+      <section class="relative overflow-hidden border-b border-line bg-surface/40">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+          <img
+            :src="getScrimBgUrl(series.id)"
+            alt=""
+            class="w-full h-full object-cover object-center opacity-20"
+          />
+          <div class="absolute inset-0 bg-gradient-to-b from-canvas/75 via-surface/85 to-canvas"></div>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
             <Link
               href="/tournaments?type=scrims"
@@ -922,6 +930,7 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
 import RichTextContent from '@/Components/Common/RichTextContent.vue';
+import { getScrimBgUrl } from '@/Composables/useTournamentArtwork';
 
 const props = defineProps({
   series: { type: Object, required: true },
