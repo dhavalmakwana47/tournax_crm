@@ -59,6 +59,7 @@ Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(funct
         Route::post('/participation-requests/reject', [OrganizerParticipationRequestController::class, 'reject']);
 
         // Scrims
+        Route::get('/scrims/meta', [OrganizerScrimController::class, 'meta']);
         Route::post('/scrims', [OrganizerScrimController::class, 'index']);
         Route::post('/scrims/store', [OrganizerScrimController::class, 'store']);
         Route::post('/scrims/show', [OrganizerScrimController::class, 'show']);
@@ -70,6 +71,8 @@ Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(funct
         Route::post('/scrims/bookings/approve', [OrganizerScrimController::class, 'approveBooking']);
         Route::post('/scrims/bookings/reject', [OrganizerScrimController::class, 'rejectBooking']);
         Route::post('/scrims/sessions/lock', [OrganizerScrimController::class, 'lockSession']);
+        Route::post('/scrims/sessions/unlock', [OrganizerScrimController::class, 'unlockSession']);
+        Route::post('/scrims/sessions/matches/store', [OrganizerScrimController::class, 'createSessionMatch']);
         Route::post('/scrims/sessions/register-team', [OrganizerScrimController::class, 'registerTeam']);
         Route::post('/scrims/sessions/publish-room', [OrganizerScrimController::class, 'publishRoom']);
 

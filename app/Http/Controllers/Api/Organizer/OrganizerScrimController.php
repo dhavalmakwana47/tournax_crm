@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Organizer;
 
 use App\Enums\ScrimBookingStatus;
+use App\Enums\ScrimSessionStatus;
 use App\Exceptions\PlanQuotaException;
 use App\Exceptions\ScrimException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Scrim\StoreScrimSeriesRequest;
 use App\Http\Requests\Scrim\UpdateScrimSeriesRequest;
+use App\Models\Game;
 use App\Models\ScrimBooking;
 use App\Models\ScrimSession;
 use App\Services\Scrim\ScrimBookingService;
@@ -27,6 +29,23 @@ class OrganizerScrimController extends Controller
         private readonly ScrimSessionMatchService $matchService,
         private readonly ScrimSessionScheduler $scheduler,
     ) {}
+
+    public function meta(): JsonResponse
+    {
+        $games = Game::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'games' => $games,
+                'modes' => ['solo', 'duo', 'squad'],
+                'days_of_week' => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+            ],
+        ]);
+    }
 
     public function index(Request $request): JsonResponse
     {
@@ -77,10 +96,22 @@ class OrganizerScrimController extends Controller
             ->orderBy('starts_at')
             ->get();
 
+        $sessionDates = ScrimSession::query()
+            ->where('scrim_series_id', $series->id)
+            ->whereDate('session_date', '>=', now()->subDays(7)->toDateString())
+            ->orderBy('session_date')
+            ->pluck('session_date')
+            ->map(static fn ($d) => $d instanceof \DateTimeInterface ? $d->format('Y-m-d') : (string) $d)
+            ->unique()
+            ->values()
+            ->all();
+
         return response()->json([
             'success' => true,
             'data' => [
                 'series' => $this->seriesPayload($series),
+                'date' => $date,
+                'session_dates' => $sessionDates,
                 'sessions' => $sessions->map(fn ($s) => $this->sessionPayload($s))->values(),
             ],
         ]);
@@ -226,6 +257,56 @@ class OrganizerScrimController extends Controller
         return response()->json(['success' => true, 'data' => $this->sessionPayload($session)]);
     }
 
+    public function unlockSession(Request $request): JsonResponse
+    {
+        $session = ScrimSession::with('series')->findOrFail((int) $request->input('session_id'));
+        $this->seriesService->findOwnedOrFail((int) $session->scrim_series_id, (int) $request->user()->id);
+
+        if ($session->status !== ScrimSessionStatus::Locked) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only locked sessions can be unlocked.',
+            ], 422);
+        }
+
+        $session->update(['status' => ScrimSessionStatus::Open]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Session unlocked and reopened for bookings.',
+            'data' => $this->sessionPayload($session->fresh()),
+        ]);
+    }
+
+    public function createSessionMatch(Request $request): JsonResponse
+    {
+        $session = ScrimSession::with('series')->findOrFail((int) $request->input('session_id'));
+        $this->seriesService->findOwnedOrFail((int) $session->scrim_series_id, (int) $request->user()->id);
+
+        $data = $request->validate([
+            'name' => ['nullable', 'string', 'max:80'],
+            'map' => ['nullable', 'string', 'max:60'],
+            'match_number' => ['nullable', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        try {
+            $match = $this->matchService->createManualMatch($session, $data);
+        } catch (ScrimException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Match '{$match->name}' added to session.",
+            'data' => [
+                'id' => $match->id,
+                'match_number' => $match->match_number,
+                'name' => $match->name,
+                'status' => $match->status instanceof \BackedEnum ? $match->status->value : $match->status,
+            ],
+        ], 201);
+    }
+
     public function publishRoom(Request $request): JsonResponse
     {
         $session = ScrimSession::with('series')->findOrFail((int) $request->input('session_id'));
@@ -334,9 +415,11 @@ class OrganizerScrimController extends Controller
     {
         return [
             'id' => $booking->id,
+            'reference_code' => $booking->reference_code,
             'status' => $booking->status instanceof \BackedEnum ? $booking->status->value : $booking->status,
             'slot' => $booking->slot !== null ? (int) $booking->slot : null,
             'rejection_reason' => $booking->rejection_reason,
+            'created_at' => $booking->created_at?->toIso8601String(),
             'team' => $booking->team ? [
                 'id' => $booking->team->id,
                 'name' => $booking->team->name,
