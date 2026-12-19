@@ -107,7 +107,7 @@ class TournamentParticipationRepository implements TournamentParticipationReposi
             ->exists();
     }
 
-    public function findConflictingGameUids(int $tournamentId, array $gameUids): array
+    public function findConflictingGameUids(int $tournamentId, array $gameUids, ?int $excludeRequestId = null): array
     {
         $normalized = array_values(array_unique(array_filter(array_map(
             static fn (mixed $uid): string => strtolower(trim((string) $uid)),
@@ -134,6 +134,7 @@ class TournamentParticipationRepository implements TournamentParticipationReposi
 
         $pendingRequests = TournamentParticipationRequest::where('tournament_id', $tournamentId)
             ->where('status', ParticipationRequestStatusEnum::Pending->value)
+            ->when($excludeRequestId !== null, fn ($q) => $q->where('id', '!=', $excludeRequestId))
             ->get(['players']);
 
         foreach ($pendingRequests as $request) {

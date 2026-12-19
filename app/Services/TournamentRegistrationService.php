@@ -293,6 +293,7 @@ final readonly class TournamentRegistrationService
                 $uidConflicts = $this->participationRepository->findConflictingGameUids(
                     $lockedTournament->id,
                     $gameUids,
+                    $freshRequest->id,
                 );
 
                 if ($uidConflicts !== []) {

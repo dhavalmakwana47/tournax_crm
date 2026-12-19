@@ -44,6 +44,7 @@ use App\Http\Controllers\PlayerStatsController;
 use App\Http\Controllers\PortalAuthController;
 use App\Http\Controllers\PortalForgotPasswordController;
 use App\Http\Controllers\PortalGoogleAuthController;
+use App\Http\Controllers\PortalMobileHandoffController;
 use App\Http\Controllers\PortalProfileController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\PublicBlogController;
@@ -76,6 +77,11 @@ Route::middleware('guest')->group(function () {
         Route::post('/portal/forgot-password/verify-otp', [PortalForgotPasswordController::class, 'verifyOtp'])->name('portal.forgot-password.verify');
     });
 });
+
+// Mobile app -> Web SSO one-time handoff (must work whether guest or already logged in)
+Route::get('/auth/mobile-handoff', PortalMobileHandoffController::class)
+    ->middleware('throttle:20,1')
+    ->name('portal.mobile-handoff');
 
 // Public pages & Technical SEO
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\ResetPasswordController;
 use App\Http\Controllers\Api\TemplateController;
 use App\Http\Controllers\Api\VerifyEmailOtpController;
 use App\Http\Controllers\Api\VerifyForgotPasswordOtpController;
+use App\Http\Controllers\Api\WebHandoffController;
 use App\Http\Controllers\GameController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +46,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/profile',  [ProfileController::class, 'show']);
         Route::put('/profile',  [ProfileController::class, 'update']);
         Route::post('/profile/password', [ProfileController::class, 'updatePassword']);
+        Route::post('/auth/web-handoff', WebHandoffController::class)->middleware('throttle:20,1');
         Route::post('/logout',  LogoutController::class);
 
         // Account deletion (OTP-confirmed)

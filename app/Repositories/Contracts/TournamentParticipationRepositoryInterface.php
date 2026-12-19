@@ -30,7 +30,7 @@ interface TournamentParticipationRepositoryInterface
 
     public function existsPendingByUser(int $tournamentId, int $userId): bool;
 
-    public function findConflictingGameUids(int $tournamentId, array $gameUids): array;
+    public function findConflictingGameUids(int $tournamentId, array $gameUids, ?int $excludeRequestId = null): array;
 
     public function create(array $attributes): TournamentParticipationRequest;
 
