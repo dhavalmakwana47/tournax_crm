@@ -64,6 +64,7 @@ Route::middleware(['auth:sanctum', 'update_activity', 'role:Player'])->group(fun
         Route::post('scrims/book', [PlayerScrimController::class, 'book']);
         Route::post('scrims/bookings', [PlayerScrimController::class, 'myBookings']);
         Route::post('scrims/bookings/cancel', [PlayerScrimController::class, 'cancel']);
+        Route::post('scrims/lookup', [PlayerScrimController::class, 'lookup']);
         Route::post('scrims/standings', [PlayerScrimController::class, 'sessionStandings']);
         Route::post('scrims/room', [PlayerScrimController::class, 'matchRoom']);
     });

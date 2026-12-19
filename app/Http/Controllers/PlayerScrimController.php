@@ -192,6 +192,10 @@ class PlayerScrimController extends Controller
             abort(403);
         }
 
+        if ($item->status === ScrimBookingStatus::Confirmed) {
+            return back()->with('error', 'Confirmed bookings cannot be cancelled. Please contact the organizer.');
+        }
+
         try {
             $this->bookingService->cancel($item, $userId);
         } catch (ScrimException $e) {
