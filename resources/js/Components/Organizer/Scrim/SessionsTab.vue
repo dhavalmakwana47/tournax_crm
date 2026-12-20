@@ -626,7 +626,7 @@ function openLineup(session) {
 }
 
 function canEditSession(session) {
-  return session && !['completed', 'cancelled'].includes(session.status);
+  return session && session.status !== 'cancelled';
 }
 
 function bookingStatusLabel(session) {
@@ -767,7 +767,7 @@ function confirmDeleteSession() {
 }
 
 function canEditPointSystem(session) {
-  return session && !['completed', 'cancelled'].includes(session.status);
+  return session && session.status !== 'cancelled';
 }
 
 function pointSystemSourceLabel(source) {

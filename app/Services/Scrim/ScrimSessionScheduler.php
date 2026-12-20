@@ -185,11 +185,8 @@ final class ScrimSessionScheduler
             throw new ScrimException('Session series not found.');
         }
 
-        if (in_array($session->status, [
-            ScrimSessionStatus::Completed,
-            ScrimSessionStatus::Cancelled,
-        ], true)) {
-            throw new ScrimException('Cannot edit a completed or cancelled session.');
+        if ($session->status === ScrimSessionStatus::Cancelled) {
+            throw new ScrimException('Cannot edit a cancelled session.');
         }
 
         $day = Carbon::parse($data['session_date'])->startOfDay();

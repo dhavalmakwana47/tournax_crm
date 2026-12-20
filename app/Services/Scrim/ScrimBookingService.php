@@ -30,9 +30,15 @@ final class ScrimBookingService
     ) {}
 
     /**
-     * Organizer manual registration — create a new squad or attach an existing team as confirmed.
+     * Organizer manual registration — create a new squad (optionally with players) or attach an existing team as confirmed.
      *
-     * @param  array{name?: string, short_name?: ?string, country?: ?string, team_id?: ?int}  $payload
+     * @param  array{
+     *     name?: string,
+     *     short_name?: ?string,
+     *     country?: ?string,
+     *     team_id?: ?int,
+     *     players?: array<int, array{name?: string, game_uid?: ?string, role?: ?string, country?: ?string, user_id?: ?int}>
+     * }  $payload
      */
     public function registerManually(int $sessionId, int $organizerId, array $payload): ScrimBooking
     {
@@ -78,11 +84,33 @@ final class ScrimBookingService
                     throw new ScrimException('A team with this name is already registered for this session.');
                 }
 
+                $players = array_values(array_filter(
+                    (array) ($payload['players'] ?? []),
+                    static fn ($row): bool => is_array($row) && trim((string) ($row['name'] ?? '')) !== '',
+                ));
+
+                $maxPlayers = max(1, (int) $session->series->max_players_per_team);
+                if (count($players) > $maxPlayers) {
+                    throw ValidationException::withMessages([
+                        'players' => "Roster exceeds the maximum {$maxPlayers} players allowed per team.",
+                    ]);
+                }
+
+                if ($players !== []) {
+                    $this->assertUniquePlayersOnSession((int) $session->id, $players);
+                }
+
                 $team = $this->teamRepository->create(CreateTeamDTO::fromArray([
                     'name' => $name,
                     'short_name' => $payload['short_name'] ?? null,
                     'country' => $payload['country'] ?? null,
                 ], $organizerId));
+
+                foreach (array_slice($players, 0, $maxPlayers) as $playerData) {
+                    $this->teamRepository->addPlayer(
+                        CreatePlayerDTO::fromArray($playerData, (int) $team->id, $organizerId),
+                    );
+                }
             }
 
             $existing = ScrimBooking::query()
@@ -385,8 +413,8 @@ final class ScrimBookingService
                 throw new ScrimException('Only pending or waitlisted bookings can be approved.');
             }
 
-            $session = $booking->session;
-            if (! in_array($session->status, [
+            $session = $booking->session()->lockForUpdate()->first();
+            if (! $session || ! in_array($session->status, [
                 ScrimSessionStatus::Open,
                 ScrimSessionStatus::Locked,
                 ScrimSessionStatus::Live,
