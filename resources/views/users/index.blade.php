@@ -55,6 +55,7 @@
                 <th>Name</th>
                 <th>Email</th>
                 <th>Roles</th>
+                <th>Google</th>
                 <th>Mobile Activity</th>
                 <th>Web Activity</th>
                 <th>Joined</th>
@@ -91,6 +92,10 @@ const table = $('#usersTable').DataTable({
           render: val => val
             ? val.split(',').map(r => `<span class="badge badge-accent me-1">${r.trim()}</span>`).join('')
             : '<span style="color:var(--text-muted);font-size:.75rem;">No role</span>' },
+        { data: 'google', name: 'google', orderable: false, searchable: false,
+          render: val => val === 'Yes'
+            ? '<span class="badge badge-success">Yes</span>'
+            : '<span style="color:var(--text-muted);font-size:.75rem;">No</span>' },
         { data: 'last_activity_date', name: 'last_activity_date', orderable: true, searchable: false,
           render: formatDateTime },
         { data: 'web_last_activity_date', name: 'web_last_activity_date', orderable: true, searchable: false,

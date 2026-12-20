@@ -48,6 +48,7 @@ class UserController extends Controller
 
         return datatables()->eloquent($query)
             ->addColumn('roles', fn(User $u) => $u->roles->pluck('name')->implode(', '))
+            ->addColumn('google', fn(User $u) => $u->hasGoogleLinked() ? 'Yes' : 'No')
             ->editColumn('last_activity_date', fn(User $u) => $u->last_activity_date?->toDateTimeString())
             ->orderColumn('last_activity_date', 'users.last_activity_date $1')
             ->editColumn('web_last_activity_date', fn(User $u) => $u->web_last_activity_date?->toDateTimeString())
