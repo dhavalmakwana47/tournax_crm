@@ -2,7 +2,7 @@
   <Head :title="`${tournament.name} — ${tournament.game?.name || 'Esports'} Tournament & Standings | TournaX`" />
 
   <PublicLayout>
-    <div class="bg-canvas text-zinc-100 min-h-full overflow-x-hidden">
+    <div :class="['bg-canvas text-zinc-100 min-h-full overflow-x-hidden', showMobileRegisterBar ? 'pb-24 sm:pb-0' : '']">
       <!-- Top Hero Header -->
       <section class="relative overflow-hidden border-b border-line bg-surface/40">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -13,52 +13,67 @@
           />
           <div class="absolute inset-0 bg-gradient-to-b from-canvas/75 via-surface/85 to-canvas"></div>
         </div>
-        <div class="relative max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-6 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        <div class="relative max-w-7xl mx-auto px-2.5 sm:px-6 py-4 sm:py-10 space-y-3.5 sm:space-y-6 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <Link
               href="/tournaments"
-              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface hover:bg-elevated border border-line text-xs font-medium text-zinc-300 transition-colors"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-surface hover:bg-elevated border border-line text-[11px] sm:text-xs font-medium text-zinc-300 transition-colors"
             >
               <i class="bi bi-arrow-left"></i>
               <span>All Tournaments</span>
             </Link>
 
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div class="flex flex-wrap items-center gap-1 sm:gap-2">
               <span :class="statusBadgeClass(tournament.status)">
                 <span :class="statusDotClass(tournament.status)"></span>
                 <span>{{ statusBadgeText(tournament.status) }}</span>
               </span>
               <span
                 v-if="tournament.game?.name"
-                class="px-2.5 py-1 rounded-lg bg-elevated border border-line text-[11px] font-semibold text-zinc-200"
+                class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg bg-elevated border border-line text-[10px] sm:text-[11px] font-semibold text-zinc-200"
               >
                 {{ tournament.game.name }}
               </span>
-              <span class="px-2.5 py-1 rounded-lg bg-canvas border border-line text-[11px] font-mono uppercase text-zinc-300">
+              <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg bg-canvas border border-line text-[10px] sm:text-[11px] font-mono uppercase text-zinc-300">
                 {{ tournament.mode }}
               </span>
-              <span class="px-2.5 py-1 rounded-lg bg-canvas border border-line text-[11px] capitalize text-zinc-400">
+              <span class="hidden sm:inline-flex px-2.5 py-1 rounded-lg bg-canvas border border-line text-[11px] capitalize text-zinc-400">
                 {{ formatLabel(tournament.tournament_type) }}
               </span>
             </div>
           </div>
 
-          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 sm:gap-6">
-            <div class="space-y-2.5 sm:space-y-3 max-w-3xl min-w-0">
-              <h1 class="text-xl sm:text-3xl lg:text-4xl font-bold text-zinc-100 tracking-tight break-words">
+          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-6">
+            <div class="space-y-1.5 sm:space-y-2.5 max-w-3xl min-w-0">
+              <h1 class="text-lg sm:text-3xl lg:text-4xl font-bold text-zinc-100 tracking-tight break-words leading-snug">
                 {{ tournament.name }}
               </h1>
-              <p class="text-xs sm:text-base text-zinc-400 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]">
-                {{ tournament.description || 'Competitive esports tournament hosted on TournaX with configured stages, lobby groups, and verified scoring.' }}
-              </p>
+              <div class="space-y-1">
+                <p
+                  :class="[
+                    'text-xs sm:text-sm text-zinc-400 leading-snug sm:leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]',
+                    !isDescriptionExpanded ? 'line-clamp-2 sm:line-clamp-none' : '',
+                  ]"
+                >
+                  {{ tournament.description || 'Competitive esports tournament hosted on TournaX with configured stages, lobby groups, and verified scoring.' }}
+                </p>
+                <button
+                  v-if="hasLongDescription"
+                  type="button"
+                  @click="isDescriptionExpanded = !isDescriptionExpanded"
+                  class="sm:hidden text-[11px] font-semibold text-accent hover:text-accent-hover cursor-pointer"
+                >
+                  {{ isDescriptionExpanded ? 'Show less' : 'Read full description' }}
+                </button>
+              </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto flex-shrink-0">
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto flex-shrink-0">
               <template v-if="tournament.registration?.is_open && tournament.registration?.public_register_url">
                 <Link
                   v-if="isPlayerUser"
                   :href="tournament.registration.public_register_url"
-                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
+                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 sm:px-5 py-2 sm:py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
                 >
                   <i class="bi bi-pencil-square"></i>
                   <span>Register Team</span>
@@ -67,14 +82,14 @@
                 <Link
                   v-else-if="!authUser"
                   :href="`/portal/login?role=player&redirect=${encodeURIComponent(tournament.registration.public_register_url)}`"
-                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
+                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 sm:px-5 py-2 sm:py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
                 >
                   <i class="bi bi-box-arrow-in-right"></i>
                   <span>Sign in as Player to Register</span>
                 </Link>
                 <span
                   v-else
-                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-elevated border border-line text-zinc-400 text-xs font-semibold"
+                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-3.5 py-2 rounded-xl bg-elevated border border-line text-zinc-400 text-xs font-semibold"
                 >
                   <i class="bi bi-shield-lock"></i>
                   <span>Registration Open (Players Only)</span>
@@ -82,21 +97,21 @@
               </template>
               <span
                 v-else-if="tournament.status === 'published'"
-                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-elevated border border-line text-zinc-400 text-xs font-semibold"
+                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-3.5 py-2 rounded-xl bg-elevated border border-line text-zinc-400 text-xs font-semibold"
               >
                 <i :class="['bi', tournament.registration?.state === 'upcoming' ? 'bi-clock-history text-amber-300' : 'bi-lock-fill']"></i>
                 <span>{{ tournament.registration?.public_label || 'Registration Closed' }}</span>
               </span>
               <span
                 v-else-if="tournament.status === 'live'"
-                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold"
+                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold"
               >
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>Matches Live Now</span>
               </span>
               <span
                 v-else
-                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-elevated border border-line text-zinc-300 text-xs font-semibold"
+                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-3.5 py-2 rounded-xl bg-elevated border border-line text-zinc-300 text-xs font-semibold"
               >
                 <i class="bi bi-flag-fill"></i>
                 <span>Event Completed</span>
@@ -104,41 +119,41 @@
             </div>
           </div>
 
-          <!-- Key Telemetry Strip -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 pt-2">
-            <div class="p-3 sm:p-3.5 rounded-xl bg-surface border border-line min-w-0">
-              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Participants</p>
-              <p class="text-xs sm:text-sm font-mono font-bold text-zinc-100 mt-1 truncate">
-                {{ participantsList.length }} / {{ tournament.max_teams || '∞' }} Teams
+          <!-- Key Telemetry Strip (Dense 3x2 grid on mobile, 6x1 on desktop) -->
+          <div class="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-3 pt-1">
+            <div class="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-surface border border-line min-w-0">
+              <p class="text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-500 truncate">Participants</p>
+              <p class="text-[11px] sm:text-sm font-mono font-bold text-zinc-100 mt-0.5 sm:mt-1 truncate">
+                {{ participantsList.length }}/{{ tournament.max_teams || '∞' }}
               </p>
             </div>
-            <div class="p-3 sm:p-3.5 rounded-xl bg-surface border border-line min-w-0">
-              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Squad Size</p>
-              <p class="text-xs sm:text-sm font-mono font-bold text-zinc-100 mt-1 truncate">
-                {{ tournament.max_players_per_team }} Players
+            <div class="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-surface border border-line min-w-0">
+              <p class="text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-500 truncate">Squad</p>
+              <p class="text-[11px] sm:text-sm font-mono font-bold text-zinc-100 mt-0.5 sm:mt-1 truncate">
+                {{ tournament.max_players_per_team }}P
               </p>
             </div>
-            <div class="p-3 sm:p-3.5 rounded-xl bg-surface border border-line min-w-0">
-              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Stages</p>
-              <p class="text-xs sm:text-sm font-mono font-bold text-zinc-100 mt-1 truncate">
+            <div class="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-surface border border-line min-w-0">
+              <p class="text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-500 truncate">Stages</p>
+              <p class="text-[11px] sm:text-sm font-mono font-bold text-zinc-100 mt-0.5 sm:mt-1 truncate">
                 {{ stagesList.length }} {{ stagesList.length === 1 ? 'Stage' : 'Stages' }}
               </p>
             </div>
-            <div class="p-3 sm:p-3.5 rounded-xl bg-surface border border-line min-w-0">
-              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Scoring Mode</p>
-              <p class="text-xs sm:text-sm font-semibold text-zinc-100 mt-1 capitalize truncate">
+            <div class="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-surface border border-line min-w-0">
+              <p class="text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-500 truncate">Scoring</p>
+              <p class="text-[11px] sm:text-sm font-semibold text-zinc-100 mt-0.5 sm:mt-1 capitalize truncate">
                 {{ formatLabel(tournament.settings?.leaderboard_type || 'Points') }}
               </p>
             </div>
-            <div class="p-3 sm:p-3.5 rounded-xl bg-surface border border-line min-w-0">
-              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Start Date</p>
-              <p class="text-xs font-mono font-semibold text-zinc-200 mt-1.5 truncate">
+            <div class="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-surface border border-line min-w-0">
+              <p class="text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-500 truncate">Starts</p>
+              <p class="text-[10px] sm:text-xs font-mono font-semibold text-zinc-200 mt-0.5 sm:mt-1.5 truncate">
                 {{ formatDate(tournament.start_date) }}
               </p>
             </div>
-            <div class="p-3 sm:p-3.5 rounded-xl bg-surface border border-line min-w-0">
-              <p class="text-[10px] uppercase tracking-wider text-zinc-500">End Date</p>
-              <p class="text-xs font-mono font-semibold text-zinc-200 mt-1.5 truncate">
+            <div class="p-2 sm:p-3.5 rounded-lg sm:rounded-xl bg-surface border border-line min-w-0">
+              <p class="text-[9px] sm:text-[10px] uppercase tracking-wider text-zinc-500 truncate">Ends</p>
+              <p class="text-[10px] sm:text-xs font-mono font-semibold text-zinc-200 mt-0.5 sm:mt-1.5 truncate">
                 {{ formatDate(tournament.end_date) }}
               </p>
             </div>
@@ -147,25 +162,30 @@
       </section>
 
       <!-- Main Body -->
-      <section class="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-10 min-w-0">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <section class="max-w-7xl mx-auto px-2.5 sm:px-6 py-4 sm:py-10 min-w-0">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
           <!-- Left Main Content (Format & Participants Tabs) -->
-          <div id="tournament-tabs-bar" class="lg:col-span-8 min-w-0 space-y-5 sm:space-y-6">
-            <!-- View Selector Tabs -->
-            <div class="bg-surface border border-line rounded-2xl p-2 flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div id="tournament-tabs-bar" class="lg:col-span-8 min-w-0 space-y-3.5 sm:space-y-6">
+            <!-- View Selector Tabs (Unified segmented control bar) -->
+            <div class="bg-[#141720] border border-white/[0.08] rounded-2xl p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap shadow-lg shadow-black/20">
               <button
                 type="button"
                 @click="activeTab = 'format'"
                 :class="[
-                  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0',
+                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                   activeTab === 'format'
-                    ? 'bg-accent/15 border-accent text-zinc-100'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                 ]"
               >
                 <i class="bi bi-diagram-3"></i>
-                <span>Format &amp; Schedule</span>
-                <span class="px-1.5 py-0.5 rounded-md bg-elevated text-[10px] font-mono text-zinc-300">
+                <span>Format</span>
+                <span
+                  :class="[
+                    'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                    activeTab === 'format' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
+                  ]"
+                >
                   {{ stagesList.length }}
                 </span>
               </button>
@@ -174,15 +194,20 @@
                 type="button"
                 @click="activeTab = 'standings'"
                 :class="[
-                  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0',
+                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                   activeTab === 'standings'
-                    ? 'bg-accent/15 border-accent text-zinc-100'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                 ]"
               >
                 <i class="bi bi-trophy"></i>
                 <span>Standings</span>
-                <span class="px-1.5 py-0.5 rounded-md bg-elevated text-[10px] font-mono text-zinc-300">
+                <span
+                  :class="[
+                    'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                    activeTab === 'standings' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
+                  ]"
+                >
                   {{ standingsRows.length }}
                 </span>
               </button>
@@ -191,15 +216,20 @@
                 type="button"
                 @click="activeTab = 'participants'"
                 :class="[
-                  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0',
+                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                   activeTab === 'participants'
-                    ? 'bg-accent/15 border-accent text-zinc-100'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                 ]"
               >
                 <i class="bi bi-people"></i>
-                <span>Participants</span>
-                <span class="px-1.5 py-0.5 rounded-md bg-elevated text-[10px] font-mono text-zinc-300">
+                <span>Teams</span>
+                <span
+                  :class="[
+                    'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                    activeTab === 'participants' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
+                  ]"
+                >
                   {{ participantsList.length }}
                 </span>
               </button>
@@ -208,10 +238,10 @@
                 type="button"
                 @click="switchPublicTab('polls')"
                 :class="[
-                  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0',
+                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                   activeTab === 'polls'
-                    ? 'bg-accent/15 border-accent text-zinc-100'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                 ]"
               >
                 <i class="bi bi-check2-square"></i>
@@ -220,7 +250,9 @@
                   v-if="pollsList.length > 0"
                   :class="[
                     'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
-                    activePollsCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-elevated text-zinc-300'
+                    activeTab === 'polls'
+                      ? 'bg-white/20 text-white'
+                      : (activePollsCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#1c202c] text-zinc-400')
                   ]"
                 >
                   {{ activePollsCount > 0 ? `${activePollsCount} Live` : pollsList.length }}
@@ -231,24 +263,24 @@
                 type="button"
                 @click="activeTab = 'rules'"
                 :class="[
-                  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0',
+                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                   activeTab === 'rules'
-                    ? 'bg-accent/15 border-accent text-zinc-100'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                 ]"
               >
                 <i class="bi bi-shield-check"></i>
-                <span>Rules &amp; Settings</span>
+                <span>Rules</span>
               </button>
 
               <button
                 type="button"
                 @click="activeTab = 'organiser'"
                 :class="[
-                  'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0',
+                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                   activeTab === 'organiser'
-                    ? 'bg-accent/15 border-accent text-zinc-100'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                 ]"
               >
                 <i class="bi bi-building"></i>
@@ -257,16 +289,16 @@
             </div>
 
             <!-- TAB 1: CONFIGURED FORMAT & SCHEDULE -->
-            <div v-if="activeTab === 'format'" class="space-y-5 min-w-0">
+            <div v-if="activeTab === 'format'" class="space-y-3 sm:space-y-4 min-w-0">
               <!-- Live Poll Banner inside Summary -->
               <div
                 v-if="activePollsCount > 0"
-                class="bg-surface border border-accent/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                class="bg-surface border border-accent/40 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2.5"
               >
-                <div class="space-y-1 min-w-0">
-                  <div class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Live Community Polls ({{ activePollsCount }})</span>
+                    <span>Live Polls ({{ activePollsCount }})</span>
                   </div>
                   <p class="text-xs sm:text-sm font-bold text-zinc-100 truncate">
                     {{ firstActivePoll?.title }}
@@ -275,161 +307,241 @@
                 <button
                   type="button"
                   @click="switchPublicTab('polls')"
-                  class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                  class="px-3 py-1.5 rounded-lg sm:rounded-xl bg-accent hover:bg-accent-hover text-white text-[11px] sm:text-xs font-semibold transition-colors shrink-0 cursor-pointer"
                 >
-                  Open Polls →
+                  Vote →
                 </button>
               </div>
 
-              <!-- Easy Stage Roadmap Flow -->
+              <!-- Format Roadmap Header -->
               <div
                 v-if="stagesList.length > 0"
-                class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-3"
+                class="space-y-2.5 pt-0.5"
               >
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                    Tournament Format Flow
+                <div class="px-0.5">
+                  <h2 class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-zinc-200">
+                    Format Roadmap
                   </h2>
-                  <span class="text-[11px] text-zinc-500">
-                    {{ totalRoundsCount }} Rounds · {{ totalGroupsCount }} Groups · {{ totalMatchesCount }} Matches
-                  </span>
+                  <p class="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
+                    {{ totalRoundsCount }} {{ totalRoundsCount === 1 ? 'Round' : 'Rounds' }} ·
+                    {{ totalGroupsCount }} {{ totalGroupsCount === 1 ? 'Group' : 'Groups' }} ·
+                    {{ totalMatchesCount }} {{ totalMatchesCount === 1 ? 'Match' : 'Matches' }}
+                  </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <!-- Compact multi-stage connector strip when >1 stage -->
+                <div
+                  v-if="stagesList.length > 1"
+                  class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap min-w-0 pb-0.5 sm:pb-0"
+                >
                   <template v-for="(stage, idx) in stagesList" :key="`step-${stage.id}`">
-                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-canvas border border-line max-w-full min-w-0">
-                      <span class="w-5 h-5 rounded-md bg-accent/15 border border-blue-500/25 text-blue-300 text-[10px] font-mono font-bold flex items-center justify-center flex-shrink-0">
-                        {{ idx + 1 }}
+                    <button
+                      type="button"
+                      @click="toggleRoadmapStage(stage.id, true)"
+                      :class="[
+                        'flex items-center gap-2 px-2.5 py-1.5 rounded-xl border shrink-0 min-w-0 transition-colors cursor-pointer text-left',
+                        isStageExpanded(stage.id)
+                          ? 'bg-blue-600/15 border-blue-500/40'
+                          : 'bg-[#171a23] border-white/[0.08] hover:border-white/20',
+                      ]"
+                    >
+                      <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-mono font-bold flex items-center justify-center flex-shrink-0">
+                        S{{ idx + 1 }}
                       </span>
                       <div class="min-w-0">
-                        <p class="text-xs font-semibold text-zinc-100 truncate">{{ stage.name }}</p>
-                        <p class="text-[10px] text-zinc-500 capitalize truncate">
-                          {{ formatLabel(stage.stage_type) }} · {{ stage.rounds?.length || 0 }} rounds
+                        <p class="text-[11px] font-semibold text-zinc-100 truncate">{{ stage.name }}</p>
+                        <p class="text-[9px] text-zinc-500 capitalize truncate">
+                          {{ formatLabel(stage.stage_type) }} · {{ stage.rounds?.length || 0 }}R
                         </p>
                       </div>
-                    </div>
-                    <i v-if="idx < stagesList.length - 1" class="hidden sm:inline bi bi-arrow-right text-zinc-600 text-xs"></i>
+                    </button>
+                    <i v-if="idx < stagesList.length - 1" class="bi bi-arrow-right text-zinc-600 text-[10px] shrink-0"></i>
                   </template>
                 </div>
               </div>
 
               <!-- Stage Cards -->
-              <div v-if="stagesList.length > 0" class="space-y-4">
+              <div v-if="stagesList.length > 0" class="space-y-3 sm:space-y-4">
                 <div
                   v-for="(stage, stageIndex) in stagesList"
                   :key="stage.id"
-                  class="bg-surface border border-line rounded-2xl overflow-hidden"
+                  :id="`roadmap-stage-${stage.id}`"
+                  class="space-y-3 sm:space-y-4"
                 >
-                  <div class="px-4 sm:px-5 py-4 border-b border-line flex flex-wrap items-center justify-between gap-3 bg-elevated/30">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <span class="w-7 h-7 rounded-xl bg-accent/15 border border-blue-500/25 text-blue-300 text-xs font-mono font-bold flex items-center justify-center flex-shrink-0">
-                        S{{ stageIndex + 1 }}
-                      </span>
-                      <div class="min-w-0">
-                        <h3 class="text-sm sm:text-base font-bold text-zinc-100 truncate">
-                          {{ stage.name }}
-                        </h3>
-                        <p class="text-[11px] text-zinc-400 capitalize">
-                          {{ formatLabel(stage.stage_type) }}
-                        </p>
+                  <!-- Clickable Stage Summary Card -->
+                  <button
+                    type="button"
+                    @click="toggleRoadmapStage(stage.id)"
+                    :aria-expanded="isStageExpanded(stage.id)"
+                    :class="[
+                      'w-full text-left bg-[#171a23] border rounded-2xl p-3.5 sm:p-5 shadow-lg shadow-black/25 space-y-3 transition-colors cursor-pointer',
+                      isStageExpanded(stage.id)
+                        ? 'border-blue-500/40'
+                        : 'border-white/[0.08] hover:border-white/20',
+                    ]"
+                  >
+                    <div class="flex items-center justify-between gap-2.5">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-blue-600 text-white text-xs sm:text-sm font-bold flex items-center justify-center flex-shrink-0 shadow-md shadow-blue-600/30">
+                          S{{ stageIndex + 1 }}
+                        </span>
+                        <div class="min-w-0">
+                          <h3 class="text-sm sm:text-base font-bold text-zinc-100 truncate leading-tight">
+                            {{ stage.name }}
+                          </h3>
+                          <p
+                            v-if="stage.stage_type"
+                            class="text-[10px] sm:text-[11px] text-zinc-400 capitalize mt-0.5 truncate"
+                          >
+                            {{ formatLabel(stage.stage_type) }} · {{ stage.rounds?.length || 0 }} {{ (stage.rounds?.length || 0) === 1 ? 'Round' : 'Rounds' }}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span :class="roadmapStatusPillClass(stage.status, true)">
+                          {{ formatLabel(stage.status || 'pending') }}
+                        </span>
+                        <span
+                          class="w-6 h-6 rounded-full bg-[#12151e] border border-white/[0.08] flex items-center justify-center text-zinc-400 transition-transform duration-200"
+                          :class="isStageExpanded(stage.id) ? 'rotate-180 text-blue-400 border-blue-500/30' : ''"
+                        >
+                          <i class="bi bi-chevron-down text-[11px]"></i>
+                        </span>
                       </div>
                     </div>
 
-                    <span class="px-2.5 py-1 rounded-lg bg-canvas border border-line text-[10px] font-semibold uppercase tracking-wider text-zinc-300">
-                      {{ formatLabel(stage.status) }}
-                    </span>
-                  </div>
+                    <!-- Stage Progress Bar -->
+                    <div class="flex items-center gap-3">
+                      <div class="flex-1 h-1.5 rounded-full bg-[#262b38] overflow-hidden">
+                        <div
+                          class="h-full rounded-full bg-blue-500 transition-all duration-300"
+                          :style="{ width: `${getProgressPercent(getStageMatchStats(stage))}%` }"
+                        ></div>
+                      </div>
+                      <span class="text-[11px] font-mono text-zinc-400 whitespace-nowrap shrink-0">
+                        {{ getStageMatchStats(stage).completed }}/{{ getStageMatchStats(stage).total }} matches
+                      </span>
+                    </div>
+                  </button>
 
-                  <div class="p-4 sm:p-5 space-y-4">
+                  <!-- Lazy-expanded Stage Details (Advancement + Rounds + Groups + Matches) -->
+                  <div v-if="isStageExpanded(stage.id)" class="space-y-3 sm:space-y-4">
                     <!-- Qualification Rules Banner -->
                     <div
                       v-if="stage.qualification_rules?.length"
-                      class="p-3 rounded-xl bg-accent/10 border border-blue-500/20 flex flex-wrap items-center gap-2 text-xs text-blue-200"
+                      class="p-2.5 sm:p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 flex flex-wrap items-center gap-1.5 text-[11px] text-blue-200"
                     >
                       <i class="bi bi-arrow-up-right-circle text-blue-400"></i>
                       <span class="font-semibold">Advancement:</span>
                       <span
                         v-for="rule in stage.qualification_rules"
                         :key="rule.id"
-                        class="px-2 py-0.5 rounded-lg bg-canvas/80 border border-blue-500/20 text-[11px]"
+                        class="px-2 py-0.5 rounded-md bg-[#0f1117]/80 border border-blue-500/20 text-[10px]"
                       >
                         {{ formatQualificationRule(rule) }}
                       </span>
                     </div>
 
                     <!-- Rounds inside Stage -->
-                    <div v-if="stage.rounds?.length" class="space-y-4">
-                      <div
-                        v-for="round in stage.rounds"
-                        :key="round.id"
-                        class="rounded-xl bg-canvas border border-line p-3.5 sm:p-4 space-y-3"
-                      >
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                          <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-zinc-100">
-                              {{ round.name || `Round ${round.round_number}` }}
-                            </span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-elevated border border-line text-zinc-400">
-                              {{ round.groups?.length || 0 }} {{ (round.groups?.length || 0) === 1 ? 'Group' : 'Groups' }}
-                            </span>
-                          </div>
-
-                          <span class="text-[10px] uppercase tracking-wider text-zinc-500">
-                            {{ formatLabel(round.status) }}
+                    <div v-if="stage.rounds?.length" class="space-y-3 sm:space-y-4">
+                    <div
+                      v-for="round in stage.rounds"
+                      :key="round.id"
+                      class="space-y-2.5 sm:space-y-3"
+                    >
+                      <!-- Round Header -->
+                      <div class="flex items-center justify-between gap-2 px-0.5">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                          <span class="text-sm sm:text-base font-bold text-zinc-100 truncate">
+                            {{ round.name || `Round ${round.round_number}` }}
+                          </span>
+                          <span class="text-sm sm:text-base font-semibold text-zinc-300 shrink-0">
+                            · {{ round.groups?.length || 0 }} {{ (round.groups?.length || 0) === 1 ? 'Group' : 'Groups' }}
                           </span>
                         </div>
 
-                        <!-- Groups Grid -->
-                        <div
-                          v-if="round.groups?.length"
-                          class="grid grid-cols-1 md:grid-cols-2 gap-3"
-                        >
-                          <div
-                            v-for="group in round.groups"
-                            :key="group.id"
-                            class="p-3.5 rounded-xl bg-surface border border-line space-y-3 min-w-0"
-                          >
-                            <div class="flex items-center justify-between gap-2">
-                              <h4 class="text-xs font-bold text-zinc-100 truncate">
-                                {{ group.name }}
-                              </h4>
-                              <span class="text-[10px] font-mono text-zinc-400 flex-shrink-0">
-                                {{ group.teams_count }} Squads · {{ group.matches?.length || 0 }} Matches
-                              </span>
-                            </div>
+                        <span :class="roadmapStatusPillClass(round.status, true)">
+                          {{ formatLabel(round.status || 'pending') }}
+                        </span>
+                      </div>
 
-                            <!-- Matches Schedule -->
-                            <div v-if="group.matches?.length" class="space-y-1.5 pt-2 border-t border-line">
-                              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Matches</p>
+                      <!-- Groups Stack (1-col mobile, 2-col desktop) -->
+                      <div
+                        v-if="round.groups?.length"
+                        class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"
+                      >
+                        <div
+                          v-for="group in round.groups"
+                          :key="group.id"
+                          class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-lg shadow-black/20 space-y-3 min-w-0"
+                        >
+                          <!-- Group Header -->
+                          <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-sm sm:text-[15px] font-bold text-zinc-100 truncate">
+                              {{ group.name }}
+                            </h4>
+                            <span class="text-[11px] sm:text-xs font-medium text-zinc-400 flex-shrink-0">
+                              {{ group.teams_count || 0 }} {{ (group.teams_count || 0) === 1 ? 'Squad' : 'Squads' }} ·
+                              {{ group.matches?.length || 0 }} {{ (group.matches?.length || 0) === 1 ? 'Match' : 'Matches' }}
+                            </span>
+                          </div>
+
+                          <!-- Group Progress Bar (when matches exist) -->
+                          <div
+                            v-if="(group.matches?.length || 0) > 0"
+                            class="flex items-center gap-2.5"
+                          >
+                            <div class="flex-1 h-1.5 rounded-full bg-[#262b38] overflow-hidden">
                               <div
-                                v-for="match in group.matches"
-                                :key="match.id"
-                                class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-canvas border border-line"
-                              >
-                                <div class="flex items-center gap-2 min-w-0">
-                                  <span class="font-mono text-zinc-400">#{{ match.match_number }}</span>
-                                  <span class="text-zinc-200 font-medium truncate">
-                                    {{ match.name || `Match ${match.match_number}` }}
-                                  </span>
-                                  <span v-if="match.map" class="text-[10px] text-zinc-500 truncate">
-                                    · {{ match.map }}
-                                  </span>
-                                </div>
-                                <span class="text-[10px] capitalize text-zinc-400 flex-shrink-0">
-                                  {{ formatLabel(match.status) }}
+                                class="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300"
+                                :style="{ width: `${getProgressPercent(getGroupMatchStats(group))}%` }"
+                              ></div>
+                            </div>
+                            <span class="text-[11px] font-mono text-zinc-400 shrink-0">
+                              {{ getGroupMatchStats(group).completed }}/{{ getGroupMatchStats(group).total }}
+                            </span>
+                          </div>
+
+                          <!-- Compact Match List Rows -->
+                          <div v-if="group.matches?.length" class="space-y-2">
+                            <div
+                              v-for="match in group.matches"
+                              :key="match.id"
+                              class="relative flex items-center justify-between gap-2 pl-3.5 pr-2.5 py-2 rounded-lg bg-[#12151e] border border-white/[0.06] overflow-hidden"
+                            >
+                              <span
+                                aria-hidden="true"
+                                class="absolute left-0 top-0 bottom-0 w-[3px]"
+                                :style="{ backgroundColor: getMapAccentColor(match.map) }"
+                              ></span>
+                              <div class="flex items-center gap-1.5 min-w-0 text-xs sm:text-[13px]">
+                                <span class="font-medium text-zinc-100 truncate">
+                                  {{ match.name || `Match ${match.match_number}` }}
+                                </span>
+                                <span v-if="match.map" class="text-zinc-400 truncate">
+                                  · {{ match.map }}
                                 </span>
                               </div>
+                              <span :class="roadmapStatusPillClass(match.status, false)">
+                                {{ formatMatchStatusLabel(match.status) }}
+                              </span>
                             </div>
                           </div>
+
+                          <p v-else class="text-xs text-zinc-500 italic pt-1">
+                            Matches will be scheduled for this group soon.
+                          </p>
                         </div>
-
-                        <p v-else class="text-xs text-zinc-500 italic">
-                          Groups will be published for this round soon.
-                        </p>
                       </div>
-                    </div>
 
-                    <p v-else class="text-xs text-zinc-500 italic">
+                      <p v-else class="text-xs text-zinc-500 italic px-1">
+                        Groups will be published for this round soon.
+                      </p>
+                    </div>
+                  </div>
+
+                    <p v-else class="text-xs text-zinc-500 italic px-1">
                       Rounds for this stage are being configured.
                     </p>
                   </div>
@@ -449,52 +561,48 @@
             </div>
 
             <!-- TAB 2: OFFICIAL SUBMITTED STANDINGS -->
-            <div v-else-if="activeTab === 'standings'" class="space-y-4 min-w-0">
-              <!-- Scope Selector Bar -->
-              <div class="bg-surface border border-line rounded-2xl p-4 space-y-3.5">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-elevated border border-line text-[10px] font-bold uppercase tracking-wider text-zinc-300">
-                        Official Standings
-                      </span>
-                      <h2 class="text-sm font-bold text-zinc-100 truncate">
-                        {{ currentScopeTitle }}
-                      </h2>
-                    </div>
-                    <p class="text-[11px] text-zinc-500 mt-1">
-                      {{ standingsRows.length }} {{ standingsRows.length === 1 ? 'Squad' : 'Squads' }} Ranked
-                    </p>
-                  </div>
+            <div v-else-if="activeTab === 'standings'" class="space-y-3.5 sm:space-y-4 min-w-0">
+              <!-- Clean Section Heading -->
+              <div class="px-0.5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1">
+                <div>
+                  <h2 class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-zinc-200">
+                    Official Standings
+                  </h2>
+                  <p class="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
+                    {{ currentScopeTitle }} · {{ standingsRows.length }} {{ standingsRows.length === 1 ? 'Squad' : 'Squads' }} Ranked
+                  </p>
+                </div>
+              </div>
 
-                  <div class="relative w-full sm:w-64">
-                    <i class="bi bi-search text-zinc-500 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input
-                      id="standings-search"
-                      v-model="standingsSearch"
-                      type="text"
-                      placeholder="Filter teams in standings..."
-                      class="w-full pl-8 pr-3 py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
-                    />
-                  </div>
+              <!-- Scope Selector Card -->
+              <div class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-lg shadow-black/20 space-y-3">
+                <div class="relative w-full">
+                  <i class="bi bi-search text-zinc-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input
+                    id="standings-search"
+                    v-model="standingsSearch"
+                    type="text"
+                    placeholder="Filter teams in standings..."
+                    class="w-full pl-9 pr-3 py-2 bg-[#12151e] border border-white/[0.06] rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-blue-500/60 transition-colors"
+                  />
                 </div>
 
                 <!-- Cascading Overall -> Stage -> Round -> Group -> Match Pill Strips -->
-                <div v-if="stagesList.length > 0" class="pt-3 border-t border-line space-y-2.5">
+                <div v-if="stagesList.length > 0" class="pt-2.5 border-t border-white/[0.06] space-y-2.5">
                   <!-- Stage Row -->
-                  <div class="flex flex-col sm:flex-row sm:items-start gap-2">
+                  <div class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2.5">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 sm:w-14 sm:pt-1.5 flex-shrink-0">
                       Stage
                     </span>
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
                       <button
                         type="button"
                         @click="selectStandingsStage('all')"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsStageId === 'all'
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         Overall
@@ -506,10 +614,10 @@
                         type="button"
                         @click="selectStandingsStage(stage.id)"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsStageId === String(stage.id)
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         {{ stage.name }}
@@ -520,20 +628,20 @@
                   <!-- Round Row -->
                   <div
                     v-if="standingsStageId !== 'all' && availableStandingsRounds.length > 0"
-                    class="flex flex-col sm:flex-row sm:items-start gap-2"
+                    class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2.5"
                   >
                     <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 sm:w-14 sm:pt-1.5 flex-shrink-0">
                       Round
                     </span>
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
                       <button
                         type="button"
                         @click="selectStandingsRound('all')"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsRoundId === 'all'
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         All Rounds
@@ -545,10 +653,10 @@
                         type="button"
                         @click="selectStandingsRound(round.id)"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsRoundId === round.id
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         {{ round.label }}
@@ -559,20 +667,20 @@
                   <!-- Group Row -->
                   <div
                     v-if="standingsStageId !== 'all' && availableStandingsGroups.length > 0"
-                    class="flex flex-col sm:flex-row sm:items-start gap-2"
+                    class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2.5"
                   >
                     <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 sm:w-14 sm:pt-1.5 flex-shrink-0">
                       Group
                     </span>
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
                       <button
                         type="button"
                         @click="selectStandingsGroup('all')"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsGroupId === 'all'
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         All Groups
@@ -584,10 +692,10 @@
                         type="button"
                         @click="selectStandingsGroup(grp.id)"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsGroupId === grp.id
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         {{ grp.label }}
@@ -598,20 +706,20 @@
                   <!-- Match Row -->
                   <div
                     v-if="standingsGroupId !== 'all' && availableStandingsMatches.length > 0"
-                    class="flex flex-col sm:flex-row sm:items-start gap-2"
+                    class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2.5"
                   >
                     <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 sm:w-14 sm:pt-1.5 flex-shrink-0">
                       Match
                     </span>
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
                       <button
                         type="button"
                         @click="standingsMatchId = 'all'"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsMatchId === 'all'
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         All Matches
@@ -623,10 +731,10 @@
                         type="button"
                         @click="standingsMatchId = m.id"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsMatchId === m.id
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         {{ m.label }}
@@ -639,101 +747,128 @@
               <!-- Top 3 Podium Strip -->
               <div
                 v-if="podiumRows.length > 0"
-                class="grid grid-cols-1 sm:grid-cols-3 gap-3"
+                class="grid grid-cols-3 gap-2 sm:gap-3"
               >
                 <div
                   v-for="row in podiumRows"
                   :key="`podium-${row.team_id}`"
                   :class="[
-                    'rounded-2xl border p-3.5 flex items-center justify-between gap-2.5 min-w-0',
+                    'relative overflow-hidden rounded-2xl border p-2.5 sm:p-4 shadow-lg shadow-black/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0',
                     row.rank === 1
-                      ? 'bg-amber-500/10 border-amber-400/40'
-                      : 'bg-surface border-line',
+                      ? 'bg-[#171a23] border-amber-400/40'
+                      : (row.rank === 2 ? 'bg-[#171a23] border-slate-300/25' : 'bg-[#171a23] border-amber-700/35'),
                   ]"
                 >
-                  <div class="flex items-center gap-2.5 min-w-0">
+                  <span
+                    aria-hidden="true"
+                    :class="[
+                      'absolute inset-x-0 top-0 h-[3px]',
+                      row.rank === 1 ? 'bg-amber-400' : (row.rank === 2 ? 'bg-slate-300' : 'bg-amber-600'),
+                    ]"
+                  ></span>
+                  <div class="flex items-center gap-2 sm:gap-3 min-w-0 pt-0.5">
                     <span
                       :class="[
-                        'w-8 h-8 rounded-xl flex items-center justify-center font-mono text-xs font-bold flex-shrink-0',
+                        'w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-mono text-[11px] sm:text-xs font-black flex-shrink-0 shadow-md',
                         row.rank === 1
-                          ? 'bg-amber-400 text-slate-950'
+                          ? 'bg-amber-400 text-slate-950 shadow-amber-400/20'
                           : row.rank === 2
-                            ? 'bg-slate-200 text-slate-950'
-                            : 'bg-amber-700 text-white',
+                            ? 'bg-slate-200 text-slate-950 shadow-slate-200/15'
+                            : 'bg-amber-700 text-white shadow-amber-700/20',
                       ]"
                     >
-                      #{{ row.rank }}
+                      {{ row.rank }}
                     </span>
-                    <div class="min-w-0">
-                      <p class="text-xs font-bold text-zinc-100 truncate">{{ row.team_name }}</p>
-                      <p class="text-[10px] font-mono text-zinc-400 mt-0.5">
-                        W:{{ row.wins }} · P:{{ row.placement_points }} · K:{{ row.kills }}
+                    <div class="min-w-0 flex-1">
+                      <p class="text-[11px] sm:text-xs font-bold text-zinc-100 truncate">{{ row.team_name }}</p>
+                      <p class="text-[9px] sm:text-[10px] font-mono text-zinc-400 truncate">
+                        {{ row.wins }}W · {{ row.kills }}K
                       </p>
                     </div>
                   </div>
-                  <div class="text-right flex-shrink-0">
-                    <p class="text-base font-mono font-black text-zinc-100">{{ row.points }}</p>
-                    <p class="text-[9px] uppercase text-zinc-500">PTS</p>
+                  <div class="flex sm:block items-baseline justify-between border-t sm:border-t-0 border-white/[0.06] pt-1.5 sm:pt-0 text-right flex-shrink-0">
+                    <span class="sm:hidden text-[9px] uppercase tracking-wider text-zinc-500">Pts</span>
+                    <p
+                      :class="[
+                        'text-sm sm:text-lg font-mono font-black leading-none',
+                        row.rank === 1 ? 'text-amber-300' : 'text-zinc-100',
+                      ]"
+                    >
+                      {{ row.points }}
+                    </p>
+                    <p class="hidden sm:block text-[9px] uppercase tracking-wider text-zinc-500 mt-1">PTS</p>
                   </div>
                 </div>
               </div>
 
-              <!-- Official Standings Table (Unified Desktop & Mobile Table View) -->
+              <!-- Official Standings Table -->
               <div
                 v-if="filteredStandingsRows.length > 0"
-                class="bg-surface border border-line rounded-2xl overflow-hidden min-w-0"
+                class="bg-[#171a23] border border-white/[0.08] rounded-2xl overflow-hidden shadow-lg shadow-black/20 min-w-0"
               >
                 <div class="overflow-x-auto max-w-full">
-                  <table class="w-full min-w-[480px] sm:min-w-0 text-left border-collapse">
+                  <table class="w-full text-left border-collapse">
                     <thead>
-                      <tr class="bg-canvas border-b border-line text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                        <th class="py-3 px-3 sm:px-4 text-center w-12 whitespace-nowrap">#</th>
-                        <th class="py-3 px-3 sm:px-4 whitespace-nowrap">Squad</th>
-                        <th class="py-3 px-3 text-center whitespace-nowrap">M / W</th>
-                        <th class="py-3 px-3 text-right whitespace-nowrap">Place</th>
-                        <th class="py-3 px-3 text-right whitespace-nowrap">Kills</th>
-                        <th class="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Pts</th>
+                      <tr class="bg-[#12151e] border-b border-white/[0.06] text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                        <th class="py-2.5 px-2.5 sm:py-3 sm:px-4 text-center w-9 sm:w-12 whitespace-nowrap">#</th>
+                        <th class="py-2.5 px-1.5 sm:py-3 sm:px-4 whitespace-nowrap">Squad</th>
+                        <th class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-center whitespace-nowrap">M/W</th>
+                        <th class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-right whitespace-nowrap">Plc</th>
+                        <th class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-right whitespace-nowrap">Kill</th>
+                        <th class="py-2.5 px-2.5 sm:py-3 sm:px-4 text-right whitespace-nowrap">Pts</th>
                       </tr>
                     </thead>
-                    <tbody class="divide-y divide-line text-xs">
+                    <tbody class="divide-y divide-white/[0.05] text-[11px] sm:text-xs">
                       <tr
                         v-for="row in filteredStandingsRows"
                         :key="row.team_id"
                         :class="[
                           'transition-colors',
-                          row.rank === 1 ? 'bg-accent/10' : 'hover:bg-elevated/40',
+                          row.rank === 1
+                            ? 'bg-amber-500/[0.07] hover:bg-amber-500/[0.11]'
+                            : 'hover:bg-white/[0.03]',
                         ]"
                       >
                         <td
-                          class="py-3 px-3 sm:px-4 text-center font-mono font-bold tabular-nums whitespace-nowrap"
-                          :class="row.rank === 1 ? 'text-amber-300' : 'text-zinc-300'"
+                          :class="[
+                            'relative py-2.5 px-2.5 sm:py-3 sm:px-4 text-center font-mono font-bold tabular-nums whitespace-nowrap',
+                            row.rank === 1 ? 'text-amber-300' : (row.rank === 2 ? 'text-slate-200' : (row.rank === 3 ? 'text-amber-500' : 'text-zinc-400')),
+                          ]"
                         >
+                          <span
+                            v-if="row.rank <= 3"
+                            aria-hidden="true"
+                            :class="[
+                              'absolute left-0 top-0 bottom-0 w-[3px]',
+                              row.rank === 1 ? 'bg-amber-400' : (row.rank === 2 ? 'bg-slate-300' : 'bg-amber-600'),
+                            ]"
+                          ></span>
                           #{{ row.rank }}
                         </td>
-                        <td class="py-3 px-3 sm:px-4 whitespace-nowrap">
-                          <div class="flex items-center gap-2">
+                        <td class="py-2.5 px-1.5 sm:py-3 sm:px-4 min-w-0 max-w-[140px] sm:max-w-none">
+                          <div class="flex items-center gap-2 min-w-0">
                             <span
                               v-if="row.team_short_name"
-                              class="px-1.5 py-0.5 rounded bg-elevated border border-line text-[10px] font-mono font-semibold text-blue-300 flex-shrink-0"
+                              class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-[#12151e] border border-white/[0.08] text-[10px] font-mono font-semibold text-blue-300 flex-shrink-0"
                             >
                               {{ row.team_short_name }}
                             </span>
-                            <span class="font-semibold text-zinc-100">
+                            <span class="font-semibold text-zinc-100 truncate">
                               {{ row.team_name }}
                             </span>
                           </div>
                         </td>
-                        <td class="py-3 px-3 text-center font-mono text-[11px] text-zinc-300 tabular-nums whitespace-nowrap">
-                          {{ row.matches ?? 1 }} / <span class="text-amber-300">{{ row.wins ?? 0 }}</span>
+                        <td class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-center font-mono text-[10px] sm:text-[11px] text-zinc-400 tabular-nums whitespace-nowrap">
+                          {{ row.matches ?? 1 }}/<span class="text-amber-300 font-semibold">{{ row.wins ?? 0 }}</span>
                         </td>
-                        <td class="py-3 px-3 text-right font-mono text-zinc-300 tabular-nums whitespace-nowrap">
+                        <td class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-right font-mono text-zinc-300 tabular-nums whitespace-nowrap">
                           {{ row.placement_points ?? 0 }}
                         </td>
-                        <td class="py-3 px-3 text-right font-mono text-zinc-200 tabular-nums whitespace-nowrap">
+                        <td class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-right font-mono text-zinc-200 tabular-nums whitespace-nowrap">
                           {{ row.kills ?? 0 }}
                         </td>
                         <td
-                          class="py-3 px-3 sm:px-4 text-right font-mono text-sm font-bold tabular-nums whitespace-nowrap"
+                          class="py-2.5 px-2.5 sm:py-3 sm:px-4 text-right font-mono text-xs sm:text-sm font-black tabular-nums whitespace-nowrap"
                           :class="row.rank === 1 ? 'text-amber-300' : 'text-zinc-100'"
                         >
                           {{ row.points ?? 0 }}
@@ -746,7 +881,7 @@
 
               <div
                 v-else
-                class="bg-surface border border-line rounded-2xl p-8 text-center space-y-2"
+                class="bg-[#171a23] border border-dashed border-[#2d3345] rounded-2xl p-8 text-center space-y-2"
               >
                 <i class="bi bi-trophy text-2xl text-zinc-500"></i>
                 <h3 class="text-sm font-bold text-zinc-200">
@@ -759,65 +894,66 @@
             </div>
 
             <!-- TAB 3: PARTICIPANTS (SQUADS & ROSTERS) -->
-            <div v-else-if="activeTab === 'participants'" class="space-y-4 min-w-0">
-              <div class="bg-surface border border-line rounded-2xl p-4 space-y-3.5">
-                <!-- Title + Search -->
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div class="min-w-0">
-                    <h2 class="text-sm font-bold text-zinc-100 truncate">
-                      {{ participantsScopeHeading }} ({{ scopedParticipants.length }})
-                    </h2>
-                    <p class="text-xs text-zinc-500">
-                      {{ participantsScopeSubtitle }}
-                    </p>
+            <div v-else-if="activeTab === 'participants'" class="space-y-3.5 sm:space-y-4 min-w-0">
+              <!-- Clean Section Heading -->
+              <div class="px-0.5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1">
+                <div>
+                  <h2 class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-zinc-200">
+                    {{ participantsScopeHeading }} · {{ scopedParticipants.length }}
+                  </h2>
+                  <p class="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
+                    {{ participantsScopeSubtitle }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Search + Filter Card -->
+              <div class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-lg shadow-black/20 space-y-3">
+                <div class="flex items-center gap-2 w-full">
+                  <div class="relative flex-1">
+                    <i class="bi bi-search text-zinc-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                      id="participants-search"
+                      v-model="participantSearch"
+                      type="text"
+                      placeholder="Search team or player..."
+                      class="w-full pl-9 pr-3 py-2 bg-[#12151e] border border-white/[0.06] rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-blue-500/60 transition-colors"
+                    />
                   </div>
 
-                  <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                    <button
-                      v-if="canToggleGroupWise"
-                      type="button"
-                      @click="groupWiseParticipants = !groupWiseParticipants"
-                      :class="[
-                        'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5 flex-shrink-0',
-                        groupWiseParticipants
-                          ? 'bg-accent/15 border-accent text-zinc-100'
-                          : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
-                      ]"
-                      title="Organize squads into separate sections per group"
-                    >
-                      <i class="bi bi-collection"></i>
-                      <span>Group-wise</span>
-                    </button>
-
-                    <div class="relative flex-1 sm:w-64">
-                      <i class="bi bi-search text-zinc-500 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                      <input
-                        id="participants-search"
-                        v-model="participantSearch"
-                        type="text"
-                        placeholder="Search team or player..."
-                        class="w-full pl-8 pr-3 py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors"
-                      />
-                    </div>
-                  </div>
+                  <button
+                    v-if="canToggleGroupWise"
+                    type="button"
+                    @click="groupWiseParticipants = !groupWiseParticipants"
+                    :class="[
+                      'px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-1.5 flex-shrink-0',
+                      groupWiseParticipants
+                        ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                        : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
+                    ]"
+                    title="Organize squads into separate sections per group"
+                  >
+                    <i class="bi bi-collection"></i>
+                    <span>Group-wise</span>
+                  </button>
                 </div>
 
                 <!-- Cascading All -> Stage -> Round -> Group Pill Strips -->
-                <div v-if="stagesList.length > 0" class="pt-3 border-t border-line space-y-2.5">
+                <div v-if="stagesList.length > 0" class="pt-2.5 border-t border-white/[0.06] space-y-2.5">
                   <!-- Stage Row -->
-                  <div class="flex flex-col sm:flex-row sm:items-start gap-2">
+                  <div class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2.5">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 sm:w-14 sm:pt-1.5 flex-shrink-0">
                       Stage
                     </span>
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
                       <button
                         type="button"
                         @click="selectStageFilter('all')"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedStageId === 'all'
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         All Squads ({{ participantsList.length }})
@@ -829,14 +965,14 @@
                         type="button"
                         @click="selectStageFilter(stage.id)"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedStageId === stage.id
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         {{ stage.name }}
-                        <span class="ml-1 text-[10px] font-mono text-zinc-400">({{ stage.teamsCount }})</span>
+                        <span class="ml-1 text-[10px] font-mono opacity-80">({{ stage.teamsCount }})</span>
                       </button>
                     </div>
                   </div>
@@ -844,20 +980,20 @@
                   <!-- Round Row -->
                   <div
                     v-if="selectedStageId !== 'all' && availableParticipantRounds.length > 0"
-                    class="flex flex-col sm:flex-row sm:items-start gap-2"
+                    class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2.5"
                   >
                     <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 sm:w-14 sm:pt-1.5 flex-shrink-0">
                       Round
                     </span>
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
                       <button
                         type="button"
                         @click="selectRoundFilter('all')"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedRoundId === 'all'
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         All Rounds
@@ -869,14 +1005,14 @@
                         type="button"
                         @click="selectRoundFilter(round.id)"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedRoundId === round.id
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         {{ round.label }}
-                        <span class="ml-1 text-[10px] font-mono text-zinc-400">({{ round.teamsCount }})</span>
+                        <span class="ml-1 text-[10px] font-mono opacity-80">({{ round.teamsCount }})</span>
                       </button>
                     </div>
                   </div>
@@ -884,20 +1020,20 @@
                   <!-- Group Row -->
                   <div
                     v-if="selectedStageId !== 'all' && availableParticipantGroups.length > 0"
-                    class="flex flex-col sm:flex-row sm:items-start gap-2"
+                    class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2.5"
                   >
                     <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 sm:w-14 sm:pt-1.5 flex-shrink-0">
                       Group
                     </span>
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
                       <button
                         type="button"
                         @click="selectGroupFilter('all')"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedGroupId === 'all'
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         All Groups
@@ -909,68 +1045,67 @@
                         type="button"
                         @click="selectGroupFilter(grp.id)"
                         :class="[
-                          'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                          'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedGroupId === grp.id
-                            ? 'bg-accent/15 border-accent text-zinc-100'
-                            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
                         {{ grp.label }}
-                        <span class="ml-1 text-[10px] font-mono text-zinc-400">({{ grp.teamsCount }})</span>
+                        <span class="ml-1 text-[10px] font-mono opacity-80">({{ grp.teamsCount }})</span>
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div v-if="displayParticipantSections.length > 0" class="space-y-5">
+              <div v-if="displayParticipantSections.length > 0" class="space-y-4 sm:space-y-5">
                 <div
                   v-for="section in displayParticipantSections"
                   :key="section.id"
-                  class="space-y-3"
+                  class="space-y-2.5 sm:space-y-3"
                 >
                   <div
                     v-if="section.title"
-                    class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-surface border border-line"
+                    class="flex items-center justify-between pl-3.5 pr-3 py-2 rounded-xl bg-[#171a23] border border-white/[0.08] border-l-[3px] border-l-blue-500"
                   >
                     <div class="flex items-center gap-2 min-w-0">
-                      <span class="w-2 h-2 rounded-full bg-accent flex-shrink-0"></span>
                       <h3 class="text-xs font-bold text-zinc-100 truncate">
                         {{ section.title }}
                       </h3>
-                      <span v-if="section.roundName" class="text-[11px] text-zinc-500 truncate">
+                      <span v-if="section.roundName" class="text-[10px] sm:text-[11px] text-zinc-400 truncate">
                         · {{ section.roundName }}
                       </span>
                     </div>
-                    <span class="text-[11px] font-mono text-zinc-400 flex-shrink-0">
+                    <span class="text-[10px] sm:text-[11px] font-mono text-zinc-400 flex-shrink-0">
                       {{ section.teams.length }} {{ section.teams.length === 1 ? 'Squad' : 'Squads' }}
                     </span>
                   </div>
 
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                     <div
                       v-for="(team, index) in section.teams"
                       :key="`${section.id}-${team.id}`"
-                      class="bg-surface border border-line rounded-2xl p-4 space-y-3 min-w-0"
+                      class="bg-[#171a23] border border-white/[0.08] hover:border-white/15 rounded-2xl p-3.5 sm:p-4 shadow-lg shadow-black/20 space-y-3 transition-colors min-w-0"
                     >
                       <div class="flex items-start justify-between gap-2.5">
-                        <div class="flex items-center gap-3 min-w-0 flex-1">
-                          <div class="w-10 h-10 rounded-xl bg-elevated border border-line flex items-center justify-center text-xs font-mono font-bold text-blue-300 flex-shrink-0 overflow-hidden">
+                        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-[11px] font-mono font-bold text-blue-300 flex-shrink-0">
                             <span>#{{ team.display_seed || team.seed || index + 1 }}</span>
                           </div>
                           <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                              <h3 class="text-sm font-bold text-zinc-100 truncate">
+                              <h3 class="text-xs sm:text-sm font-bold text-zinc-100 truncate">
                                 {{ team.name }}
                               </h3>
                               <span
                                 v-if="team.short_name"
-                                class="px-1.5 py-0.5 rounded-md bg-elevated border border-line text-[10px] font-mono font-semibold text-blue-300 flex-shrink-0"
+                                class="px-1.5 py-0.5 rounded-md bg-[#12151e] border border-white/[0.08] text-[9px] sm:text-[10px] font-mono font-semibold text-blue-300 flex-shrink-0"
                               >
                                 {{ team.short_name }}
                               </span>
                             </div>
-                            <p class="text-[11px] text-zinc-500 mt-0.5 truncate">
+                            <p class="text-[10px] sm:text-[11px] text-zinc-400 mt-0.5 truncate">
                               <span v-if="team.country">{{ team.country }} · </span>
                               <span>{{ team.players?.length || 0 }} Players</span>
                             </p>
@@ -978,7 +1113,7 @@
                               <span
                                 v-for="(badge, bIdx) in team.group_badges"
                                 :key="bIdx"
-                                class="px-1.5 py-0.5 rounded bg-accent/10 border border-accent/25 text-[10px] font-medium text-blue-200"
+                                class="px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-[9px] sm:text-[10px] font-medium text-blue-300"
                               >
                                 {{ badge }}
                               </span>
@@ -991,22 +1126,22 @@
                         </span>
                       </div>
 
-                      <div v-if="team.players?.length" class="pt-2 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      <div v-if="team.players?.length" class="pt-2.5 border-t border-white/[0.06] grid grid-cols-2 gap-1.5">
                         <div
                           v-for="player in team.players"
                           :key="player.id"
-                          class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-canvas border border-line text-xs min-w-0"
+                          class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#12151e] border border-white/[0.06] text-[11px] min-w-0"
                         >
                           <span class="text-zinc-200 font-medium truncate">{{ player.name }}</span>
                           <span
                             v-if="player.role"
-                            class="text-[10px] px-1.5 py-0.5 rounded bg-elevated text-zinc-400 uppercase flex-shrink-0"
+                            class="text-[9px] px-1.5 py-0.5 rounded bg-white/[0.06] text-zinc-400 uppercase flex-shrink-0"
                           >
                             {{ formatLabel(player.role) }}
                           </span>
                         </div>
                       </div>
-                      <p v-else class="text-[11px] text-zinc-500 italic pt-1 border-t border-line">
+                      <p v-else class="text-[10px] sm:text-[11px] text-zinc-500 italic pt-2 border-t border-white/[0.06]">
                         Roster players will appear once finalized by team captain.
                       </p>
                     </div>
@@ -1016,7 +1151,7 @@
 
               <div
                 v-else
-                class="bg-surface border border-line rounded-2xl p-8 text-center space-y-2"
+                class="bg-[#171a23] border border-dashed border-[#2d3345] rounded-2xl p-8 text-center space-y-2"
               >
                 <i class="bi bi-people text-2xl text-zinc-500"></i>
                 <h3 class="text-sm font-bold text-zinc-200">
@@ -1041,71 +1176,118 @@
             </div>
 
             <!-- TAB 4: RULES & SETTINGS -->
-            <div v-else-if="activeTab === 'rules'" class="space-y-4 min-w-0">
-              <div class="bg-surface border border-line rounded-2xl p-5 space-y-4">
-                <h2 class="text-sm font-bold text-zinc-100">Configuration &amp; Eligibility</h2>
+            <div v-else-if="activeTab === 'rules'" class="space-y-3.5 sm:space-y-4 min-w-0">
+              <div class="px-0.5">
+                <h2 class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-zinc-200">
+                  Rules &amp; Configuration
+                </h2>
+                <p class="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
+                  Tournament eligibility, lobby settings, and official match guidelines.
+                </p>
+              </div>
 
+              <div class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 shadow-lg shadow-black/20 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div class="p-3.5 rounded-xl bg-canvas border border-line">
-                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Registration Window</p>
-                    <p class="text-xs font-medium text-zinc-200 mt-1">
+                  <div class="p-3 sm:p-3.5 rounded-xl bg-[#12151e] border border-white/[0.06] space-y-1">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                      <i class="bi bi-calendar-event text-blue-400"></i>
+                      <span>Registration Window</span>
+                    </p>
+                    <p class="text-xs font-semibold text-zinc-100">
                       {{ formatDate(tournament.settings?.registration_start) }} — {{ formatDate(tournament.settings?.registration_end) }}
                     </p>
                   </div>
-                  <div class="p-3.5 rounded-xl bg-canvas border border-line">
-                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Lobby Options</p>
-                    <div class="flex flex-wrap gap-1.5 mt-1.5">
-                      <span class="px-2 py-0.5 rounded bg-elevated border border-line text-[10px] text-zinc-300">
-                        Check-in: {{ tournament.settings?.check_in_enabled ? 'Enabled' : 'Disabled' }}
+                  <div class="p-3 sm:p-3.5 rounded-xl bg-[#12151e] border border-white/[0.06] space-y-2">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                      <i class="bi bi-sliders text-blue-400"></i>
+                      <span>Lobby Options</span>
+                    </p>
+                    <div class="flex flex-wrap gap-1.5">
+                      <span
+                        :class="[
+                          'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border',
+                          tournament.settings?.check_in_enabled
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                            : 'bg-[#1c202c] border-white/[0.08] text-zinc-400',
+                        ]"
+                      >
+                        Check-in: {{ tournament.settings?.check_in_enabled ? 'Yes' : 'No' }}
                       </span>
-                      <span class="px-2 py-0.5 rounded bg-elevated border border-line text-[10px] text-zinc-300">
-                        Substitutes: {{ tournament.settings?.allow_substitute ? 'Allowed' : 'No' }}
+                      <span
+                        :class="[
+                          'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border',
+                          tournament.settings?.allow_substitute
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                            : 'bg-[#1c202c] border-white/[0.08] text-zinc-400',
+                        ]"
+                      >
+                        Subs: {{ tournament.settings?.allow_substitute ? 'Yes' : 'No' }}
                       </span>
-                      <span class="px-2 py-0.5 rounded bg-elevated border border-line text-[10px] text-zinc-300">
+                      <span
+                        :class="[
+                          'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border',
+                          tournament.settings?.auto_qualify
+                            ? 'bg-blue-500/15 border-blue-500/30 text-blue-300'
+                            : 'bg-[#1c202c] border-white/[0.08] text-zinc-400',
+                        ]"
+                      >
                         Auto-Qualify: {{ tournament.settings?.auto_qualify ? 'Yes' : 'Manual' }}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div class="pt-2 border-t border-line space-y-2">
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                    Official Rules
+                <div class="pt-3 border-t border-white/[0.06] space-y-2">
+                  <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                    <i class="bi bi-shield-check text-blue-400"></i>
+                    <span>Official Rules</span>
                   </h3>
                   <p
                     v-if="tournament.settings?.rules"
-                    class="text-xs sm:text-sm text-zinc-300 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere] bg-canvas border border-line rounded-xl p-4"
+                    class="text-xs sm:text-sm text-zinc-200 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere] bg-[#12151e] border border-white/[0.06] border-l-[3px] border-l-blue-500/60 rounded-xl p-3.5 sm:p-4"
                   >
                     {{ tournament.settings.rules }}
                   </p>
-                  <p v-else class="text-xs text-zinc-500 italic">
+                  <div
+                    v-else
+                    class="rounded-xl border border-dashed border-[#2d3345] bg-[#12151e]/70 p-4 text-xs text-zinc-400 italic"
+                  >
                     Standard TournaX fair-play guidelines apply. Contact the organiser for specific match room instructions.
-                  </p>
+                  </div>
                 </div>
               </div>
             </div>
 
             <!-- TAB 5: ORGANISER & FULL DESCRIPTION -->
-            <div v-else-if="activeTab === 'organiser'" class="space-y-4 min-w-0">
-              <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5 min-w-0">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line min-w-0">
-                  <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                    <div class="w-12 h-12 rounded-xl bg-elevated border border-line flex items-center justify-center overflow-hidden flex-shrink-0">
+            <div v-else-if="activeTab === 'organiser'" class="space-y-3.5 sm:space-y-4 min-w-0">
+              <div class="px-0.5">
+                <h2 class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-zinc-200">
+                  Organiser Profile
+                </h2>
+                <p class="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
+                  Official host details, contact information, and linked channels.
+                </p>
+              </div>
+
+              <div class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-3.5 sm:p-6 shadow-lg shadow-black/20 space-y-4 sm:space-y-5 min-w-0">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 pb-4 border-b border-white/[0.06] min-w-0">
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center overflow-hidden flex-shrink-0">
                       <img
                         v-if="tournament.organizer?.organization?.logo_url"
                         :src="tournament.organizer.organization.logo_url"
                         :alt="organizerDisplayName"
                         class="w-full h-full object-cover"
                       />
-                      <span v-else class="text-sm font-bold text-blue-300 uppercase">
+                      <span v-else class="text-xs sm:text-sm font-bold text-blue-300 uppercase">
                         {{ organizerInitials }}
                       </span>
                     </div>
                     <div class="min-w-0 flex-1">
-                      <h2 class="text-base sm:text-lg font-bold text-zinc-100 truncate">
+                      <h3 class="text-sm sm:text-lg font-bold text-zinc-100 truncate">
                         {{ organizerDisplayName }}
-                      </h2>
-                      <p class="text-xs text-zinc-400 truncate">
+                      </h3>
+                      <p class="text-[11px] sm:text-xs text-zinc-400 truncate">
                         Hosted &amp; Managed by {{ tournament.organizer?.name || 'TournaX Host' }}
                       </p>
                     </div>
@@ -1115,9 +1297,9 @@
                     <a
                       v-if="tournament.organizer?.organization?.contact_email"
                       :href="`mailto:${tournament.organizer.organization.contact_email}`"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-canvas hover:bg-elevated border border-line text-xs text-zinc-200 transition-colors max-w-full min-w-0"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#12151e] hover:bg-white/[0.05] border border-white/[0.08] text-[11px] sm:text-xs text-zinc-200 transition-colors max-w-full min-w-0"
                     >
-                      <i class="bi bi-envelope text-accent flex-shrink-0"></i>
+                      <i class="bi bi-envelope text-blue-400 flex-shrink-0"></i>
                       <span class="truncate">{{ tournament.organizer.organization.contact_email }}</span>
                     </a>
                     <a
@@ -1126,7 +1308,7 @@
                       :href="link.url"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-canvas hover:bg-elevated border border-line text-xs font-medium text-zinc-200 transition-colors max-w-full min-w-0"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#12151e] hover:bg-white/[0.05] border border-white/[0.08] text-[11px] sm:text-xs font-medium text-zinc-200 transition-colors max-w-full min-w-0"
                     >
                       <span class="truncate">{{ link.title }}</span>
                       <i class="bi bi-box-arrow-up-right text-[10px] text-zinc-400 flex-shrink-0"></i>
@@ -1134,135 +1316,144 @@
                   </div>
                 </div>
 
-                <RichTextContent
-                  :content="tournament.organizer?.organization?.description"
-                  show-toc
-                  empty-text="Official tournament organiser on the TournaX esports platform."
-                />
+                <div class="rounded-xl bg-[#12151e] border border-white/[0.06] p-3.5 sm:p-5">
+                  <RichTextContent
+                    :content="tournament.organizer?.organization?.description"
+                    show-toc
+                    empty-text="Official tournament organiser on the TournaX esports platform."
+                  />
+                </div>
               </div>
             </div>
 
             <!-- TAB 6: COMMUNITY POLLS (LIVE & CLOSED SUB-TABS) -->
-            <div v-else-if="activeTab === 'polls'" class="space-y-4 min-w-0">
-              <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h2 class="text-sm sm:text-base font-bold text-zinc-100 flex items-center gap-2">
-                      <i class="bi bi-check2-square text-accent"></i>
-                      <span>Community Polls</span>
-                    </h2>
-                    <p class="text-xs text-zinc-400 mt-0.5">
-                      Participate in live tournament, stage, round, and match polls or review closed poll results.
-                    </p>
-                  </div>
-
-                  <!-- Two Sub-Tabs: Live vs Closed -->
-                  <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center gap-1.5 p-1 rounded-xl bg-canvas border border-line self-start sm:self-auto">
-                    <button
-                      type="button"
-                      @click="pollStatusTab = 'live'"
-                      :class="[
-                        'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5',
-                        pollStatusTab === 'live'
-                          ? 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-300'
-                          : 'border border-transparent text-zinc-400 hover:text-zinc-200'
-                      ]"
-                    >
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                      <span>Live</span>
-                      <span class="px-1.5 py-0.2 rounded bg-elevated text-[10px] font-mono text-zinc-200">
-                        {{ activePollsCount }}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      @click="pollStatusTab = 'closed'"
-                      :class="[
-                        'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5',
-                        pollStatusTab === 'closed'
-                          ? 'bg-accent/15 border border-accent text-zinc-100'
-                          : 'border border-transparent text-zinc-400 hover:text-zinc-200'
-                      ]"
-                    >
-                      <i class="bi bi-lock text-[11px]"></i>
-                      <span>Closed</span>
-                      <span class="px-1.5 py-0.2 rounded bg-elevated text-[10px] font-mono text-zinc-300">
-                        {{ closedPollsCount }}
-                      </span>
-                    </button>
-                  </div>
+            <div v-else-if="activeTab === 'polls'" class="space-y-3.5 sm:space-y-4 min-w-0">
+              <!-- Clean Section Header + Segmented Live/Closed Toggle -->
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-0.5">
+                <div>
+                  <h2 class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-zinc-200">
+                    Community Polls
+                  </h2>
+                  <p class="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
+                    Vote on live tournament predictions or view closed results.
+                  </p>
                 </div>
 
-                <div v-if="statusFilteredPolls.length > 1" class="flex flex-wrap gap-1.5 pt-3 border-t border-line">
+                <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-[#141720] border border-white/[0.08] shadow-lg shadow-black/20">
                   <button
-                    v-for="filter in pollScopeFilters"
-                    :key="filter.id"
                     type="button"
-                    @click="pollScopeFilter = filter.id"
+                    @click="pollStatusTab = 'live'"
                     :class="[
-                      'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer',
-                      pollScopeFilter === filter.id
-                        ? 'bg-accent/15 border-accent text-zinc-100'
-                        : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200'
+                      'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5',
+                      pollStatusTab === 'live'
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 shadow-sm'
+                        : 'border border-transparent text-zinc-400 hover:text-zinc-200'
                     ]"
                   >
-                    {{ filter.label }}
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" :class="activePollsCount > 0 ? 'animate-pulse' : ''"></span>
+                    <span>Live</span>
+                    <span class="px-1.5 py-0.5 rounded-md bg-black/25 text-[10px] font-mono">
+                      {{ activePollsCount }}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="pollStatusTab = 'closed'"
+                    :class="[
+                      'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5',
+                      pollStatusTab === 'closed'
+                        ? 'bg-blue-600 text-white border border-blue-500 shadow-sm shadow-blue-600/25'
+                        : 'border border-transparent text-zinc-400 hover:text-zinc-200'
+                    ]"
+                  >
+                    <i class="bi bi-lock text-[11px]"></i>
+                    <span>Closed</span>
+                    <span class="px-1.5 py-0.5 rounded-md bg-black/25 text-[10px] font-mono">
+                      {{ closedPollsCount }}
+                    </span>
                   </button>
                 </div>
               </div>
 
+              <!-- Optional Scope Filter Strip -->
+              <div
+                v-if="statusFilteredPolls.length > 1"
+                class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5"
+              >
+                <button
+                  v-for="filter in pollScopeFilters"
+                  :key="filter.id"
+                  type="button"
+                  @click="pollScopeFilter = filter.id"
+                  :class="[
+                    'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
+                    pollScopeFilter === filter.id
+                      ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                      : 'bg-[#171a23] border-white/[0.08] text-zinc-400 hover:text-zinc-200 hover:border-white/20'
+                  ]"
+                >
+                  {{ filter.label }}
+                </button>
+              </div>
+
               <div
                 v-if="voteError"
-                class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs flex items-center gap-2"
+                class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs flex items-center gap-2"
               >
                 <i class="bi bi-exclamation-triangle-fill text-rose-400 shrink-0"></i>
                 <span>{{ voteError }}</span>
               </div>
 
-              <div v-if="filteredPolls.length > 0" class="space-y-4">
+              <div v-if="filteredPolls.length > 0" class="space-y-3.5 sm:space-y-4">
                 <div
                   v-for="poll in filteredPolls"
                   :key="poll.id"
-                  class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-4"
+                  class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 shadow-lg shadow-black/25 space-y-3.5"
                 >
-                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                    <div class="space-y-1">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                    <div class="space-y-1.5 min-w-0">
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="px-2 py-0.5 rounded-md bg-elevated border border-line text-[10px] font-semibold text-zinc-300">
+                        <span class="px-2 py-0.5 rounded-full bg-[#12151e] border border-white/[0.08] text-[10px] font-semibold text-zinc-300">
                           {{ poll.scope_label }}
                         </span>
-                        <span class="px-2 py-0.5 rounded-md bg-canvas border border-line text-[10px] text-zinc-400">
+                        <span class="px-2 py-0.5 rounded-full bg-[#12151e] border border-white/[0.08] text-[10px] text-zinc-400">
                           {{ poll.voter_scope_label }}
                         </span>
-                        <span class="px-2 py-0.5 rounded-md bg-canvas border border-line text-[10px] text-blue-300">
+                        <span class="px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-[10px] font-medium text-blue-300">
                           {{
                             poll.allow_multiple
-                              ? (poll.max_selections ? `Multi-Select (up to ${poll.max_selections})` : 'Multi-Select')
+                              ? (poll.max_selections ? `Multi · Max ${poll.max_selections}` : 'Multi-Select')
                               : 'Single Choice'
                           }}
                         </span>
                         <span
                           :class="[
-                            'px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase',
+                            'px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1',
                             poll.is_open
-                              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                              : 'bg-zinc-800 border-zinc-700 text-zinc-400'
+                              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                              : 'bg-[#1c202c] border-white/[0.08] text-zinc-400'
                           ]"
                         >
-                          {{ poll.is_open ? 'Voting Open' : 'Closed' }}
+                          <span v-if="poll.is_open" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                          <span>{{ poll.is_open ? 'Live' : 'Closed' }}</span>
                         </span>
                       </div>
-                      <h3 class="text-sm sm:text-base font-bold text-zinc-100 break-words [overflow-wrap:anywhere]">{{ poll.title }}</h3>
-                      <p v-if="poll.description" class="text-xs text-zinc-400 break-words [overflow-wrap:anywhere]">{{ poll.description }}</p>
+                      <h3 class="text-sm sm:text-base font-bold text-zinc-100 break-words [overflow-wrap:anywhere] leading-snug">
+                        {{ poll.title }}
+                      </h3>
+                      <p v-if="poll.description" class="text-xs text-zinc-400 break-words [overflow-wrap:anywhere]">
+                        {{ poll.description }}
+                      </p>
                     </div>
 
-                    <div class="text-xs font-mono text-zinc-400 shrink-0">
-                      {{ poll.total_votes }} total {{ poll.total_votes === 1 ? 'vote' : 'votes' }}
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#12151e] border border-white/[0.06] text-[11px] font-mono text-zinc-300 shrink-0 self-start">
+                      <i class="bi bi-bar-chart-fill text-[10px] text-blue-400"></i>
+                      <span>{{ poll.total_votes }} {{ poll.total_votes === 1 ? 'vote' : 'votes' }}</span>
                     </div>
                   </div>
 
-                  <div class="space-y-2.5">
+                  <div class="space-y-2">
                     <button
                       v-for="option in poll.options"
                       :key="option.id"
@@ -1270,19 +1461,26 @@
                       :disabled="!poll.can_vote || votingPollId === poll.id"
                       @click="toggleOptionSelection(poll, option.id)"
                       :class="[
-                        'w-full text-left relative overflow-hidden rounded-xl border px-4 py-3 transition-all',
-                        hasUserVotedForOption(poll, option.id) || isOptionSelected(poll.id, option.id)
-                          ? 'bg-accent/15 border-accent text-white'
-                          : poll.can_vote
-                            ? 'bg-canvas border-line hover:border-accent text-zinc-200 cursor-pointer'
-                            : 'bg-canvas border-line text-zinc-300 cursor-default'
+                        'w-full text-left relative overflow-hidden rounded-xl border px-3.5 py-2.5 sm:py-3 transition-all',
+                        hasUserVotedForOption(poll, option.id)
+                          ? 'bg-[#12151e] border-emerald-500/50 text-white'
+                          : isOptionSelected(poll.id, option.id)
+                            ? 'bg-blue-600/15 border-blue-500/60 text-white'
+                            : poll.can_vote
+                              ? 'bg-[#12151e] border-white/[0.07] hover:border-blue-500/40 text-zinc-200 cursor-pointer'
+                              : 'bg-[#12151e] border-white/[0.06] text-zinc-300 cursor-default'
                       ]"
                     >
                       <div
-                        class="absolute inset-y-0 left-0 bg-accent/15 transition-all duration-300"
+                        :class="[
+                          'absolute inset-y-0 left-0 transition-all duration-500',
+                          hasUserVotedForOption(poll, option.id)
+                            ? 'bg-emerald-500/15'
+                            : 'bg-blue-500/15',
+                        ]"
                         :style="{ width: `${option.percentage}%` }"
                       ></div>
-                      <div class="relative flex items-center justify-between gap-3 text-xs sm:text-sm">
+                      <div class="relative flex items-center justify-between gap-3 text-xs sm:text-[13px]">
                         <span class="font-semibold flex items-center gap-2.5 min-w-0">
                           <i
                             v-if="hasUserVotedForOption(poll, option.id)"
@@ -1293,28 +1491,29 @@
                               v-if="poll.allow_multiple"
                               :class="[
                                 'bi shrink-0',
-                                isOptionSelected(poll.id, option.id) ? 'bi-check-square-fill text-accent' : 'bi-square text-zinc-500'
+                                isOptionSelected(poll.id, option.id) ? 'bi-check-square-fill text-blue-400' : 'bi-square text-zinc-500'
                               ]"
                             ></i>
                             <i
                               v-else
                               :class="[
                                 'bi shrink-0',
-                                isOptionSelected(poll.id, option.id) ? 'bi-record-circle-fill text-accent' : 'bi-circle text-zinc-500'
+                                isOptionSelected(poll.id, option.id) ? 'bi-record-circle-fill text-blue-400' : 'bi-circle text-zinc-500'
                               ]"
                             ></i>
                           </template>
                           <span class="truncate">{{ option.label }}</span>
                           <span
                             v-if="option.team_tag"
-                            class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-elevated text-zinc-400 shrink-0"
+                            class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.06] text-zinc-400 shrink-0"
                           >
                             {{ option.team_tag }}
                           </span>
                         </span>
 
-                        <span class="font-mono text-xs text-zinc-300 shrink-0">
-                          {{ option.percentage }}% ({{ option.votes_count }})
+                        <span class="font-mono text-[11px] sm:text-xs tabular-nums shrink-0 flex items-center gap-1.5">
+                          <span class="font-bold text-zinc-100">{{ option.percentage }}%</span>
+                          <span class="text-zinc-500">({{ option.votes_count }})</span>
                         </span>
                       </div>
                     </button>
@@ -1323,7 +1522,7 @@
                   <!-- Explicit Submit Vote Footer -->
                   <div
                     v-if="poll.can_vote"
-                    class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line"
+                    class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.06]"
                   >
                     <span class="text-[11px] text-zinc-400">
                       {{
@@ -1339,7 +1538,7 @@
                       type="button"
                       :disabled="getSelectedOptions(poll.id).length === 0 || votingPollId === poll.id"
                       @click="submitVote(poll)"
-                      class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
+                      class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-md shadow-blue-600/25 transition-all cursor-pointer"
                     >
                       <span
                         v-if="votingPollId === poll.id"
@@ -1360,16 +1559,16 @@
 
                   <div
                     v-if="poll.cannot_vote_reason"
-                    class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-zinc-400"
+                    class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06] text-[11px] text-zinc-400"
                   >
                     <span class="inline-flex items-center gap-1.5">
-                      <i class="bi bi-info-circle text-accent"></i>
+                      <i class="bi bi-info-circle text-blue-400"></i>
                       <span>{{ poll.cannot_vote_reason }}</span>
                     </span>
                     <Link
                       v-if="!page.props.auth?.user && poll.voter_scope !== 'public'"
                       href="/portal/login"
-                      class="text-accent hover:underline font-semibold"
+                      class="text-blue-400 hover:text-blue-300 font-semibold transition-colors"
                     >
                       Sign in to vote →
                     </Link>
@@ -1379,13 +1578,15 @@
 
               <div
                 v-else
-                class="bg-surface border border-line rounded-2xl p-8 text-center space-y-2.5"
+                class="bg-[#171a23] border border-dashed border-[#2d3345] rounded-2xl p-8 sm:p-10 text-center space-y-2.5 shadow-lg shadow-black/20"
               >
-                <i class="bi bi-check2-square text-2xl text-zinc-500"></i>
-                <h3 class="text-sm font-semibold text-zinc-200">
+                <div class="w-11 h-11 rounded-2xl bg-[#12151e] border border-white/[0.06] flex items-center justify-center mx-auto">
+                  <i class="bi bi-check2-square text-xl text-zinc-500"></i>
+                </div>
+                <h3 class="text-sm font-bold text-zinc-100">
                   {{ pollStatusTab === 'live' ? 'No Live Polls Right Now' : 'No Closed Polls' }}
                 </h3>
-                <p class="text-xs text-zinc-400">
+                <p class="text-xs text-zinc-400 max-w-xs mx-auto">
                   {{
                     pollStatusTab === 'live'
                       ? 'There are currently no open polls for this tournament.'
@@ -1396,7 +1597,7 @@
                   v-if="pollStatusTab === 'live' && closedPollsCount > 0"
                   type="button"
                   @click="pollStatusTab = 'closed'"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md shadow-blue-600/25 transition-all cursor-pointer mt-1"
                 >
                   <span>View Closed Polls ({{ closedPollsCount }})</span>
                 </button>
@@ -1405,19 +1606,19 @@
           </div>
 
           <!-- Right Sidebar: Hosted By Organisation -->
-          <aside class="lg:col-span-4 min-w-0 space-y-4">
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+          <aside class="lg:col-span-4 min-w-0 space-y-3 sm:space-y-4">
+            <div class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 shadow-lg shadow-black/20 space-y-3.5 sm:space-y-4 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-zinc-400">
                   Hosted By Organisation
                 </span>
-                <span class="px-2 py-0.5 rounded-lg bg-elevated border border-line text-[10px] text-zinc-300">
+                <span class="px-2 py-0.5 rounded-full bg-[#12151e] border border-white/[0.08] text-[10px] font-semibold text-zinc-300">
                   Organizer
                 </span>
               </div>
 
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-12 h-12 rounded-xl bg-elevated border border-line flex items-center justify-center overflow-hidden flex-shrink-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center overflow-hidden flex-shrink-0">
                   <img
                     v-if="tournament.organizer?.organization?.logo_url"
                     :src="tournament.organizer.organization.logo_url"
@@ -1433,7 +1634,7 @@
                   <h3 class="text-sm font-bold text-zinc-100 truncate">
                     {{ organizerDisplayName }}
                   </h3>
-                  <p class="text-xs text-zinc-500 truncate">
+                  <p class="text-xs text-zinc-400 truncate">
                     Managed by {{ tournament.organizer?.name || 'TournaX Host' }}
                   </p>
                 </div>
@@ -1442,13 +1643,13 @@
               <a
                 v-if="tournament.organizer?.organization?.contact_email"
                 :href="`mailto:${tournament.organizer.organization.contact_email}`"
-                class="flex items-center gap-2 px-3 py-2 rounded-xl bg-canvas hover:bg-elevated border border-line text-xs text-zinc-200 transition-colors min-w-0"
+                class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#12151e] hover:bg-white/[0.05] border border-white/[0.06] text-xs text-zinc-200 transition-colors min-w-0"
               >
-                <i class="bi bi-envelope text-accent flex-shrink-0"></i>
+                <i class="bi bi-envelope text-blue-400 flex-shrink-0"></i>
                 <span class="truncate">{{ tournament.organizer.organization.contact_email }}</span>
               </a>
 
-              <div class="rounded-xl bg-canvas border border-line overflow-hidden">
+              <div class="rounded-xl bg-[#12151e] border border-white/[0.06] overflow-hidden">
                 <div
                   :class="[
                     'p-3.5 overflow-hidden relative transition-all',
@@ -1462,13 +1663,13 @@
                   />
                   <div
                     v-if="!isOrgBioExpanded && hasLongOrgBio"
-                    class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-canvas via-canvas/85 to-transparent"
+                    class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#12151e] via-[#12151e]/85 to-transparent"
                   ></div>
                 </div>
 
                 <div
                   v-if="tournament.organizer?.organization?.description"
-                  class="px-3.5 py-2.5 bg-surface/60 border-t border-line/80 flex flex-wrap items-center justify-between gap-2"
+                  class="px-3.5 py-2.5 bg-[#171a23]/80 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2"
                 >
                   <button
                     type="button"
@@ -1484,14 +1685,14 @@
                       v-if="hasLongOrgBio"
                       type="button"
                       @click="isOrgBioExpanded = !isOrgBioExpanded"
-                      class="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 px-2 py-1 rounded-lg hover:bg-elevated transition-colors cursor-pointer"
+                      class="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 px-2 py-1 rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
                     >
                       <span>{{ isOrgBioExpanded ? 'Less' : 'Expand' }}</span>
                     </button>
                     <button
                       type="button"
                       @click="showOrgBioModal = true"
-                      class="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-300 hover:text-zinc-100 px-2 py-1 rounded-lg bg-elevated hover:bg-canvas border border-line transition-colors cursor-pointer"
+                      class="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-300 hover:text-zinc-100 px-2 py-1 rounded-lg bg-[#12151e] hover:bg-white/[0.06] border border-white/[0.08] transition-colors cursor-pointer"
                       title="Open comfortable full-screen reader view"
                     >
                       <i class="bi bi-arrows-angle-expand text-[10px]"></i>
@@ -1505,7 +1706,7 @@
                 v-if="tournament.organizer?.organization?.links?.length"
                 class="space-y-2 pt-1"
               >
-                <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                   Official Links
                 </p>
                 <div class="flex flex-wrap gap-2">
@@ -1515,7 +1716,7 @@
                     :href="link.url"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-canvas hover:bg-elevated border border-line text-xs font-medium text-zinc-200 transition-colors max-w-full min-w-0"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#12151e] hover:bg-white/[0.05] border border-white/[0.06] text-xs font-medium text-zinc-200 transition-colors max-w-full min-w-0"
                   >
                     <span class="truncate">{{ link.title }}</span>
                     <i class="bi bi-box-arrow-up-right text-[10px] text-zinc-400 flex-shrink-0"></i>
@@ -1526,6 +1727,42 @@
           </aside>
         </div>
       </section>
+    </div>
+
+    <!-- Floating Mobile Register Team Bar -->
+    <div
+      v-if="showMobileRegisterBar"
+      class="sm:hidden fixed inset-x-0 bottom-0 z-40 px-3 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-[#0f1117]/92 backdrop-blur-md border-t border-white/[0.08] shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Registration Open</span>
+          </div>
+          <p class="text-[11px] font-mono text-zinc-300 truncate mt-0.5">
+            {{ participantsList.length }}/{{ tournament.max_teams || '∞' }} Squads Joined
+          </p>
+        </div>
+
+        <Link
+          v-if="isPlayerUser"
+          :href="tournament.registration.public_register_url"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 whitespace-nowrap"
+        >
+          <i class="bi bi-pencil-square"></i>
+          <span>Register Team</span>
+          <i class="bi bi-arrow-right"></i>
+        </Link>
+        <Link
+          v-else
+          :href="`/portal/login?role=player&redirect=${encodeURIComponent(tournament.registration.public_register_url)}`"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 whitespace-nowrap"
+        >
+          <i class="bi bi-box-arrow-in-right"></i>
+          <span>Sign in to Register</span>
+        </Link>
+      </div>
     </div>
 
     <!-- Comfortable Organisation Reader Modal -->
@@ -1736,6 +1973,8 @@ const submitVote = async (poll) => {
   }
 };
 const participantSearch = ref('');
+const isDescriptionExpanded = ref(false);
+const hasLongDescription = computed(() => String(props.tournament?.description || '').trim().length > 110);
 const isOrgBioExpanded = ref(false);
 const showOrgBioModal = ref(false);
 
@@ -2133,6 +2372,13 @@ const joinUrl = computed(() => {
 
 const authUser = computed(() => page.props.auth?.user || null);
 const isPlayerUser = computed(() => Boolean(authUser.value?.roles?.includes('Player')));
+const showMobileRegisterBar = computed(() =>
+  Boolean(
+    props.tournament?.registration?.is_open &&
+      props.tournament?.registration?.public_register_url &&
+      (isPlayerUser.value || !authUser.value)
+  )
+);
 
 const organizerDisplayName = computed(
   () =>
@@ -2199,5 +2445,90 @@ const formatQualificationRule = (rule) => {
   if (rule.minimum_rank) parts.push(`Min Rank #${rule.minimum_rank}`);
   const condition = parts.length > 0 ? parts.join(' / ') : 'Qualifying squads';
   return rule.to_stage_name ? `${condition} → ${rule.to_stage_name}` : condition;
+};
+
+const isMatchCompleted = (status) => {
+  const normalized = String(status || '').toLowerCase();
+  return normalized === 'completed' || normalized === 'finished' || normalized === 'finalized';
+};
+
+const getGroupMatchStats = (group) => {
+  const matches = group?.matches || [];
+  const completed = matches.filter((m) => isMatchCompleted(m.status)).length;
+  return { completed, total: matches.length };
+};
+
+const getStageMatchStats = (stage) => {
+  let completed = 0;
+  let total = 0;
+  (stage?.rounds || []).forEach((round) => {
+    (round?.groups || []).forEach((group) => {
+      const stats = getGroupMatchStats(group);
+      completed += stats.completed;
+      total += stats.total;
+    });
+  });
+  return { completed, total };
+};
+
+const getProgressPercent = ({ completed, total }) => {
+  if (!total || total <= 0) return 0;
+  return Math.min(100, Math.round((completed / total) * 100));
+};
+
+const getMapAccentColor = (mapName) => {
+  const key = String(mapName || '').trim().toLowerCase();
+  if (key.includes('erangel')) return '#10b981';
+  if (key.includes('miramar')) return '#f59e0b';
+  if (key.includes('sanhok')) return '#22c55e';
+  if (key.includes('vikendi')) return '#38bdf8';
+  if (key.includes('livik')) return '#a78bfa';
+  if (key.includes('karakin')) return '#fb923c';
+  if (key.includes('rondo')) return '#818cf8';
+  return '#64748b';
+};
+
+const roadmapStatusPillClass = (status, uppercase = false) => {
+  const normalized = String(status || 'pending').toLowerCase();
+  const base = `inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider border shrink-0 whitespace-nowrap ${
+    uppercase ? 'uppercase' : 'capitalize'
+  }`;
+  if (normalized === 'completed' || normalized === 'finished' || normalized === 'finalized') {
+    return `${base} bg-emerald-500/15 border-emerald-500/30 text-emerald-400`;
+  }
+  if (normalized === 'live' || normalized === 'in_progress' || normalized === 'ongoing') {
+    return `${base} bg-rose-500/15 border-rose-500/30 text-rose-300`;
+  }
+  if (normalized === 'pending' || normalized === 'upcoming') {
+    return `${base} bg-amber-500/12 border-amber-500/35 text-amber-400`;
+  }
+  return `${base} bg-[#1c202c] border-white/[0.08] text-zinc-400`;
+};
+
+const isStageExpanded = (stageId) => expandedStageIds.value.includes(String(stageId));
+
+const toggleRoadmapStage = (stageId, scrollIntoView = false) => {
+  const key = String(stageId);
+  if (expandedStageIds.value.includes(key)) {
+    expandedStageIds.value = scrollIntoView
+      ? expandedStageIds.value
+      : expandedStageIds.value.filter((id) => id !== key);
+  } else {
+    expandedStageIds.value = [...expandedStageIds.value, key];
+  }
+
+  if (scrollIntoView && typeof document !== 'undefined') {
+    document.getElementById(`roadmap-stage-${key}`)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }
+};
+
+const expandedStageIds = ref([]);
+
+const formatMatchStatusLabel = (status) => {
+  const label = formatLabel(status || 'scheduled');
+  return label.charAt(0).toUpperCase() + label.slice(1);
 };
 </script>
