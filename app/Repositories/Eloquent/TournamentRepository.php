@@ -9,6 +9,7 @@ use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
 use App\Enums\ParticipationRequestStatusEnum;
 use App\Enums\TournamentStatus;
+use App\Models\Stage;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
@@ -261,6 +262,28 @@ class TournamentRepository implements TournamentRepositoryInterface
             ->withCount(['tournamentTeams', 'stages'])
             ->where('slug', $slug)
             ->whereIn('status', $allowedStatuses)
+            ->firstOrFail();
+    }
+
+    /**
+     * @param  array<string>  $allowedStatuses
+     */
+    public function findPublicStageDetails(string $slug, int $stageId, array $allowedStatuses): Stage
+    {
+        return Stage::query()
+            ->where('id', $stageId)
+            ->whereHas('tournament', fn ($q) => $q
+                ->where('slug', $slug)
+                ->whereIn('status', $allowedStatuses))
+            ->with([
+                'qualificationRulesFrom.toStage:id,name',
+                'rounds' => fn ($r) => $r->orderBy('round_number')->with([
+                    'groups' => fn ($g) => $g->orderBy('display_order')->with([
+                        'teams:id,name,short_name',
+                        'matches' => fn ($m) => $m->orderBy('match_number')->with(['results.team']),
+                    ]),
+                ]),
+            ])
             ->firstOrFail();
     }
 

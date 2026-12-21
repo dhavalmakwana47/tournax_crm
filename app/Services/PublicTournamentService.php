@@ -7,11 +7,13 @@ namespace App\Services;
 use App\DTOs\Public\PublicTournamentFilterDTO;
 use App\Enums\TournamentStatus;
 use App\Models\Game;
+use App\Models\Stage;
 use App\Models\Tournament;
 use App\Repositories\Contracts\GameRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 
 class PublicTournamentService
 {
@@ -70,6 +72,30 @@ class PublicTournamentService
     public function findActiveGameBySlug(string $slug): Game
     {
         return $this->gameRepository->findActiveBySlug($slug);
+    }
+
+    public function getPublicStageDetails(string $slug, int $stageId): Stage
+    {
+        $cacheKey = "public_tournament_stage:{$slug}:{$stageId}";
+
+        return Cache::remember(
+            $cacheKey,
+            now()->addSeconds(60),
+            fn (): Stage => $this->tournamentRepository->findPublicStageDetails(
+                slug: $slug,
+                stageId: $stageId,
+                allowedStatuses: $this->allowedStatuses(),
+            ),
+        );
+    }
+
+    public function countHostedEvents(?int $organizerId): int
+    {
+        if (! $organizerId) {
+            return 0;
+        }
+
+        return $this->tournamentRepository->countByUser($organizerId, $this->allowedStatuses());
     }
 }
 

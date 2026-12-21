@@ -2,7 +2,7 @@
   <Head :title="`${series.name} — ${series.game?.name || 'Esports'} Daily Scrims & Standings | TournaX`" />
 
   <PublicLayout>
-    <div class="bg-canvas text-zinc-100 min-h-full overflow-x-hidden">
+    <div :class="['bg-canvas text-zinc-100 min-h-full overflow-x-clip', showMobileRegisterBar ? 'pb-24 sm:pb-0' : '']">
       <!-- Top Hero Header -->
       <section class="relative overflow-hidden border-b border-line bg-surface/40">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -34,6 +34,15 @@
               <span class="px-2.5 py-1 rounded-lg bg-canvas border border-line text-[11px] font-mono uppercase text-zinc-300">
                 {{ series.mode }}
               </span>
+              <button
+                type="button"
+                @click="shareScrim"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface hover:bg-elevated border border-line text-[11px] font-semibold text-zinc-200 transition-colors cursor-pointer"
+                :title="shareCopied ? 'Link copied!' : 'Share scrim link'"
+              >
+                <i :class="['bi', shareCopied ? 'bi-check2 text-emerald-400' : 'bi-share']"></i>
+                <span>{{ shareCopied ? 'Copied' : 'Share' }}</span>
+              </button>
             </div>
           </div>
 
@@ -47,7 +56,7 @@
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto flex-shrink-0">
+            <div :class="['flex flex-wrap items-center gap-3 w-full lg:w-auto flex-shrink-0', showMobileRegisterBar ? 'hidden sm:flex' : '']">
               <Link
                 v-if="isPlayerUser"
                 :href="series.register_url"
@@ -121,79 +130,104 @@
       <section class="max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           <div class="lg:col-span-8 min-w-0 space-y-5">
-            <!-- Navigation Tabs -->
-            <div id="scrim-tabs-bar" class="bg-surface border border-line rounded-2xl p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <button
-                type="button"
-                @click="switchPublicTab('format')"
-                :class="tabButtonClass('format')"
-              >
-                <i class="bi bi-diagram-3"></i>
-                <span>Format &amp; Schedule</span>
-                <span class="px-1.5 py-0.5 rounded-md bg-elevated text-[10px] font-mono text-zinc-300">
-                  {{ sessions.length }}
-                </span>
-              </button>
+            <!-- Sticky Unified Segmented Tab Bar with Scroll Fade Cue -->
+            <div class="sticky top-16 z-30 -mx-1 px-1 py-1 bg-canvas/85 backdrop-blur-md scroll-mt-20">
+              <div class="relative">
+                <div id="scrim-tabs-bar" class="bg-[#141720] border border-white/[0.08] rounded-2xl p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap shadow-lg shadow-black/25 pr-8 sm:pr-1.5">
+                  <button
+                    type="button"
+                    @click="switchPublicTab('format')"
+                    :class="tabButtonClass('format')"
+                  >
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Format</span>
+                    <span
+                      :class="[
+                        'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                        activeTab === 'format' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
+                      ]"
+                    >
+                      {{ sessions.length }}
+                    </span>
+                  </button>
 
-              <button
-                type="button"
-                @click="switchPublicTab('standings')"
-                :class="tabButtonClass('standings')"
-              >
-                <i class="bi bi-trophy"></i>
-                <span>Standings</span>
-                <span class="px-1.5 py-0.5 rounded-md bg-elevated text-[10px] font-mono text-zinc-300">
-                  {{ cumulativeRows.length }}
-                </span>
-              </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('standings')"
+                    :class="tabButtonClass('standings')"
+                  >
+                    <i class="bi bi-trophy"></i>
+                    <span>Standings</span>
+                    <span
+                      :class="[
+                        'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                        activeTab === 'standings' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
+                      ]"
+                    >
+                      {{ cumulativeRows.length }}
+                    </span>
+                  </button>
 
-              <button
-                type="button"
-                @click="switchPublicTab('participants')"
-                :class="tabButtonClass('participants')"
-              >
-                <i class="bi bi-people"></i>
-                <span>Participants</span>
-                <span class="px-1.5 py-0.5 rounded-md bg-elevated text-[10px] font-mono text-zinc-300">
-                  {{ totalParticipantsCount }}
-                </span>
-              </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('participants')"
+                    :class="tabButtonClass('participants')"
+                  >
+                    <i class="bi bi-people"></i>
+                    <span>Teams</span>
+                    <span
+                      :class="[
+                        'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                        activeTab === 'participants' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
+                      ]"
+                    >
+                      {{ totalParticipantsCount }}
+                    </span>
+                  </button>
 
-              <button
-                type="button"
-                @click="switchPublicTab('polls')"
-                :class="tabButtonClass('polls')"
-              >
-                <i class="bi bi-check2-square"></i>
-                <span>Polls</span>
-                <span
-                  v-if="pollsList.length > 0"
-                  :class="[
-                    'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
-                    activePollsCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-elevated text-zinc-300'
-                  ]"
-                >
-                  {{ activePollsCount > 0 ? `${activePollsCount} Live` : pollsList.length }}
-                </span>
-              </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('polls')"
+                    :class="tabButtonClass('polls')"
+                  >
+                    <i class="bi bi-check2-square"></i>
+                    <span>Polls</span>
+                    <span
+                      v-if="pollsList.length > 0"
+                      :class="[
+                        'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                        activeTab === 'polls'
+                          ? 'bg-white/20 text-white'
+                          : (activePollsCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#1c202c] text-zinc-400')
+                      ]"
+                    >
+                      {{ activePollsCount > 0 ? `${activePollsCount} Live` : pollsList.length }}
+                    </span>
+                  </button>
 
-              <button
-                type="button"
-                @click="switchPublicTab('rules')"
-                :class="tabButtonClass('rules')"
-              >
-                <i class="bi bi-shield-check"></i>
-                <span>Rules &amp; Settings</span>
-              </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('rules')"
+                    :class="tabButtonClass('rules')"
+                  >
+                    <i class="bi bi-shield-check"></i>
+                    <span>Rules</span>
+                  </button>
 
-              <button
-                type="button"
-                @click="switchPublicTab('organiser')"
-                :class="tabButtonClass('organiser')"
-              >
-                <i class="bi bi-building"></i>
-                <span>Organiser</span>
-              </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('organiser')"
+                    :class="tabButtonClass('organiser')"
+                  >
+                    <i class="bi bi-building"></i>
+                    <span>Organiser</span>
+                  </button>
+                </div>
+                <div
+                  aria-hidden="true"
+                  class="sm:hidden pointer-events-none absolute inset-y-0 right-0 w-10 rounded-r-2xl bg-gradient-to-l from-[#141720] via-[#141720]/75 to-transparent"
+                ></div>
+              </div>
             </div>
 
             <!-- Live Poll Spotlight Banner -->
@@ -846,18 +880,19 @@
 
           <!-- Right Sidebar: Hosted By Organisation -->
           <aside class="lg:col-span-4 min-w-0 space-y-4">
-            <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+            <div class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-lg shadow-black/20 space-y-4 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-zinc-400">
                   Hosted By Organisation
                 </span>
-                <span class="px-2 py-0.5 rounded-lg bg-elevated border border-line text-[10px] text-zinc-300">
-                  Organizer
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-semibold text-emerald-400">
+                  <i class="bi bi-patch-check-fill text-[10px]"></i>
+                  <span>Verified Host</span>
                 </span>
               </div>
 
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-12 h-12 rounded-xl bg-elevated border border-line flex items-center justify-center overflow-hidden flex-shrink-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center overflow-hidden flex-shrink-0">
                   <img
                     v-if="series.organizer?.organization?.logo_url"
                     :src="series.organizer.organization.logo_url"
@@ -870,20 +905,20 @@
                 </div>
                 <div class="min-w-0 flex-1">
                   <h3 class="text-sm font-bold text-zinc-100 truncate">{{ organizerName }}</h3>
-                  <p class="text-xs text-zinc-500 truncate">Managed by {{ series.organizer?.name || 'TournaX Host' }}</p>
+                  <p class="text-xs text-zinc-400 truncate">Managed by {{ series.organizer?.name || 'TournaX Host' }}</p>
                 </div>
               </div>
 
               <a
                 v-if="series.organizer?.organization?.contact_email"
                 :href="`mailto:${series.organizer.organization.contact_email}`"
-                class="flex items-center gap-2 px-3 py-2 rounded-xl bg-canvas hover:bg-elevated border border-line text-xs text-zinc-200 transition-colors min-w-0"
+                class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#12151e] hover:bg-white/[0.05] border border-white/[0.06] text-xs text-zinc-200 transition-colors min-w-0"
               >
-                <i class="bi bi-envelope text-accent flex-shrink-0"></i>
+                <i class="bi bi-envelope text-blue-400 flex-shrink-0"></i>
                 <span class="truncate">{{ series.organizer.organization.contact_email }}</span>
               </a>
 
-              <div class="rounded-xl bg-canvas border border-line overflow-hidden">
+              <div class="rounded-xl bg-[#12151e] border border-white/[0.06] overflow-hidden">
                 <div class="p-3.5 max-h-48 overflow-hidden">
                   <RichTextContent
                     :content="series.organizer?.organization?.description"
@@ -891,7 +926,7 @@
                     empty-text="Official scrim organizer on TournaX."
                   />
                 </div>
-                <div class="px-3.5 py-2.5 bg-surface/60 border-t border-line/80">
+                <div class="px-3.5 py-2.5 bg-[#171a23]/80 border-t border-white/[0.06]">
                   <button
                     type="button"
                     @click="switchPublicTab('organiser')"
@@ -910,7 +945,7 @@
                   :href="link.url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="px-2.5 py-1 rounded-lg bg-canvas hover:bg-elevated border border-line text-[11px] text-zinc-300"
+                  class="px-2.5 py-1.5 rounded-xl bg-[#12151e] hover:bg-white/[0.05] border border-white/[0.06] text-[11px] text-zinc-200 transition-colors"
                 >
                   {{ link.title || 'Link' }}
                 </a>
@@ -919,6 +954,42 @@
           </aside>
         </div>
       </section>
+    </div>
+
+    <!-- Floating Mobile Book Slot Bar -->
+    <div
+      v-if="showMobileRegisterBar"
+      class="sm:hidden fixed inset-x-0 bottom-0 z-40 px-3 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-[#0f1117]/92 backdrop-blur-md border-t border-white/[0.08] shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Daily Scrims Open</span>
+          </div>
+          <p class="text-[11px] font-mono text-zinc-300 truncate mt-0.5">
+            {{ series.max_teams_per_slot }} Teams / Slot · {{ totalParticipantsCount }} Joined
+          </p>
+        </div>
+
+        <Link
+          v-if="isPlayerUser"
+          :href="series.register_url"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 whitespace-nowrap"
+        >
+          <i class="bi bi-calendar2-check"></i>
+          <span>Book Slot</span>
+          <i class="bi bi-arrow-right"></i>
+        </Link>
+        <Link
+          v-else
+          :href="`/portal/login?role=player&redirect=${encodeURIComponent(series.register_url)}`"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 whitespace-nowrap"
+        >
+          <i class="bi bi-box-arrow-in-right"></i>
+          <span>Sign in to Book</span>
+        </Link>
+      </div>
     </div>
   </PublicLayout>
 </template>
@@ -947,6 +1018,33 @@ const props = defineProps({
 const page = usePage();
 const authUser = computed(() => page.props.auth?.user || null);
 const isPlayerUser = computed(() => Boolean(authUser.value?.roles?.includes('Player')));
+const showMobileRegisterBar = computed(() =>
+  Boolean(props.series?.register_url && (isPlayerUser.value || !authUser.value)),
+);
+const shareCopied = ref(false);
+
+async function shareScrim() {
+  if (typeof window === 'undefined') return;
+  const shareUrl = window.location.href;
+  const shareTitle = props.series?.name || 'TournaX Scrims';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: shareTitle, url: shareUrl });
+      return;
+    } catch {
+      // Fallback to clipboard copy
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    shareCopied.value = true;
+    setTimeout(() => {
+      shareCopied.value = false;
+    }, 2000);
+  } catch {
+    // Ignore clipboard error
+  }
+}
 
 const validTabs = ['format', 'standings', 'participants', 'polls', 'rules', 'organiser'];
 const activeTab = ref(validTabs.includes(props.initialTab) ? props.initialTab : 'format');
@@ -962,10 +1060,10 @@ function switchPublicTab(tab) {
 
 function tabButtonClass(tabId) {
   return [
-    'inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0',
+    'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
     activeTab.value === tabId
-      ? 'bg-accent/15 border-accent text-zinc-100'
-      : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
+      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+      : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
   ];
 }
 
