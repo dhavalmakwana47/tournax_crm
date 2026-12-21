@@ -92,6 +92,10 @@ Route::get('/features', [PublicPageController::class, 'features'])->name('featur
 Route::get('/tournaments', [PublicTournamentController::class, 'index'])->name('tournaments.index');
 Route::get('/tournaments/game/{slug}', [PublicTournamentController::class, 'byGame'])->name('tournaments.by-game');
 Route::get('/tournaments/{slug}', [PublicTournamentController::class, 'show'])->name('tournaments.show');
+Route::get('/tournaments/{slug}/stages/{stage}', [PublicTournamentController::class, 'stageDetails'])
+    ->whereNumber('stage')
+    ->middleware('throttle:60,1')
+    ->name('tournaments.stages.show');
 Route::get('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'show'])->name('tournaments.register');
 Route::post('/tournaments/{slug}/register', [PublicTournamentParticipationController::class, 'store'])
     ->middleware(['auth', 'role:Player', 'throttle:15,1'])

@@ -100,6 +100,7 @@ class PublicTournamentDetailResource extends JsonResource
                     'qualification_rules' => $stage->relationLoaded('qualificationRulesFrom')
                         ? $stage->qualificationRulesFrom->map(static fn (QualificationRule $rule): array => [
                             'id'             => $rule->id,
+                            'to_stage_id'    => $rule->to_stage_id,
                             'to_stage_name'  => $rule->relationLoaded('toStage') ? $rule->toStage?->name : null,
                             'top_n'          => $rule->top_n,
                             'minimum_points' => $rule->minimum_points,

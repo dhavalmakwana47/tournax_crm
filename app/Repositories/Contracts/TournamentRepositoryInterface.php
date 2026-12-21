@@ -8,6 +8,7 @@ use App\DTOs\CreateTournamentDTO;
 use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
 use App\Enums\TournamentStatus;
+use App\Models\Stage;
 use App\Models\Tournament;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -52,6 +53,11 @@ interface TournamentRepositoryInterface
      * @param  array<string>  $allowedStatuses
      */
     public function findPublicShowcaseBySlug(string $slug, array $allowedStatuses): Tournament;
+
+    /**
+     * @param  array<string>  $allowedStatuses
+     */
+    public function findPublicStageDetails(string $slug, int $stageId, array $allowedStatuses): Stage;
 
     public function paginateParticipated(int $userId, int $perPage, ?string $status = null): LengthAwarePaginator;
 

@@ -2,7 +2,7 @@
   <Head :title="`${tournament.name} — ${tournament.game?.name || 'Esports'} Tournament & Standings | TournaX`" />
 
   <PublicLayout>
-    <div :class="['bg-canvas text-zinc-100 min-h-full overflow-x-hidden', showMobileRegisterBar ? 'pb-24 sm:pb-0' : '']">
+    <div :class="['bg-canvas text-zinc-100 min-h-full overflow-x-clip', showMobileRegisterBar ? 'pb-24 sm:pb-0' : '']">
       <!-- Top Hero Header -->
       <section class="relative overflow-hidden border-b border-line bg-surface/40">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0">
@@ -29,6 +29,13 @@
                 <span>{{ statusBadgeText(tournament.status) }}</span>
               </span>
               <span
+                v-if="countdownLabel"
+                class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] sm:text-[11px] font-semibold text-amber-300"
+              >
+                <i class="bi bi-clock"></i>
+                <span>{{ countdownLabel }}</span>
+              </span>
+              <span
                 v-if="tournament.game?.name"
                 class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg bg-elevated border border-line text-[10px] sm:text-[11px] font-semibold text-zinc-200"
               >
@@ -40,6 +47,15 @@
               <span class="hidden sm:inline-flex px-2.5 py-1 rounded-lg bg-canvas border border-line text-[11px] capitalize text-zinc-400">
                 {{ formatLabel(tournament.tournament_type) }}
               </span>
+              <button
+                type="button"
+                @click="shareTournament"
+                class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md sm:rounded-lg bg-surface hover:bg-elevated border border-line text-[10px] sm:text-[11px] font-semibold text-zinc-200 transition-colors cursor-pointer"
+                :title="shareCopied ? 'Link copied!' : 'Share tournament link'"
+              >
+                <i :class="['bi', shareCopied ? 'bi-check2 text-emerald-400' : 'bi-share']"></i>
+                <span>{{ shareCopied ? 'Copied' : 'Share' }}</span>
+              </button>
             </div>
           </div>
 
@@ -68,7 +84,7 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto flex-shrink-0">
+            <div :class="['flex flex-wrap items-center gap-2 w-full lg:w-auto flex-shrink-0', showMobileRegisterBar ? 'hidden sm:flex' : '']">
               <template v-if="tournament.registration?.is_open && tournament.registration?.public_register_url">
                 <Link
                   v-if="isPlayerUser"
@@ -165,127 +181,135 @@
       <section class="max-w-7xl mx-auto px-2.5 sm:px-6 py-4 sm:py-10 min-w-0">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
           <!-- Left Main Content (Format & Participants Tabs) -->
-          <div id="tournament-tabs-bar" class="lg:col-span-8 min-w-0 space-y-3.5 sm:space-y-6">
-            <!-- View Selector Tabs (Unified segmented control bar) -->
-            <div class="bg-[#141720] border border-white/[0.08] rounded-2xl p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap shadow-lg shadow-black/20">
-              <button
-                type="button"
-                @click="activeTab = 'format'"
-                :class="[
-                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
-                  activeTab === 'format'
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
-                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
-                ]"
-              >
-                <i class="bi bi-diagram-3"></i>
-                <span>Format</span>
-                <span
-                  :class="[
-                    'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
-                    activeTab === 'format' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
-                  ]"
-                >
-                  {{ stagesList.length }}
-                </span>
-              </button>
+          <div id="tournament-tabs-bar" class="lg:col-span-8 min-w-0 space-y-3.5 sm:space-y-6 scroll-mt-20">
+            <!-- Sticky Unified Tab Bar with Mobile Scroll Fade Cue -->
+            <div class="sticky top-16 z-30 -mx-1 px-1 py-1 bg-canvas/85 backdrop-blur-md">
+              <div class="relative">
+                <div class="bg-[#141720] border border-white/[0.08] rounded-2xl p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap shadow-lg shadow-black/25 pr-8 sm:pr-1.5">
+                  <button
+                    type="button"
+                    @click="switchPublicTab('format')"
+                    :class="[
+                      'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
+                      activeTab === 'format'
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
+                    ]"
+                  >
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Format</span>
+                    <span
+                      :class="[
+                        'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                        activeTab === 'format' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
+                      ]"
+                    >
+                      {{ stagesList.length }}
+                    </span>
+                  </button>
 
-              <button
-                type="button"
-                @click="activeTab = 'standings'"
-                :class="[
-                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
-                  activeTab === 'standings'
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
-                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
-                ]"
-              >
-                <i class="bi bi-trophy"></i>
-                <span>Standings</span>
-                <span
-                  :class="[
-                    'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
-                    activeTab === 'standings' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
-                  ]"
-                >
-                  {{ standingsRows.length }}
-                </span>
-              </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('standings')"
+                    :class="[
+                      'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
+                      activeTab === 'standings'
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
+                    ]"
+                  >
+                    <i class="bi bi-trophy"></i>
+                    <span>Standings</span>
+                    <span
+                      :class="[
+                        'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                        activeTab === 'standings' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
+                      ]"
+                    >
+                      {{ standingsRows.length }}
+                    </span>
+                  </button>
 
-              <button
-                type="button"
-                @click="activeTab = 'participants'"
-                :class="[
-                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
-                  activeTab === 'participants'
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
-                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
-                ]"
-              >
-                <i class="bi bi-people"></i>
-                <span>Teams</span>
-                <span
-                  :class="[
-                    'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
-                    activeTab === 'participants' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
-                  ]"
-                >
-                  {{ participantsList.length }}
-                </span>
-              </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('participants')"
+                    :class="[
+                      'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
+                      activeTab === 'participants'
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
+                    ]"
+                  >
+                    <i class="bi bi-people"></i>
+                    <span>Teams</span>
+                    <span
+                      :class="[
+                        'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                        activeTab === 'participants' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
+                      ]"
+                    >
+                      {{ participantsList.length }}
+                    </span>
+                  </button>
 
-              <button
-                type="button"
-                @click="switchPublicTab('polls')"
-                :class="[
-                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
-                  activeTab === 'polls'
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
-                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
-                ]"
-              >
-                <i class="bi bi-check2-square"></i>
-                <span>Polls</span>
-                <span
-                  v-if="pollsList.length > 0"
-                  :class="[
-                    'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
-                    activeTab === 'polls'
-                      ? 'bg-white/20 text-white'
-                      : (activePollsCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#1c202c] text-zinc-400')
-                  ]"
-                >
-                  {{ activePollsCount > 0 ? `${activePollsCount} Live` : pollsList.length }}
-                </span>
-              </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('polls')"
+                    :class="[
+                      'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
+                      activeTab === 'polls'
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
+                    ]"
+                  >
+                    <i class="bi bi-check2-square"></i>
+                    <span>Polls</span>
+                    <span
+                      v-if="pollsList.length > 0"
+                      :class="[
+                        'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                        activeTab === 'polls'
+                          ? 'bg-white/20 text-white'
+                          : (activePollsCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#1c202c] text-zinc-400')
+                      ]"
+                    >
+                      {{ activePollsCount > 0 ? `${activePollsCount} Live` : pollsList.length }}
+                    </span>
+                  </button>
 
-              <button
-                type="button"
-                @click="activeTab = 'rules'"
-                :class="[
-                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
-                  activeTab === 'rules'
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
-                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
-                ]"
-              >
-                <i class="bi bi-shield-check"></i>
-                <span>Rules</span>
-              </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('rules')"
+                    :class="[
+                      'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
+                      activeTab === 'rules'
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
+                    ]"
+                  >
+                    <i class="bi bi-shield-check"></i>
+                    <span>Rules</span>
+                  </button>
 
-              <button
-                type="button"
-                @click="activeTab = 'organiser'"
-                :class="[
-                  'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
-                  activeTab === 'organiser'
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
-                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
-                ]"
-              >
-                <i class="bi bi-building"></i>
-                <span>Organiser</span>
-              </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('organiser')"
+                    :class="[
+                      'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
+                      activeTab === 'organiser'
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
+                    ]"
+                  >
+                    <i class="bi bi-building"></i>
+                    <span>Organiser</span>
+                  </button>
+                </div>
+                <div
+                  aria-hidden="true"
+                  class="sm:hidden pointer-events-none absolute inset-y-0 right-0 w-10 rounded-r-2xl bg-gradient-to-l from-[#141720] via-[#141720]/75 to-transparent"
+                ></div>
+              </div>
             </div>
 
             <!-- TAB 1: CONFIGURED FORMAT & SCHEDULE -->
@@ -427,15 +451,24 @@
 
                   <!-- Lazy-expanded Stage Details (Advancement + Rounds + Groups + Matches) -->
                   <div v-if="isStageExpanded(stage.id)" class="space-y-3 sm:space-y-4">
+                    <div
+                      v-if="loadingStageIds.includes(String(stage.id))"
+                      class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-5 flex items-center justify-center gap-2.5 text-xs text-zinc-400"
+                    >
+                      <span class="w-4 h-4 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin"></span>
+                      <span>Loading stage rounds &amp; matches...</span>
+                    </div>
+
+                    <template v-else>
                     <!-- Qualification Rules Banner -->
                     <div
-                      v-if="stage.qualification_rules?.length"
+                      v-if="getDisplayStage(stage).qualification_rules?.length"
                       class="p-2.5 sm:p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 flex flex-wrap items-center gap-1.5 text-[11px] text-blue-200"
                     >
                       <i class="bi bi-arrow-up-right-circle text-blue-400"></i>
                       <span class="font-semibold">Advancement:</span>
                       <span
-                        v-for="rule in stage.qualification_rules"
+                        v-for="rule in getDisplayStage(stage).qualification_rules"
                         :key="rule.id"
                         class="px-2 py-0.5 rounded-md bg-[#0f1117]/80 border border-blue-500/20 text-[10px]"
                       >
@@ -444,9 +477,9 @@
                     </div>
 
                     <!-- Rounds inside Stage -->
-                    <div v-if="stage.rounds?.length" class="space-y-3 sm:space-y-4">
+                    <div v-if="getDisplayStage(stage).rounds?.length" class="space-y-3 sm:space-y-4">
                     <div
-                      v-for="round in stage.rounds"
+                      v-for="round in getDisplayStage(stage).rounds"
                       :key="round.id"
                       class="space-y-2.5 sm:space-y-3"
                     >
@@ -503,30 +536,44 @@
                             </span>
                           </div>
 
-                          <!-- Compact Match List Rows -->
+                          <!-- Compact Clickable Match List Rows -->
                           <div v-if="group.matches?.length" class="space-y-2">
-                            <div
+                            <button
                               v-for="match in group.matches"
                               :key="match.id"
-                              class="relative flex items-center justify-between gap-2 pl-3.5 pr-2.5 py-2 rounded-lg bg-[#12151e] border border-white/[0.06] overflow-hidden"
+                              type="button"
+                              @click="jumpToMatchStandings(stage.id, round.id, group.id, match.id)"
+                              class="group/match w-full text-left relative flex items-center justify-between gap-2 pl-3.5 pr-2.5 py-2 rounded-lg bg-[#12151e] hover:bg-white/[0.04] border border-white/[0.06] hover:border-blue-500/35 overflow-hidden transition-colors cursor-pointer"
+                              :title="`View ${match.name || `Match ${match.match_number}`} standings`"
                             >
                               <span
                                 aria-hidden="true"
                                 class="absolute left-0 top-0 bottom-0 w-[3px]"
                                 :style="{ backgroundColor: getMapAccentColor(match.map) }"
                               ></span>
-                              <div class="flex items-center gap-1.5 min-w-0 text-xs sm:text-[13px]">
-                                <span class="font-medium text-zinc-100 truncate">
-                                  {{ match.name || `Match ${match.match_number}` }}
-                                </span>
-                                <span v-if="match.map" class="text-zinc-400 truncate">
-                                  · {{ match.map }}
-                                </span>
+                              <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 min-w-0 text-xs sm:text-[13px]">
+                                  <span class="font-medium text-zinc-100 group-hover/match:text-white truncate">
+                                    {{ match.name || `Match ${match.match_number}` }}
+                                  </span>
+                                  <span v-if="match.map" class="text-zinc-400 truncate">
+                                    · {{ match.map }}
+                                  </span>
+                                </div>
+                                <p
+                                  v-if="match.top_three?.length"
+                                  class="text-[10px] text-amber-300/90 truncate mt-0.5 font-mono"
+                                >
+                                  <i class="bi bi-trophy-fill mr-1 text-[9px]"></i>{{ match.top_three[0].team_name }} · {{ match.top_three[0].points }} pts
+                                </p>
                               </div>
-                              <span :class="roadmapStatusPillClass(match.status, false)">
-                                {{ formatMatchStatusLabel(match.status) }}
-                              </span>
-                            </div>
+                              <div class="flex items-center gap-1.5 shrink-0">
+                                <span :class="roadmapStatusPillClass(match.status, false)">
+                                  {{ formatMatchStatusLabel(match.status) }}
+                                </span>
+                                <i class="bi bi-chevron-right text-[10px] text-zinc-600 group-hover/match:text-blue-400 transition-colors"></i>
+                              </div>
+                            </button>
                           </div>
 
                           <p v-else class="text-xs text-zinc-500 italic pt-1">
@@ -544,6 +591,7 @@
                     <p v-else class="text-xs text-zinc-500 italic px-1">
                       Rounds for this stage are being configured.
                     </p>
+                    </template>
                   </div>
                 </div>
               </div>
@@ -819,61 +867,80 @@
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-white/[0.05] text-[11px] sm:text-xs">
-                      <tr
-                        v-for="row in filteredStandingsRows"
-                        :key="row.team_id"
-                        :class="[
-                          'transition-colors',
-                          row.rank === 1
-                            ? 'bg-amber-500/[0.07] hover:bg-amber-500/[0.11]'
-                            : 'hover:bg-white/[0.03]',
-                        ]"
-                      >
-                        <td
+                      <template v-for="row in filteredStandingsRows" :key="row.team_id">
+                        <tr
                           :class="[
-                            'relative py-2.5 px-2.5 sm:py-3 sm:px-4 text-center font-mono font-bold tabular-nums whitespace-nowrap',
-                            row.rank === 1 ? 'text-amber-300' : (row.rank === 2 ? 'text-slate-200' : (row.rank === 3 ? 'text-amber-500' : 'text-zinc-400')),
+                            'transition-colors',
+                            row.rank === 1
+                              ? 'bg-amber-500/[0.07] hover:bg-amber-500/[0.11]'
+                              : (isQualifiedRow(row.rank) ? 'bg-emerald-500/[0.03] hover:bg-emerald-500/[0.06]' : 'hover:bg-white/[0.03]'),
                           ]"
                         >
-                          <span
-                            v-if="row.rank <= 3"
-                            aria-hidden="true"
+                          <td
                             :class="[
-                              'absolute left-0 top-0 bottom-0 w-[3px]',
-                              row.rank === 1 ? 'bg-amber-400' : (row.rank === 2 ? 'bg-slate-300' : 'bg-amber-600'),
+                              'relative py-2.5 px-2.5 sm:py-3 sm:px-4 text-center font-mono font-bold tabular-nums whitespace-nowrap',
+                              row.rank === 1 ? 'text-amber-300' : (row.rank === 2 ? 'text-slate-200' : (row.rank === 3 ? 'text-amber-500' : 'text-zinc-400')),
                             ]"
-                          ></span>
-                          #{{ row.rank }}
-                        </td>
-                        <td class="py-2.5 px-1.5 sm:py-3 sm:px-4 min-w-0 max-w-[140px] sm:max-w-none">
-                          <div class="flex items-center gap-2 min-w-0">
+                          >
                             <span
-                              v-if="row.team_short_name"
-                              class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-[#12151e] border border-white/[0.08] text-[10px] font-mono font-semibold text-blue-300 flex-shrink-0"
-                            >
-                              {{ row.team_short_name }}
-                            </span>
-                            <span class="font-semibold text-zinc-100 truncate">
-                              {{ row.team_name }}
-                            </span>
-                          </div>
-                        </td>
-                        <td class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-center font-mono text-[10px] sm:text-[11px] text-zinc-400 tabular-nums whitespace-nowrap">
-                          {{ row.matches ?? 1 }}/<span class="text-amber-300 font-semibold">{{ row.wins ?? 0 }}</span>
-                        </td>
-                        <td class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-right font-mono text-zinc-300 tabular-nums whitespace-nowrap">
-                          {{ row.placement_points ?? 0 }}
-                        </td>
-                        <td class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-right font-mono text-zinc-200 tabular-nums whitespace-nowrap">
-                          {{ row.kills ?? 0 }}
-                        </td>
-                        <td
-                          class="py-2.5 px-2.5 sm:py-3 sm:px-4 text-right font-mono text-xs sm:text-sm font-black tabular-nums whitespace-nowrap"
-                          :class="row.rank === 1 ? 'text-amber-300' : 'text-zinc-100'"
-                        >
-                          {{ row.points ?? 0 }}
-                        </td>
-                      </tr>
+                              v-if="row.rank <= 3"
+                              aria-hidden="true"
+                              :class="[
+                                'absolute left-0 top-0 bottom-0 w-[3px]',
+                                row.rank === 1 ? 'bg-amber-400' : (row.rank === 2 ? 'bg-slate-300' : 'bg-amber-600'),
+                              ]"
+                            ></span>
+                            <span
+                              v-else-if="isQualifiedRow(row.rank)"
+                              aria-hidden="true"
+                              class="absolute left-0 top-0 bottom-0 w-[3px] bg-emerald-500/60"
+                            ></span>
+                            #{{ row.rank }}
+                          </td>
+                          <td class="py-2.5 px-1.5 sm:py-3 sm:px-4 min-w-0 max-w-[140px] sm:max-w-none">
+                            <div class="flex items-center gap-2 min-w-0">
+                              <span
+                                v-if="row.team_short_name"
+                                class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-[#12151e] border border-white/[0.08] text-[10px] font-mono font-semibold text-blue-300 flex-shrink-0"
+                              >
+                                {{ row.team_short_name }}
+                              </span>
+                              <span class="font-semibold text-zinc-100 truncate">
+                                {{ row.team_name }}
+                              </span>
+                            </div>
+                          </td>
+                          <td class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-center font-mono text-[10px] sm:text-[11px] text-zinc-400 tabular-nums whitespace-nowrap">
+                            {{ row.matches ?? 1 }}/<span class="text-amber-300 font-semibold">{{ row.wins ?? 0 }}</span>
+                          </td>
+                          <td class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-right font-mono text-zinc-300 tabular-nums whitespace-nowrap">
+                            {{ row.placement_points ?? 0 }}
+                          </td>
+                          <td class="py-2.5 px-1.5 sm:py-3 sm:px-3 text-right font-mono text-zinc-200 tabular-nums whitespace-nowrap">
+                            {{ row.kills ?? 0 }}
+                          </td>
+                          <td
+                            class="py-2.5 px-2.5 sm:py-3 sm:px-4 text-right font-mono text-xs sm:text-sm font-black tabular-nums whitespace-nowrap"
+                            :class="row.rank === 1 ? 'text-amber-300' : 'text-zinc-100'"
+                          >
+                            {{ row.points ?? 0 }}
+                          </td>
+                        </tr>
+                        <!-- Qualification Cut Line -->
+                        <tr v-if="isQualificationCutRow(row.rank)">
+                          <td colspan="6" class="px-3 py-1.5 bg-emerald-500/[0.07] border-y border-dashed border-emerald-500/45">
+                            <div class="flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                              <i class="bi bi-arrow-up-short text-sm"></i>
+                              <span>
+                                Top {{ activeQualificationCut.top_n }} Qualified
+                                <template v-if="activeQualificationCut.to_stage_name">
+                                  for {{ activeQualificationCut.to_stage_name }}
+                                </template>
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
                     </tbody>
                   </table>
                 </div>
@@ -1250,9 +1317,17 @@
                   </p>
                   <div
                     v-else
-                    class="rounded-xl border border-dashed border-[#2d3345] bg-[#12151e]/70 p-4 text-xs text-zinc-400 italic"
+                    class="rounded-xl border border-dashed border-[#2d3345] bg-[#12151e]/70 p-4 flex flex-wrap items-center justify-between gap-2.5 text-xs text-zinc-400"
                   >
-                    Standard TournaX fair-play guidelines apply. Contact the organiser for specific match room instructions.
+                    <span class="italic">Standard TournaX fair-play guidelines apply. Contact the organiser for specific match room instructions.</span>
+                    <button
+                      type="button"
+                      @click="switchPublicTab('format')"
+                      class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-400 hover:text-blue-300 cursor-pointer shrink-0"
+                    >
+                      <span>Browse Format</span>
+                      <i class="bi bi-arrow-right text-[10px]"></i>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1593,14 +1668,24 @@
                       : 'Closed or completed polls will appear here once ended.'
                   }}
                 </p>
-                <button
-                  v-if="pollStatusTab === 'live' && closedPollsCount > 0"
-                  type="button"
-                  @click="pollStatusTab = 'closed'"
-                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md shadow-blue-600/25 transition-all cursor-pointer mt-1"
-                >
-                  <span>View Closed Polls ({{ closedPollsCount }})</span>
-                </button>
+                <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <button
+                    v-if="pollStatusTab === 'live' && closedPollsCount > 0"
+                    type="button"
+                    @click="pollStatusTab = 'closed'"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md shadow-blue-600/25 transition-all cursor-pointer"
+                  >
+                    <span>View Closed Polls ({{ closedPollsCount }})</span>
+                  </button>
+                  <button
+                    type="button"
+                    @click="switchPublicTab('standings')"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#12151e] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-200 text-xs font-semibold transition-all cursor-pointer"
+                  >
+                    <span>View Standings</span>
+                    <i class="bi bi-arrow-right text-[10px]"></i>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1612,8 +1697,9 @@
                 <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-zinc-400">
                   Hosted By Organisation
                 </span>
-                <span class="px-2 py-0.5 rounded-full bg-[#12151e] border border-white/[0.08] text-[10px] font-semibold text-zinc-300">
-                  Organizer
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-semibold text-emerald-400">
+                  <i class="bi bi-patch-check-fill text-[10px]"></i>
+                  <span>Verified Host</span>
                 </span>
               </div>
 
@@ -1636,6 +1722,9 @@
                   </h3>
                   <p class="text-xs text-zinc-400 truncate">
                     Managed by {{ tournament.organizer?.name || 'TournaX Host' }}
+                    <template v-if="hostedEventsCount > 0">
+                      · {{ hostedEventsCount }} {{ hostedEventsCount === 1 ? 'Event' : 'Events' }}
+                    </template>
                   </p>
                 </div>
               </div>
@@ -1765,14 +1854,17 @@
       </div>
     </div>
 
-    <!-- Comfortable Organisation Reader Modal -->
+    <!-- Comfortable Organisation Reader Modal (Bottom Sheet on Mobile) -->
     <div
       v-if="showOrgBioModal"
       @click.self="showOrgBioModal = false"
-      class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+      class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
-      <div class="w-full max-w-3xl max-h-[85vh] bg-surface border border-line rounded-2xl flex flex-col overflow-hidden shadow-2xl">
-        <div class="px-5 py-4 border-b border-line flex items-center justify-between gap-3">
+      <div class="w-full sm:max-w-3xl max-h-[88vh] sm:max-h-[85vh] bg-[#171a23] border border-white/[0.08] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+        <div class="sm:hidden pt-2.5 pb-1 flex justify-center">
+          <span class="w-10 h-1 rounded-full bg-white/20"></span>
+        </div>
+        <div class="px-5 py-3.5 sm:py-4 border-b border-white/[0.06] flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-elevated border border-line flex items-center justify-center overflow-hidden flex-shrink-0">
               <img
@@ -1842,7 +1934,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
@@ -1866,6 +1958,10 @@ const props = defineProps({
   initialTab: {
     type: String,
     default: 'format',
+  },
+  hostedEventsCount: {
+    type: Number,
+    default: 0,
   },
 });
 
@@ -2505,16 +2601,46 @@ const roadmapStatusPillClass = (status, uppercase = false) => {
   return `${base} bg-[#1c202c] border-white/[0.08] text-zinc-400`;
 };
 
+const expandedStageIds = ref([]);
+const loadedStageDetails = ref({});
+const loadingStageIds = ref([]);
+const shareCopied = ref(false);
+const nowTick = ref(Date.now());
+let countdownTimer = null;
+
+const getDisplayStage = (stage) => loadedStageDetails.value[String(stage.id)] || stage;
+
+const fetchStageDetails = async (stageId) => {
+  const key = String(stageId);
+  if (loadedStageDetails.value[key] || loadingStageIds.value.includes(key)) return;
+  loadingStageIds.value = [...loadingStageIds.value, key];
+  try {
+    const res = await axios.get(`/tournaments/${props.tournament.slug}/stages/${stageId}`);
+    if (res.data?.data) {
+      loadedStageDetails.value = {
+        ...loadedStageDetails.value,
+        [key]: res.data.data,
+      };
+    }
+  } catch {
+    // Gracefully fall back to initial Inertia payload stage data
+  } finally {
+    loadingStageIds.value = loadingStageIds.value.filter((id) => id !== key);
+  }
+};
+
 const isStageExpanded = (stageId) => expandedStageIds.value.includes(String(stageId));
 
 const toggleRoadmapStage = (stageId, scrollIntoView = false) => {
   const key = String(stageId);
-  if (expandedStageIds.value.includes(key)) {
-    expandedStageIds.value = scrollIntoView
-      ? expandedStageIds.value
-      : expandedStageIds.value.filter((id) => id !== key);
+  const opening = !expandedStageIds.value.includes(key);
+  if (!opening) {
+    if (!scrollIntoView) {
+      expandedStageIds.value = expandedStageIds.value.filter((id) => id !== key);
+    }
   } else {
     expandedStageIds.value = [...expandedStageIds.value, key];
+    fetchStageDetails(stageId);
   }
 
   if (scrollIntoView && typeof document !== 'undefined') {
@@ -2525,7 +2651,111 @@ const toggleRoadmapStage = (stageId, scrollIntoView = false) => {
   }
 };
 
-const expandedStageIds = ref([]);
+const jumpToMatchStandings = (stageId, roundId, groupId, matchId) => {
+  standingsStageId.value = String(stageId);
+  standingsRoundId.value = String(roundId);
+  standingsGroupId.value = String(groupId);
+  standingsMatchId.value = String(matchId);
+  standingsSearch.value = '';
+  switchPublicTab('standings');
+  if (typeof document !== 'undefined') {
+    document.getElementById('tournament-tabs-bar')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }
+};
+
+const activeQualificationCut = computed(() => {
+  if (
+    standingsStageId.value === 'all' ||
+    standingsRoundId.value !== 'all' ||
+    standingsGroupId.value !== 'all' ||
+    standingsMatchId.value !== 'all' ||
+    standingsSearch.value.trim() !== ''
+  ) {
+    return null;
+  }
+  const rules = activeStandingsStage.value?.qualification_rules || [];
+  return rules.find((r) => Number(r.top_n) > 0) || null;
+});
+
+const isQualifiedRow = (rank) =>
+  Boolean(activeQualificationCut.value && Number(rank) <= Number(activeQualificationCut.value.top_n));
+
+const isQualificationCutRow = (rank) =>
+  Boolean(
+    activeQualificationCut.value &&
+      Number(rank) === Number(activeQualificationCut.value.top_n) &&
+      filteredStandingsRows.value.length > Number(activeQualificationCut.value.top_n)
+  );
+
+const formatCountdown = (isoDate, prefix) => {
+  if (!isoDate) return '';
+  const diffMs = new Date(isoDate).getTime() - nowTick.value;
+  if (Number.isNaN(diffMs) || diffMs <= 0) return '';
+  const totalMinutes = Math.floor(diffMs / 60000);
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const mins = totalMinutes % 60;
+  if (days > 0) return `${prefix} ${days}d ${hours}h`;
+  if (hours > 0) return `${prefix} ${hours}h ${mins}m`;
+  return `${prefix} ${Math.max(1, mins)}m`;
+};
+
+const countdownLabel = computed(() => {
+  const status = props.tournament?.status;
+  if (status === 'completed') return '';
+  if (props.tournament?.registration?.is_open && props.tournament?.settings?.registration_end) {
+    const label = formatCountdown(props.tournament.settings.registration_end, 'Reg closes in');
+    if (label) return label;
+  }
+  if (status === 'published' && props.tournament?.start_date) {
+    return formatCountdown(props.tournament.start_date, 'Starts in');
+  }
+  return '';
+});
+
+const shareTournament = async () => {
+  if (typeof window === 'undefined') return;
+  const shareUrl = window.location.href;
+  const shareTitle = props.tournament?.name || 'TournaX Tournament';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: shareTitle, url: shareUrl });
+      return;
+    } catch {
+      // User dismissed or share unavailable — fall through to clipboard
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    shareCopied.value = true;
+    setTimeout(() => {
+      shareCopied.value = false;
+    }, 2000);
+  } catch {
+    // Ignore clipboard failure
+  }
+};
+
+onMounted(() => {
+  // Auto-expand the first active/live stage for immediate context
+  const activeStage = stagesList.value.find((s) =>
+    ['active', 'live', 'in_progress', 'ongoing'].includes(String(s.status || '').toLowerCase())
+  );
+  if (activeStage) {
+    expandedStageIds.value = [String(activeStage.id)];
+    fetchStageDetails(activeStage.id);
+  }
+  countdownTimer = setInterval(() => {
+    nowTick.value = Date.now();
+  }, 60000);
+});
+
+onBeforeUnmount(() => {
+  if (countdownTimer) clearInterval(countdownTimer);
+});
 
 const formatMatchStatusLabel = (status) => {
   const label = formatLabel(status || 'scheduled');

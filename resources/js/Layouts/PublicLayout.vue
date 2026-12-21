@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-canvas text-zinc-200 font-sans flex flex-col justify-between overflow-x-hidden">
+  <div class="min-h-screen bg-canvas text-zinc-200 font-sans flex flex-col justify-between overflow-x-clip">
     <!-- Navbar -->
     <nav class="w-full bg-surface/95 border-b border-line sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">

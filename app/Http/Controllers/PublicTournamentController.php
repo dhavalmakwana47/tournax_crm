@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\Tournament\GetTournamentLeaderboardsAction;
 use App\DTOs\Public\PublicTournamentFilterDTO;
 use App\Http\Requests\Public\ListPublicTournamentsRequest;
+use App\Http\Resources\Tournament\PublicStageDetailResource;
 use App\Http\Resources\Tournament\PublicTournamentDetailResource;
 use App\Http\Resources\Tournament\PublicTournamentResource;
 use App\Models\Game;
@@ -72,11 +73,19 @@ class PublicTournamentController extends Controller
         );
 
         return Inertia::render('Tournaments/Show', [
-            'tournament'   => (new PublicTournamentDetailResource($tournament))->resolve(),
-            'leaderboards' => $this->leaderboardsAction->handle($tournament),
-            'polls'        => $this->pollService->listForPublic($tournament, $request->user()?->id, $voterKey),
-            'initialTab'   => $request->query('tab', 'format'),
+            'tournament'        => (new PublicTournamentDetailResource($tournament))->resolve(),
+            'leaderboards'      => $this->leaderboardsAction->handle($tournament),
+            'polls'             => $this->pollService->listForPublic($tournament, $request->user()?->id, $voterKey),
+            'initialTab'        => $request->query('tab', 'format'),
+            'hostedEventsCount' => $this->publicTournamentService->countHostedEvents($tournament->created_by),
         ])->withViewData('seo', $this->seoService->forTournamentDetail($tournament));
+    }
+
+    public function stageDetails(string $slug, int $stage): PublicStageDetailResource
+    {
+        return new PublicStageDetailResource(
+            $this->publicTournamentService->getPublicStageDetails($slug, $stage),
+        );
     }
 
     private function renderShowcase(PublicTournamentFilterDTO $filter, ?Game $activeGame = null): InertiaResponse
