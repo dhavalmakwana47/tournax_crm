@@ -398,19 +398,8 @@
                               </span>
                             </div>
 
-                            <!-- Assigned Teams Badges -->
-                            <div v-if="group.teams?.length" class="flex flex-wrap gap-1.5">
-                              <span
-                                v-for="team in group.teams"
-                                :key="team.id"
-                                class="px-2 py-0.5 rounded-md bg-canvas border border-line text-[10px] font-medium text-zinc-300"
-                              >
-                                {{ team.short_name || team.name }}
-                              </span>
-                            </div>
-
                             <!-- Matches Schedule -->
-                            <div v-if="group.matches?.length" class="space-y-1.5 pt-1 border-t border-line">
+                            <div v-if="group.matches?.length" class="space-y-1.5 pt-2 border-t border-line">
                               <p class="text-[10px] uppercase tracking-wider text-zinc-500">Matches</p>
                               <div
                                 v-for="match in group.matches"
@@ -428,33 +417,6 @@
                                 </div>
                                 <span class="text-[10px] capitalize text-zinc-400 flex-shrink-0">
                                   {{ formatLabel(match.status) }}
-                                </span>
-                              </div>
-                            </div>
-
-                            <!-- Point System Summary -->
-                            <div v-if="group.point_system" class="pt-1 border-t border-line space-y-1.5">
-                              <div class="flex items-center justify-between gap-2 text-[10px]">
-                                <span class="uppercase tracking-wider text-zinc-500">
-                                  Scoring: {{ group.point_system.name }}
-                                </span>
-                                <span class="font-mono font-semibold text-blue-300">
-                                  +{{ group.point_system.kill_point }} / Kill
-                                </span>
-                              </div>
-                              <div v-if="group.point_system.rules?.length" class="flex flex-wrap gap-1">
-                                <span
-                                  v-for="rule in group.point_system.rules.slice(0, 8)"
-                                  :key="rule.placement"
-                                  class="px-1.5 py-0.5 rounded bg-canvas border border-line text-[10px] font-mono text-zinc-300"
-                                >
-                                  #{{ rule.placement }}: {{ rule.placement_points }}pt
-                                </span>
-                                <span
-                                  v-if="group.point_system.rules.length > 8"
-                                  class="px-1.5 py-0.5 rounded bg-canvas border border-line text-[10px] text-zinc-500"
-                                >
-                                  +{{ group.point_system.rules.length - 8 }} more
                                 </span>
                               </div>
                             </div>

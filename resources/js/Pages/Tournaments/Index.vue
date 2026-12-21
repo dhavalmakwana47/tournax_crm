@@ -2,7 +2,7 @@
   <Head :title="pageTitle" />
 
   <PublicLayout>
-    <div class="bg-canvas text-zinc-100 min-h-full">
+    <div class="bg-canvas text-zinc-100 min-h-full overflow-x-hidden">
       <!-- Tactical Esports Header -->
       <section class="relative overflow-hidden border-b border-line bg-surface/40">
         <div
@@ -16,20 +16,20 @@
           />
           <div class="absolute inset-0 bg-gradient-to-b from-canvas/80 via-surface/85 to-canvas"></div>
         </div>
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <div class="space-y-3 max-w-2xl">
-              <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-zinc-300 text-[11px] font-semibold uppercase tracking-wider rounded-full">
+        <div class="relative max-w-7xl mx-auto px-3.5 sm:px-6 py-6 sm:py-12">
+          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 sm:gap-6">
+            <div class="space-y-2.5 sm:space-y-3 max-w-2xl min-w-0">
+              <div class="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 bg-elevated border border-line text-zinc-300 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider rounded-full">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 Esports Tournament Directory
               </div>
 
-              <h1 class="text-3xl sm:text-4xl font-bold text-zinc-100 tracking-tight">
+              <h1 class="text-2xl sm:text-4xl font-bold text-zinc-100 tracking-tight break-words">
                 {{ activeGame ? `${activeGame.name} ` : 'Active & Upcoming ' }}
                 <span class="text-accent">{{ activeType === 'scrims' ? 'Scrims' : 'Tournaments' }}</span>
               </h1>
 
-              <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
+              <p class="text-zinc-400 text-xs sm:text-base leading-relaxed">
                 {{ activeType === 'scrims'
                   ? (activeGame
                     ? `Book ${activeGame.name} daily scrim slots, register your squad, and compete for instant session standings.`
@@ -42,22 +42,22 @@
             </div>
 
             <!-- Circuit Status Summary Chips (tournaments only) -->
-            <div v-if="activeType === 'tournaments'" class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full lg:w-auto lg:min-w-[340px]">
+            <div v-if="activeType === 'tournaments'" class="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto lg:min-w-[340px]">
               <button
                 type="button"
                 @click="selectStatusAndApply('published')"
                 :class="[
-                  'p-3 rounded-xl border text-left transition-colors cursor-pointer',
+                  'p-2.5 sm:p-3 rounded-xl border text-left transition-colors cursor-pointer min-w-0',
                   activeStatus === 'published'
                     ? 'bg-accent/15 border-accent/60 text-zinc-100'
                     : 'bg-surface border-line hover:border-zinc-600 text-zinc-300',
                 ]"
               >
-                <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-blue-300">
-                  <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
-                  <span>Published</span>
+                <div class="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-blue-300 min-w-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>
+                  <span class="truncate">Published</span>
                 </div>
-                <div class="text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums">
+                <div class="text-lg sm:text-2xl font-bold font-mono mt-1 tabular-nums">
                   {{ counts.published ?? 0 }}
                 </div>
               </button>
@@ -66,17 +66,17 @@
                 type="button"
                 @click="selectStatusAndApply('live')"
                 :class="[
-                  'p-3 rounded-xl border text-left transition-colors cursor-pointer',
+                  'p-2.5 sm:p-3 rounded-xl border text-left transition-colors cursor-pointer min-w-0',
                   activeStatus === 'live'
                     ? 'bg-emerald-500/15 border-emerald-500/50 text-zinc-100'
                     : 'bg-surface border-line hover:border-zinc-600 text-zinc-300',
                 ]"
               >
-                <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span>Live</span>
+                <div class="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-emerald-400 min-w-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                  <span class="truncate">Live</span>
                 </div>
-                <div class="text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums">
+                <div class="text-lg sm:text-2xl font-bold font-mono mt-1 tabular-nums">
                   {{ counts.live ?? 0 }}
                 </div>
               </button>
@@ -85,38 +85,38 @@
                 type="button"
                 @click="selectStatusAndApply('completed')"
                 :class="[
-                  'p-3 rounded-xl border text-left transition-colors cursor-pointer',
+                  'p-2.5 sm:p-3 rounded-xl border text-left transition-colors cursor-pointer min-w-0',
                   activeStatus === 'completed'
                     ? 'bg-elevated border-zinc-500 text-zinc-100'
                     : 'bg-surface border-line hover:border-zinc-600 text-zinc-300',
                 ]"
               >
-                <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <i class="bi bi-flag-fill text-[9px]"></i>
-                  <span>Completed</span>
+                <div class="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-zinc-400 min-w-0">
+                  <i class="bi bi-flag-fill text-[9px] shrink-0"></i>
+                  <span class="truncate">Completed</span>
                 </div>
-                <div class="text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums">
+                <div class="text-lg sm:text-2xl font-bold font-mono mt-1 tabular-nums">
                   {{ counts.completed ?? 0 }}
                 </div>
               </button>
             </div>
 
-            <div v-else class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full lg:w-auto lg:min-w-[280px]">
-              <div class="p-3 rounded-xl border bg-surface border-line text-zinc-300">
-                <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  <span>Active Scrims</span>
+            <div v-else class="grid grid-cols-2 gap-2 sm:gap-3 w-full lg:w-auto lg:min-w-[280px]">
+              <div class="p-2.5 sm:p-3 rounded-xl border bg-surface border-line text-zinc-300 min-w-0">
+                <div class="flex items-center gap-1.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span class="truncate">Active Scrims</span>
                 </div>
-                <div class="text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums">
+                <div class="text-lg sm:text-2xl font-bold font-mono mt-1 tabular-nums">
                   {{ scrimCounts.active ?? scrims.length }}
                 </div>
               </div>
-              <div class="p-3 rounded-xl border bg-surface border-line text-zinc-300">
-                <div class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <i class="bi bi-calendar2-week text-[10px]"></i>
-                  <span>Open Slots</span>
+              <div class="p-2.5 sm:p-3 rounded-xl border bg-surface border-line text-zinc-300 min-w-0">
+                <div class="flex items-center gap-1.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <i class="bi bi-calendar2-week text-[10px] shrink-0"></i>
+                  <span class="truncate">Open Slots</span>
                 </div>
-                <div class="text-xl sm:text-2xl font-bold font-mono mt-1 tabular-nums">
+                <div class="text-lg sm:text-2xl font-bold font-mono mt-1 tabular-nums">
                   {{ openSlotsTotal }}
                 </div>
               </div>
@@ -126,19 +126,19 @@
       </section>
 
       <!-- Main Filter Bar & Grid -->
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      <section class="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-10 space-y-4 sm:space-y-6">
         <!-- Type Tabs: Tournaments | Scrims -->
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="grid grid-cols-2 sm:inline-flex items-center gap-1.5 p-1 rounded-2xl bg-surface border border-line w-full sm:w-auto">
           <button
             v-for="tab in typeTabs"
             :key="tab.value"
             type="button"
             @click="selectTypeAndApply(tab.value)"
             :class="[
-              'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer',
+              'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer min-h-[40px]',
               activeType === tab.value
                 ? 'bg-accent/15 border-accent text-zinc-100'
-                : 'bg-surface border-line text-zinc-400 hover:text-zinc-200 hover:border-zinc-600',
+                : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
             ]"
           >
             <i :class="['bi', tab.icon]"></i>
@@ -149,17 +149,17 @@
         <!-- Filter Toolbar -->
         <form
           @submit.prevent="applyFilters"
-          class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4"
+          class="bg-surface border border-line rounded-2xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-4"
         >
-          <div v-if="activeType === 'tournaments'" class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-line">
-            <div class="flex flex-wrap items-center gap-2">
+          <div v-if="activeType === 'tournaments'" class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-3 pb-3 border-b border-line">
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
               <button
                 v-for="tab in statusTabs"
                 :key="tab.value"
                 type="button"
                 @click="selectStatusAndApply(tab.value)"
                 :class="[
-                  'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
+                  'inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer shrink-0 whitespace-nowrap min-h-[38px]',
                   activeStatus === tab.value
                     ? 'bg-accent/15 border-accent text-zinc-100'
                     : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200 hover:border-zinc-600',
@@ -173,7 +173,7 @@
               </button>
             </div>
 
-            <span class="text-[11px] text-zinc-500">
+            <span class="text-[11px] text-zinc-500 shrink-0">
               Showing <span class="text-zinc-200 font-semibold">{{ statusLabel(activeStatus) }}</span>
               <span v-if="meta.total !== undefined"> · {{ meta.total }} {{ meta.total === 1 ? 'tournament' : 'tournaments' }}</span>
             </span>
@@ -185,8 +185,8 @@
             </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-            <div class="lg:col-span-5 min-w-0">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-end">
+            <div class="sm:col-span-8 lg:col-span-9 min-w-0">
               <label for="filter-search" class="block text-[11px] font-medium text-zinc-400 mb-1.5">
                 {{ activeType === 'scrims' ? 'Search Scrim Series' : 'Search Tournament or Organisation' }}
               </label>
@@ -198,67 +198,27 @@
                   type="text"
                   maxlength="100"
                   placeholder="e.g. BGMI Pro Series or TournaX..."
-                  class="w-full pl-9 pr-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors"
+                  class="w-full pl-9 pr-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors min-h-[42px]"
                 />
               </div>
             </div>
 
-            <div v-if="activeType === 'tournaments'" class="lg:col-span-3 min-w-0">
-              <label for="filter-status" class="block text-[11px] font-medium text-zinc-400 mb-1.5">
-                Status
-              </label>
-              <select
-                id="filter-status"
-                v-model="formFilters.status"
-                @change="applyFilters"
-                class="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent transition-colors"
-              >
-                <option value="published">Published (Default)</option>
-                <option value="live">Live Now</option>
-                <option value="completed">Completed</option>
-                <option value="all">All Statuses</option>
-              </select>
-            </div>
-            <div v-else class="lg:col-span-3 min-w-0">
-              <label class="block text-[11px] font-medium text-zinc-400 mb-1.5">Status</label>
-              <div class="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-zinc-300">
-                Active series only
-              </div>
-            </div>
-
-            <div class="lg:col-span-2 min-w-0">
-              <label for="filter-game" class="block text-[11px] font-medium text-zinc-400 mb-1.5">
-                Game Title
-              </label>
-              <select
-                id="filter-game"
-                v-model="formFilters.game_id"
-                @change="applyFilters"
-                class="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent transition-colors"
-              >
-                <option value="">All Games</option>
-                <option v-for="game in games" :key="game.id" :value="String(game.id)">
-                  {{ game.name }}
-                </option>
-              </select>
-            </div>
-
-            <div class="sm:col-span-2 lg:col-span-2 flex items-center gap-2">
+            <div class="sm:col-span-4 lg:col-span-3 flex items-center gap-2">
               <button
                 type="submit"
                 :disabled="isLoading"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer min-h-[42px]"
               >
                 <i v-if="isLoading" class="bi bi-arrow-repeat animate-spin"></i>
-                <i v-else class="bi bi-funnel"></i>
-                <span>Apply Filter</span>
+                <i v-else class="bi bi-search"></i>
+                <span>Search</span>
               </button>
 
               <button
                 v-if="hasNonDefaultFilter"
                 type="button"
                 @click="resetFilters"
-                class="px-3 py-2.5 bg-elevated hover:bg-line border border-line text-zinc-300 text-xs font-medium rounded-xl transition-colors cursor-pointer"
+                class="px-3.5 py-2.5 bg-elevated hover:bg-line border border-line text-zinc-300 text-xs font-medium rounded-xl transition-colors cursor-pointer min-h-[42px]"
                 title="Reset filters to Published"
               >
                 <i class="bi bi-arrow-counterclockwise"></i>
@@ -267,39 +227,43 @@
           </div>
 
           <!-- Crawlable SEO Game Directory Pills -->
-          <div v-if="games.length > 0" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-line/70">
-            <span class="text-[11px] font-medium text-zinc-500 mr-1">Browse by Game:</span>
-            <Link
-              href="/tournaments"
-              :class="[
-                'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors',
-                !activeGame && !filters.game_id
-                  ? 'bg-accent/15 border-accent/50 text-zinc-100'
-                  : 'bg-canvas border-line text-zinc-400 hover:text-zinc-100 hover:border-zinc-600',
-              ]"
-            >
-              All Games
-            </Link>
-            <Link
-              v-for="game in games"
-              :key="`seo-pill-${game.id}`"
-              :href="game.slug ? `/tournaments/game/${game.slug}` : `/tournaments?game_id=${game.id}`"
-              :class="[
-                'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors',
-                Number(activeGame?.id ?? filters.game_id) === Number(game.id)
-                  ? 'bg-accent/15 border-accent/50 text-zinc-100'
-                  : 'bg-canvas border-line text-zinc-400 hover:text-zinc-100 hover:border-zinc-600',
-              ]"
-            >
-              {{ game.name }}
-            </Link>
+          <div v-if="games.length > 0" class="pt-2.5 border-t border-line/70 space-y-1.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
+            <span class="block sm:inline text-[11px] font-medium text-zinc-500 sm:mr-1">Browse by Game:</span>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap">
+              <Link
+                :href="gamePillHref(null)"
+                preserve-scroll
+                :class="[
+                  'px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-semibold border transition-colors shrink-0 whitespace-nowrap',
+                  !activeGame && !filters.game_id
+                    ? 'bg-accent/15 border-accent/50 text-zinc-100'
+                    : 'bg-canvas border-line text-zinc-400 hover:text-zinc-100 hover:border-zinc-600',
+                ]"
+              >
+                All Games
+              </Link>
+              <Link
+                v-for="game in games"
+                :key="`seo-pill-${game.id}`"
+                :href="gamePillHref(game)"
+                preserve-scroll
+                :class="[
+                  'px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-semibold border transition-colors shrink-0 whitespace-nowrap',
+                  Number(activeGame?.id ?? filters.game_id) === Number(game.id)
+                    ? 'bg-accent/15 border-accent/50 text-zinc-100'
+                    : 'bg-canvas border-line text-zinc-400 hover:text-zinc-100 hover:border-zinc-600',
+                ]"
+              >
+                {{ game.name }}
+              </Link>
+            </div>
           </div>
         </form>
 
         <!-- Scrims Grid -->
         <div
           v-if="activeType === 'scrims' && scrims.length > 0"
-          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5"
         >
           <article
             v-for="scrim in scrims"
@@ -307,7 +271,7 @@
             class="group bg-surface border border-line hover:border-accent/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors min-w-0"
           >
             <div class="min-w-0">
-              <div class="relative h-32 sm:h-36 overflow-hidden bg-elevated border-b border-line/80">
+              <div class="relative h-28 sm:h-36 overflow-hidden bg-elevated border-b border-line/80">
                 <img
                   :src="getScrimBgUrl(scrim.id)"
                   :alt="scrim.name"
@@ -315,7 +279,7 @@
                   class="w-full h-full object-cover object-center opacity-80 group-hover:scale-105 transition-transform duration-500"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/45 to-black/35"></div>
-                <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                <div class="absolute top-2.5 sm:top-3 inset-x-2.5 sm:inset-x-3 flex items-center justify-between gap-2">
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border backdrop-blur-sm bg-emerald-950/75 border-emerald-500/40 text-emerald-300">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                     Active
@@ -334,7 +298,7 @@
                 </div>
               </div>
 
-              <div class="p-5 pb-4 space-y-4 min-w-0">
+              <div class="p-4 pb-3.5 sm:p-5 sm:pb-4 space-y-3 sm:space-y-4 min-w-0">
 
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg bg-elevated border border-line flex items-center justify-center overflow-hidden flex-shrink-0">
@@ -385,10 +349,10 @@
               </div>
             </div>
 
-            <div class="px-5 py-3.5 border-t border-line flex items-center justify-between gap-2">
+            <div class="px-4 sm:px-5 py-3 sm:py-3.5 border-t border-line flex flex-wrap items-center justify-between gap-2">
               <Link
                 :href="scrim.detail_url"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold rounded-xl transition-colors"
+                class="flex-1 min-w-[100px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
               >
                 <i class="bi bi-info-circle"></i>
                 <span>Details</span>
@@ -396,7 +360,7 @@
               <Link
                 v-if="isPlayerUser"
                 :href="scrim.register_url"
-                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
+                class="flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
               >
                 <span>Register</span>
                 <i class="bi bi-arrow-right"></i>
@@ -404,13 +368,13 @@
               <Link
                 v-else-if="!authUser"
                 :href="`/portal/login?role=player&redirect=${encodeURIComponent(scrim.register_url)}`"
-                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
+                class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
               >
                 <span>Login to Register</span>
               </Link>
               <span
                 v-else
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium whitespace-nowrap min-h-[38px]"
               >
                 <i class="bi bi-shield-lock"></i>
                 <span>Players Only</span>
@@ -422,7 +386,7 @@
         <!-- Tournaments Grid -->
         <div
           v-else-if="activeType === 'tournaments' && tournamentItems.length > 0"
-          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5"
         >
           <article
             v-for="tournament in tournamentItems"
@@ -431,7 +395,7 @@
           >
             <div class="min-w-0">
               <!-- Card Backdrop Artwork & Status Strip -->
-              <div class="relative h-32 sm:h-36 overflow-hidden bg-elevated border-b border-line/80">
+              <div class="relative h-28 sm:h-36 overflow-hidden bg-elevated border-b border-line/80">
                 <img
                   :src="getTournamentBgUrl(tournament.id)"
                   :alt="tournament.name"
@@ -439,7 +403,7 @@
                   class="w-full h-full object-cover object-center opacity-80 group-hover:scale-105 transition-transform duration-500"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/45 to-black/35"></div>
-                <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                <div class="absolute top-2.5 sm:top-3 inset-x-2.5 sm:inset-x-3 flex items-center justify-between gap-2">
                   <span :class="[statusBadgeClass(tournament.status), 'backdrop-blur-sm']">
                     <span :class="statusDotClass(tournament.status)"></span>
                     <span>{{ statusBadgeText(tournament.status) }}</span>
@@ -459,7 +423,7 @@
                 </div>
               </div>
 
-              <div class="p-5 pb-4 space-y-4 min-w-0">
+              <div class="p-4 pb-3.5 sm:p-5 sm:pb-4 space-y-3 sm:space-y-4 min-w-0">
 
               <!-- Organizer Identity -->
               <div class="flex items-center gap-2.5 min-w-0">
@@ -532,10 +496,10 @@
             </div>
 
             <!-- Card Footer Actions -->
-            <div class="px-5 py-3.5 border-t border-line flex items-center justify-between gap-2">
+            <div class="px-4 sm:px-5 py-3 sm:py-3.5 border-t border-line flex flex-wrap items-center justify-between gap-2">
               <Link
                 :href="`/tournaments/${tournament.slug}`"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold rounded-xl transition-colors"
+                class="flex-1 min-w-[100px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
               >
                 <i class="bi bi-info-circle"></i>
                 <span>Details</span>
@@ -545,7 +509,7 @@
                 <Link
                   v-if="isPlayerUser"
                   :href="tournament.registration.public_register_url"
-                  class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
+                  class="flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
                 >
                   <span>Register</span>
                   <i class="bi bi-arrow-right"></i>
@@ -553,13 +517,13 @@
                 <Link
                   v-else-if="!authUser"
                   :href="`/portal/login?role=player&redirect=${encodeURIComponent(tournament.registration.public_register_url)}`"
-                  class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors"
+                  class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
                 >
                   <span>Login to Register</span>
                 </Link>
                 <span
                   v-else
-                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium"
+                  class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium whitespace-nowrap min-h-[38px]"
                 >
                   <i class="bi bi-shield-lock"></i>
                   <span>Players Only</span>
@@ -567,21 +531,21 @@
               </template>
               <span
                 v-else-if="tournament.status === 'published'"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium whitespace-nowrap min-h-[38px]"
               >
                 <i :class="['bi', tournament.registration?.state === 'upcoming' ? 'bi-clock-history text-amber-300' : 'bi-lock-fill']"></i>
                 <span>{{ tournament.registration?.public_label || 'Registration Closed' }}</span>
               </span>
               <span
                 v-else-if="tournament.status === 'live'"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold whitespace-nowrap min-h-[38px]"
               >
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>In Progress</span>
               </span>
               <span
                 v-else
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-canvas border border-line text-zinc-400 text-xs font-medium whitespace-nowrap min-h-[38px]"
               >
                 <i class="bi bi-check2-all"></i>
                 <span>Finished</span>
@@ -779,6 +743,26 @@ const joinUrl = computed(() => {
 
 const authUser = computed(() => page.props.auth?.user || null);
 const isPlayerUser = computed(() => Boolean(authUser.value?.roles?.includes('Player')));
+
+const gamePillHref = (game = null) => {
+  const params = new URLSearchParams();
+  let path = '/tournaments';
+
+  if (game?.slug) {
+    path = `/tournaments/game/${game.slug}`;
+  } else if (game?.id) {
+    params.set('game_id', String(game.id));
+  }
+
+  if (activeType.value === 'scrims') {
+    params.set('type', 'scrims');
+  } else if (activeStatus.value && activeStatus.value !== 'published') {
+    params.set('status', activeStatus.value);
+  }
+
+  const queryString = params.toString();
+  return queryString ? `${path}?${queryString}` : path;
+};
 
 const applyFilters = () => {
   isLoading.value = true;
