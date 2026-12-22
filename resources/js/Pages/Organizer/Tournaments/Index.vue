@@ -2,77 +2,137 @@
   <OrganizerLayout>
     <template #title>My Tournaments</template>
 
-    <div class="space-y-5 max-w-7xl mx-auto">
-      <!-- Top Header & Primary CTA -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-bold text-zinc-100">Championships &amp; Events</h2>
-          <p class="text-xs text-zinc-400 mt-1">
-            Monitor squad capacity, review pending requests, control signup links, and jump into tournament hubs.
+    <div class="space-y-4 sm:space-y-5 max-w-[1440px] mx-auto pb-24 md:pb-6">
+      <!-- TOP COMMAND HEADER -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg sm:text-2xl font-display font-extrabold tracking-tight tx-ink truncate">
+              Championships &amp; Events
+            </h2>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-600/15 text-blue-500 border border-blue-500/25">
+              {{ totalTournamentsCount }} Total
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs tx-muted mt-0.5 line-clamp-2 sm:line-clamp-none">
+            Monitor squad fill, review pending applications, manage signup links, and launch live event hubs.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <!-- Requests Queue Button -->
           <Link
             href="/organizer/participation-requests"
-            class="inline-flex items-center gap-2 bg-elevated hover:bg-line/70 border border-line text-zinc-200 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors"
+            class="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 rounded-xl tx-panel tx-panel-hover tx-ink text-xs font-semibold transition-all whitespace-nowrap"
           >
-            <i class="bi bi-inbox"></i>
-            <span>Requests Queue</span>
+            <i class="bi bi-inbox text-sm"></i>
+            <span>Requests</span>
+            <span
+              v-if="totalPendingRequests > 0"
+              class="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums bg-amber-500/20 text-amber-500 border border-amber-500/30"
+            >
+              {{ totalPendingRequests }}
+            </span>
           </Link>
+
+          <!-- Desktop / Tablet Primary CTA -->
           <Link
             href="/organizer/tournaments/create"
-            class="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors"
+            class="hidden md:inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-colors whitespace-nowrap"
           >
             <i class="bi bi-plus-lg"></i>
             <span>Create Tournament</span>
           </Link>
         </div>
-      </div>
+      </header>
 
-      <!-- Status Scope Tabs with Counts -->
-      <div class="bg-surface border border-line rounded-2xl p-3 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button
-              v-for="tab in statusTabs"
-              :key="tab.value"
-              type="button"
-              @click="setStatusFilter(tab.value)"
+      <!-- RESPONSIVE KPI OVERVIEW STRIP (2x2 Mobile, 4x1 Tablet & Desktop) -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5" aria-label="Tournament KPIs">
+        <button
+          v-for="kpi in kpiCards"
+          :key="kpi.key"
+          type="button"
+          @click="kpi.onClick()"
+          :class="[
+            'group text-left rounded-2xl p-3 sm:p-4 tx-panel tx-panel-hover transition-all cursor-pointer relative overflow-hidden',
+            kpi.active ? 'ring-2 ring-blue-500/60' : '',
+          ]"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider tx-subtle truncate">
+                {{ kpi.label }}
+              </p>
+              <p class="text-xl sm:text-2xl font-display font-extrabold tabular-nums tx-ink mt-1 leading-none">
+                {{ kpi.value }}
+              </p>
+              <p class="text-[10px] sm:text-[11px] tx-muted mt-1.5 truncate">
+                {{ kpi.hint }}
+              </p>
+            </div>
+            <span
               :class="[
-                'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border',
-                localFilters.status === tab.value
-                  ? 'bg-elevated border-line text-zinc-100'
-                  : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/50',
+                'w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-sm shrink-0 border transition-transform group-hover:scale-105',
+                kpi.iconClass,
               ]"
             >
-              <span v-if="tab.dot" :class="['w-1.5 h-1.5 rounded-full', tab.dot]"></span>
-              <span>{{ tab.label }}</span>
-              <span
+              <i :class="['bi', kpi.icon]"></i>
+            </span>
+          </div>
+        </button>
+      </section>
+
+      <!-- COMMAND TOOLBAR (Status Tabs + View Switcher + Search/Filter/Sort) -->
+      <section class="tx-panel rounded-2xl p-2.5 sm:p-3.5 space-y-2.5 sm:space-y-3">
+        <div class="flex items-center justify-between gap-2.5">
+          <!-- Single-row swipeable Status Tabs with mobile edge fade cue -->
+          <div class="relative min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6 md:pr-0">
+              <button
+                v-for="tab in statusTabs"
+                :key="tab.value"
+                type="button"
+                @click="setStatusFilter(tab.value)"
                 :class="[
-                  'text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums',
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer border whitespace-nowrap shrink-0',
                   localFilters.status === tab.value
-                    ? 'bg-canvas text-zinc-200 border border-line'
-                    : 'bg-canvas/70 text-zinc-400',
+                    ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
+                    : 'tx-well tx-muted hover:tx-ink',
                 ]"
               >
-                {{ tab.count }}
-              </span>
-            </button>
+                <span v-if="tab.dot && localFilters.status !== tab.value" :class="['w-1.5 h-1.5 rounded-full', tab.dot]"></span>
+                <span>{{ tab.label }}</span>
+                <span
+                  :class="[
+                    'text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums leading-none',
+                    localFilters.status === tab.value
+                      ? 'bg-white/20 text-white'
+                      : 'tx-elevated tx-muted',
+                  ]"
+                >
+                  {{ tab.count }}
+                </span>
+              </button>
+            </div>
+            <div
+              aria-hidden="true"
+              class="md:hidden pointer-events-none absolute inset-y-0 right-0 w-7"
+              style="background: linear-gradient(to left, var(--tx-surface), transparent);"
+            ></div>
           </div>
 
-          <!-- View Switcher -->
-          <div class="inline-flex items-center p-1 bg-canvas border border-line rounded-xl self-start sm:self-auto">
+          <!-- View Switcher (Tablet & Desktop only — mobile always renders purpose-built cards) -->
+          <div class="hidden md:inline-flex items-center p-1 rounded-xl tx-well shrink-0">
             <button
               type="button"
               @click="setViewMode('table')"
               :class="[
                 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
                 viewMode === 'table'
-                  ? 'bg-elevated text-zinc-100 border border-line'
-                  : 'text-zinc-400 hover:text-zinc-200 border border-transparent',
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'tx-muted hover:tx-ink',
               ]"
-              title="Compact Table View"
+              title="Operations Table View"
             >
               <i class="bi bi-table"></i>
               <span>Table</span>
@@ -83,10 +143,10 @@
               :class="[
                 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
                 viewMode === 'cards'
-                  ? 'bg-elevated text-zinc-100 border border-line'
-                  : 'text-zinc-400 hover:text-zinc-200 border border-transparent',
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'tx-muted hover:tx-ink',
               ]"
-              title="Card Grid View"
+              title="Esports Card Grid View"
             >
               <i class="bi bi-grid-3x2-gap"></i>
               <span>Cards</span>
@@ -94,95 +154,158 @@
           </div>
         </div>
 
-        <!-- Search, Game Filter & Sort Controls -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2.5 border-t border-line">
-          <div class="relative lg:col-span-6">
-            <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
-            <input
-              v-model="localFilters.search"
-              type="text"
-              placeholder="Search by tournament name, slug, or game..."
-              class="w-full bg-canvas border border-line rounded-xl pl-9 pr-9 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent transition-colors"
-            />
+        <!-- Search + Game + Sort Controls -->
+        <div class="pt-2.5 border-t tx-divider space-y-2.5">
+          <div class="flex items-center gap-2 lg:grid lg:grid-cols-12 lg:gap-2.5">
+            <!-- Search Input -->
+            <div class="relative flex-1 lg:col-span-6">
+              <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 tx-subtle text-xs pointer-events-none"></i>
+              <input
+                v-model="localFilters.search"
+                type="text"
+                placeholder="Search tournament name, slug, or game..."
+                class="w-full h-9 sm:h-10 tx-well rounded-xl pl-9 pr-9 text-xs tx-ink placeholder:text-[var(--tx-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
+              />
+              <button
+                v-if="localFilters.search"
+                type="button"
+                @click="clearSearch"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 tx-subtle hover:tx-ink cursor-pointer p-1"
+                aria-label="Clear search"
+              >
+                <i class="bi bi-x-circle-fill text-xs"></i>
+              </button>
+            </div>
+
+            <!-- Mobile Filter Drawer Toggle -->
             <button
-              v-if="localFilters.search"
               type="button"
-              @click="clearSearch"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 cursor-pointer"
-              aria-label="Clear search"
+              @click="mobileFiltersOpen = !mobileFiltersOpen"
+              :class="[
+                'md:hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer shrink-0',
+                mobileFiltersOpen || localFilters.game_id || localFilters.sort !== 'latest'
+                  ? 'bg-blue-600/15 border-blue-500/40 text-blue-500'
+                  : 'tx-well tx-ink',
+              ]"
             >
-              <i class="bi bi-x-circle-fill text-xs"></i>
+              <i class="bi bi-sliders"></i>
+              <span>Filter</span>
+              <span
+                v-if="activeSecondaryFilterCount > 0"
+                class="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center"
+              >
+                {{ activeSecondaryFilterCount }}
+              </span>
             </button>
+
+            <!-- Tablet & Desktop Game Filter -->
+            <div class="hidden md:block lg:col-span-3">
+              <select
+                v-model="localFilters.game_id"
+                @change="fetchTournaments()"
+                aria-label="Filter by game"
+                class="w-full h-10 tx-well rounded-xl px-3 text-xs font-medium tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 cursor-pointer"
+              >
+                <option value="">All Games</option>
+                <option v-for="game in games" :key="game.id" :value="String(game.id)">
+                  {{ game.name }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Tablet & Desktop Sort + Reset -->
+            <div class="hidden md:flex lg:col-span-3 items-center gap-2">
+              <select
+                v-model="localFilters.sort"
+                @change="fetchTournaments()"
+                aria-label="Sort tournaments"
+                class="w-full h-10 tx-well rounded-xl px-3 text-xs font-medium tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 cursor-pointer"
+              >
+                <option value="latest">Sort: Newest First</option>
+                <option value="start_date">Sort: Upcoming Start</option>
+                <option value="capacity">Sort: Most Squads</option>
+                <option value="name">Sort: Name (A–Z)</option>
+              </select>
+
+              <button
+                v-if="hasActiveFilters"
+                type="button"
+                @click="resetAllFilters"
+                class="h-10 px-3 rounded-xl tx-well tx-muted hover:tx-ink text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                title="Reset all filters"
+              >
+                Reset
+              </button>
+            </div>
           </div>
 
-          <div class="lg:col-span-3">
+          <!-- Collapsible Mobile Filters Panel -->
+          <div v-if="mobileFiltersOpen" class="md:hidden grid grid-cols-2 gap-2 pt-1">
             <select
               v-model="localFilters.game_id"
               @change="fetchTournaments()"
               aria-label="Filter by game"
-              class="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-accent cursor-pointer"
+              class="w-full h-9 tx-well rounded-xl px-2.5 text-xs font-medium tx-ink focus:outline-none focus:border-blue-500 cursor-pointer"
             >
               <option value="">All Games</option>
               <option v-for="game in games" :key="game.id" :value="String(game.id)">
                 {{ game.name }}
               </option>
             </select>
-          </div>
 
-          <div class="lg:col-span-3 flex items-center gap-2">
             <select
               v-model="localFilters.sort"
               @change="fetchTournaments()"
               aria-label="Sort tournaments"
-              class="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-accent cursor-pointer"
+              class="w-full h-9 tx-well rounded-xl px-2.5 text-xs font-medium tx-ink focus:outline-none focus:border-blue-500 cursor-pointer"
             >
-              <option value="latest">Sort: Newest First</option>
-              <option value="start_date">Sort: Upcoming Start</option>
-              <option value="capacity">Sort: Most Squads</option>
-              <option value="name">Sort: Name (A–Z)</option>
+              <option value="latest">Newest First</option>
+              <option value="start_date">Upcoming Start</option>
+              <option value="capacity">Most Squads</option>
+              <option value="name">Name (A–Z)</option>
             </select>
 
             <button
               v-if="hasActiveFilters"
               type="button"
               @click="resetAllFilters"
-              class="px-3 py-2 rounded-xl bg-canvas border border-line text-xs font-semibold text-zinc-400 hover:text-zinc-100 whitespace-nowrap cursor-pointer"
-              title="Reset all filters"
+              class="col-span-2 h-9 rounded-xl tx-well tx-muted hover:tx-ink text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
-              Reset
+              <i class="bi bi-arrow-counterclockwise"></i>
+              <span>Reset All Filters</span>
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Empty State -->
+      <!-- EMPTY STATE -->
       <div
         v-if="tournamentList.length === 0"
-        class="bg-surface border border-line rounded-2xl p-6 sm:p-8 text-center max-w-xl mx-auto space-y-3"
+        class="tx-panel rounded-2xl p-6 sm:p-10 text-center max-w-xl mx-auto space-y-3"
       >
-        <div class="w-12 h-12 rounded-xl bg-elevated border border-line text-zinc-400 text-2xl flex items-center justify-center mx-auto">
+        <div class="w-12 h-12 rounded-2xl tx-elevated tx-muted text-2xl flex items-center justify-center mx-auto">
           <i class="bi bi-trophy"></i>
         </div>
 
         <div>
-          <h3 class="text-base font-bold text-zinc-100 mb-1">
+          <h3 class="text-base font-bold tx-ink mb-1">
             {{ hasActiveFilters ? 'No tournaments match these filters' : 'No tournaments created yet' }}
           </h3>
-          <p class="text-xs text-zinc-400 max-w-md mx-auto">
+          <p class="text-xs tx-muted max-w-md mx-auto">
             {{
               hasActiveFilters
                 ? 'Try clearing your search keyword, game filter, or status tab to see your other events.'
-                : 'Get started by creating your first tournament, then set up stages, lobbies, and squads.'
+                : 'Get started by creating your first BGMI or Free Fire championship, then add stages, lobbies, and squads.'
             }}
           </p>
         </div>
 
-        <div class="pt-1">
+        <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
           <button
             v-if="hasActiveFilters"
             type="button"
             @click="resetAllFilters"
-            class="inline-flex items-center gap-1.5 bg-elevated hover:bg-line/70 border border-line text-zinc-100 text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+            class="inline-flex items-center gap-1.5 tx-elevated hover:opacity-90 tx-ink text-xs font-semibold px-4 py-2.5 rounded-xl transition-opacity cursor-pointer"
           >
             <i class="bi bi-arrow-counterclockwise"></i>
             <span>Reset Filters</span>
@@ -191,7 +314,7 @@
             v-else
             href="/organizer/tournaments/create"
             data-tour="tournaments-empty-create"
-            class="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-colors"
+            class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-colors"
           >
             <i class="bi bi-plus-lg"></i>
             <span>Create Your First Tournament</span>
@@ -199,121 +322,137 @@
         </div>
       </div>
 
-      <!-- TABLE VIEW (Pro Organizer Operations Table) -->
-      <div
-        v-else-if="viewMode === 'table'"
-        class="bg-surface border border-line rounded-2xl overflow-hidden"
-      >
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[920px]">
-            <thead>
-              <tr class="border-b border-line bg-canvas/70 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                <th class="py-3.5 px-4">Tournament &amp; Format</th>
-                <th class="py-3.5 px-3">Status</th>
-                <th class="py-3.5 px-3">Squad Fill</th>
-                <th class="py-3.5 px-3">Requests</th>
-                <th class="py-3.5 px-3">Signup Window</th>
-                <th class="py-3.5 px-3">Schedule &amp; Stages</th>
-                <th class="py-3.5 px-4 text-right">Quick Actions</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-line text-xs">
-              <tr
-                v-for="(t, idx) in tournamentList"
-                :key="t.id"
-                class="hover:bg-elevated/35 transition-colors"
-              >
-                <!-- Tournament & Format -->
-                <td class="py-3.5 px-4 max-w-[270px]">
-                  <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                      <Link
-                        :href="`/organizer/tournaments/${t.id}`"
-                        class="text-sm font-bold text-zinc-100 hover:text-accent transition-colors truncate"
-                      >
-                        {{ t.name }}
-                      </Link>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">
-                      <span
-                        v-if="t.game?.name"
-                        class="px-2 py-0.5 rounded bg-elevated border border-line text-zinc-200 font-medium"
-                      >
-                        {{ t.game.name }}
-                      </span>
-                      <span class="capitalize">{{ formatMode(t.mode) }}</span>
-                      <span>&middot;</span>
-                      <span>{{ formatType(t.tournament_type) }}</span>
-                    </div>
-                  </div>
-                </td>
+      <template v-else>
+        <!-- MOBILE & CARDS VIEW (Single-col mobile, 2-col tablet, 3-col desktop, 4-col 2xl) -->
+        <section
+          :class="[
+            'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3.5 sm:gap-4',
+            viewMode === 'table' ? 'md:hidden' : '',
+          ]"
+          aria-label="Tournament Cards"
+        >
+          <article
+            v-for="(t, idx) in tournamentList"
+            :key="`card-${t.id}`"
+            class="group tx-panel tx-panel-hover rounded-2xl overflow-hidden flex flex-col justify-between transition-all relative"
+          >
+            <!-- Subtle game-colored left accent stripe -->
+            <span
+              aria-hidden="true"
+              class="absolute left-0 top-0 bottom-0 w-[3px] z-10"
+              :style="{ backgroundColor: gameTheme(t.game?.name).accent }"
+            ></span>
 
-                <!-- Inline Status Switcher -->
-                <td class="py-3.5 px-3 whitespace-nowrap">
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-canvas border border-line">
-                    <span
-                      v-if="updatingId === t.id"
-                      class="w-2.5 h-2.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin shrink-0"
-                    ></span>
-                    <span
-                      v-else
-                      :class="['w-1.5 h-1.5 rounded-full shrink-0', statusDotClass(t.status)]"
-                    ></span>
-                    <select
-                      :value="t.status"
-                      :disabled="updatingId === t.id"
-                      @change="updateStatus(t.id, $event.target.value)"
-                      aria-label="Update tournament status"
-                      class="bg-transparent text-[11px] font-bold uppercase tracking-wider text-zinc-200 focus:outline-none cursor-pointer disabled:opacity-50"
-                    >
-                      <option value="draft" class="bg-surface text-zinc-100">Draft</option>
-                      <option value="published" class="bg-surface text-zinc-100">Published</option>
-                      <option value="live" class="bg-surface text-zinc-100">Live</option>
-                      <option value="completed" class="bg-surface text-zinc-100">Completed</option>
-                    </select>
-                  </div>
-                </td>
+            <!-- Compact Artwork Header Banner -->
+            <div class="relative h-24 sm:h-28 overflow-hidden">
+              <img
+                :src="getTournamentBgUrl(t.id)"
+                alt=""
+                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              />
+              <div
+                aria-hidden="true"
+                class="absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(15,17,23,0.28) 0%, rgba(15,17,23,0.88) 100%);"
+              ></div>
 
-                <!-- Squad Fill Progress -->
-                <td class="py-3.5 px-3 min-w-[150px]">
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-[11px] tabular-nums">
-                      <span class="font-semibold text-zinc-100">
-                        {{ joinedCount(t) }} / {{ t.max_teams }}
-                      </span>
-                      <span class="text-zinc-500">{{ t.max_players_per_team }}/sq</span>
-                    </div>
-                    <div class="w-full h-1.5 rounded-full bg-canvas border border-line overflow-hidden">
-                      <div
-                        :class="['h-full transition-all', fillBarClass(t)]"
-                        :style="{ width: `${fillPercentage(t)}%` }"
-                      ></div>
-                    </div>
-                  </div>
-                </td>
-
-                <!-- Pending Participation Requests -->
-                <td class="py-3.5 px-3 whitespace-nowrap">
-                  <Link
-                    :href="`/organizer/participation-requests?tournament_id=${t.id}`"
+              <!-- Top Badges inside Banner -->
+              <div class="absolute inset-x-3 top-2.5 flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span
+                    v-if="t.game?.name"
                     :class="[
-                      'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors',
-                      Number(t.pending_requests_count ?? 0) > 0
-                        ? 'bg-amber-500/15 border-amber-500/30 text-amber-300 hover:bg-amber-500/25'
-                        : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                      'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border backdrop-blur-sm truncate max-w-[130px]',
+                      gameTheme(t.game?.name).bannerBadge,
                     ]"
                   >
-                    <i class="bi bi-inbox text-[11px]"></i>
-                    <span>{{ t.pending_requests_count ?? 0 }} pending</span>
-                  </Link>
-                </td>
+                    {{ t.game.name }}
+                  </span>
+                  <span class="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded-full bg-black/45 border border-white/15 text-white backdrop-blur-sm">
+                    {{ formatMode(t.mode) }}
+                  </span>
+                </div>
 
-                <!-- Registration State & Quick Actions -->
-                <td class="py-3.5 px-3 whitespace-nowrap">
-                  <div class="flex items-center gap-1.5">
+                <!-- Inline Status Switcher -->
+                <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/55 border border-white/15 backdrop-blur-sm shrink-0">
+                  <span
+                    v-if="updatingId === t.id"
+                    class="w-2.5 h-2.5 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                  ></span>
+                  <span
+                    v-else
+                    :class="['w-1.5 h-1.5 rounded-full', statusDotClass(t.status)]"
+                  ></span>
+                  <select
+                    :value="t.status"
+                    :disabled="updatingId === t.id"
+                    @change="updateStatus(t.id, $event.target.value)"
+                    aria-label="Update tournament status"
+                    class="bg-transparent text-[10px] font-bold uppercase tracking-wider text-white focus:outline-none cursor-pointer disabled:opacity-50"
+                  >
+                    <option value="draft" class="bg-slate-900 text-white">Draft</option>
+                    <option value="published" class="bg-slate-900 text-white">Published</option>
+                    <option value="live" class="bg-slate-900 text-white">Live</option>
+                    <option value="completed" class="bg-slate-900 text-white">Completed</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Title docked cleanly at bottom of banner -->
+              <div class="absolute inset-x-3 bottom-2.5">
+                <Link
+                  :href="`/organizer/tournaments/${t.id}`"
+                  class="block text-sm sm:text-base font-display font-bold text-white hover:text-blue-300 transition-colors truncate drop-shadow-sm"
+                >
+                  {{ t.name }}
+                </Link>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-3.5 sm:p-4 space-y-3 flex-1 flex flex-col justify-between">
+              <div class="space-y-3">
+                <p class="text-[11px] sm:text-xs tx-muted line-clamp-2 min-h-[32px]">
+                  {{ t.description || 'Configured esports event with stages, lobby seeding, and live scoring.' }}
+                </p>
+
+                <!-- Squad Fill Box -->
+                <div class="p-2.5 sm:p-3 rounded-xl tx-well space-y-2">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="tx-muted font-medium">Squad Capacity</span>
+                    <span class="font-mono font-bold tx-ink tabular-nums">
+                      {{ joinedCount(t) }}/{{ t.max_teams }}
+                      <span class="tx-subtle font-normal">({{ fillPercentage(t) }}%)</span>
+                    </span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full tx-elevated overflow-hidden">
+                    <div
+                      :class="['h-full rounded-full transition-all duration-300', fillBarClass(t)]"
+                      :style="{ width: `${fillPercentage(t)}%` }"
+                    ></div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 pt-1.5 border-t tx-divider text-[10px]">
+                    <div class="min-w-0">
+                      <span class="tx-subtle block uppercase tracking-wider">Format</span>
+                      <span class="font-semibold tx-ink truncate block">{{ formatType(t.tournament_type) }}</span>
+                    </div>
+                    <div class="min-w-0">
+                      <span class="tx-subtle block uppercase tracking-wider">Start</span>
+                      <span class="font-semibold tx-ink truncate block">{{ formatDateShort(t.start_date) }}</span>
+                    </div>
+                    <div class="min-w-0 text-right">
+                      <span class="tx-subtle block uppercase tracking-wider">Stages</span>
+                      <span class="font-mono font-semibold tx-ink">{{ t.stages?.completed ?? 0 }}/{{ t.stages?.total ?? 0 }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Registration + Pending Requests Strip -->
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <div class="flex items-center gap-1.5 min-w-0">
                     <span
                       :class="[
-                        'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border',
+                        'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border truncate',
                         registrationBadgeClass(t.registration?.state),
                       ]"
                     >
@@ -325,17 +464,17 @@
                       type="button"
                       :disabled="togglingId === t.id"
                       @click="toggleRegistration(t)"
-                      class="p-1.5 rounded-lg bg-canvas hover:bg-elevated border border-line text-zinc-300 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                      class="w-7 h-7 rounded-lg tx-well tx-muted hover:tx-ink flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                       :title="t.registration?.form_enabled ? 'Pause Public Signup Link' : 'Enable Public Signup Link'"
                     >
                       <i
                         :class="[
-                          'bi text-[11px]',
+                          'bi text-xs',
                           togglingId === t.id
                             ? 'bi-arrow-repeat animate-spin'
                             : t.registration?.form_enabled
-                              ? 'bi-pause-fill text-amber-300'
-                              : 'bi-play-fill text-emerald-400',
+                              ? 'bi-pause-fill text-amber-500'
+                              : 'bi-play-fill text-emerald-500',
                         ]"
                       ></i>
                     </button>
@@ -344,253 +483,319 @@
                       v-if="t.registration?.is_open && t.registration?.public_register_url"
                       type="button"
                       @click="copySignupUrl(t)"
-                      class="p-1.5 rounded-lg bg-canvas hover:bg-elevated border border-line text-zinc-300 hover:text-emerald-300 transition-colors cursor-pointer"
-                      :title="copiedId === t.id ? 'Copied!' : 'Copy Public Signup Link'"
+                      class="w-7 h-7 rounded-lg tx-well tx-muted hover:text-emerald-500 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      :title="copiedId === t.id ? 'Copied!' : 'Copy Signup Link'"
                     >
-                      <i :class="['bi text-[11px]', copiedId === t.id ? 'bi-check-lg text-emerald-400' : 'bi-link-45deg']"></i>
+                      <i :class="['bi text-xs', copiedId === t.id ? 'bi-check-lg text-emerald-500' : 'bi-link-45deg']"></i>
                     </button>
                   </div>
-                </td>
 
-                <!-- Start Date & Stage Progress -->
-                <td class="py-3.5 px-3 whitespace-nowrap">
-                  <div class="space-y-0.5 text-[11px]">
-                    <p class="font-medium text-zinc-200">{{ formatDate(t.start_date) }}</p>
-                    <p class="text-zinc-500">
-                      {{ t.stages?.completed ?? 0 }}/{{ t.stages?.total ?? 0 }} stage(s) done
-                    </p>
-                  </div>
-                </td>
+                  <Link
+                    :href="`/organizer/participation-requests?tournament_id=${t.id}`"
+                    :class="[
+                      'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 transition-colors',
+                      Number(t.pending_requests_count ?? 0) > 0
+                        ? 'bg-amber-500/15 border-amber-500/30 text-amber-500'
+                        : 'tx-well tx-muted',
+                    ]"
+                  >
+                    <i class="bi bi-inbox text-[10px]"></i>
+                    <span>{{ t.pending_requests_count ?? 0 }}</span>
+                  </Link>
+                </div>
+              </div>
 
-                <!-- Quick Actions -->
-                <td class="py-3.5 px-4 whitespace-nowrap text-right">
-                  <div class="inline-flex items-center gap-1.5">
-                    <Link
-                      :href="`/organizer/tournaments/${t.id}?tab=teams`"
-                      class="p-2 rounded-lg bg-canvas hover:bg-elevated border border-line text-zinc-400 hover:text-zinc-100 transition-colors"
-                      title="Squads & Rosters"
-                    >
-                      <i class="bi bi-people text-xs"></i>
-                    </Link>
-                    <Link
-                      :href="`/organizer/tournaments/${t.id}?tab=leaderboards`"
-                      class="p-2 rounded-lg bg-canvas hover:bg-elevated border border-line text-zinc-400 hover:text-zinc-100 transition-colors"
-                      title="Leaderboards & OBS"
-                    >
-                      <i class="bi bi-bar-chart-line text-xs"></i>
-                    </Link>
-                    <a
-                      v-if="isPubliclyViewable(t)"
-                      :href="`/tournaments/${t.slug}`"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="p-2 rounded-lg bg-canvas hover:bg-elevated border border-line text-zinc-400 hover:text-zinc-100 transition-colors"
-                      title="View Public Page"
-                    >
-                      <i class="bi bi-box-arrow-up-right text-xs"></i>
-                    </a>
-                    <Link
-                      :href="`/organizer/tournaments/${t.id}/edit`"
-                      class="p-2 rounded-lg bg-canvas hover:bg-elevated border border-line text-zinc-400 hover:text-zinc-100 transition-colors"
-                      title="Edit Settings"
-                    >
-                      <i class="bi bi-pencil text-xs"></i>
-                    </Link>
-                    <Link
-                      :href="`/organizer/tournaments/${t.id}`"
-                      :data-tour="idx === 0 ? 'tournaments-first-hub' : undefined"
-                      class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
-                    >
-                      <span>Hub</span>
-                      <i class="bi bi-chevron-right text-[10px]"></i>
-                    </Link>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+              <!-- Footer Quick Actions -->
+              <div class="flex items-center justify-between gap-2 pt-3 border-t tx-divider">
+                <div class="flex items-center gap-1">
+                  <Link
+                    :href="`/organizer/tournaments/${t.id}?tab=teams`"
+                    class="w-8 h-8 rounded-lg tx-well tx-muted hover:tx-ink flex items-center justify-center transition-colors"
+                    title="Squads & Rosters"
+                  >
+                    <i class="bi bi-people text-xs"></i>
+                  </Link>
+                  <Link
+                    :href="`/organizer/tournaments/${t.id}?tab=leaderboards`"
+                    class="w-8 h-8 rounded-lg tx-well tx-muted hover:tx-ink flex items-center justify-center transition-colors"
+                    title="Leaderboards & OBS"
+                  >
+                    <i class="bi bi-bar-chart-line text-xs"></i>
+                  </Link>
+                  <a
+                    v-if="isPubliclyViewable(t)"
+                    :href="`/tournaments/${t.slug}`"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="w-8 h-8 rounded-lg tx-well tx-muted hover:tx-ink flex items-center justify-center transition-colors"
+                    title="Public Page"
+                  >
+                    <i class="bi bi-box-arrow-up-right text-xs"></i>
+                  </a>
+                  <Link
+                    :href="`/organizer/tournaments/${t.id}/edit`"
+                    class="w-8 h-8 rounded-lg tx-well tx-muted hover:tx-ink flex items-center justify-center transition-colors"
+                    title="Edit Settings"
+                  >
+                    <i class="bi bi-pencil text-xs"></i>
+                  </Link>
+                </div>
 
-      <!-- CARDS VIEW (Responsive 1-2-3 Column Cards) -->
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div
-          v-for="(t, idx) in tournamentList"
-          :key="t.id"
-          class="bg-surface border border-line rounded-2xl p-5 hover:border-zinc-700 transition-colors flex flex-col justify-between gap-4"
+                <Link
+                  :href="`/organizer/tournaments/${t.id}`"
+                  :data-tour="idx === 0 ? 'tournaments-first-hub' : undefined"
+                  class="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors whitespace-nowrap"
+                >
+                  <span>Open Hub</span>
+                  <i class="bi bi-chevron-right text-[10px]"></i>
+                </Link>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- DESKTOP / TABLET TABLE VIEW (Pro Esports Operations Console) -->
+        <section
+          v-if="viewMode === 'table'"
+          class="hidden md:block tx-panel rounded-2xl overflow-hidden"
+          aria-label="Tournament Operations Table"
         >
-          <div>
-            <!-- Card Top Metadata -->
-            <div class="flex items-center justify-between gap-2 mb-3.5">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span
-                  v-if="t.game?.name"
-                  class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-accent/15 border border-blue-500/25 text-blue-300"
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[900px]">
+              <thead>
+                <tr class="tx-well border-x-0 border-t-0 text-[10px] font-bold uppercase tracking-wider tx-subtle">
+                  <th class="py-3.5 px-4">Tournament &amp; Game</th>
+                  <th class="py-3.5 px-3">Status</th>
+                  <th class="py-3.5 px-3">Squad Fill</th>
+                  <th class="py-3.5 px-3">Requests</th>
+                  <th class="py-3.5 px-3">Signup Window</th>
+                  <th class="py-3.5 px-3">Schedule &amp; Progress</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y tx-divider text-xs">
+                <tr
+                  v-for="(t, idx) in tournamentList"
+                  :key="`row-${t.id}`"
+                  class="group hover:bg-[var(--tx-elevated)]/60 transition-colors"
                 >
-                  {{ t.game.name }}
-                </span>
-                <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-md bg-canvas border border-line text-zinc-300">
-                  {{ formatMode(t.mode) }}
-                </span>
-              </div>
+                  <!-- Tournament Thumbnail + Metadata with Game Accent -->
+                  <td class="relative py-3.5 pl-4 pr-3 max-w-[300px]">
+                    <span
+                      aria-hidden="true"
+                      class="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full"
+                      :style="{ backgroundColor: gameTheme(t.game?.name).accent }"
+                    ></span>
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img
+                        :src="getTournamentBgUrl(t.id)"
+                        alt=""
+                        class="w-11 h-11 rounded-xl object-cover shrink-0 border tx-divider"
+                      />
+                      <div class="min-w-0 space-y-1">
+                        <Link
+                          :href="`/organizer/tournaments/${t.id}`"
+                          class="block text-sm font-display font-bold tx-ink hover:text-blue-500 transition-colors truncate"
+                        >
+                          {{ t.name }}
+                        </Link>
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] tx-muted">
+                          <span
+                            v-if="t.game?.name"
+                            :class="[
+                              'px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider',
+                              gameTheme(t.game?.name).softBadge,
+                            ]"
+                          >
+                            {{ t.game.name }}
+                          </span>
+                          <span class="capitalize">{{ formatMode(t.mode) }}</span>
+                          <span class="tx-subtle">&middot;</span>
+                          <span class="truncate">{{ formatType(t.tournament_type) }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
 
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-elevated border border-line">
-                <span
-                  v-if="updatingId === t.id"
-                  class="w-2.5 h-2.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin shrink-0"
-                ></span>
-                <span
-                  v-else
-                  :class="['w-1.5 h-1.5 rounded-full shrink-0', statusDotClass(t.status)]"
-                ></span>
-                <select
-                  :value="t.status"
-                  :disabled="updatingId === t.id"
-                  @change="updateStatus(t.id, $event.target.value)"
-                  aria-label="Update tournament status"
-                  class="bg-transparent text-[10px] font-bold uppercase tracking-wider text-zinc-200 focus:outline-none cursor-pointer disabled:opacity-50"
-                >
-                  <option value="draft" class="bg-surface text-zinc-100">Draft</option>
-                  <option value="published" class="bg-surface text-zinc-100">Published</option>
-                  <option value="live" class="bg-surface text-zinc-100">Live</option>
-                  <option value="completed" class="bg-surface text-zinc-100">Completed</option>
-                </select>
-              </div>
-            </div>
+                  <!-- Inline Status Switcher -->
+                  <td class="py-3.5 px-3 whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full tx-well">
+                      <span
+                        v-if="updatingId === t.id"
+                        class="w-2.5 h-2.5 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin shrink-0"
+                      ></span>
+                      <span
+                        v-else
+                        :class="['w-1.5 h-1.5 rounded-full shrink-0', statusDotClass(t.status)]"
+                      ></span>
+                      <select
+                        :value="t.status"
+                        :disabled="updatingId === t.id"
+                        @change="updateStatus(t.id, $event.target.value)"
+                        aria-label="Update tournament status"
+                        class="bg-transparent text-[11px] font-bold uppercase tracking-wider tx-ink focus:outline-none cursor-pointer disabled:opacity-50"
+                      >
+                        <option value="draft" class="bg-[var(--tx-surface)] tx-ink">Draft</option>
+                        <option value="published" class="bg-[var(--tx-surface)] tx-ink">Published</option>
+                        <option value="live" class="bg-[var(--tx-surface)] tx-ink">Live</option>
+                        <option value="completed" class="bg-[var(--tx-surface)] tx-ink">Completed</option>
+                      </select>
+                    </div>
+                  </td>
 
-            <!-- Title & Description -->
-            <Link
-              :href="`/organizer/tournaments/${t.id}`"
-              class="block text-base font-bold text-zinc-100 hover:text-accent transition-colors mb-1 line-clamp-1"
-            >
-              {{ t.name }}
-            </Link>
-            <p class="text-xs text-zinc-400 mb-4 line-clamp-2 min-h-[32px]">
-              {{ t.description || 'No description provided.' }}
-            </p>
+                  <!-- Squad Fill Bar -->
+                  <td class="py-3.5 px-3 min-w-[155px]">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-[11px] tabular-nums">
+                        <span class="font-bold tx-ink">{{ joinedCount(t) }} / {{ t.max_teams }}</span>
+                        <span class="font-mono text-[10px] tx-subtle">{{ fillPercentage(t) }}% · {{ t.max_players_per_team }}P</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full tx-elevated overflow-hidden">
+                        <div
+                          :class="['h-full rounded-full transition-all duration-300', fillBarClass(t)]"
+                          :style="{ width: `${fillPercentage(t)}%` }"
+                        ></div>
+                      </div>
+                    </div>
+                  </td>
 
-            <!-- Squad Capacity Fill Bar -->
-            <div class="p-3 bg-canvas border border-line rounded-xl space-y-2.5 text-xs mb-3">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between text-[11px]">
-                  <span class="text-zinc-400">Squads Enrolled</span>
-                  <span class="font-semibold text-zinc-100 tabular-nums">
-                    {{ joinedCount(t) }} / {{ t.max_teams }} ({{ t.max_players_per_team }}/sq)
-                  </span>
-                </div>
-                <div class="w-full h-1.5 rounded-full bg-surface border border-line overflow-hidden">
-                  <div
-                    :class="['h-full transition-all', fillBarClass(t)]"
-                    :style="{ width: `${fillPercentage(t)}%` }"
-                  ></div>
-                </div>
-              </div>
+                  <!-- Pending Participation Requests -->
+                  <td class="py-3.5 px-3 whitespace-nowrap">
+                    <Link
+                      :href="`/organizer/participation-requests?tournament_id=${t.id}`"
+                      :class="[
+                        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors',
+                        Number(t.pending_requests_count ?? 0) > 0
+                          ? 'bg-amber-500/15 border-amber-500/30 text-amber-500 hover:bg-amber-500/25'
+                          : 'tx-well tx-muted hover:tx-ink',
+                      ]"
+                    >
+                      <i class="bi bi-inbox text-[11px]"></i>
+                      <span>{{ t.pending_requests_count ?? 0 }} pending</span>
+                    </Link>
+                  </td>
 
-              <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-line text-[11px]">
-                <div>
-                  <span class="text-zinc-500 block">Format</span>
-                  <span class="font-semibold text-zinc-200">{{ formatType(t.tournament_type) }}</span>
-                </div>
-                <div>
-                  <span class="text-zinc-500 block">Start &amp; Stages</span>
-                  <span class="font-semibold text-zinc-200">
-                    {{ formatDate(t.start_date) }} &middot; {{ t.stages?.total ?? 0 }} stg
-                  </span>
-                </div>
-              </div>
-            </div>
+                  <!-- Registration State & Controls -->
+                  <td class="py-3.5 px-3 whitespace-nowrap">
+                    <div class="flex items-center gap-1.5">
+                      <span
+                        :class="[
+                          'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border',
+                          registrationBadgeClass(t.registration?.state),
+                        ]"
+                      >
+                        {{ t.registration?.organizer_label || 'Not Set' }}
+                      </span>
 
-            <!-- Registration + Pending Requests Strip -->
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <div class="flex items-center gap-1.5">
-                <span
-                  :class="[
-                    'inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border',
-                    registrationBadgeClass(t.registration?.state),
-                  ]"
-                >
-                  {{ t.registration?.organizer_label || 'Not Set' }}
-                </span>
-                <button
-                  v-if="t.registration?.is_open && t.registration?.public_register_url"
-                  type="button"
-                  @click="copySignupUrl(t)"
-                  class="px-2 py-0.5 rounded-md bg-canvas hover:bg-elevated border border-line text-zinc-300 hover:text-emerald-300 cursor-pointer"
-                  :title="copiedId === t.id ? 'Copied!' : 'Copy Signup Link'"
-                >
-                  <i :class="['bi', copiedId === t.id ? 'bi-check-lg text-emerald-400' : 'bi-link-45deg']"></i>
-                </button>
-              </div>
+                      <button
+                        v-if="canToggleRegistration(t)"
+                        type="button"
+                        :disabled="togglingId === t.id"
+                        @click="toggleRegistration(t)"
+                        class="w-7 h-7 rounded-lg tx-well tx-muted hover:tx-ink flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                        :title="t.registration?.form_enabled ? 'Pause Public Signup Link' : 'Enable Public Signup Link'"
+                      >
+                        <i
+                          :class="[
+                            'bi text-xs',
+                            togglingId === t.id
+                              ? 'bi-arrow-repeat animate-spin'
+                              : t.registration?.form_enabled
+                                ? 'bi-pause-fill text-amber-500'
+                                : 'bi-play-fill text-emerald-500',
+                          ]"
+                        ></i>
+                      </button>
 
-              <Link
-                :href="`/organizer/participation-requests?tournament_id=${t.id}`"
-                :class="[
-                  'inline-flex items-center gap-1 font-semibold hover:underline',
-                  Number(t.pending_requests_count ?? 0) > 0 ? 'text-amber-300' : 'text-zinc-400',
-                ]"
-              >
-                <i class="bi bi-inbox"></i>
-                <span>{{ t.pending_requests_count ?? 0 }} pending</span>
-              </Link>
-            </div>
+                      <button
+                        v-if="t.registration?.is_open && t.registration?.public_register_url"
+                        type="button"
+                        @click="copySignupUrl(t)"
+                        class="w-7 h-7 rounded-lg tx-well tx-muted hover:text-emerald-500 flex items-center justify-center transition-colors cursor-pointer"
+                        :title="copiedId === t.id ? 'Copied!' : 'Copy Public Signup Link'"
+                      >
+                        <i :class="['bi text-xs', copiedId === t.id ? 'bi-check-lg text-emerald-500' : 'bi-link-45deg']"></i>
+                      </button>
+                    </div>
+                  </td>
+
+                  <!-- Start Date & Stage Progress -->
+                  <td class="py-3.5 px-3 whitespace-nowrap">
+                    <div class="space-y-1 text-[11px] min-w-[110px]">
+                      <p class="font-semibold tx-ink">{{ formatDate(t.start_date) }}</p>
+                      <div class="flex items-center gap-2">
+                        <div class="flex-1 h-1 rounded-full tx-elevated overflow-hidden">
+                          <div
+                            class="h-full rounded-full bg-blue-500"
+                            :style="{ width: `${stageProgressPercent(t)}%` }"
+                          ></div>
+                        </div>
+                        <span class="font-mono text-[10px] tx-subtle">
+                          {{ t.stages?.completed ?? 0 }}/{{ t.stages?.total ?? 0 }}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- Quick Actions -->
+                  <td class="py-3.5 px-4 whitespace-nowrap text-right">
+                    <div class="inline-flex items-center gap-1.5">
+                      <Link
+                        :href="`/organizer/tournaments/${t.id}?tab=teams`"
+                        class="w-8 h-8 rounded-lg tx-well tx-muted hover:tx-ink flex items-center justify-center transition-colors"
+                        title="Squads & Rosters"
+                      >
+                        <i class="bi bi-people text-xs"></i>
+                      </Link>
+                      <Link
+                        :href="`/organizer/tournaments/${t.id}?tab=leaderboards`"
+                        class="w-8 h-8 rounded-lg tx-well tx-muted hover:tx-ink flex items-center justify-center transition-colors"
+                        title="Leaderboards & OBS"
+                      >
+                        <i class="bi bi-bar-chart-line text-xs"></i>
+                      </Link>
+                      <a
+                        v-if="isPubliclyViewable(t)"
+                        :href="`/tournaments/${t.slug}`"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="w-8 h-8 rounded-lg tx-well tx-muted hover:tx-ink flex items-center justify-center transition-colors"
+                        title="View Public Page"
+                      >
+                        <i class="bi bi-box-arrow-up-right text-xs"></i>
+                      </a>
+                      <Link
+                        :href="`/organizer/tournaments/${t.id}/edit`"
+                        class="w-8 h-8 rounded-lg tx-well tx-muted hover:tx-ink flex items-center justify-center transition-colors"
+                        title="Edit Settings"
+                      >
+                        <i class="bi bi-pencil text-xs"></i>
+                      </Link>
+                      <Link
+                        :href="`/organizer/tournaments/${t.id}`"
+                        :data-tour="idx === 0 ? 'tournaments-first-hub' : undefined"
+                        class="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors"
+                      >
+                        <span>Hub</span>
+                        <i class="bi bi-chevron-right text-[10px]"></i>
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
+        </section>
+      </template>
 
-          <!-- Card Footer Actions -->
-          <div class="flex items-center justify-between gap-2 pt-3 border-t border-line">
-            <div class="flex items-center gap-1.5">
-              <Link
-                :href="`/organizer/tournaments/${t.id}?tab=teams`"
-                class="p-2 rounded-lg bg-canvas hover:bg-elevated border border-line text-zinc-400 hover:text-zinc-100 transition-colors"
-                title="Squads & Rosters"
-              >
-                <i class="bi bi-people text-xs"></i>
-              </Link>
-              <Link
-                :href="`/organizer/tournaments/${t.id}?tab=leaderboards`"
-                class="p-2 rounded-lg bg-canvas hover:bg-elevated border border-line text-zinc-400 hover:text-zinc-100 transition-colors"
-                title="Leaderboards"
-              >
-                <i class="bi bi-bar-chart-line text-xs"></i>
-              </Link>
-              <a
-                v-if="isPubliclyViewable(t)"
-                :href="`/tournaments/${t.slug}`"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="p-2 rounded-lg bg-canvas hover:bg-elevated border border-line text-zinc-400 hover:text-zinc-100 transition-colors"
-                title="Public Page"
-              >
-                <i class="bi bi-box-arrow-up-right text-xs"></i>
-              </a>
-              <Link
-                :href="`/organizer/tournaments/${t.id}/edit`"
-                class="p-2 rounded-lg bg-canvas hover:bg-elevated border border-line text-zinc-400 hover:text-zinc-100 transition-colors"
-                title="Edit Tournament"
-              >
-                <i class="bi bi-pencil text-xs"></i>
-              </Link>
-            </div>
-
-            <Link
-              :href="`/organizer/tournaments/${t.id}`"
-              :data-tour="idx === 0 ? 'tournaments-first-hub' : undefined"
-              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
-            >
-              <span>Open Hub</span>
-              <i class="bi bi-chevron-right text-[10px]"></i>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pagination Footer -->
+      <!-- PAGINATION FOOTER -->
       <div
         v-if="paginationMeta && paginationMeta.last_page > 1"
-        class="bg-surface border border-line rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        class="tx-panel rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
       >
-        <p class="text-xs text-zinc-400 tabular-nums">
-          Showing <span class="font-semibold text-zinc-200">{{ paginationMeta.from }}</span>–<span class="font-semibold text-zinc-200">{{ paginationMeta.to }}</span>
-          of <span class="font-semibold text-zinc-200">{{ paginationMeta.total }}</span> tournaments
+        <p class="text-xs tx-muted tabular-nums">
+          Showing <span class="font-bold tx-ink">{{ paginationMeta.from }}</span>–<span class="font-bold tx-ink">{{ paginationMeta.to }}</span>
+          of <span class="font-bold tx-ink">{{ paginationMeta.total }}</span> tournaments
         </p>
 
         <div class="flex flex-wrap items-center gap-1.5">
@@ -603,18 +808,40 @@
               :class="[
                 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors',
                 link.active
-                  ? 'bg-accent border-accent text-white'
-                  : 'bg-canvas border-line text-zinc-300 hover:bg-elevated',
+                  ? 'bg-blue-600 border-blue-500 text-white'
+                  : 'tx-well tx-muted hover:tx-ink',
               ]"
               v-html="link.label"
             />
             <span
               v-else
-              class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-line bg-canvas/40 text-zinc-600 cursor-not-allowed"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold tx-well opacity-45 cursor-not-allowed"
               v-html="link.label"
             />
           </template>
         </div>
+      </div>
+    </div>
+
+    <!-- MOBILE FLOATING CREATE BAR -->
+    <div
+      class="md:hidden fixed inset-x-0 bottom-0 z-30 px-3 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md border-t tx-divider"
+      style="background-color: color-mix(in srgb, var(--tx-surface) 92%, transparent);"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Organizer Console</p>
+          <p class="text-xs font-semibold tx-ink truncate tabular-nums">
+            {{ statusCounts?.live ?? 0 }} Live · {{ totalPendingRequests }} Pending
+          </p>
+        </div>
+        <Link
+          href="/organizer/tournaments/create"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/25 transition-all shrink-0 whitespace-nowrap"
+        >
+          <i class="bi bi-plus-lg"></i>
+          <span>Create Event</span>
+        </Link>
       </div>
     </div>
   </OrganizerLayout>
@@ -624,6 +851,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import OrganizerLayout from '../../../Layouts/OrganizerLayout.vue';
+import { getTournamentBgUrl } from '@/Composables/useTournamentArtwork';
 
 const VIEW_STORAGE_KEY = 'tournax_org_tournaments_view';
 
@@ -684,6 +912,7 @@ watch(
 );
 
 const viewMode = ref('table');
+const mobileFiltersOpen = ref(false);
 const updatingId = ref(null);
 const togglingId = ref(null);
 const copiedId = ref(null);
@@ -694,7 +923,7 @@ onMounted(() => {
     const saved = window.localStorage.getItem(VIEW_STORAGE_KEY);
     if (saved === 'cards' || saved === 'table') {
       viewMode.value = saved;
-    } else if (window.innerWidth < 768) {
+    } else if (window.innerWidth < 1024) {
       viewMode.value = 'cards';
     }
   } catch {
@@ -715,13 +944,73 @@ const tournamentList = computed(() => props.tournaments?.data || []);
 const paginationMeta = computed(() => props.tournaments?.meta || null);
 const paginationLinks = computed(() => paginationMeta.value?.links || props.tournaments?.links || []);
 
+const totalTournamentsCount = computed(() =>
+  Number(props.statusCounts?.all ?? tournamentList.value.length),
+);
+
+const totalPendingRequests = computed(() =>
+  tournamentList.value.reduce((sum, t) => sum + Number(t.pending_requests_count ?? 0), 0),
+);
+
 const statusTabs = computed(() => [
-  { label: 'All', value: 'all', count: Number(props.statusCounts?.all ?? tournamentList.value.length), dot: null },
-  { label: 'Live', value: 'live', count: Number(props.statusCounts?.live ?? 0), dot: 'bg-emerald-400' },
-  { label: 'Published', value: 'published', count: Number(props.statusCounts?.published ?? 0), dot: 'bg-accent' },
-  { label: 'Draft', value: 'draft', count: Number(props.statusCounts?.draft ?? 0), dot: 'bg-zinc-500' },
-  { label: 'Completed', value: 'completed', count: Number(props.statusCounts?.completed ?? 0), dot: 'bg-amber-400' },
+  { label: 'All', value: 'all', count: totalTournamentsCount.value, dot: null },
+  { label: 'Live', value: 'live', count: Number(props.statusCounts?.live ?? 0), dot: 'bg-emerald-500' },
+  { label: 'Published', value: 'published', count: Number(props.statusCounts?.published ?? 0), dot: 'bg-blue-500' },
+  { label: 'Draft', value: 'draft', count: Number(props.statusCounts?.draft ?? 0), dot: 'bg-zinc-400' },
+  { label: 'Completed', value: 'completed', count: Number(props.statusCounts?.completed ?? 0), dot: 'bg-amber-500' },
 ]);
+
+const kpiCards = computed(() => [
+  {
+    key: 'all',
+    label: 'Total Events',
+    value: totalTournamentsCount.value,
+    hint: `${Number(props.statusCounts?.draft ?? 0)} drafts saved`,
+    icon: 'bi-trophy',
+    iconClass: 'bg-blue-600/15 border-blue-500/25 text-blue-500',
+    active: localFilters.status === 'all',
+    onClick: () => setStatusFilter('all'),
+  },
+  {
+    key: 'live',
+    label: 'Live Now',
+    value: Number(props.statusCounts?.live ?? 0),
+    hint: 'Active match lobbies',
+    icon: 'bi-broadcast',
+    iconClass: 'bg-emerald-500/15 border-emerald-500/25 text-emerald-500',
+    active: localFilters.status === 'live',
+    onClick: () => setStatusFilter('live'),
+  },
+  {
+    key: 'published',
+    label: 'Published',
+    value: Number(props.statusCounts?.published ?? 0),
+    hint: 'Visible on TournaX',
+    icon: 'bi-globe2',
+    iconClass: 'bg-indigo-500/15 border-indigo-500/25 text-indigo-500',
+    active: localFilters.status === 'published',
+    onClick: () => setStatusFilter('published'),
+  },
+  {
+    key: 'requests',
+    label: 'Pending Requests',
+    value: totalPendingRequests.value,
+    hint: 'On current page',
+    icon: 'bi-inbox',
+    iconClass: totalPendingRequests.value > 0
+      ? 'bg-amber-500/15 border-amber-500/30 text-amber-500'
+      : 'tx-well tx-muted',
+    active: false,
+    onClick: () => router.visit('/organizer/participation-requests'),
+  },
+]);
+
+const activeSecondaryFilterCount = computed(() => {
+  let count = 0;
+  if (localFilters.game_id) count++;
+  if (localFilters.sort !== 'latest') count++;
+  return count;
+});
 
 const hasActiveFilters = computed(() =>
   localFilters.status !== 'all'
@@ -772,6 +1061,7 @@ const resetAllFilters = () => {
   localFilters.search = '';
   localFilters.game_id = '';
   localFilters.sort = 'latest';
+  mobileFiltersOpen.value = false;
   fetchTournaments();
 };
 
@@ -824,6 +1114,43 @@ const copySignupUrl = async (t) => {
   }
 };
 
+const gameTheme = (gameName) => {
+  const key = String(gameName || '').toLowerCase();
+  if (key.includes('bgmi') || key.includes('battlegrounds') || key.includes('pubg')) {
+    return {
+      accent: '#f59e0b',
+      bannerBadge: 'bg-amber-500/25 border-amber-400/40 text-amber-200',
+      softBadge: 'bg-amber-500/12 border-amber-500/30 text-amber-500',
+    };
+  }
+  if (key.includes('free fire') || key.includes('ff')) {
+    return {
+      accent: '#f97316',
+      bannerBadge: 'bg-orange-500/25 border-orange-400/40 text-orange-200',
+      softBadge: 'bg-orange-500/12 border-orange-500/30 text-orange-500',
+    };
+  }
+  if (key.includes('valorant')) {
+    return {
+      accent: '#f43f5e',
+      bannerBadge: 'bg-rose-500/25 border-rose-400/40 text-rose-200',
+      softBadge: 'bg-rose-500/12 border-rose-500/30 text-rose-500',
+    };
+  }
+  if (key.includes('cod') || key.includes('call of duty')) {
+    return {
+      accent: '#10b981',
+      bannerBadge: 'bg-emerald-500/25 border-emerald-400/40 text-emerald-200',
+      softBadge: 'bg-emerald-500/12 border-emerald-500/30 text-emerald-500',
+    };
+  }
+  return {
+    accent: '#2563eb',
+    bannerBadge: 'bg-blue-500/25 border-blue-400/40 text-blue-200',
+    softBadge: 'bg-blue-500/12 border-blue-500/30 text-blue-500',
+  };
+};
+
 const joinedCount = (t) => Number(t.registration?.joined_teams_count ?? 0);
 
 const fillPercentage = (t) => {
@@ -834,31 +1161,37 @@ const fillPercentage = (t) => {
 
 const fillBarClass = (t) => {
   const pct = fillPercentage(t);
-  if (pct >= 100) return 'bg-emerald-400';
-  if (pct >= 65) return 'bg-accent';
-  return 'bg-zinc-400';
+  if (pct >= 100) return 'bg-emerald-500';
+  if (pct >= 65) return 'bg-blue-500';
+  return 'bg-slate-400';
+};
+
+const stageProgressPercent = (t) => {
+  const total = Number(t.stages?.total ?? 0);
+  if (total <= 0) return 0;
+  return Math.min(100, Math.round((Number(t.stages?.completed ?? 0) / total) * 100));
 };
 
 const statusDotClass = (status) => {
   if (status === 'live') return 'bg-emerald-400';
-  if (status === 'published') return 'bg-accent';
+  if (status === 'published') return 'bg-blue-500';
   if (status === 'completed') return 'bg-amber-400';
-  return 'bg-zinc-500';
+  return 'bg-zinc-400';
 };
 
 const registrationBadgeClass = (state) => {
   switch (state) {
     case 'open':
-      return 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300';
+      return 'bg-emerald-500/12 border-emerald-500/30 text-emerald-500';
     case 'upcoming':
-      return 'bg-blue-500/15 border-blue-500/30 text-blue-300';
+      return 'bg-blue-500/12 border-blue-500/30 text-blue-500';
     case 'full':
-      return 'bg-amber-500/15 border-amber-500/30 text-amber-300';
+      return 'bg-amber-500/12 border-amber-500/30 text-amber-500';
     case 'expired':
     case 'deactivated':
-      return 'bg-red-500/10 border-red-500/25 text-red-300';
+      return 'bg-rose-500/12 border-rose-500/30 text-rose-500';
     default:
-      return 'bg-canvas border-line text-zinc-400';
+      return 'tx-well tx-muted';
   }
 };
 
@@ -880,5 +1213,12 @@ const formatDate = (val) => {
   const d = new Date(val);
   if (Number.isNaN(d.getTime())) return val;
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
+const formatDateShort = (val) => {
+  if (!val) return 'TBD';
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return val;
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 };
 </script>

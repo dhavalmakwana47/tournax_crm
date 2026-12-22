@@ -1,103 +1,211 @@
 <template>
   <OrganizerLayout>
     <template #title>
-      <div class="flex items-center gap-2">
-        <Link href="/organizer/tournaments" class="text-zinc-400 hover:text-white transition-colors">
+      <div class="flex items-center gap-2 min-w-0">
+        <Link href="/organizer/tournaments" class="tx-muted hover:tx-ink transition-colors shrink-0">
           <i class="bi bi-arrow-left"></i>
         </Link>
-        <span class="truncate">{{ tournamentData.name || 'Tournament Workspace' }}</span>
+        <span class="truncate tx-ink">{{ tournamentData.name || 'Tournament Workspace' }}</span>
       </div>
     </template>
 
-    <div class="max-w-7xl mx-auto space-y-4">
-      <!-- Compact Tournament Workspace Header -->
-      <div class="bg-surface border border-line rounded-2xl p-4 space-y-3 sm:space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-elevated border border-line text-zinc-300">
-                {{ formatMode(tournamentData.mode) }}
-              </span>
-              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-elevated border border-line text-zinc-300">
-                {{ formatType(tournamentData.tournament_type) }}
-              </span>
-              <span :class="['text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border', getStatusClass(tournamentData.status)]">
-                {{ tournamentData.status }}
-              </span>
-            </div>
+    <div class="max-w-[1440px] mx-auto space-y-4 sm:space-y-5 pb-6">
+      <!-- HERO COMMAND HEADER WITH ARTWORK BANNER -->
+      <section class="tx-panel rounded-2xl overflow-hidden relative">
+        <span
+          aria-hidden="true"
+          class="absolute left-0 top-0 bottom-0 w-[3px] z-10"
+          :style="{ backgroundColor: gameTheme(tournamentData.game?.name).accent }"
+        ></span>
 
-            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
-              {{ tournamentData.name }}
-            </h2>
-            <p v-if="tournamentData.description" class="text-xs text-zinc-400 max-w-2xl line-clamp-2">
-              {{ tournamentData.description }}
-            </p>
+        <div class="relative p-4 sm:p-5 overflow-hidden">
+          <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+            <img
+              :src="getTournamentBgUrl(tournamentData.id)"
+              alt=""
+              class="w-full h-full object-cover object-center opacity-20"
+            />
+            <div
+              class="absolute inset-0"
+              style="background: linear-gradient(135deg, color-mix(in srgb, var(--tx-surface) 92%, transparent) 0%, color-mix(in srgb, var(--tx-surface) 78%, transparent) 100%);"
+            ></div>
           </div>
 
-          <!-- Quick Actions & Direct Status Switcher -->
-          <div class="flex flex-wrap items-center gap-2.5">
-            <div data-tour="workspace-status" class="flex items-center gap-2 bg-canvas border border-line rounded-xl px-3 py-1.5">
-              <span class="text-[10px] font-bold uppercase text-zinc-500">Status</span>
-              <select
-                :value="tournamentData.status"
-                @change="updateStatus($event.target.value)"
-                class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer"
-              >
-                <option value="draft" class="bg-surface">Draft</option>
-                <option value="published" class="bg-surface">Published</option>
-                <option value="live" class="bg-surface">Live</option>
-                <option value="completed" class="bg-surface">Completed</option>
-              </select>
+          <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-2 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <Link
+                  href="/organizer/tournaments"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full tx-well tx-muted hover:tx-ink text-[10px] font-semibold transition-colors"
+                >
+                  <i class="bi bi-arrow-left"></i>
+                  <span>All Tournaments</span>
+                </Link>
+                <span
+                  v-if="tournamentData.game?.name"
+                  :class="[
+                    'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border',
+                    gameTheme(tournamentData.game?.name).softBadge,
+                  ]"
+                >
+                  {{ tournamentData.game.name }}
+                </span>
+                <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full tx-well tx-ink">
+                  {{ formatMode(tournamentData.mode) }}
+                </span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full tx-well tx-muted">
+                  {{ formatType(tournamentData.tournament_type) }}
+                </span>
+              </div>
+
+              <h2 class="text-lg sm:text-2xl font-display font-extrabold tx-ink tracking-tight break-words leading-snug">
+                {{ tournamentData.name }}
+              </h2>
+              <p v-if="tournamentData.description" class="text-[11px] sm:text-xs tx-muted max-w-2xl line-clamp-2">
+                {{ tournamentData.description }}
+              </p>
             </div>
 
+            <!-- Action Cluster -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div data-tour="workspace-status" class="flex items-center gap-1.5 tx-well rounded-full px-3 h-9">
+                <span :class="['w-1.5 h-1.5 rounded-full shrink-0', statusDotClass(tournamentData.status)]"></span>
+                <select
+                  :value="tournamentData.status"
+                  @change="updateStatus($event.target.value)"
+                  class="bg-transparent text-[11px] font-bold uppercase tracking-wider tx-ink focus:outline-none cursor-pointer"
+                >
+                  <option value="draft" class="bg-[var(--tx-surface)] tx-ink">Draft</option>
+                  <option value="published" class="bg-[var(--tx-surface)] tx-ink">Published</option>
+                  <option value="live" class="bg-[var(--tx-surface)] tx-ink">Live</option>
+                  <option value="completed" class="bg-[var(--tx-surface)] tx-ink">Completed</option>
+                </select>
+              </div>
+
+              <a
+                v-if="tournamentData.slug && ['published', 'live', 'completed'].includes(tournamentData.status)"
+                :href="`/tournaments/${tournamentData.slug}`"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl tx-well tx-ink hover:opacity-90 text-xs font-semibold transition-all"
+              >
+                <i class="bi bi-box-arrow-up-right text-[11px]"></i>
+                <span class="hidden sm:inline">Public Page</span>
+              </a>
+
+              <Link
+                :href="`/organizer/participation-requests?tournament_id=${tournamentData.id}`"
+                class="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl tx-well tx-ink hover:opacity-90 text-xs font-bold transition-all"
+              >
+                <i class="bi bi-inbox"></i>
+                <span>Requests</span>
+                <span
+                  v-if="pendingRequestsCount > 0"
+                  class="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/35 text-amber-500 text-[10px] font-black leading-none"
+                >
+                  {{ pendingRequestsCount }}
+                </span>
+              </Link>
+
+              <Link
+                :href="`/organizer/tournaments/${tournamentData.id}/edit`"
+                class="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-all"
+              >
+                <i class="bi bi-pencil-square"></i>
+                <span>Edit Settings</span>
+              </Link>
+            </div>
+          </div>
+
+          <!-- Compact Clickable Telemetry Strip -->
+          <div class="relative grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t tx-divider">
+            <button
+              type="button"
+              @click="switchTab('structure')"
+              class="text-left p-2.5 sm:p-3 rounded-xl tx-well hover:opacity-95 transition-all cursor-pointer"
+            >
+              <p class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Stages</p>
+              <p class="text-base sm:text-lg font-display font-extrabold tabular-nums tx-ink mt-0.5 leading-none">
+                {{ stageList.length }}
+              </p>
+            </button>
+            <button
+              type="button"
+              @click="switchTab('teams')"
+              class="text-left p-2.5 sm:p-3 rounded-xl tx-well hover:opacity-95 transition-all cursor-pointer"
+            >
+              <p class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Squads</p>
+              <p class="text-base sm:text-lg font-display font-extrabold tabular-nums tx-ink mt-0.5 leading-none">
+                {{ teamList.length }}<span class="text-xs font-semibold tx-subtle">/{{ tournamentData.max_teams || '∞' }}</span>
+              </p>
+            </button>
+            <button
+              type="button"
+              @click="switchTab('matches')"
+              class="text-left p-2.5 sm:p-3 rounded-xl tx-well hover:opacity-95 transition-all cursor-pointer"
+            >
+              <p class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Matches</p>
+              <p class="text-base sm:text-lg font-display font-extrabold tabular-nums tx-ink mt-0.5 leading-none">
+                {{ totalMatchesCount }}
+              </p>
+            </button>
             <Link
               :href="`/organizer/participation-requests?tournament_id=${tournamentData.id}`"
-              class="bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
+              :class="[
+                'text-left p-2.5 sm:p-3 rounded-xl border transition-all block',
+                pendingRequestsCount > 0
+                  ? 'bg-amber-500/12 border-amber-500/35'
+                  : 'tx-well',
+              ]"
             >
-              <i class="bi bi-inbox"></i>
-              <span>Requests</span>
-              <span
-                v-if="pendingRequestsCount > 0"
-                class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-black"
-              >
+              <p :class="['text-[10px] font-bold uppercase tracking-wider', pendingRequestsCount > 0 ? 'text-amber-500' : 'tx-subtle']">
+                Pending Requests
+              </p>
+              <p :class="['text-base sm:text-lg font-display font-extrabold tabular-nums mt-0.5 leading-none', pendingRequestsCount > 0 ? 'text-amber-500' : 'tx-ink']">
                 {{ pendingRequestsCount }}
-              </span>
-            </Link>
-
-            <Link
-              :href="`/organizer/tournaments/${tournamentData.id}/edit`"
-              class="bg-accent hover:bg-accent-hover text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
-            >
-              <i class="bi bi-pencil-square"></i>
-              <span>Edit Settings</span>
+              </p>
             </Link>
           </div>
         </div>
+      </section>
 
-        <!-- Workspace Navigation Tabs -->
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-3 border-t border-line">
-          <button
-            v-for="tab in tabs"
-            :key="tab.id"
-            type="button"
-            :data-tour="`tab-${tab.id}`"
-            @click="switchTab(tab.id)"
-            :class="[
-              'px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer border',
-              activeTab === tab.id
-                ? 'bg-elevated border-accent text-zinc-100'
-                : 'bg-canvas border-line text-zinc-400 hover:text-white hover:border-line'
-            ]"
-          >
-            <i :class="['bi', tab.icon]"></i>
-            <span>{{ tab.label }}</span>
-            <span
-              v-if="tab.badge !== undefined"
-              class="text-[10px] px-1.5 py-0.2 rounded bg-elevated text-zinc-300 font-black"
+      <!-- STICKY UNIFIED SEGMENTED TAB BAR -->
+      <div class="sticky top-0 z-20 -mx-1 px-1 py-1 backdrop-blur-md" style="background-color: color-mix(in srgb, var(--tx-canvas) 88%, transparent);">
+        <div class="relative">
+          <nav class="tx-panel rounded-2xl p-1 sm:p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar lg:flex-wrap pr-8 lg:pr-1.5">
+            <button
+              v-for="tab in tabs"
+              :key="tab.id"
+              type="button"
+              :data-tour="`tab-${tab.id}`"
+              @click="switchTab(tab.id)"
+              :class="[
+                'inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer',
+                activeTab === tab.id
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'tx-muted hover:tx-ink hover:bg-[var(--tx-elevated)]',
+              ]"
             >
-              {{ tab.badge }}
-            </span>
-          </button>
+              <i :class="['bi', tab.icon]"></i>
+              <span>{{ tab.label }}</span>
+              <span
+                v-if="tab.badge !== undefined"
+                :class="[
+                  'text-[10px] px-1.5 py-0.5 rounded-md font-bold tabular-nums leading-none',
+                  activeTab === tab.id
+                    ? 'bg-white/20 text-white'
+                    : 'tx-elevated tx-muted',
+                ]"
+              >
+                {{ tab.badge }}
+              </span>
+            </button>
+          </nav>
+          <div
+            aria-hidden="true"
+            class="lg:hidden pointer-events-none absolute inset-y-0 right-0 w-9 rounded-r-2xl"
+            style="background: linear-gradient(to left, var(--tx-surface), transparent);"
+          ></div>
         </div>
       </div>
 
@@ -205,38 +313,38 @@
     </div>
 
     <!-- TEAM CREATE / EDIT MODAL -->
-    <div v-if="showTeamModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas/80 backdrop-blur-sm">
-      <div class="bg-surface border border-line rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
-        <div class="flex items-center justify-between border-b border-line pb-4">
-          <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-            <i class="bi bi-shield-shaded text-zinc-200"></i>
+    <div v-if="showTeamModal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
+      <div class="tx-panel rounded-t-3xl sm:rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
+        <div class="flex items-center justify-between border-b tx-divider pb-4">
+          <h3 class="text-sm font-display font-bold tx-ink flex items-center gap-2">
+            <i class="bi bi-shield-shaded text-blue-500"></i>
             {{ teamModalMode === 'create' ? 'Register New Squad' : 'Edit Squad Details' }}
           </h3>
-          <button type="button" @click="showTeamModal = false" class="text-zinc-400 hover:text-white"><i class="bi bi-x-lg"></i></button>
+          <button type="button" @click="showTeamModal = false" class="tx-muted hover:tx-ink cursor-pointer"><i class="bi bi-x-lg"></i></button>
         </div>
 
         <form @submit.prevent="submitTeamForm" novalidate class="space-y-4 text-xs">
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Squad Name <span class="text-red-400">*</span></label>
-            <input v-model="teamForm.name" type="text" required maxlength="40" placeholder="e.g. Team Soul" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent" />
-            <p v-if="teamForm.errors.name" class="text-red-400 text-[11px]">{{ teamForm.errors.name }}</p>
+            <label class="block font-bold tx-muted">Squad Name <span class="text-rose-500">*</span></label>
+            <input v-model="teamForm.name" type="text" required maxlength="40" placeholder="e.g. Team Soul" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+            <p v-if="teamForm.errors.name" class="text-rose-500 text-[11px]">{{ teamForm.errors.name }}</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1.5">
-              <label class="block font-bold text-zinc-300">Short Tag</label>
-              <input v-model="teamForm.short_name" type="text" maxlength="6" placeholder="SOUL" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white uppercase focus:outline-none focus:border-accent" />
-              <p v-if="teamForm.errors.short_name" class="text-red-400 text-[11px]">{{ teamForm.errors.short_name }}</p>
+              <label class="block font-bold tx-muted">Short Tag</label>
+              <input v-model="teamForm.short_name" type="text" maxlength="6" placeholder="SOUL" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink uppercase focus:outline-none focus:border-blue-500" />
+              <p v-if="teamForm.errors.short_name" class="text-rose-500 text-[11px]">{{ teamForm.errors.short_name }}</p>
             </div>
             <div class="space-y-1.5">
-              <label class="block font-bold text-zinc-300">Country Code</label>
-              <input v-model="teamForm.country" type="text" maxlength="4" placeholder="IN" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white uppercase focus:outline-none focus:border-accent" />
+              <label class="block font-bold tx-muted">Country Code</label>
+              <input v-model="teamForm.country" type="text" maxlength="4" placeholder="IN" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink uppercase focus:outline-none focus:border-blue-500" />
             </div>
           </div>
 
-          <div class="flex justify-end gap-2 pt-3 border-t border-line">
-            <button type="button" @click="showTeamModal = false" class="px-4 py-2 rounded-xl bg-elevated text-zinc-300 font-bold cursor-pointer">Cancel</button>
-            <button type="submit" :disabled="teamForm.processing" class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold cursor-pointer">
+          <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
+            <button type="button" @click="showTeamModal = false" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
+            <button type="submit" :disabled="teamForm.processing" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer">
               {{ teamModalMode === 'create' ? 'Register Squad' : 'Save Changes' }}
             </button>
           </div>
@@ -337,6 +445,31 @@ import TeamRosterDrawer from '../../../Components/Organizer/Tournament/TeamRoste
 import StructureModals from '../../../Components/Organizer/Tournament/StructureModals.vue';
 import BulkMatchModal from '../../../Components/Organizer/Tournament/BulkMatchModal.vue';
 import DeleteConfirmModal from '../../../Components/Organizer/Tournament/DeleteConfirmModal.vue';
+import { getTournamentBgUrl } from '@/Composables/useTournamentArtwork';
+
+const gameTheme = (gameName) => {
+  const key = String(gameName || '').toLowerCase();
+  if (key.includes('bgmi') || key.includes('battlegrounds') || key.includes('pubg')) {
+    return { accent: '#f59e0b', softBadge: 'bg-amber-500/12 border-amber-500/30 text-amber-500' };
+  }
+  if (key.includes('free fire') || key.includes('ff')) {
+    return { accent: '#f97316', softBadge: 'bg-orange-500/12 border-orange-500/30 text-orange-500' };
+  }
+  if (key.includes('valorant')) {
+    return { accent: '#f43f5e', softBadge: 'bg-rose-500/12 border-rose-500/30 text-rose-500' };
+  }
+  if (key.includes('cod') || key.includes('call of duty')) {
+    return { accent: '#10b981', softBadge: 'bg-emerald-500/12 border-emerald-500/30 text-emerald-500' };
+  }
+  return { accent: '#2563eb', softBadge: 'bg-blue-500/12 border-blue-500/30 text-blue-500' };
+};
+
+const statusDotClass = (status) => {
+  if (status === 'live') return 'bg-emerald-400';
+  if (status === 'published') return 'bg-blue-500';
+  if (status === 'completed') return 'bg-amber-400';
+  return 'bg-zinc-400';
+};
 import {
   formatMode,
   formatType,

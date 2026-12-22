@@ -1,27 +1,27 @@
 <template>
-  <section class="bg-surface border border-line rounded-2xl overflow-hidden">
+  <section class="tx-panel rounded-2xl overflow-hidden">
     <button
       type="button"
       class="w-full flex items-center justify-between gap-3 px-4 sm:px-6 py-4 text-left cursor-pointer"
       @click="open = !open"
     >
       <span class="flex items-center gap-2 min-w-0">
-        <i class="bi bi-stars text-accent text-base"></i>
+        <i class="bi bi-stars text-blue-500 text-base"></i>
         <span>
-          <span class="block text-sm font-extrabold text-white">AI Setup &amp; Rules Copilot</span>
-          <span class="block text-[11px] text-zinc-400 mt-0.5">Describe the event in plain English and fill the form, schedule, rules, and stage blueprint.</span>
+          <span class="block text-sm font-extrabold tx-ink">AI Setup &amp; Rules Copilot</span>
+          <span class="block text-[11px] tx-muted mt-0.5">Describe the event in plain English and fill the form, schedule, rules, and stage blueprint.</span>
         </span>
       </span>
-      <i class="bi text-zinc-400" :class="open ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+      <i class="bi tx-muted" :class="open ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
     </button>
 
-    <div v-show="open" class="px-4 sm:px-6 pb-5 space-y-4 border-t border-line">
+    <div v-show="open" class="px-4 sm:px-6 pb-5 space-y-4 border-t tx-divider">
       <div class="pt-4 flex flex-wrap gap-2">
         <button
           v-for="preset in presets"
           :key="preset.label"
           type="button"
-          class="px-3 py-1.5 rounded-full border border-line bg-canvas text-[11px] font-semibold text-zinc-300 hover:text-white hover:border-accent/60 transition cursor-pointer"
+          class="px-3 py-1.5 rounded-full border tx-divider tx-well text-[11px] font-semibold tx-muted hover:tx-ink hover:border-blue-500/60 transition cursor-pointer"
           @click="prompt = preset.prompt"
         >
           {{ preset.label }}
@@ -29,7 +29,7 @@
       </div>
 
       <div>
-        <label for="copilot-prompt" class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
+        <label for="copilot-prompt" class="block text-xs font-semibold tx-muted uppercase tracking-wider mb-2">
           Tournament brief
         </label>
         <textarea
@@ -37,30 +37,30 @@
           v-model="prompt"
           rows="4"
           maxlength="8000"
-          class="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-colors resize-none"
+          class="w-full tx-well rounded-xl px-4 py-3 text-sm tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-accent/40 transition-colors resize-none"
           placeholder="64 BGMI squads, 4 groups of 16. Seed Team Soul (RaZaOP IGL, iSPY), GodLike (...). Distribute evenly into Group A-D. PMGC points, no emulators"
         ></textarea>
-        <p class="text-[10px] text-zinc-500 mt-1">{{ prompt.trim().length }} / 8000 · Include team + player names to seed and distribute</p>
+        <p class="text-[10px] tx-subtle mt-1">{{ prompt.trim().length }} / 8000 · Include team + player names to seed and distribute</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label for="copilot-game" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Game override</label>
+          <label for="copilot-game" class="block text-[11px] font-semibold tx-muted uppercase tracking-wider mb-1.5">Game override</label>
           <select
             id="copilot-game"
             v-model="gameId"
-            class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl px-3 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
           >
             <option :value="null">Let copilot match</option>
             <option v-for="game in games" :key="game.id" :value="game.id">{{ game.name }}</option>
           </select>
         </div>
         <div>
-          <label for="copilot-tone" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Tone</label>
+          <label for="copilot-tone" class="block text-[11px] font-semibold tx-muted uppercase tracking-wider mb-1.5">Tone</label>
           <select
             id="copilot-tone"
             v-model="tone"
-            class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl px-3 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
           >
             <option value="">Auto</option>
             <option value="competitive">Competitive</option>
@@ -70,12 +70,12 @@
           </select>
         </div>
         <div>
-          <label for="copilot-start" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">Anchor start</label>
+          <label for="copilot-start" class="block text-[11px] font-semibold tx-muted uppercase tracking-wider mb-1.5">Anchor start</label>
           <input
             id="copilot-start"
             v-model="startDate"
             type="datetime-local"
-            class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl px-3 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
           />
         </div>
       </div>
@@ -89,12 +89,12 @@
             <i class="bi text-sm shrink-0" :class="hasGeminiKey ? 'bi-key-fill text-emerald-400' : 'bi-exclamation-triangle-fill text-amber-400'"></i>
             <div>
               <template v-if="hasGeminiKey">
-                <span class="font-semibold text-emerald-300">Personal Gemini key active</span>
-                <span v-if="maskedGeminiKey" class="ml-1.5 font-mono text-[10px] text-zinc-400">({{ maskedGeminiKey }})</span>
+                <span class="font-semibold text-emerald-500">Personal Gemini key active</span>
+                <span v-if="maskedGeminiKey" class="ml-1.5 font-mono text-[10px] tx-muted">({{ maskedGeminiKey }})</span>
               </template>
               <template v-else>
                 <span class="font-semibold text-amber-200">No personal Gemini API key saved.</span>
-                <span class="text-zinc-400 ml-1">Add your own free key to generate against your personal quota.</span>
+                <span class="tx-muted ml-1">Add your own free key to generate against your personal quota.</span>
               </template>
             </div>
           </div>
@@ -102,7 +102,7 @@
             <button
               type="button"
               title="How to get a Gemini API key"
-              class="w-6 h-6 rounded-lg border border-line bg-canvas text-zinc-300 hover:text-white inline-flex items-center justify-center text-[11px] cursor-pointer"
+              class="w-6 h-6 rounded-lg border tx-divider tx-well tx-muted hover:tx-ink inline-flex items-center justify-center text-[11px] cursor-pointer"
               @click="showKeyGuide = !showKeyGuide"
             >
               <i class="bi bi-info-circle"></i>
@@ -110,7 +110,7 @@
             <button
               type="button"
               class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
-              :class="hasGeminiKey ? 'border border-line bg-canvas text-zinc-300 hover:text-white' : 'bg-amber-500 hover:bg-amber-400 text-zinc-950'"
+              :class="hasGeminiKey ? 'border tx-divider tx-well tx-muted hover:tx-ink' : 'bg-amber-500 hover:bg-amber-400 text-zinc-950'"
               @click="showKeySetup = !showKeySetup"
             >
               <i class="bi" :class="showKeySetup ? 'bi-x-lg' : 'bi-key'"></i>
@@ -119,42 +119,42 @@
           </div>
         </div>
 
-        <div v-if="showKeyGuide" class="mt-2.5 p-2.5 rounded-lg bg-canvas border border-line text-[11px] text-zinc-300 space-y-1">
-          <div class="font-semibold text-zinc-100 flex items-center gap-1.5">
+        <div v-if="showKeyGuide" class="mt-2.5 p-2.5 rounded-lg tx-well text-[11px] tx-muted space-y-1">
+          <div class="font-semibold tx-ink flex items-center gap-1.5">
             <i class="bi bi-lightbulb text-amber-400"></i>
             How to get your free Gemini API key:
           </div>
-          <ol class="list-decimal list-inside space-y-0.5 text-zinc-400">
+          <ol class="list-decimal list-inside space-y-0.5 tx-muted">
             <li>
               Open
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">Google AI Studio (aistudio.google.com/apikey)</a>.
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:underline">Google AI Studio (aistudio.google.com/apikey)</a>.
             </li>
-            <li>Sign in and click <strong class="text-zinc-200">Create API key</strong>.</li>
-            <li>Copy the key (it starts with <code class="text-zinc-200">AIza...</code>).</li>
+            <li>Sign in and click <strong class="tx-ink">Create API key</strong>.</li>
+            <li>Copy the key (it starts with <code class="tx-ink">AIza...</code>).</li>
             <li>Paste it below. It is stored encrypted on your account.</li>
           </ol>
         </div>
 
-        <div v-if="showKeySetup" class="mt-2.5 pt-2.5 border-t border-line/60 space-y-2">
+        <div v-if="showKeySetup" class="mt-2.5 pt-2.5 border-t tx-divider/60 space-y-2">
           <div class="flex flex-col sm:flex-row gap-2">
             <input
               v-model="geminiKeyInput"
               :type="showKeyPlain ? 'text' : 'password'"
               autocomplete="off"
               placeholder="Paste your Gemini API key (AIza...)"
-              class="flex-1 bg-canvas border border-line rounded-lg px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-accent"
+              class="flex-1 tx-well rounded-lg px-3 py-1.5 text-xs tx-ink font-mono focus:outline-none focus:border-blue-500"
               @keyup.enter="saveGeminiKey"
             />
             <button
               type="button"
-              class="px-3 py-1.5 rounded-lg border border-line text-zinc-300 text-xs cursor-pointer"
+              class="px-3 py-1.5 rounded-lg border tx-divider tx-muted text-xs cursor-pointer"
               @click="showKeyPlain = !showKeyPlain"
             >
               {{ showKeyPlain ? 'Hide' : 'Show' }}
             </button>
             <button
               type="button"
-              class="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
               :disabled="isSavingKey || !geminiKeyInput.trim()"
               @click="saveGeminiKey"
             >
@@ -169,7 +169,7 @@
       <div class="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          class="bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-bold px-5 py-2.5 rounded-xl inline-flex items-center gap-2 cursor-pointer"
+          class="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold px-5 py-2.5 rounded-xl inline-flex items-center gap-2 cursor-pointer"
           :disabled="isGenerating || prompt.trim().length < 10"
           @click="generate"
         >
@@ -179,25 +179,25 @@
         <button
           v-if="isGenerating"
           type="button"
-          class="text-xs font-semibold text-zinc-300 hover:text-white underline underline-offset-2 cursor-pointer"
+          class="text-xs font-semibold tx-muted hover:tx-ink underline underline-offset-2 cursor-pointer"
           @click="cancelGenerate"
         >
           Stop
         </button>
-        <p v-if="isGenerating && generateHint" class="text-xs text-zinc-400">{{ generateHint }}</p>
+        <p v-if="isGenerating && generateHint" class="text-xs tx-muted">{{ generateHint }}</p>
         <p v-if="errorMessage" class="text-xs text-red-400">{{ errorMessage }}</p>
       </div>
 
-      <div v-if="result" class="rounded-2xl border border-accent/30 bg-accent/5 p-4 space-y-4">
+      <div v-if="result" class="rounded-2xl border border-blue-500/30 bg-accent/5 p-4 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="text-xs font-extrabold text-white">{{ result.tournament.name }}</p>
-            <p class="text-[11px] text-zinc-400 mt-1">
+            <p class="text-xs font-extrabold tx-ink">{{ result.tournament.name }}</p>
+            <p class="text-[11px] tx-muted mt-1">
               {{ formatLabel(result.tournament.mode) }} · {{ formatLabel(result.tournament.tournament_type) }} · {{ result.tournament.max_teams }} teams · {{ result.point_system.name }}
               <span v-if="(result.teams_seed || []).length"> · {{ result.teams_seed.length }} seeded squads</span>
             </p>
           </div>
-          <button type="button" class="text-[11px] font-semibold text-zinc-400 hover:text-white cursor-pointer" @click="clearBlueprint">
+          <button type="button" class="text-[11px] font-semibold tx-muted hover:tx-ink cursor-pointer" @click="clearBlueprint">
             Clear blueprint
           </button>
         </div>
@@ -209,17 +209,17 @@
         </div>
 
         <div class="space-y-3">
-          <p class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">Stages, rounds &amp; groups</p>
-          <div v-for="(stage, stageIndex) in result.stages_blueprint" :key="stageIndex" class="rounded-xl border border-line bg-canvas p-3 space-y-2">
+          <p class="text-[10px] font-extrabold uppercase tracking-widest tx-muted">Stages, rounds &amp; groups</p>
+          <div v-for="(stage, stageIndex) in result.stages_blueprint" :key="stageIndex" class="rounded-xl border tx-divider tx-well p-3 space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <input
                 v-model="stage.name"
                 type="text"
                 maxlength="100"
-                class="flex-1 min-w-[10rem] bg-surface border border-line rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-accent"
+                class="flex-1 min-w-[10rem] tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
                 @input="publishBlueprint"
               />
-              <span class="text-[10px] uppercase tracking-wider text-zinc-400">{{ formatLabel(stage.stage_type) }}</span>
+              <span class="text-[10px] uppercase tracking-wider tx-muted">{{ formatLabel(stage.stage_type) }}</span>
             </div>
             <div v-for="(round, roundIndex) in (stage.rounds || [])" :key="roundIndex" class="space-y-1.5">
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
@@ -227,21 +227,21 @@
                   v-model="round.name"
                   type="text"
                   maxlength="100"
-                  class="sm:col-span-2 bg-surface border border-line rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+                  class="sm:col-span-2 tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
                   @input="publishBlueprint"
                 />
-                <label class="text-[10px] text-zinc-500">
+                <label class="text-[10px] tx-subtle">
                   Groups
-                  <input v-model.number="round.number_of_groups" type="number" min="1" max="32" class="mt-1 w-full bg-surface border border-line rounded-lg px-2 py-1.5 text-xs text-zinc-100" @input="publishBlueprint" />
+                  <input v-model.number="round.number_of_groups" type="number" min="1" max="32" class="mt-1 w-full tx-panel rounded-lg px-2 py-1.5 text-xs tx-ink" @input="publishBlueprint" />
                 </label>
-                <label class="text-[10px] text-zinc-500">
+                <label class="text-[10px] tx-subtle">
                   Matches / group
-                  <input v-model.number="round.matches_per_group" type="number" min="1" max="12" class="mt-1 w-full bg-surface border border-line rounded-lg px-2 py-1.5 text-xs text-zinc-100" @input="publishBlueprint" />
+                  <input v-model.number="round.matches_per_group" type="number" min="1" max="12" class="mt-1 w-full tx-panel rounded-lg px-2 py-1.5 text-xs tx-ink" @input="publishBlueprint" />
                 </label>
               </div>
               <p
                 v-if="(round.groups || []).length"
-                class="text-[10px] text-zinc-400"
+                class="text-[10px] tx-muted"
               >
                 Groups: {{ round.groups.map((group) => group.name).join(' · ') }}
               </p>
@@ -249,16 +249,16 @@
           </div>
         </div>
 
-        <div class="rounded-xl border border-line bg-canvas p-3">
+        <div class="rounded-xl border tx-divider tx-well p-3">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <input
               v-model="result.point_system.name"
               type="text"
               maxlength="100"
-              class="bg-surface border border-line rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-accent"
+              class="tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
               @input="publishBlueprint"
             />
-            <label class="text-[10px] text-zinc-400">
+            <label class="text-[10px] tx-muted">
               Kill point
               <input
                 v-model.number="result.point_system.kill_point"
@@ -266,7 +266,7 @@
                 min="0"
                 max="100"
                 step="0.5"
-                class="ml-2 w-20 bg-surface border border-line rounded-lg px-2 py-1.5 text-xs text-zinc-100"
+                class="ml-2 w-20 tx-panel rounded-lg px-2 py-1.5 text-xs tx-ink"
                 @input="publishBlueprint"
               />
             </label>
@@ -275,7 +275,7 @@
             <span
               v-for="(points, rank) in result.point_system.placement_points"
               :key="rank"
-              class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-surface border border-line text-zinc-300"
+              class="text-[10px] font-mono px-1.5 py-0.5 rounded-md tx-panel tx-muted"
             >
               #{{ rank }} {{ points }}
             </span>
@@ -284,12 +284,12 @@
 
         <div v-if="(result.teams_seed || []).length" class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">
+            <p class="text-[10px] font-extrabold uppercase tracking-widest tx-muted">
               Seeded squads &amp; players ({{ result.teams_seed.length }})
             </p>
             <button
               type="button"
-              class="text-[11px] font-semibold text-zinc-400 hover:text-white cursor-pointer"
+              class="text-[11px] font-semibold tx-muted hover:tx-ink cursor-pointer"
               @click="clearRoster"
             >
               Clear roster
@@ -299,20 +299,20 @@
             <div
               v-for="(team, teamIndex) in result.teams_seed"
               :key="`${team.name}-${teamIndex}`"
-              class="rounded-xl border border-line bg-canvas p-3"
+              class="rounded-xl border tx-divider tx-well p-3"
             >
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold text-white">{{ team.name }}</span>
-                <span v-if="team.short_name" class="text-[10px] font-mono text-zinc-400">{{ team.short_name }}</span>
+                <span class="text-xs font-bold tx-ink">{{ team.name }}</span>
+                <span v-if="team.short_name" class="text-[10px] font-mono tx-muted">{{ team.short_name }}</span>
                 <span
                   v-if="team.group_name"
-                  class="text-[10px] px-1.5 py-0.5 rounded-md bg-accent/15 border border-accent/30 text-accent"
+                  class="text-[10px] px-1.5 py-0.5 rounded-md bg-blue-600/15 border border-blue-500/30 text-blue-500"
                 >
                   {{ team.group_name }}
                 </span>
-                <span class="text-[10px] text-zinc-500 ml-auto">{{ (team.players || []).length }} players</span>
+                <span class="text-[10px] tx-subtle ml-auto">{{ (team.players || []).length }} players</span>
               </div>
-              <p v-if="(team.players || []).length" class="text-[11px] text-zinc-400 mt-1.5 leading-relaxed">
+              <p v-if="(team.players || []).length" class="text-[11px] tx-muted mt-1.5 leading-relaxed">
                 {{ team.players.map((player) => player.name + (player.role ? ` (${player.role})` : '')).join(' · ') }}
               </p>
             </div>
@@ -320,21 +320,21 @@
         </div>
 
         <div class="space-y-2">
-          <label class="flex items-start gap-2 text-xs text-zinc-200 cursor-pointer">
+          <label class="flex items-start gap-2 text-xs tx-ink cursor-pointer">
             <input v-model="autoCreate" type="checkbox" class="mt-0.5 accent-orange-500" @change="publishBlueprint" />
             <span>
               <span class="font-semibold">Auto-create Stages, Rounds &amp; Point System on launch</span>
-              <span class="block text-[11px] text-zinc-400 mt-0.5">Match rooms stay manual.</span>
+              <span class="block text-[11px] tx-muted mt-0.5">Match rooms stay manual.</span>
             </span>
           </label>
           <label
             v-if="(result.teams_seed || []).length"
-            class="flex items-start gap-2 text-xs text-zinc-200 cursor-pointer"
+            class="flex items-start gap-2 text-xs tx-ink cursor-pointer"
           >
             <input v-model="seedRoster" type="checkbox" class="mt-0.5 accent-orange-500" @change="publishBlueprint" />
             <span>
               <span class="font-semibold">Seed teams/players and distribute into groups on launch</span>
-              <span class="block text-[11px] text-zinc-400 mt-0.5">
+              <span class="block text-[11px] tx-muted mt-0.5">
                 Uses names from your prompt. Group distribution requires Pro / Esports Suite; Free Starter still creates the squads.
               </span>
             </span>

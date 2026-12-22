@@ -1,5 +1,5 @@
 <template>
-  <div v-if="submissions.length > 0" class="rounded-xl border border-amber-500/30 bg-canvas overflow-hidden">
+  <div v-if="submissions.length > 0" class="rounded-xl border border-amber-500/30 tx-well overflow-hidden">
     <!-- Panel Header -->
     <div
       @click="expanded = !expanded"
@@ -7,7 +7,7 @@
     >
       <div class="flex flex-wrap items-center gap-2">
         <i class="bi bi-shield-exclamation text-amber-400 text-sm"></i>
-        <span class="text-xs font-bold text-zinc-100">
+        <span class="text-xs font-bold tx-ink">
           Player Match Proofs &amp; Disputes ({{ submissions.length }})
         </span>
         <span
@@ -17,7 +17,7 @@
           {{ pendingCount }} Pending
         </span>
       </div>
-      <div class="flex items-center gap-2 text-[11px] text-zinc-400">
+      <div class="flex items-center gap-2 text-[11px] tx-muted">
         <span>{{ expanded ? 'Hide' : 'Review' }}</span>
         <i class="bi" :class="expanded ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
       </div>
@@ -26,9 +26,9 @@
     <!-- Submissions List -->
     <div v-if="expanded" class="p-3 space-y-3">
       <!-- OCR Engine Selector -->
-      <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-surface border border-line">
-        <div class="text-[11px] text-zinc-400">
-          <strong class="text-zinc-200">1-Click Proof OCR:</strong> Scan a squad's screenshots directly into the scoreboard below.
+      <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg tx-panel">
+        <div class="text-[11px] tx-muted">
+          <strong class="tx-ink">1-Click Proof OCR:</strong> Scan a squad's screenshots directly into the scoreboard below.
         </div>
         <div class="flex items-center gap-1.5">
           <button
@@ -38,7 +38,7 @@
               'px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition',
               ocrDriver === 'tesseract'
                 ? 'bg-sky-500/20 border-sky-400 text-sky-200'
-                : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                : 'tx-well tx-divider tx-muted hover:tx-ink',
             ]"
           >
             Offline OCR
@@ -50,7 +50,7 @@
               'px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition inline-flex items-center gap-1',
               ocrDriver === 'gemini'
                 ? 'bg-purple-500/20 border-purple-400 text-purple-200'
-                : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
+                : 'tx-well tx-divider tx-muted hover:tx-ink',
             ]"
           >
             <i class="bi bi-stars text-[10px]"></i>
@@ -59,7 +59,7 @@
         </div>
       </div>
 
-      <p v-if="actionError" class="p-2.5 rounded-lg bg-red-950/40 border border-red-500/30 text-red-300 text-[11px]">
+      <p v-if="actionError" class="p-2.5 rounded-lg bg-red-950/40 border border-red-500/30 text-rose-500 text-[11px]">
         {{ actionError }}
       </p>
 
@@ -70,21 +70,21 @@
           'p-3 rounded-xl border space-y-2.5',
           sub.type === 'dispute' && sub.status === 'pending'
             ? 'bg-amber-500/5 border-amber-500/35'
-            : 'bg-surface border-line',
+            : 'tx-panel tx-divider',
         ]"
       >
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-bold text-white">
+              <span class="text-xs font-bold tx-ink">
                 {{ sub.team?.name || `Team #${sub.team_id}` }}
               </span>
               <span
                 :class="[
                   'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border',
                   sub.type === 'dispute'
-                    ? 'bg-amber-500/15 border-amber-500/35 text-amber-300'
-                    : 'bg-sky-500/15 border-sky-500/35 text-sky-300',
+                    ? 'bg-amber-500/15 border-amber-500/35 text-amber-500'
+                    : 'bg-sky-500/15 border-sky-500/35 text-sky-500',
                 ]"
               >
                 {{ sub.type === 'dispute' ? 'Score Dispute' : 'Match Proof' }}
@@ -93,22 +93,22 @@
                 :class="[
                   'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border',
                   sub.status === 'approved'
-                    ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                    ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-500'
                     : sub.status === 'rejected'
-                      ? 'bg-red-500/15 border-red-500/35 text-red-300'
-                      : 'bg-zinc-800 border-zinc-700 text-zinc-300',
+                      ? 'bg-red-500/15 border-red-500/35 text-rose-500'
+                      : 'bg-zinc-800 border-zinc-700 tx-muted',
                 ]"
               >
                 {{ sub.status }}
               </span>
             </div>
 
-            <div class="text-[11px] text-zinc-400 flex flex-wrap items-center gap-2">
+            <div class="text-[11px] tx-muted flex flex-wrap items-center gap-2">
               <span v-if="sub.submitter">By {{ sub.submitter.name }}</span>
-              <span v-if="sub.claimed_rank !== null" class="text-zinc-200 font-semibold">
+              <span v-if="sub.claimed_rank !== null" class="tx-ink font-semibold">
                 Claimed Rank: #{{ sub.claimed_rank }}
               </span>
-              <span v-if="sub.claimed_kills !== null" class="text-zinc-200 font-semibold">
+              <span v-if="sub.claimed_kills !== null" class="tx-ink font-semibold">
                 Claimed Kills: {{ sub.claimed_kills }}
               </span>
             </div>
@@ -120,7 +120,7 @@
             type="button"
             :disabled="scanningId === sub.id"
             @click="scanWithOcr(sub)"
-            class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+            class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-500 text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
           >
             <i v-if="scanningId === sub.id" class="bi bi-arrow-repeat animate-spin"></i>
             <i v-else class="bi bi-camera-fill"></i>
@@ -128,7 +128,7 @@
           </button>
         </div>
 
-        <p v-if="sub.reason" class="text-xs text-zinc-200 bg-canvas border border-line rounded-lg px-2.5 py-2">
+        <p v-if="sub.reason" class="text-xs tx-ink tx-well rounded-lg px-2.5 py-2">
           {{ sub.reason }}
         </p>
 
@@ -139,7 +139,7 @@
             :key="img.index"
             type="button"
             @click="previewImageUrl = img.url"
-            class="w-20 h-14 rounded-lg overflow-hidden border border-line hover:border-accent transition cursor-pointer"
+            class="w-20 h-14 rounded-lg overflow-hidden border tx-divider hover:border-blue-500 transition cursor-pointer"
           >
             <img :src="img.url" alt="Player proof screenshot" class="w-full h-full object-cover" />
           </button>
@@ -152,14 +152,14 @@
             type="text"
             maxlength="1000"
             :placeholder="sub.organizer_note || 'Optional organizer note for squad...'"
-            class="flex-1 px-2.5 py-1.5 rounded-lg bg-canvas border border-line text-[11px] text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+            class="flex-1 px-2.5 py-1.5 rounded-lg tx-well text-[11px] tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
           />
           <div class="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               :disabled="reviewingId === sub.id"
               @click="review(sub, 'approved')"
-              class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
+              class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-500 text-[11px] font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
             >
               <i class="bi bi-check2-circle"></i>
               <span>Verify</span>
@@ -168,7 +168,7 @@
               type="button"
               :disabled="reviewingId === sub.id"
               @click="review(sub, 'rejected')"
-              class="px-2.5 py-1.5 rounded-lg bg-red-950/40 hover:bg-red-950/70 border border-red-500/30 text-red-300 text-[11px] font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
+              class="px-2.5 py-1.5 rounded-lg bg-red-950/40 hover:bg-red-950/70 border border-red-500/30 text-rose-500 text-[11px] font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
             >
               <i class="bi bi-x-circle"></i>
               <span>Decline</span>
@@ -182,9 +182,9 @@
     <div
       v-if="previewImageUrl"
       @click="previewImageUrl = ''"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-canvas/90 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 tx-well/90 backdrop-blur-sm"
     >
-      <img :src="previewImageUrl" alt="Proof screenshot preview" class="max-w-full max-h-[88vh] rounded-xl border border-line shadow-2xl" />
+      <img :src="previewImageUrl" alt="Proof screenshot preview" class="max-w-full max-h-[88vh] rounded-xl border tx-divider shadow-2xl" />
     </div>
   </div>
 </template>

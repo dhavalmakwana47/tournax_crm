@@ -3,21 +3,21 @@
     <!-- Empty State when no stages -->
     <div
       v-if="stages.length === 0"
-      class="bg-surface border-2 border-dashed border-line rounded-2xl p-12 text-center space-y-4"
+      class="tx-panel border-2 border-dashed tx-divider rounded-2xl p-12 text-center space-y-4"
     >
-      <div class="w-14 h-14 rounded-2xl bg-elevated border border-line text-zinc-300 flex items-center justify-center mx-auto text-2xl">
+      <div class="w-14 h-14 rounded-2xl tx-elevated tx-muted flex items-center justify-center mx-auto text-2xl">
         <i class="bi bi-diagram-3-fill"></i>
       </div>
       <div class="space-y-1 max-w-md mx-auto">
-        <h3 class="text-base font-bold text-white">Build Your Tournament Structure</h3>
-        <p class="text-xs text-zinc-400 leading-relaxed">
+        <h3 class="text-base font-bold tx-ink">Build Your Tournament Structure</h3>
+        <p class="text-xs tx-muted leading-relaxed">
           Start by creating your first Stage (e.g. Qualifiers or Finals), then add Rounds and Lobby Groups.
         </p>
       </div>
       <button
         type="button"
         @click="emit('create-stage')"
-        class="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all  cursor-pointer"
+        class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all  cursor-pointer"
       >
         <i class="bi bi-plus-lg"></i>
         <span>Create First Stage</span>
@@ -27,16 +27,16 @@
     <!-- Master-Detail Split Layout -->
     <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- LEFT RAIL: Stages & Rounds Tree (4 cols) -->
-      <div class="lg:col-span-4 bg-surface border border-line rounded-2xl p-4 space-y-4">
-        <div class="flex items-center justify-between border-b border-line pb-3">
+      <div class="lg:col-span-4 tx-panel rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between border-b tx-divider pb-3">
           <div>
-            <h3 class="text-xs font-black uppercase tracking-wider text-zinc-300">Stages & Rounds</h3>
-            <p class="text-[11px] text-zinc-500">Select a round to manage its lobbies</p>
+            <h3 class="text-xs font-black uppercase tracking-wider tx-muted">Stages & Rounds</h3>
+            <p class="text-[11px] tx-subtle">Select a round to manage its lobbies</p>
           </div>
           <button
             type="button"
             @click="emit('create-stage')"
-            class="bg-elevated hover:bg-line text-zinc-200 border border-line text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1"
+            class="tx-elevated hover:opacity-90 tx-ink border tx-divider text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1"
           >
             <i class="bi bi-plus-lg"></i>
             <span>Stage</span>
@@ -47,16 +47,16 @@
           <div
             v-for="stage in stages"
             :key="stage.id"
-            class="rounded-xl bg-canvas border border-line overflow-hidden"
+            class="rounded-xl tx-well overflow-hidden"
           >
             <!-- Stage Header -->
-            <div class="p-3 bg-surface border-b border-line flex items-center justify-between gap-2">
+            <div class="p-3 tx-panel border-b tx-divider flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="w-6 h-6 rounded-lg bg-elevated border border-line text-zinc-200 text-[10px] font-black flex items-center justify-center flex-shrink-0">
+                <span class="w-6 h-6 rounded-lg tx-elevated tx-ink text-[10px] font-black flex items-center justify-center flex-shrink-0">
                   #{{ stage.order }}
                 </span>
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-white truncate">{{ stage.name }}</div>
+                  <div class="text-xs font-bold tx-ink truncate">{{ stage.name }}</div>
                   <div class="flex items-center gap-1.5 mt-0.5">
                     <span :class="['text-[9px] font-bold px-1.5 py-0.2 rounded border uppercase', getStageTypeClass(stage.stage_type)]">
                       {{ formatStageType(stage.stage_type) }}
@@ -72,7 +72,7 @@
                 <button
                   type="button"
                   @click="emit('create-round', stage)"
-                  class="p-1.5 rounded-lg bg-elevated hover:bg-line text-zinc-200 border border-line transition-colors cursor-pointer"
+                  class="p-1.5 rounded-lg tx-elevated hover:opacity-90 tx-ink border tx-divider transition-colors cursor-pointer"
                   title="Add Round"
                 >
                   <i class="bi bi-plus-lg text-[10px]"></i>
@@ -80,7 +80,7 @@
                 <button
                   type="button"
                   @click="emit('edit-stage', stage)"
-                  class="p-1.5 rounded-lg bg-elevated hover:bg-line text-zinc-300 transition-colors cursor-pointer"
+                  class="p-1.5 rounded-lg tx-elevated hover:opacity-90 tx-muted transition-colors cursor-pointer"
                   title="Edit Stage"
                 >
                   <i class="bi bi-pencil text-[10px]"></i>
@@ -102,7 +102,7 @@
                 <button
                   type="button"
                   @click="emit('create-round', stage)"
-                  class="text-[11px] font-bold text-accent hover:underline cursor-pointer"
+                  class="text-[11px] font-bold text-blue-500 hover:underline cursor-pointer"
                 >
                   + Add Round 1
                 </button>
@@ -116,8 +116,8 @@
                 :class="[
                   'w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer border',
                   selectedRound?.id === round.id
-                    ? 'bg-elevated border-accent text-zinc-100'
-                    : 'bg-transparent border-transparent hover:bg-surface text-zinc-300'
+                    ? 'tx-elevated border-blue-500 tx-ink'
+                    : 'bg-transparent border-transparent hover:tx-panel tx-muted'
                 ]"
               >
                 <div class="flex items-center gap-2 min-w-0">
@@ -125,20 +125,20 @@
                     :class="[
                       'px-1.5 py-0.5 rounded font-mono text-[10px] font-black',
                       selectedRound?.id === round.id
-                        ? 'bg-accent text-white'
-                        : 'bg-elevated text-zinc-400'
+                        ? 'bg-blue-600 text-white'
+                        : 'tx-elevated tx-muted'
                     ]"
                   >
                     R{{ round.round_number }}
                   </span>
                   <div class="min-w-0">
                     <div class="text-xs font-bold truncate">{{ round.name }}</div>
-                    <div class="text-[10px] text-zinc-400">
+                    <div class="text-[10px] tx-muted">
                       {{ getGroups(round).length }} / {{ round.number_of_groups }} lobbies
                     </div>
                   </div>
                 </div>
-                <i class="bi bi-chevron-right text-[10px] text-zinc-500"></i>
+                <i class="bi bi-chevron-right text-[10px] tx-subtle"></i>
               </button>
             </div>
           </div>
@@ -146,29 +146,29 @@
       </div>
 
       <!-- RIGHT WORKSPACE: Active Round Lobbies & Quick Actions (8 cols) -->
-      <div class="lg:col-span-8 bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5">
+      <div class="lg:col-span-8 tx-panel rounded-2xl p-4 sm:p-6 space-y-5">
         <div v-if="!selectedRound" class="py-16 text-center space-y-3">
-          <i class="bi bi-layers text-3xl text-zinc-600 block"></i>
-          <h4 class="text-sm font-bold text-white">No Round Selected</h4>
-          <p class="text-xs text-zinc-400">Add or select a round on the left to manage its lobby groups and matches.</p>
+          <i class="bi bi-layers text-3xl tx-subtle block"></i>
+          <h4 class="text-sm font-bold tx-ink">No Round Selected</h4>
+          <p class="text-xs tx-muted">Add or select a round on the left to manage its lobby groups and matches.</p>
         </div>
 
         <template v-else>
           <!-- Active Round Header -->
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b tx-divider pb-4">
             <div class="space-y-1">
-              <div class="flex items-center gap-2 text-[11px] text-zinc-400">
-                <span class="text-zinc-200 font-bold">{{ selectedStage?.name }}</span>
+              <div class="flex items-center gap-2 text-[11px] tx-muted">
+                <span class="tx-ink font-bold">{{ selectedStage?.name }}</span>
                 <i class="bi bi-chevron-right text-[9px]"></i>
                 <span>Round {{ selectedRound.round_number }}</span>
                 <span :class="['text-[9px] font-bold px-1.5 py-0.2 rounded border uppercase', getStatusClass(selectedRound.status)]">
                   {{ selectedRound.status }}
                 </span>
               </div>
-              <h3 class="text-lg font-black text-white flex items-center gap-2">
+              <h3 class="text-lg font-black tx-ink flex items-center gap-2">
                 <span>{{ selectedRound.name }} — Lobby Groups</span>
               </h3>
-              <p class="text-xs text-zinc-400">
+              <p class="text-xs tx-muted">
                 {{ getGroups(selectedRound).length }} of {{ selectedRound.number_of_groups }} planned lobbies created.
               </p>
             </div>
@@ -178,7 +178,7 @@
                 v-if="getGroups(selectedRound).length < selectedRound.number_of_groups"
                 type="button"
                 @click="emit('auto-generate-groups', selectedRound)"
-                class="bg-accent hover:bg-accent-hover text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer "
+                class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer "
               >
                 <i class="bi bi-magic"></i>
                 <span>Auto-Generate {{ selectedRound.number_of_groups - getGroups(selectedRound).length }} Lobbies</span>
@@ -187,7 +187,7 @@
               <button
                 type="button"
                 @click="emit('create-group', { stage: selectedStage, round: selectedRound })"
-                class="bg-elevated hover:bg-line text-zinc-200 border border-line text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                class="tx-elevated hover:opacity-90 tx-ink border tx-divider text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <i class="bi bi-plus-lg"></i>
                 <span>Add Lobby</span>
@@ -197,16 +197,16 @@
                 v-if="getGroups(selectedRound).length > 0"
                 type="button"
                 @click="emit('bulk-matches', { round: selectedRound, group: null })"
-                class="bg-elevated hover:bg-line text-zinc-200 border border-line text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                class="tx-elevated hover:opacity-90 tx-ink border tx-divider text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                <i class="bi bi-calendar-plus text-zinc-200"></i>
+                <i class="bi bi-calendar-plus tx-ink"></i>
                 <span>Quick Schedule Round</span>
               </button>
 
               <button
                 type="button"
                 @click="emit('edit-round', { stage: selectedStage, round: selectedRound })"
-                class="p-2 rounded-xl bg-elevated hover:bg-line text-zinc-300 border border-line cursor-pointer"
+                class="p-2 rounded-xl tx-elevated hover:opacity-90 tx-muted border tx-divider cursor-pointer"
                 title="Edit Round"
               >
                 <i class="bi bi-pencil text-xs"></i>
@@ -225,14 +225,14 @@
           <!-- Empty Groups State -->
           <div
             v-if="getGroups(selectedRound).length === 0"
-            class="py-10 px-4 text-center rounded-2xl border-2 border-dashed border-line bg-canvas space-y-3"
+            class="py-10 px-4 text-center rounded-2xl border-2 border-dashed tx-divider tx-well space-y-3"
           >
-            <p class="text-xs text-zinc-400">No lobby groups created for {{ selectedRound.name }} yet.</p>
+            <p class="text-xs tx-muted">No lobby groups created for {{ selectedRound.name }} yet.</p>
             <div class="flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
                 @click="emit('auto-generate-groups', selectedRound)"
-                class="bg-accent hover:bg-accent-hover text-white text-xs font-bold px-4 py-2 rounded-xl transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <i class="bi bi-magic"></i>
                 <span>Auto-Generate {{ selectedRound.number_of_groups }} Lobbies</span>
@@ -240,7 +240,7 @@
               <button
                 type="button"
                 @click="emit('create-group', { stage: selectedStage, round: selectedRound })"
-                class="bg-elevated hover:bg-line text-zinc-200 text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer"
+                class="tx-elevated hover:opacity-90 tx-ink text-xs font-bold px-4 py-2 rounded-xl transition-all cursor-pointer"
               >
                 + Create Manually
               </button>
@@ -252,22 +252,22 @@
             <div
               v-for="group in getGroups(selectedRound)"
               :key="group.id"
-              class="rounded-2xl bg-canvas border border-line hover:border-line transition-all overflow-hidden flex flex-col justify-between"
+              class="rounded-2xl tx-well hover:tx-divider transition-all overflow-hidden flex flex-col justify-between"
             >
               <!-- Group Header -->
-              <div class="p-3.5 sm:p-4 bg-surface border-b border-line flex flex-wrap items-center justify-between gap-2">
+              <div class="p-3.5 sm:p-4 tx-panel border-b tx-divider flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-8 h-8 rounded-xl bg-elevated border border-line text-zinc-200 font-black flex items-center justify-center text-xs flex-shrink-0">
+                  <div class="w-8 h-8 rounded-xl tx-elevated tx-ink font-black flex items-center justify-center text-xs flex-shrink-0">
                     {{ formatGroupBadge(group.name, group.display_order) }}
                   </div>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                      <h4 class="text-sm font-bold text-white truncate">{{ group.name }}</h4>
+                      <h4 class="text-sm font-bold tx-ink truncate">{{ group.name }}</h4>
                       <span :class="['text-[9px] font-bold uppercase px-1.5 py-0.2 rounded border', getStatusClass(group.status)]">
                         {{ group.status }}
                       </span>
                     </div>
-                    <p class="text-[11px] text-zinc-400">
+                    <p class="text-[11px] tx-muted">
                       {{ getGroupTeams(group).length }} Squads • {{ getMatches(group).length }} Matches
                     </p>
                   </div>
@@ -277,7 +277,7 @@
                   <button
                     type="button"
                     @click="emit('configure-points', { round: selectedRound, group, pointSystem: getGroupPointSystems(group)[0] || null })"
-                    class="px-2 py-1 rounded-lg bg-elevated hover:bg-line border border-line text-[10px] font-semibold text-zinc-300 cursor-pointer"
+                    class="px-2 py-1 rounded-lg tx-elevated hover:opacity-90 border tx-divider text-[10px] font-semibold tx-muted cursor-pointer"
                     title="Modify Lobby Scoring"
                   >
                     {{ getGroupPointSystems(group)[0]?.name || 'Set Points' }}
@@ -285,7 +285,7 @@
                   <button
                     type="button"
                     @click="emit('edit-group', { round: selectedRound, group })"
-                    class="p-1.5 rounded-lg bg-elevated hover:bg-line text-zinc-300 cursor-pointer"
+                    class="p-1.5 rounded-lg tx-elevated hover:opacity-90 tx-muted cursor-pointer"
                     title="Edit Group"
                   >
                     <i class="bi bi-pencil text-[10px]"></i>
@@ -305,56 +305,56 @@
               <div class="p-4 space-y-3 text-xs flex-1">
                 <div>
                   <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Assigned Squads</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Assigned Squads</span>
                     <button
                       type="button"
                       @click="emit('open-seeding', selectedRound.id)"
-                      class="text-[10px] font-bold text-accent hover:underline cursor-pointer"
+                      class="text-[10px] font-bold text-blue-500 hover:underline cursor-pointer"
                     >
                       Manage in Seeding Board →
                     </button>
                   </div>
-                  <div v-if="getGroupTeams(group).length === 0" class="text-[11px] text-zinc-500 italic">
+                  <div v-if="getGroupTeams(group).length === 0" class="text-[11px] tx-subtle italic">
                     No squads assigned yet.
                   </div>
                   <div v-else class="flex flex-wrap gap-1.5">
                     <span
                       v-for="t in getGroupTeams(group).slice(0, 8)"
                       :key="t.id"
-                      class="px-2 py-0.5 rounded-md bg-surface border border-line text-[11px] text-zinc-200 font-medium"
+                      class="px-2 py-0.5 rounded-md tx-panel text-[11px] tx-ink font-medium"
                     >
                       {{ t.short_name || t.name }}
                     </span>
                     <span
                       v-if="getGroupTeams(group).length > 8"
-                      class="px-2 py-0.5 rounded-md bg-elevated text-[11px] text-zinc-400 font-bold"
+                      class="px-2 py-0.5 rounded-md tx-elevated text-[11px] tx-muted font-bold"
                     >
                       +{{ getGroupTeams(group).length - 8 }} more
                     </span>
                   </div>
                 </div>
 
-                <div class="pt-2 border-t border-line">
+                <div class="pt-2 border-t tx-divider">
                   <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Scheduled Matches</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Scheduled Matches</span>
                     <div class="flex items-center gap-2">
                       <button
                         type="button"
                         @click="emit('bulk-matches', { round: selectedRound, group })"
-                        class="text-[10px] font-bold text-accent hover:underline cursor-pointer"
+                        class="text-[10px] font-bold text-blue-500 hover:underline cursor-pointer"
                       >
                         + Quick Generate
                       </button>
                       <button
                         type="button"
                         @click="emit('create-match', { round: selectedRound, group })"
-                        class="text-[10px] font-bold text-zinc-300 hover:text-white cursor-pointer"
+                        class="text-[10px] font-bold tx-muted hover:tx-ink cursor-pointer"
                       >
                         + Single Match
                       </button>
                     </div>
                   </div>
-                  <div v-if="getMatches(group).length === 0" class="text-[11px] text-zinc-500 italic">
+                  <div v-if="getMatches(group).length === 0" class="text-[11px] tx-subtle italic">
                     No matches scheduled yet.
                   </div>
                   <div v-else class="flex flex-wrap gap-1.5">
@@ -363,12 +363,12 @@
                       :key="m.id"
                       type="button"
                       @click="emit('manage-lineup', { group, match: m })"
-                      class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface hover:bg-elevated border border-line text-[11px] text-zinc-200 cursor-pointer transition-colors"
+                      class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg tx-panel hover:tx-elevated text-[11px] tx-ink cursor-pointer transition-colors"
                       title="Manage Match Lineup & Slots"
                     >
-                      <span class="font-mono font-bold text-zinc-200">M{{ m.match_number }}</span>
+                      <span class="font-mono font-bold tx-ink">M{{ m.match_number }}</span>
                       <span>{{ m.map || 'Erangel' }}</span>
-                      <span class="text-[10px] text-zinc-400">({{ unwrapList(m.teams).length }})</span>
+                      <span class="text-[10px] tx-muted">({{ unwrapList(m.teams).length }})</span>
                     </button>
                   </div>
                 </div>

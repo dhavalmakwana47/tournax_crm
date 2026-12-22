@@ -1,10 +1,10 @@
 <template>
-  <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+  <div class="tx-panel rounded-2xl p-4 sm:p-5 space-y-4">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div class="space-y-1 min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-            <i class="bi bi-link-45deg text-accent text-base"></i>
+          <h3 class="text-sm font-extrabold tx-ink flex items-center gap-2">
+            <i class="bi bi-link-45deg text-blue-500 text-base"></i>
             <span>Open Participation Form Link</span>
           </h3>
 
@@ -13,14 +13,14 @@
           </span>
         </div>
 
-        <p class="text-xs text-zinc-400 leading-relaxed">
+        <p class="text-xs tx-muted leading-relaxed">
           Share this public link so squads can submit participation requests (max {{ maxTeams }} teams, up to {{ maxPlayers }} player{{ maxPlayers === 1 ? '' : 's' }} per team). Accepted teams join your official lineup.
         </p>
       </div>
 
       <!-- Toggle Switch -->
       <div class="flex items-center gap-3 flex-shrink-0">
-        <span class="text-xs font-semibold" :class="isToggleOn ? 'text-emerald-400' : 'text-zinc-400'">
+        <span class="text-xs font-semibold" :class="isToggleOn ? 'text-emerald-400' : 'tx-muted'">
           {{ isToggleOn ? 'Form Active' : 'Form Closed' }}
         </span>
 
@@ -32,7 +32,7 @@
           @click="toggleRegistration"
           :class="[
             'relative inline-flex h-6 w-11 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-50',
-            isToggleOn ? 'bg-emerald-500 border-emerald-400' : 'bg-canvas border-line',
+            isToggleOn ? 'bg-emerald-500 border-emerald-400' : 'tx-well tx-divider',
           ]"
         >
           <span
@@ -48,7 +48,7 @@
     <!-- Error feedback (e.g., Registration Window not configured) -->
     <div
       v-if="toggleForm.errors.enabled"
-      class="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex flex-wrap items-center justify-between gap-2"
+      class="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-rose-500 flex flex-wrap items-center justify-between gap-2"
     >
       <span class="flex items-center gap-2">
         <i class="bi bi-exclamation-circle-fill"></i>
@@ -57,7 +57,7 @@
 
       <Link
         :href="`/organizer/tournaments/${tournament.id}/edit`"
-        class="px-2.5 py-1 rounded-lg bg-elevated hover:bg-canvas border border-line text-zinc-100 font-semibold"
+        class="px-2.5 py-1 rounded-lg tx-elevated hover:tx-well tx-ink font-semibold"
       >
         Configure Window →
       </Link>
@@ -75,15 +75,15 @@
 
       <Link
         :href="`/organizer/tournaments/${tournament.id}/edit`"
-        class="px-2.5 py-1 rounded-lg bg-canvas hover:bg-elevated border border-line text-amber-200 font-semibold"
+        class="px-2.5 py-1 rounded-lg tx-well hover:tx-elevated text-amber-200 font-semibold"
       >
         Set Dates →
       </Link>
     </div>
 
     <!-- Copyable Link Row -->
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2.5 rounded-xl bg-canvas border border-line">
-      <div class="flex-1 min-w-0 px-2 py-1 text-xs font-mono text-zinc-300 truncate">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2.5 rounded-xl tx-well">
+      <div class="flex-1 min-w-0 px-2 py-1 text-xs font-mono tx-muted truncate">
         {{ fullShareUrl }}
       </div>
 
@@ -91,7 +91,7 @@
         <button
           type="button"
           @click="copyLink"
-          class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider text-xs font-semibold tx-ink transition-colors cursor-pointer"
         >
           <i :class="['bi', copied ? 'bi-check2 text-emerald-400' : 'bi-clipboard']"></i>
           <span>{{ copied ? 'Copied!' : 'Copy Link' }}</span>
@@ -102,7 +102,7 @@
           :href="registrationSummary.public_register_url"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-xs font-semibold text-white transition-colors"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition-colors"
         >
           <span>Open</span>
           <i class="bi bi-box-arrow-up-right text-[10px]"></i>

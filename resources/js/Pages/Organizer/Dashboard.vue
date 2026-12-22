@@ -60,12 +60,6 @@
         </div>
       </div>
 
-      <!-- Interactive Step-by-Step Organizer Tutorial Guide -->
-      <TournamentTutorialGuide
-        context="dashboard"
-        :progress="tutorialProgress"
-      />
-
       <!-- Scoped KPI Widgets -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div
@@ -606,7 +600,6 @@
 import { computed, onMounted, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import OrganizerLayout from '../../Layouts/OrganizerLayout.vue';
-import TournamentTutorialGuide from '../../Components/Organizer/TournamentTutorialGuide.vue';
 import { useOrganizerTour } from '../../Composables/useOrganizerTour';
 
 const props = defineProps({
@@ -663,25 +656,6 @@ const byStatus = computed(() => ({
   published: Number(props.stats?.byStatus?.published ?? 0),
   draft: Number(props.stats?.byStatus?.draft ?? 0),
   completed: Number(props.stats?.byStatus?.completed ?? 0),
-}));
-
-const primaryTournament = computed(() => recentTournaments.value[0] || null);
-const tutorialProgress = computed(() => ({
-  orgConfigured: Boolean(props.organizationSummary?.configured),
-  hasTournament: Number(props.stats?.totalTournaments ?? recentTournaments.value.length) > 0,
-  tournamentId: primaryTournament.value?.id ?? null,
-  tournamentName: primaryTournament.value?.name ?? null,
-  hasPublished: (byStatus.value.published + byStatus.value.live + byStatus.value.completed) > 0,
-  hasGroups: recentTournaments.value.some((t) => Array.isArray(t.stages) && t.stages.length > 0)
-    || matchStats.value.total > 0,
-  hasTeams: Number(props.stats?.totalEnrolledTeams ?? 0) > 0,
-  teamsCount: Number(props.stats?.totalEnrolledTeams ?? 0),
-  hasSeededTeams: matchStats.value.total > 0
-    || (Number(props.stats?.totalEnrolledTeams ?? 0) > 0 && byStatus.value.live > 0),
-  hasMatches: matchStats.value.total > 0,
-  matchesCount: matchStats.value.total,
-  hasCompletedMatch: matchStats.value.completed > 0,
-  hasCompletedTournament: byStatus.value.completed > 0,
 }));
 
 const statsSummaryHeadline = computed(() => {

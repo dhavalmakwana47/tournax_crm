@@ -15,15 +15,15 @@
           :class="[
             'w-7 h-7 rounded-lg flex items-center justify-center border',
             hasFailures
-              ? 'bg-red-500/15 border-red-500/30 text-red-300'
-              : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300',
+              ? 'bg-red-500/15 border-red-500/30 text-rose-500'
+              : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-500',
           ]"
         >
           <i :class="['bi', hasFailures ? 'bi-exclamation-octagon-fill' : 'bi-clipboard2-check-fill']"></i>
         </span>
         <div>
-          <h4 class="font-bold text-white text-xs sm:text-sm">{{ report.title || 'Import Log Report' }}</h4>
-          <p class="text-[11px] text-zinc-400">
+          <h4 class="font-bold tx-ink text-xs sm:text-sm">{{ report.title || 'Import Log Report' }}</h4>
+          <p class="text-[11px] tx-muted">
             {{ hasFailures ? 'Import blocked due to validation issues. Review failed rows below.' : 'Import completed. Review processed counts and row log below.' }}
           </p>
         </div>
@@ -34,7 +34,7 @@
           v-if="(report.logs || []).length > 0"
           type="button"
           @click="copyReport"
-          class="px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-[11px] font-semibold text-zinc-200 cursor-pointer inline-flex items-center gap-1"
+          class="px-2.5 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider text-[11px] font-semibold tx-ink cursor-pointer inline-flex items-center gap-1"
         >
           <i :class="['bi', copied ? 'bi-check2 text-emerald-400' : 'bi-clipboard']"></i>
           <span>{{ copied ? 'Copied' : 'Copy Log' }}</span>
@@ -44,7 +44,7 @@
           v-if="dismissible"
           type="button"
           @click="emit('dismiss')"
-          class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-elevated cursor-pointer"
+          class="p-1.5 rounded-lg tx-muted hover:tx-ink hover:tx-elevated cursor-pointer"
           aria-label="Dismiss report"
         >
           <i class="bi bi-x-lg"></i>
@@ -54,41 +54,41 @@
 
     <!-- Summary Counts -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-      <div class="p-2.5 rounded-xl bg-canvas border border-line">
-        <div class="text-[10px] uppercase tracking-wider font-bold text-zinc-400">Processed</div>
-        <div class="text-base sm:text-lg font-black text-white mt-0.5">{{ report.processed ?? 0 }}</div>
-        <div class="text-[10px] text-zinc-500">Spreadsheet rows</div>
+      <div class="p-2.5 rounded-xl tx-well">
+        <div class="text-[10px] uppercase tracking-wider font-bold tx-muted">Processed</div>
+        <div class="text-base sm:text-lg font-black tx-ink mt-0.5">{{ report.processed ?? 0 }}</div>
+        <div class="text-[10px] tx-subtle">Spreadsheet rows</div>
       </div>
 
-      <div class="p-2.5 rounded-xl bg-canvas border border-emerald-500/25">
+      <div class="p-2.5 rounded-xl tx-well border border-emerald-500/25">
         <div class="text-[10px] uppercase tracking-wider font-bold text-emerald-400">Succeeded</div>
-        <div class="text-base sm:text-lg font-black text-emerald-300 mt-0.5">{{ report.succeeded ?? 0 }}</div>
-        <div class="text-[10px] text-zinc-400 truncate">{{ successSubtitle }}</div>
+        <div class="text-base sm:text-lg font-black text-emerald-500 mt-0.5">{{ report.succeeded ?? 0 }}</div>
+        <div class="text-[10px] tx-muted truncate">{{ successSubtitle }}</div>
       </div>
 
-      <div class="p-2.5 rounded-xl bg-canvas border border-amber-500/25">
+      <div class="p-2.5 rounded-xl tx-well border border-amber-500/25">
         <div class="text-[10px] uppercase tracking-wider font-bold text-amber-400">Skipped</div>
-        <div class="text-base sm:text-lg font-black text-amber-300 mt-0.5">{{ report.skipped ?? 0 }}</div>
-        <div class="text-[10px] text-zinc-500">Existing unchanged</div>
+        <div class="text-base sm:text-lg font-black text-amber-500 mt-0.5">{{ report.skipped ?? 0 }}</div>
+        <div class="text-[10px] tx-subtle">Existing unchanged</div>
       </div>
 
-      <div class="p-2.5 rounded-xl bg-canvas border border-red-500/25">
+      <div class="p-2.5 rounded-xl tx-well border border-red-500/25">
         <div class="text-[10px] uppercase tracking-wider font-bold text-red-400">Failed</div>
-        <div class="text-base sm:text-lg font-black text-red-300 mt-0.5">{{ report.failed ?? 0 }}</div>
-        <div class="text-[10px] text-zinc-500">Invalid rows</div>
+        <div class="text-base sm:text-lg font-black text-rose-500 mt-0.5">{{ report.failed ?? 0 }}</div>
+        <div class="text-[10px] tx-subtle">Invalid rows</div>
       </div>
     </div>
 
     <!-- Row Log List -->
-    <div v-if="(report.logs || []).length > 0" class="bg-canvas border border-line rounded-xl overflow-hidden">
-      <div class="px-3 py-2 bg-surface border-b border-line flex items-center justify-between text-[11px] font-bold text-zinc-300">
+    <div v-if="(report.logs || []).length > 0" class="tx-well rounded-xl overflow-hidden">
+      <div class="px-3 py-2 tx-panel border-b tx-divider flex items-center justify-between text-[11px] font-bold tx-muted">
         <span>Detailed Log ({{ report.logs.length }} {{ report.logs.length === 1 ? 'entry' : 'entries' }})</span>
-        <span v-if="report.truncated_logs > 0" class="text-[10px] text-zinc-500 font-normal">
+        <span v-if="report.truncated_logs > 0" class="text-[10px] tx-subtle font-normal">
           +{{ report.truncated_logs }} more omitted
         </span>
       </div>
 
-      <div :class="['divide-y divide-line overflow-y-auto', compact ? 'max-h-40' : 'max-h-56']">
+      <div :class="['divide-y divide-[var(--tx-border)] overflow-y-auto', compact ? 'max-h-40' : 'max-h-56']">
         <div
           v-for="(entry, idx) in report.logs"
           :key="idx"
@@ -102,12 +102,12 @@
           >
             {{ entry.status }}
           </span>
-          <span class="font-mono text-[10px] text-zinc-400 flex-shrink-0 mt-0.5 min-w-[54px]">
+          <span class="font-mono text-[10px] tx-muted flex-shrink-0 mt-0.5 min-w-[54px]">
             {{ entry.row }}
           </span>
           <div class="min-w-0 flex-1">
-            <span class="font-bold text-zinc-200 mr-1.5">{{ entry.label }}</span>
-            <span class="text-zinc-400">{{ entry.message }}</span>
+            <span class="font-bold tx-ink mr-1.5">{{ entry.label }}</span>
+            <span class="tx-muted">{{ entry.message }}</span>
           </div>
         </div>
       </div>

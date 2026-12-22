@@ -1,18 +1,18 @@
 <template>
-  <div v-if="match" class="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-2xl bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+  <div v-if="match" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl tx-panel rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <!-- Header -->
-      <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between gap-3 shrink-0">
+      <div class="p-4 sm:p-5 border-b tx-divider flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-500 flex items-center justify-center">
             <i class="bi bi-camera-fill text-base"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">
+            <h3 class="text-sm sm:text-base font-bold tx-ink">
               Scan Scoreboard Screenshots (OCR) — Match #{{ match.match_number }}
             </h3>
-            <p class="text-[11px] text-zinc-400">
-              {{ match.name || `Match ${match.match_number}` }} • <span class="text-zinc-200 font-semibold">{{ groupName }}</span>
+            <p class="text-[11px] tx-muted">
+              {{ match.name || `Match ${match.match_number}` }} • <span class="tx-ink font-semibold">{{ groupName }}</span>
             </p>
           </div>
         </div>
@@ -20,7 +20,7 @@
         <button
           type="button"
           @click="closeModal"
-          class="p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-elevated cursor-pointer"
+          class="p-2 rounded-lg tx-muted hover:tx-ink hover:tx-elevated cursor-pointer"
           aria-label="Close OCR modal"
         >
           <i class="bi bi-x-lg"></i>
@@ -36,11 +36,11 @@
           No squads have been assigned slots in this match yet. Assign squads in <strong>Lineup &amp; Slots</strong> before scanning screenshots.
         </div>
 
-        <div class="p-3 rounded-xl bg-canvas border border-line text-[11px] text-zinc-300 flex items-start gap-2.5">
+        <div class="p-3 rounded-xl tx-well text-[11px] tx-muted flex items-start gap-2.5">
           <i class="bi bi-info-circle-fill text-sky-400 shrink-0 mt-0.5"></i>
           <div class="space-y-1">
-            <div class="font-semibold text-zinc-100">How screenshot OCR pre-fill works</div>
-            <p class="text-zinc-400 leading-relaxed">
+            <div class="font-semibold tx-ink">How screenshot OCR pre-fill works</div>
+            <p class="tx-muted leading-relaxed">
               Upload 1–6 scoreboard screenshots, pick either <strong>Offline Tesseract OCR</strong> or <strong>AI Vision (Google Gemini)</strong>, and apply the matched squads &amp; kills directly to your match scoreboard for final review.
             </p>
           </div>
@@ -48,7 +48,7 @@
 
         <!-- OCR Engine Selector -->
         <div class="space-y-1.5">
-          <label class="block font-bold text-zinc-200">OCR Engine</label>
+          <label class="block font-bold tx-ink">OCR Engine</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               type="button"
@@ -56,14 +56,14 @@
               :class="[
                 'p-2.5 rounded-xl border text-left transition cursor-pointer flex items-start gap-2.5',
                 selectedDriver === 'tesseract'
-                  ? 'bg-sky-500/15 border-sky-400 text-white'
-                  : 'bg-canvas border-line text-zinc-400 hover:border-zinc-500',
+                  ? 'bg-sky-500/15 border-sky-400 tx-ink'
+                  : 'tx-well tx-divider tx-muted hover:border-zinc-500',
               ]"
             >
               <i class="bi bi-cpu text-base text-sky-400 shrink-0 mt-0.5"></i>
               <div class="min-w-0">
-                <div class="text-xs font-bold text-zinc-100">Offline OCR (Tesseract)</div>
-                <div class="text-[10px] text-zinc-400 mt-0.5">Free local server engine. No API key needed.</div>
+                <div class="text-xs font-bold tx-ink">Offline OCR (Tesseract)</div>
+                <div class="text-[10px] tx-muted mt-0.5">Free local server engine. No API key needed.</div>
               </div>
             </button>
 
@@ -73,28 +73,28 @@
               :class="[
                 'p-2.5 rounded-xl border text-left transition cursor-pointer flex items-start gap-2.5',
                 selectedDriver === 'gemini'
-                  ? 'bg-purple-500/15 border-purple-400 text-white'
-                  : 'bg-canvas border-line text-zinc-400 hover:border-zinc-500',
+                  ? 'bg-purple-500/15 border-purple-400 tx-ink'
+                  : 'tx-well tx-divider tx-muted hover:border-zinc-500',
               ]"
             >
               <i class="bi bi-stars text-base text-purple-400 shrink-0 mt-0.5"></i>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1.5">
-                  <div class="text-xs font-bold text-zinc-100">AI Vision (Google Gemini)</div>
+                  <div class="text-xs font-bold tx-ink">AI Vision (Google Gemini)</div>
                   <span
                     v-if="hasGeminiKey"
-                    class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"
+                    class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0"
                   >
                     Personal Key
                   </span>
                   <span
                     v-else
-                    class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"
+                    class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30 shrink-0"
                   >
                     No Key
                   </span>
                 </div>
-                <div class="text-[10px] text-zinc-400 mt-0.5">Best accuracy for stylized IGNs &amp; any game UI.</div>
+                <div class="text-[10px] tx-muted mt-0.5">Best accuracy for stylized IGNs &amp; any game UI.</div>
               </div>
             </button>
           </div>
@@ -113,12 +113,12 @@
                 ></i>
                 <div class="text-[11px] leading-snug">
                   <template v-if="hasGeminiKey">
-                    <span class="font-semibold text-emerald-300">Personal Gemini key active</span>
-                    <span v-if="maskedGeminiKey" class="ml-1.5 font-mono text-[10px] text-zinc-400">({{ maskedGeminiKey }})</span>
+                    <span class="font-semibold text-emerald-500">Personal Gemini key active</span>
+                    <span v-if="maskedGeminiKey" class="ml-1.5 font-mono text-[10px] tx-muted">({{ maskedGeminiKey }})</span>
                   </template>
                   <template v-else>
                     <span class="font-semibold text-amber-200">No personal Gemini API key saved.</span>
-                    <span class="text-zinc-400 ml-1">Add your own free key to scan using your personal quota.</span>
+                    <span class="tx-muted ml-1">Add your own free key to scan using your personal quota.</span>
                   </template>
                 </div>
               </div>
@@ -128,7 +128,7 @@
                   type="button"
                   @click="showKeyGuide = !showKeyGuide"
                   title="How to get a Gemini API key"
-                  class="w-6 h-6 rounded-lg border border-line bg-canvas text-zinc-300 hover:text-white hover:border-zinc-500 inline-flex items-center justify-center text-[11px] transition cursor-pointer"
+                  class="w-6 h-6 rounded-lg border tx-divider tx-well tx-muted hover:tx-ink hover:border-zinc-500 inline-flex items-center justify-center text-[11px] transition cursor-pointer"
                 >
                   <i class="bi bi-info-circle"></i>
                 </button>
@@ -137,7 +137,7 @@
                   @click="toggleKeySetup"
                   class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer inline-flex items-center gap-1"
                   :class="hasGeminiKey
-                    ? 'border border-line bg-canvas text-zinc-300 hover:text-white hover:border-zinc-500'
+                    ? 'border tx-divider tx-well tx-muted hover:tx-ink hover:border-zinc-500'
                     : 'bg-amber-500 hover:bg-amber-400 text-zinc-950'"
                 >
                   <i class="bi" :class="showKeySetup ? 'bi-x-lg' : 'bi-key'"></i>
@@ -147,12 +147,12 @@
             </div>
 
             <!-- Step-by-step instructions -->
-            <div v-if="showKeyGuide" class="mt-2.5 p-2.5 rounded-lg bg-canvas border border-line text-[11px] text-zinc-300 space-y-1">
-              <div class="font-semibold text-zinc-100 flex items-center gap-1.5">
+            <div v-if="showKeyGuide" class="mt-2.5 p-2.5 rounded-lg tx-well text-[11px] tx-muted space-y-1">
+              <div class="font-semibold tx-ink flex items-center gap-1.5">
                 <i class="bi bi-lightbulb text-amber-400"></i>
                 How to get your free Gemini API key:
               </div>
-              <ol class="list-decimal list-inside space-y-0.5 text-zinc-400">
+              <ol class="list-decimal list-inside space-y-0.5 tx-muted">
                 <li>
                   Open
                   <a
@@ -162,14 +162,14 @@
                     class="text-purple-400 hover:text-purple-300 underline"
                   >Google AI Studio (aistudio.google.com/apikey)</a>.
                 </li>
-                <li>Sign in with your Google account and click <strong class="text-zinc-200">Create API key</strong>.</li>
-                <li>Copy the generated key (starts with <code class="text-zinc-200">AIza...</code>).</li>
+                <li>Sign in with your Google account and click <strong class="tx-ink">Create API key</strong>.</li>
+                <li>Copy the generated key (starts with <code class="tx-ink">AIza...</code>).</li>
                 <li>Paste it below and save — your key is stored encrypted and stays private to your account.</li>
               </ol>
             </div>
 
             <!-- Inline API key input -->
-            <div v-if="showKeySetup" class="mt-2.5 pt-2.5 border-t border-line/60 space-y-2">
+            <div v-if="showKeySetup" class="mt-2.5 pt-2.5 border-t tx-divider/60 space-y-2">
               <div class="flex flex-col sm:flex-row gap-2">
                 <div class="relative flex-1">
                   <input
@@ -177,14 +177,14 @@
                     :type="showKeyPlain ? 'text' : 'password'"
                     autocomplete="off"
                     placeholder="Paste your Gemini API key (AIza...)"
-                    class="w-full pl-3 pr-9 py-1.5 rounded-lg bg-canvas border border-line text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400 font-mono"
+                    class="w-full pl-3 pr-9 py-1.5 rounded-lg tx-well text-xs tx-ink placeholder-zinc-500 focus:outline-none focus:border-purple-400 font-mono"
                     @keyup.enter="saveGeminiKey"
                   />
                   <button
                     type="button"
                     @click="showKeyPlain = !showKeyPlain"
                     :title="showKeyPlain ? 'Hide key' : 'Show key'"
-                    class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 text-xs cursor-pointer"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 tx-muted hover:tx-ink text-xs cursor-pointer"
                   >
                     <i class="bi" :class="showKeyPlain ? 'bi-eye-slash' : 'bi-eye'"></i>
                   </button>
@@ -216,7 +216,7 @@
         <!-- Settings & Dropzone -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
           <div class="space-y-1.5">
-            <label for="ocr-starting-rank" class="block font-bold text-zinc-200">
+            <label for="ocr-starting-rank" class="block font-bold tx-ink">
               Starting Rank
             </label>
             <input
@@ -225,15 +225,15 @@
               type="number"
               min="1"
               max="100"
-              class="w-full h-10 bg-canvas border border-line rounded-xl px-3 font-mono font-bold text-zinc-100 focus:outline-none focus:border-accent"
+              class="w-full h-10 tx-well rounded-xl px-3 font-mono font-bold tx-ink focus:outline-none focus:border-blue-500"
             />
-            <p class="text-[10px] text-zinc-500">
-              Use <span class="font-mono text-zinc-300">1</span> if your first screenshot begins at #1.
+            <p class="text-[10px] tx-subtle">
+              Use <span class="font-mono tx-muted">1</span> if your first screenshot begins at #1.
             </p>
           </div>
 
           <div class="sm:col-span-2 space-y-1.5">
-            <label class="block font-bold text-zinc-200">
+            <label class="block font-bold tx-ink">
               Scoreboard Screenshots (JPG, PNG, WEBP • max 6) <span class="text-red-400">*</span>
             </label>
             <div
@@ -245,7 +245,7 @@
                 'rounded-xl border-2 border-dashed p-4 text-center cursor-pointer transition',
                 isDragging
                   ? 'border-sky-400 bg-sky-500/10'
-                  : 'border-line bg-canvas hover:border-zinc-500',
+                  : 'tx-divider tx-well hover:border-zinc-500',
               ]"
             >
               <input
@@ -257,10 +257,10 @@
                 @change="handleInputChange"
               />
               <i class="bi bi-images text-2xl text-sky-400"></i>
-              <p class="text-xs font-semibold text-zinc-200 mt-1">
+              <p class="text-xs font-semibold tx-ink mt-1">
                 Drop match screenshots here or click to browse
               </p>
-              <p class="text-[10px] text-zinc-500 mt-0.5">
+              <p class="text-[10px] tx-subtle mt-0.5">
                 {{ files.length }} / 6 selected (max 6 MB each)
               </p>
             </div>
@@ -272,17 +272,17 @@
           <div
             v-for="(item, idx) in files"
             :key="item.id"
-            class="relative group rounded-xl overflow-hidden border border-line bg-canvas"
+            class="relative group rounded-xl overflow-hidden border tx-divider tx-well"
           >
             <img :src="item.url" :alt="item.name" class="w-full h-24 object-cover opacity-90" />
-            <div class="p-1.5 flex items-center justify-between gap-1 text-[10px] bg-surface/90 border-t border-line">
-              <span class="truncate text-zinc-200 font-medium">#{{ idx + 1 }} {{ item.name }}</span>
-              <span class="text-zinc-500 shrink-0">{{ item.sizeLabel }}</span>
+            <div class="p-1.5 flex items-center justify-between gap-1 text-[10px] tx-panel/90 border-t tx-divider">
+              <span class="truncate tx-ink font-medium">#{{ idx + 1 }} {{ item.name }}</span>
+              <span class="tx-subtle shrink-0">{{ item.sizeLabel }}</span>
             </div>
             <button
               type="button"
               @click.stop="removeFile(idx)"
-              class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-canvas/85 text-zinc-200 hover:bg-red-500 hover:text-white flex items-center justify-center cursor-pointer border border-line"
+              class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full tx-well/85 text-white hover:bg-red-500 hover:text-white flex items-center justify-center cursor-pointer border tx-divider"
               title="Remove screenshot"
             >
               <i class="bi bi-x text-sm"></i>
@@ -293,14 +293,14 @@
         <!-- Error Message -->
         <div
           v-if="errorMessage"
-          class="p-3 rounded-xl bg-red-950/30 border border-red-500/35 text-red-300 text-[11px] whitespace-pre-line"
+          class="p-3 rounded-xl bg-red-950/30 border border-red-500/35 text-rose-500 text-[11px] whitespace-pre-line"
         >
           {{ errorMessage }}
         </div>
 
         <!-- Extracted Preview -->
         <div v-if="scanResult" class="space-y-3 pt-1">
-          <div v-if="scanResult.stats?.engine" class="flex items-center justify-between text-[11px] text-zinc-400">
+          <div v-if="scanResult.stats?.engine" class="flex items-center justify-between text-[11px] tx-muted">
             <span>
               Engine used:
               <span
@@ -308,7 +308,7 @@
                   'inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold ml-1',
                   scanResult.stats.engine === 'gemini'
                     ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
-                    : 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
+                    : 'bg-sky-500/15 text-sky-500 border border-sky-500/30',
                 ]"
               >
                 <i :class="scanResult.stats.engine === 'gemini' ? 'bi bi-stars' : 'bi bi-cpu'"></i>
@@ -319,8 +319,8 @@
                 :class="[
                   'inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold ml-1',
                   scanResult.stats.key_source === 'personal'
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    : 'bg-surface text-zinc-400 border border-line',
+                    ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+                    : 'tx-panel tx-muted border tx-divider',
                 ]"
               >
                 <i :class="scanResult.stats.key_source === 'personal' ? 'bi bi-person-check-fill' : 'bi bi-hdd'"></i>
@@ -330,20 +330,20 @@
           </div>
           <!-- Stats -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div class="p-2.5 rounded-xl bg-canvas border border-line">
-              <div class="text-[10px] text-zinc-400">Images Scanned</div>
-              <div class="text-sm font-bold text-white font-mono">{{ scanResult.stats?.images_scanned ?? 0 }}</div>
+            <div class="p-2.5 rounded-xl tx-well">
+              <div class="text-[10px] tx-muted">Images Scanned</div>
+              <div class="text-sm font-bold tx-ink font-mono">{{ scanResult.stats?.images_scanned ?? 0 }}</div>
             </div>
-            <div class="p-2.5 rounded-xl bg-canvas border border-emerald-500/30">
-              <div class="text-[10px] text-emerald-300">Squads Matched</div>
+            <div class="p-2.5 rounded-xl tx-well border border-emerald-500/30">
+              <div class="text-[10px] text-emerald-500">Squads Matched</div>
               <div class="text-sm font-bold text-emerald-200 font-mono">{{ scanResult.stats?.teams_matched ?? 0 }}</div>
             </div>
-            <div class="p-2.5 rounded-xl bg-canvas border border-sky-500/30">
-              <div class="text-[10px] text-sky-300">Players Matched</div>
+            <div class="p-2.5 rounded-xl tx-well border border-sky-500/30">
+              <div class="text-[10px] text-sky-500">Players Matched</div>
               <div class="text-sm font-bold text-sky-200 font-mono">{{ scanResult.stats?.players_matched ?? 0 }}</div>
             </div>
-            <div class="p-2.5 rounded-xl bg-canvas border border-amber-500/30">
-              <div class="text-[10px] text-amber-300">Unmatched Lines</div>
+            <div class="p-2.5 rounded-xl tx-well border border-amber-500/30">
+              <div class="text-[10px] text-amber-500">Unmatched Lines</div>
               <div class="text-sm font-bold text-amber-200 font-mono">{{ scanResult.stats?.unmatched_count ?? 0 }}</div>
             </div>
           </div>
@@ -370,17 +370,17 @@
 
           <!-- Matched Squads Preview -->
           <div v-if="scanResult.matched_teams?.length" class="space-y-2">
-            <div class="font-bold text-zinc-200">Matched Squads Draft</div>
+            <div class="font-bold tx-ink">Matched Squads Draft</div>
             <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
               <div
                 v-for="team in scanResult.matched_teams"
                 :key="team.team_id"
-                class="p-2.5 rounded-xl bg-canvas border border-line space-y-1.5"
+                class="p-2.5 rounded-xl tx-well space-y-1.5"
               >
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
                     <label class="inline-flex items-center gap-1 shrink-0" title="Edit squad rank">
-                      <span class="text-[10px] text-zinc-500 font-mono">#</span>
+                      <span class="text-[10px] tx-subtle font-mono">#</span>
                       <input
                         v-model.number="team.rank"
                         type="number"
@@ -390,14 +390,14 @@
                           'w-12 h-7 rounded px-1.5 font-mono font-bold text-xs text-center border focus:outline-none',
                           duplicateRanks.has(Number(team.rank))
                             ? 'bg-amber-950/40 border-amber-500/60 text-amber-200'
-                            : 'bg-accent/15 border-accent/30 text-accent',
+                            : 'bg-blue-600/15 border-blue-500/30 text-blue-500',
                         ]"
                       />
                     </label>
-                    <span class="font-bold text-white truncate">{{ team.team_name }}</span>
-                    <span v-if="team.short_name" class="text-[10px] font-mono text-zinc-500">{{ team.short_name }}</span>
+                    <span class="font-bold tx-ink truncate">{{ team.team_name }}</span>
+                    <span v-if="team.short_name" class="text-[10px] font-mono tx-subtle">{{ team.short_name }}</span>
                   </div>
-                  <span class="font-mono font-bold text-emerald-300 shrink-0">{{ team.kills }} kills</span>
+                  <span class="font-mono font-bold text-emerald-500 shrink-0">{{ team.kills }} kills</span>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   <span
@@ -407,7 +407,7 @@
                       'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px]',
                       player.ambiguous || player.confidence < 75
                         ? 'bg-amber-950/30 border-amber-500/40 text-amber-200'
-                        : 'bg-surface border-line text-zinc-200',
+                        : 'tx-panel tx-divider tx-ink',
                     ]"
                     :title="`OCR: ${player.matched_from} (${player.confidence}% match)`"
                   >
@@ -418,9 +418,9 @@
                       min="0"
                       max="99"
                       @input="updatePlayerKills(team, player, $event.target.value)"
-                      class="w-9 bg-canvas border border-line rounded px-1 py-0.5 text-center font-mono text-sky-300 font-bold focus:outline-none focus:border-accent"
+                      class="w-9 tx-well rounded px-1 py-0.5 text-center font-mono text-sky-500 font-bold focus:outline-none focus:border-blue-500"
                     />
-                    <span class="text-zinc-500">{{ player.confidence }}%</span>
+                    <span class="tx-subtle">{{ player.confidence }}%</span>
                   </span>
                 </div>
               </div>
@@ -429,15 +429,15 @@
 
           <!-- Unmatched OCR Lines -->
           <div v-if="scanResult.unmatched_lines?.length" class="space-y-1.5">
-            <div class="font-bold text-amber-300 text-[11px]">Unmatched OCR Lines — Assign to Player or Dismiss</div>
-            <div class="max-h-44 overflow-y-auto rounded-xl bg-canvas border border-line divide-y divide-line">
+            <div class="font-bold text-amber-500 text-[11px]">Unmatched OCR Lines — Assign to Player or Dismiss</div>
+            <div class="max-h-44 overflow-y-auto rounded-xl tx-well divide-y divide-[var(--tx-border)]">
               <div
                 v-for="(line, idx) in scanResult.unmatched_lines"
                 :key="idx"
                 class="px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]"
               >
-                <div class="min-w-0 truncate text-zinc-300">
-                  <span class="text-zinc-500 font-mono mr-1.5">[Img {{ line.image_index + 1 }} • {{ line.column }}]</span>
+                <div class="min-w-0 truncate tx-muted">
+                  <span class="tx-subtle font-mono mr-1.5">[Img {{ line.image_index + 1 }} • {{ line.column }}]</span>
                   <span class="font-medium">{{ line.ign_guess || line.raw_text }}</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -447,13 +447,13 @@
                     min="0"
                     max="99"
                     placeholder="0"
-                    class="w-12 h-7 bg-surface border border-line rounded px-1.5 text-center font-mono text-zinc-200"
+                    class="w-12 h-7 tx-panel rounded px-1.5 text-center font-mono tx-ink"
                     title="Kills for this line"
                   />
                   <select
                     v-if="unassignedPlayers.length > 0"
                     @change="assignUnmatchedLine(idx, $event.target.value); $event.target.value = ''"
-                    class="h-7 max-w-[190px] bg-surface border border-line rounded px-2 text-[11px] text-zinc-200 focus:outline-none focus:border-accent"
+                    class="h-7 max-w-[190px] tx-panel rounded px-2 text-[11px] tx-ink focus:outline-none focus:border-blue-500"
                   >
                     <option value="">Assign player...</option>
                     <option
@@ -467,7 +467,7 @@
                   <button
                     type="button"
                     @click="dismissUnmatchedLine(idx)"
-                    class="p-1 text-zinc-500 hover:text-zinc-200 cursor-pointer"
+                    class="p-1 tx-subtle hover:tx-ink cursor-pointer"
                     title="Dismiss line"
                   >
                     <i class="bi bi-x-lg"></i>
@@ -480,12 +480,12 @@
       </div>
 
       <!-- Footer -->
-      <div class="p-4 sm:p-5 border-t border-line flex flex-wrap items-center justify-between gap-2 shrink-0 bg-surface">
+      <div class="p-4 sm:p-5 border-t tx-divider flex flex-wrap items-center justify-between gap-2 shrink-0 tx-panel">
         <button
           type="button"
           @click="resetAll"
           :disabled="isScanning || (files.length === 0 && !scanResult)"
-          class="px-3 py-2 rounded-lg bg-elevated hover:bg-line text-zinc-300 text-xs font-semibold cursor-pointer disabled:opacity-40"
+          class="px-3 py-2 rounded-lg tx-elevated hover:opacity-90 tx-muted text-xs font-semibold cursor-pointer disabled:opacity-40"
         >
           Clear
         </button>
@@ -494,7 +494,7 @@
           <button
             type="button"
             @click="closeModal"
-            class="px-3.5 py-2 rounded-lg bg-elevated hover:bg-line text-zinc-300 text-xs font-semibold cursor-pointer"
+            class="px-3.5 py-2 rounded-lg tx-elevated hover:opacity-90 tx-muted text-xs font-semibold cursor-pointer"
           >
             Cancel
           </button>
@@ -514,7 +514,7 @@
             v-if="scanResult?.matched_teams?.length"
             type="button"
             @click="applyToScoreboard"
-            class="px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"
+            class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"
           >
             <i class="bi bi-check2-circle"></i>
             <span>Apply to Scoreboard</span>

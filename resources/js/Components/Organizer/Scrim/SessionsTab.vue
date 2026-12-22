@@ -1,13 +1,15 @@
 <template>
-  <div class="space-y-4">
-    <div class="bg-surface border border-line rounded-2xl p-4 flex flex-wrap items-center gap-3">
-      <ScrimDateNav :date="filters.date" label="Slot date" @change="emit('change-date', $event)" />
-      <span class="text-[11px] text-zinc-500">{{ sessions.length }} slot(s) — click one to manage</span>
-      <div class="ml-auto flex flex-wrap gap-2">
+  <div class="space-y-3 sm:space-y-4">
+    <div class="tx-panel rounded-xl sm:rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <ScrimDateNav :date="filters.date" label="Slot date" @change="emit('change-date', $event)" />
+        <span class="hidden md:inline text-[11px] tx-subtle shrink-0">{{ sessions.length }} slot(s)</span>
+      </div>
+      <div class="flex items-center gap-1.5 sm:ml-auto">
         <button
           v-if="canAddSession"
           type="button"
-          class="px-3 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer"
+          class="flex-1 sm:flex-initial h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
           @click="openAddModal()"
         >
           + Add slot
@@ -15,7 +17,7 @@
         <button
           v-if="series.status === 'active'"
           type="button"
-          class="px-3 py-2 rounded-xl bg-elevated border border-line text-zinc-300 text-xs font-bold cursor-pointer"
+          class="flex-1 sm:flex-initial h-8 px-3 rounded-lg tx-elevated tx-muted hover:tx-ink text-xs font-bold cursor-pointer whitespace-nowrap"
           @click="emit('generate-sessions')"
         >
           Generate slots
@@ -23,65 +25,72 @@
       </div>
     </div>
 
-    <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-6 text-center space-y-3">
-      <p class="text-sm text-zinc-400">No slots for this date.</p>
-      <p class="text-[11px] text-zinc-500">
+    <div v-if="sessions.length === 0" class="tx-panel rounded-2xl p-6 text-center space-y-3">
+      <p class="text-sm tx-muted">No slots for this date.</p>
+      <p class="text-[11px] tx-subtle">
         Add a session from an existing template, create a custom time slot, or generate from the weekly schedule.
       </p>
       <button
         v-if="canAddSession"
         type="button"
-        class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer"
+        class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
         @click="openAddModal()"
       >
         + Add slot for {{ filters.date }}
       </button>
     </div>
 
-    <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <div class="lg:col-span-4 space-y-2">
-        <p class="text-[10px] font-bold text-zinc-400 uppercase px-1">Slots</p>
-        <button
-          v-for="session in sessions"
-          :key="session.id"
-          type="button"
-          class="w-full text-left rounded-2xl border p-3.5 transition-all cursor-pointer"
-          :class="selectedSessionId === session.id
-            ? 'bg-elevated border-accent'
-            : 'bg-surface border-line hover:border-zinc-600'"
-          @click="selectSession(session.id)"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-white truncate">{{ session.slot?.label || 'Slot' }}</h3>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg border border-line text-zinc-400 shrink-0">
-              {{ session.status }}
-            </span>
-          </div>
-          <p class="text-[11px] text-zinc-500 mt-1">
-            {{ session.confirmed_count }}/{{ session.slot?.capacity || '—' }} confirmed
-            · {{ session.matches?.length || 0 }} matches
-          </p>
-          <p class="text-[10px] mt-1" :class="session.is_bookable ? 'text-emerald-400/90' : 'text-amber-400/90'">
-            {{ session.is_bookable ? 'Bookable' : 'Not bookable' }}
-          </p>
-        </button>
+    <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+      <!-- Mobile: compact horizontal scrollable slot strip | Desktop: tight vertical sidebar -->
+      <div class="lg:col-span-3 space-y-1.5 min-w-0">
+        <p class="hidden lg:block text-[10px] font-bold tx-subtle uppercase tracking-wider px-1">Slots ({{ sessions.length }})</p>
+        <div class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
+          <button
+            v-for="session in sessions"
+            :key="session.id"
+            type="button"
+            class="shrink-0 lg:shrink lg:w-full text-left rounded-xl border px-3 py-2 lg:py-2.5 transition-all cursor-pointer"
+            :class="selectedSessionId === session.id
+              ? 'bg-blue-600/12 border-blue-500/60 shadow-sm'
+              : 'tx-panel hover:border-blue-500/35'"
+            @click="selectSession(session.id)"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold tx-ink whitespace-nowrap lg:truncate">{{ session.slot?.label || 'Slot' }}</h3>
+              <span
+                class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0"
+                :class="selectedSessionId === session.id
+                  ? 'bg-blue-600 text-white'
+                  : 'tx-well tx-muted'"
+              >
+                {{ session.confirmed_count }}/{{ session.slot?.capacity || '—' }}
+              </span>
+            </div>
+            <div class="hidden lg:flex items-center justify-between gap-2 text-[10px] mt-1">
+              <span class="tx-subtle">{{ session.matches?.length || 0 }} matches</span>
+              <span :class="session.is_bookable ? 'text-emerald-500 font-semibold' : 'text-amber-500 font-semibold'">
+                {{ session.is_bookable ? 'Bookable' : 'Closed' }}
+              </span>
+            </div>
+          </button>
+        </div>
       </div>
 
-      <div class="lg:col-span-8">
-        <div v-if="!selectedSession" class="bg-surface border border-dashed border-line rounded-2xl p-6 text-center text-sm text-zinc-500">
+      <div class="lg:col-span-9 min-w-0">
+        <div v-if="!selectedSession" class="tx-panel border-dashed rounded-2xl p-5 text-center text-xs tx-subtle">
           Select a slot to load details.
         </div>
 
-        <div v-else class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+        <div v-else class="tx-panel rounded-xl sm:rounded-2xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="min-w-0 space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-sm font-extrabold text-white">{{ selectedSession.slot?.label || 'Slot' }}</h3>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg border border-line text-zinc-400">
+                <h3 class="text-sm font-extrabold tx-ink">{{ selectedSession.slot?.label || 'Slot' }}</h3>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg border tx-divider tx-muted">
                   {{ selectedSession.status }}
                 </span>
               </div>
-              <p class="text-[11px] text-zinc-500">
+              <p class="text-[11px] tx-subtle">
                 <span v-if="selectedSession.slot?.start_time">
                   {{ formatClockAmPm(selectedSession.slot.start_time) }}–{{ formatClockAmPm(selectedSession.slot.end_time) }} ·
                 </span>
@@ -97,14 +106,14 @@
             <div class="flex flex-wrap gap-2">
               <button
                 type="button"
-                class="px-3 py-2 rounded-xl bg-elevated border border-line text-zinc-300 text-xs font-bold cursor-pointer"
+                class="px-3 py-2 rounded-xl tx-elevated tx-muted text-xs font-bold cursor-pointer"
                 @click="emit('navigate-tab', 'squads')"
               >
                 Squads
               </button>
               <button
                 type="button"
-                class="px-3 py-2 rounded-xl bg-elevated border border-line text-zinc-300 text-xs font-bold cursor-pointer"
+                class="px-3 py-2 rounded-xl tx-elevated tx-muted text-xs font-bold cursor-pointer"
                 @click="emit('navigate-tab', 'matches')"
               >
                 Matches
@@ -112,7 +121,7 @@
               <button
                 v-if="canEditSession(selectedSession)"
                 type="button"
-                class="px-3 py-2 rounded-xl bg-elevated border border-line text-zinc-300 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                class="px-3 py-2 rounded-xl tx-elevated tx-muted text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
                 @click="openEditModal(selectedSession)"
               >
                 <i class="bi bi-pencil"></i>
@@ -139,7 +148,7 @@
               <button
                 v-if="['open', 'locked'].includes(selectedSession.status)"
                 type="button"
-                class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer"
+                class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
                 @click="emit('lock-session', selectedSession.id)"
               >
                 {{ selectedSession.status === 'locked'
@@ -149,7 +158,7 @@
               <button
                 v-if="canDeleteSession(selectedSession)"
                 type="button"
-                class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 text-xs font-bold cursor-pointer"
+                class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-rose-500 text-xs font-bold cursor-pointer"
                 @click="deleteSession(selectedSession)"
               >
                 Delete slot
@@ -157,22 +166,22 @@
             </div>
           </div>
 
-          <div class="rounded-xl border border-line bg-canvas p-4 space-y-3">
+          <div class="rounded-xl border tx-divider tx-well p-4 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="min-w-0">
-                <p class="text-xs font-bold text-zinc-100 flex items-center gap-1.5">
-                  <i class="bi bi-trophy text-accent"></i>
+                <p class="text-xs font-bold tx-ink flex items-center gap-1.5">
+                  <i class="bi bi-trophy text-blue-500"></i>
                   Point system
                 </p>
-                <p class="text-[11px] text-zinc-500 mt-0.5">
+                <p class="text-[11px] tx-subtle mt-0.5">
                   Override for this session, or leave blank to use series / global default.
                 </p>
-                <p class="text-[10px] text-zinc-500 mt-1">
+                <p class="text-[10px] tx-subtle mt-1">
                   Active:
-                  <span class="text-zinc-300 font-semibold">
+                  <span class="tx-muted font-semibold">
                     {{ selectedSession.effective_point_system?.name || 'Default global system' }}
                   </span>
-                  <span class="text-zinc-600">
+                  <span class="tx-subtle">
                     ({{ pointSystemSourceLabel(selectedSession.point_system_source) }})
                   </span>
                 </p>
@@ -180,7 +189,7 @@
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <select
                   v-model="sessionPointSystemId"
-                  class="rounded-xl bg-elevated border border-line px-3 py-2 text-xs text-zinc-100 min-w-[14rem]"
+                  class="rounded-xl tx-elevated px-3 py-2 text-xs tx-ink w-full sm:w-auto sm:min-w-[14rem]"
                   :disabled="!canEditPointSystem(selectedSession) || savingPointSystem || pointSystems.length === 0"
                   @change="saveSessionPointSystem"
                 >
@@ -191,29 +200,29 @@
                 </select>
                 <button
                   type="button"
-                  class="px-3 py-2 rounded-xl bg-elevated border border-line text-zinc-300 text-xs font-bold cursor-pointer"
+                  class="px-3 py-2 rounded-xl tx-elevated tx-muted text-xs font-bold cursor-pointer"
                   @click="emit('navigate-tab', 'points')"
                 >
                   Point Systems
                 </button>
-                <span v-if="savingPointSystem" class="text-[10px] text-zinc-500">Saving…</span>
+                <span v-if="savingPointSystem" class="text-[10px] tx-subtle">Saving…</span>
               </div>
             </div>
           </div>
 
-          <div class="rounded-xl border border-line bg-canvas p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="rounded-xl border tx-divider tx-well p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <p class="text-xs font-bold text-zinc-100 flex items-center gap-1.5">
-                <i class="bi bi-grid-3x3-gap text-accent"></i>
+              <p class="text-xs font-bold tx-ink flex items-center gap-1.5">
+                <i class="bi bi-grid-3x3-gap text-blue-500"></i>
                 Lineup & Slots
               </p>
-              <p class="text-[11px] text-zinc-500 mt-0.5">
+              <p class="text-[11px] tx-subtle mt-0.5">
                 {{ (selectedSession.confirmed_teams || []).length }} confirmed squad(s) — drag-reorder lobby slots.
               </p>
             </div>
             <button
               type="button"
-              class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer flex items-center gap-1.5 shrink-0"
+              class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5 shrink-0"
               @click="openLineup(selectedSession)"
             >
               <i class="bi bi-sliders"></i>
@@ -222,20 +231,20 @@
           </div>
 
           <div v-if="(selectedSession.confirmed_teams || []).length" class="space-y-1.5">
-            <p class="text-[10px] font-bold text-zinc-400 uppercase">Confirmed squads</p>
+            <p class="text-[10px] font-bold tx-muted uppercase">Confirmed squads</p>
             <div
               v-for="team in selectedSession.confirmed_teams"
               :key="team.id"
-              class="flex items-center justify-between gap-2 rounded-xl bg-canvas border border-line px-3.5 py-2"
+              class="flex items-center justify-between gap-2 rounded-xl tx-well px-3.5 py-2"
             >
-              <span class="text-xs font-semibold text-zinc-200 truncate">
-                <span v-if="team.slot" class="text-accent font-black tabular-nums mr-1.5">#{{ team.slot }}</span>
+              <span class="text-xs font-semibold tx-ink truncate">
+                <span v-if="team.slot" class="text-blue-500 font-black tabular-nums mr-1.5">#{{ team.slot }}</span>
                 {{ team.name }}
               </span>
-              <span v-if="team.short_name" class="text-[10px] font-mono text-zinc-500">[{{ team.short_name }}]</span>
+              <span v-if="team.short_name" class="text-[10px] font-mono tx-subtle">[{{ team.short_name }}]</span>
             </div>
           </div>
-          <p v-else class="text-xs text-zinc-500">No confirmed squads in this slot yet.</p>
+          <p v-else class="text-xs tx-subtle">No confirmed squads in this slot yet.</p>
         </div>
       </div>
     </div>
@@ -243,27 +252,27 @@
     <!-- Add session / custom slot modal -->
     <div
       v-if="showAddModal"
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas/80 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm"
     >
-      <div class="bg-surface border border-line rounded-2xl w-full max-w-md shadow-lg">
-        <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between gap-3">
+      <div class="tx-panel rounded-2xl w-full max-w-md shadow-lg">
+        <div class="p-4 sm:p-5 border-b tx-divider flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold text-zinc-100">Add slot</h3>
-            <p class="text-[11px] text-zinc-500 mt-0.5">
+            <h3 class="text-sm font-bold tx-ink">Add slot</h3>
+            <p class="text-[11px] tx-subtle mt-0.5">
               Use an existing series time slot, or create a custom one for this date.
             </p>
           </div>
-          <button type="button" class="text-zinc-400 hover:text-zinc-100 cursor-pointer" @click="closeAddModal">
+          <button type="button" class="tx-muted hover:tx-ink cursor-pointer" @click="closeAddModal">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
 
         <form class="p-4 sm:p-5 space-y-4 text-xs" @submit.prevent="submitAddSession">
-          <div class="flex gap-2 p-1 rounded-xl bg-canvas border border-line">
+          <div class="flex gap-2 p-1 rounded-xl tx-well">
             <button
               type="button"
               class="flex-1 px-3 py-2 rounded-lg font-semibold cursor-pointer transition-colors"
-              :class="addMode === 'template' ? 'bg-elevated text-zinc-100 border border-line' : 'text-zinc-500'"
+              :class="addMode === 'template' ? 'tx-elevated tx-ink border tx-divider' : 'tx-subtle'"
               @click="addMode = 'template'"
             >
               From template
@@ -271,7 +280,7 @@
             <button
               type="button"
               class="flex-1 px-3 py-2 rounded-lg font-semibold cursor-pointer transition-colors"
-              :class="addMode === 'custom' ? 'bg-elevated text-zinc-100 border border-line' : 'text-zinc-500'"
+              :class="addMode === 'custom' ? 'tx-elevated tx-ink border tx-divider' : 'tx-subtle'"
               @click="addMode = 'custom'"
             >
               Custom slot
@@ -279,22 +288,22 @@
           </div>
 
           <label class="block space-y-1.5">
-            <span class="font-semibold text-zinc-300">Date *</span>
+            <span class="font-semibold tx-muted">Date *</span>
             <input
               v-model="addForm.session_date"
               type="date"
               required
-              class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
             />
           </label>
 
           <template v-if="addMode === 'template'">
             <label class="block space-y-1.5">
-              <span class="font-semibold text-zinc-300">Time slot template *</span>
+              <span class="font-semibold tx-muted">Time slot template *</span>
               <select
                 v-model="addForm.slot_template_id"
                 required
-                class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
               >
                 <option value="" disabled>Select a slot</option>
                 <option v-for="slot in slotTemplates" :key="slot.id" :value="String(slot.id)">
@@ -311,52 +320,52 @@
 
           <template v-else>
             <label class="block space-y-1.5">
-              <span class="font-semibold text-zinc-300">Label</span>
+              <span class="font-semibold tx-muted">Label</span>
               <input
                 v-model="addForm.label"
                 type="text"
                 maxlength="80"
                 placeholder="e.g. Extra Evening"
-                class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
               />
             </label>
             <div class="grid grid-cols-2 gap-3">
               <label class="block space-y-1.5">
-                <span class="font-semibold text-zinc-300">Start *</span>
+                <span class="font-semibold tx-muted">Start *</span>
                 <input
                   v-model="addForm.start_time"
                   type="time"
                   required
-                  class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+                  class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
                 />
               </label>
               <label class="block space-y-1.5">
-                <span class="font-semibold text-zinc-300">End *</span>
+                <span class="font-semibold tx-muted">End *</span>
                 <input
                   v-model="addForm.end_time"
                   type="time"
                   required
-                  class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+                  class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
                 />
               </label>
             </div>
             <label class="block space-y-1.5">
-              <span class="font-semibold text-zinc-300">Capacity</span>
+              <span class="font-semibold tx-muted">Capacity</span>
               <input
                 v-model="addForm.capacity"
                 type="number"
                 min="2"
                 max="128"
                 :placeholder="String(series.max_teams_per_slot || 16)"
-                class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
               />
             </label>
           </template>
 
-          <div class="flex justify-end gap-2 pt-2 border-t border-line">
+          <div class="flex justify-end gap-2 pt-2 border-t tx-divider">
             <button
               type="button"
-              class="px-4 py-2 rounded-xl bg-elevated border border-line text-zinc-300 font-semibold cursor-pointer"
+              class="px-4 py-2 rounded-xl tx-elevated tx-muted font-semibold cursor-pointer"
               @click="closeAddModal"
             >
               Cancel
@@ -364,7 +373,7 @@
             <button
               type="submit"
               :disabled="addingSession || (addMode === 'template' && slotTemplates.length === 0)"
-              class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-semibold cursor-pointer"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer"
             >
               {{ addingSession ? 'Adding…' : (addMode === 'custom' ? 'Add custom slot' : 'Add session') }}
             </button>
@@ -376,81 +385,81 @@
     <!-- Edit session modal -->
     <div
       v-if="showEditModal"
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas/80 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm"
     >
-      <div class="bg-surface border border-line rounded-2xl w-full max-w-md shadow-lg">
-        <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between gap-3">
+      <div class="tx-panel rounded-2xl w-full max-w-md shadow-lg">
+        <div class="p-4 sm:p-5 border-b tx-divider flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold text-zinc-100">Edit slot</h3>
-            <p class="text-[11px] text-zinc-500 mt-0.5">
+            <h3 class="text-sm font-bold tx-ink">Edit slot</h3>
+            <p class="text-[11px] tx-subtle mt-0.5">
               Update date, time, label, and capacity for this session.
             </p>
           </div>
-          <button type="button" class="text-zinc-400 hover:text-zinc-100 cursor-pointer" @click="closeEditModal">
+          <button type="button" class="tx-muted hover:tx-ink cursor-pointer" @click="closeEditModal">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
 
         <form class="p-4 sm:p-5 space-y-4 text-xs" @submit.prevent="submitEditSession">
           <label class="block space-y-1.5">
-            <span class="font-semibold text-zinc-300">Date *</span>
+            <span class="font-semibold tx-muted">Date *</span>
             <input
               v-model="editForm.session_date"
               type="date"
               required
-              class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
             />
           </label>
 
           <label class="block space-y-1.5">
-            <span class="font-semibold text-zinc-300">Label</span>
+            <span class="font-semibold tx-muted">Label</span>
             <input
               v-model="editForm.label"
               type="text"
               maxlength="80"
               placeholder="e.g. Evening Slot"
-              class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
             />
           </label>
 
           <div class="grid grid-cols-2 gap-3">
             <label class="block space-y-1.5">
-              <span class="font-semibold text-zinc-300">Start *</span>
+              <span class="font-semibold tx-muted">Start *</span>
               <input
                 v-model="editForm.start_time"
                 type="time"
                 required
-                class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
               />
             </label>
             <label class="block space-y-1.5">
-              <span class="font-semibold text-zinc-300">End *</span>
+              <span class="font-semibold tx-muted">End *</span>
               <input
                 v-model="editForm.end_time"
                 type="time"
                 required
-                class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
               />
             </label>
           </div>
 
           <label class="block space-y-1.5">
-            <span class="font-semibold text-zinc-300">Capacity</span>
+            <span class="font-semibold tx-muted">Capacity</span>
             <input
               v-model="editForm.capacity"
               type="number"
               min="2"
               max="128"
               :placeholder="String(series.max_teams_per_slot || 16)"
-              class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
             />
           </label>
 
-          <label class="flex items-start gap-2 rounded-xl border border-line bg-canvas px-3 py-2.5 cursor-pointer">
-            <input v-model="editForm.reopen_booking" type="checkbox" class="mt-0.5 rounded border-line" />
+          <label class="flex items-start gap-2 rounded-xl border tx-divider tx-well px-3 py-2.5 cursor-pointer">
+            <input v-model="editForm.reopen_booking" type="checkbox" class="mt-0.5 rounded tx-divider" />
             <span>
-              <span class="font-semibold text-zinc-200 block">Reopen booking until start</span>
-              <span class="text-[11px] text-zinc-500">
+              <span class="font-semibold tx-ink block">Reopen booking until start</span>
+              <span class="text-[11px] tx-subtle">
                 Sets booking close to session start (overrides series close-before-start rule).
               </span>
             </span>
@@ -458,15 +467,15 @@
 
           <p
             v-if="editingSession?.slot?.is_active"
-            class="text-[11px] text-amber-300/90 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2"
+            class="text-[11px] text-amber-500/90 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2"
           >
             This slot uses a shared series template. Saving updates the template label/time/capacity used by this session.
           </p>
 
-          <div class="flex justify-end gap-2 pt-2 border-t border-line">
+          <div class="flex justify-end gap-2 pt-2 border-t tx-divider">
             <button
               type="button"
-              class="px-4 py-2 rounded-xl bg-elevated border border-line text-zinc-300 font-semibold cursor-pointer"
+              class="px-4 py-2 rounded-xl tx-elevated tx-muted font-semibold cursor-pointer"
               @click="closeEditModal"
             >
               Cancel
@@ -474,7 +483,7 @@
             <button
               type="submit"
               :disabled="savingSession || !editingSessionId"
-              class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-semibold cursor-pointer"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer"
             >
               {{ savingSession ? 'Saving…' : 'Save changes' }}
             </button>
@@ -518,7 +527,7 @@ const props = defineProps({
 
 const emit = defineEmits(['change-date', 'generate-sessions', 'lock-session', 'unlock-session', 'navigate-tab', 'customize-point-system']);
 
-const selectedSessionId = ref(null);
+const selectedSessionId = ref(props.sessions[0]?.id || null);
 const lineupSession = ref(null);
 const sessionPointSystemId = ref('');
 const savingPointSystem = ref(false);
@@ -806,8 +815,8 @@ watch(selectedSession, (session) => {
 }, { immediate: true });
 
 watch(() => props.sessions, (sessions) => {
-  if (selectedSessionId.value && !sessions.some((s) => s.id === selectedSessionId.value)) {
-    selectedSessionId.value = null;
+  if (!selectedSessionId.value || !sessions.some((s) => s.id === selectedSessionId.value)) {
+    selectedSessionId.value = sessions[0]?.id || null;
   }
   if (lineupSession.value) {
     const fresh = sessions.find((s) => s.id === lineupSession.value.id);
@@ -816,9 +825,9 @@ watch(() => props.sessions, (sessions) => {
   if (selectedSession.value) {
     syncPointSystemField(selectedSession.value);
   }
-}, { deep: true });
+}, { immediate: true, deep: true });
 
 watch(() => props.filters?.date, () => {
-  selectedSessionId.value = null;
+  selectedSessionId.value = props.sessions[0]?.id || null;
 });
 </script>

@@ -1,31 +1,31 @@
 <template>
   <div
     v-if="show"
-    class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas/80 backdrop-blur-sm"
+    class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm"
   >
-    <div class="bg-surface border border-line rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-lg">
-      <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between gap-3">
+    <div class="tx-panel rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-lg">
+      <div class="p-4 sm:p-5 border-b tx-divider flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-bold text-zinc-100 flex items-center gap-2">
-            <i class="bi bi-award text-accent"></i>
+          <h3 class="text-sm font-bold tx-ink flex items-center gap-2">
+            <i class="bi bi-award text-blue-500"></i>
             {{ mode === 'edit' ? 'Edit Point System' : 'Customize Point System' }}
           </h3>
-          <p class="text-[11px] text-zinc-400 mt-0.5">
+          <p class="text-[11px] tx-muted mt-0.5">
             Set kill points and placement scores for this scrim{{ assignTo === 'session' ? ' session' : ' series' }}.
           </p>
         </div>
-        <button type="button" @click="emit('close')" class="text-zinc-400 hover:text-zinc-100 cursor-pointer">
+        <button type="button" @click="emit('close')" class="tx-muted hover:tx-ink cursor-pointer">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
 
       <form @submit.prevent="submit" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-xs">
-        <div class="bg-canvas border border-line rounded-xl p-3.5 space-y-2.5">
+        <div class="tx-well rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+            <span class="text-[10px] font-bold uppercase tracking-wider tx-muted">
               Quick presets
             </span>
-            <span class="text-[10px] text-zinc-500">Click to auto-fill</span>
+            <span class="text-[10px] tx-subtle">Click to auto-fill</span>
           </div>
           <div class="flex flex-wrap gap-2">
             <button
@@ -33,7 +33,7 @@
               :key="preset.key"
               type="button"
               @click="applyPreset(preset)"
-              class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer transition-colors"
+              class="px-3 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer transition-colors"
             >
               {{ preset.label }}
             </button>
@@ -42,7 +42,7 @@
               :key="`def-${def.id}`"
               type="button"
               @click="applyPreset(def)"
-              class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-accent/40 text-zinc-200 text-[11px] font-semibold cursor-pointer transition-colors"
+              class="px-3 py-1.5 rounded-lg tx-elevated hover:opacity-90 border border-blue-500/40 tx-ink text-[11px] font-semibold cursor-pointer transition-colors"
             >
               {{ def.name }}
             </button>
@@ -51,18 +51,18 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div class="sm:col-span-8 space-y-1.5">
-            <label class="block font-semibold text-zinc-300">Scoring rule name *</label>
+            <label class="block font-semibold tx-muted">Scoring rule name *</label>
             <input
               v-model="form.name"
               type="text"
               required
               placeholder="e.g. Evening Scrim Custom"
-              class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
             />
             <p v-if="form.errors.name" class="text-red-400 text-[11px]">{{ form.errors.name }}</p>
           </div>
           <div class="sm:col-span-4 space-y-1.5">
-            <label class="block font-semibold text-zinc-300">Points / kill *</label>
+            <label class="block font-semibold tx-muted">Points / kill *</label>
             <input
               v-model.number="form.kill_point"
               type="number"
@@ -71,40 +71,40 @@
               max="100"
               required
               @input="form.kill_point = toWholeNumber($event.target.value)"
-              class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-zinc-100 focus:outline-none focus:border-accent"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
             />
             <p v-if="form.errors.kill_point" class="text-red-400 text-[11px]">{{ form.errors.kill_point }}</p>
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <label class="block font-semibold text-zinc-300">Description (optional)</label>
+          <label class="block font-semibold tx-muted">Description (optional)</label>
           <input
             v-model="form.description"
             type="text"
             placeholder="e.g. Custom evening lobby scoring"
-            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl px-3.5 py-2 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
           />
         </div>
 
-        <div class="bg-canvas border border-line rounded-xl p-4 space-y-3">
+        <div class="tx-well rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 class="text-xs font-bold text-zinc-200">Placement points</h4>
-              <p class="text-[11px] text-zinc-500">Points for each finishing rank.</p>
+              <h4 class="text-xs font-bold tx-ink">Placement points</h4>
+              <p class="text-[11px] tx-subtle">Points for each finishing rank.</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button
                 type="button"
                 @click="addRank(1)"
-                class="px-2.5 py-1 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer"
+                class="px-2.5 py-1 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer"
               >
                 + Add rank
               </button>
               <button
                 type="button"
                 @click="addRank(4)"
-                class="px-2.5 py-1 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer"
+                class="px-2.5 py-1 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer"
               >
                 + 4 ranks
               </button>
@@ -117,10 +117,10 @@
             <div
               v-for="(rule, idx) in form.rules"
               :key="idx"
-              class="p-2.5 rounded-xl bg-surface border border-line flex items-center justify-between gap-2"
+              class="p-2.5 rounded-xl tx-panel flex items-center justify-between gap-2"
             >
               <div class="flex items-center gap-2 min-w-0 flex-1">
-                <span class="w-7 h-7 rounded-lg bg-elevated border border-line text-[11px] font-mono font-bold text-zinc-300 flex items-center justify-center flex-shrink-0">
+                <span class="w-7 h-7 rounded-lg tx-elevated text-[11px] font-mono font-bold tx-muted flex items-center justify-center flex-shrink-0">
                   #{{ rule.placement }}
                 </span>
                 <input
@@ -131,39 +131,39 @@
                   max="1000"
                   required
                   @input="rule.placement_points = toWholeNumber($event.target.value)"
-                  class="w-full bg-canvas border border-line rounded-lg px-2 py-1 text-xs font-semibold text-zinc-100 focus:outline-none focus:border-accent"
+                  class="w-full tx-well rounded-lg px-2 py-1 text-xs font-semibold tx-ink focus:outline-none focus:border-blue-500"
                 />
               </div>
               <button
                 v-if="form.rules.length > 1"
                 type="button"
                 @click="removeRank(idx)"
-                class="text-zinc-500 hover:text-red-400 p-0.5 cursor-pointer"
+                class="tx-subtle hover:text-red-400 p-0.5 cursor-pointer"
               >
                 <i class="bi bi-x text-sm"></i>
               </button>
             </div>
           </div>
 
-          <div class="pt-2 border-t border-line text-[11px] text-zinc-400">
+          <div class="pt-2 border-t tx-divider text-[11px] tx-muted">
             Example (#1 + 5 kills):
-            <strong class="text-zinc-100">{{ exampleScore }} pts</strong>
+            <strong class="tx-ink">{{ exampleScore }} pts</strong>
             ({{ firstPlacePoints }} placement + {{ 5 * (Number(form.kill_point) || 0) }} kills)
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t tx-divider">
           <button
             type="button"
             @click="emit('close')"
-            class="px-4 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-300 font-semibold cursor-pointer"
+            class="px-4 py-2 rounded-xl tx-elevated hover:opacity-90 border tx-divider tx-muted font-semibold cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             :disabled="form.processing"
-            class="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-semibold cursor-pointer flex items-center gap-1.5"
+            class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer flex items-center gap-1.5"
           >
             <span v-if="form.processing" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             <span>{{ mode === 'edit' ? 'Save changes' : 'Save custom system' }}</span>

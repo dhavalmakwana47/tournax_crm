@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Scrim;
 
+use App\Enums\RoleEnum;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -11,7 +13,7 @@ class StoreScrimSeriesRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user() !== null && $this->user()->hasRole(RoleEnum::Organizer->value);
     }
 
     protected function prepareForValidation(): void
@@ -40,16 +42,23 @@ class StoreScrimSeriesRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'game_id' => ['required', 'integer', 'exists:games,id'],
+            'game_id' => ['required', 'integer', Rule::exists('games', 'id')->where('is_active', true)],
             'mode' => ['required', 'string', Rule::in(['solo', 'duo', 'squad'])],
             'start_date' => ['nullable', 'date'],
-            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'end_date' => ['nullable', 'date'],
             'days_of_week' => ['required', 'array', 'min:1'],
-            'days_of_week.*' => ['string', Rule::in(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])],
+            'days_of_week.*' => ['string', 'distinct', Rule::in(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])],
             'matches_per_session' => ['required', 'integer', 'min:1', 'max:8'],
             'max_teams_per_slot' => ['required', 'integer', 'min:2', 'max:128'],
             'max_players_per_team' => ['required', 'integer', 'min:1', 'max:10'],
-            'points_system_id' => ['nullable', 'integer', 'exists:point_systems,id'],
+            'points_system_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('point_systems', 'id')
+                    ->whereNull('group_id')
+                    ->whereNull('scrim_series_id')
+                    ->where('status', 1),
+            ],
             'auto_confirm_bookings' => ['sometimes', 'boolean'],
             'booking_opens_hours_before' => ['sometimes', 'integer', 'min:0', 'max:168'],
             'booking_closes_minutes_before' => ['sometimes', 'integer', 'min:0', 'max:1440'],
@@ -63,5 +72,102 @@ class StoreScrimSeriesRequest extends FormRequest
             'slots.*.is_active' => ['sometimes', 'boolean'],
             'activate' => ['sometimes', 'boolean'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $this->validateDateRange($validator);
+            $this->validateBookingWindow($validator);
+            $this->validateSlotTimes($validator);
+        });
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'game_id.exists' => 'The selected game is invalid or inactive.',
+            'days_of_week.min' => 'Select at least one active weekday.',
+            'days_of_week.*.distinct' => 'Duplicate weekdays are not allowed.',
+            'points_system_id.exists' => 'The selected point system is not an available global template.',
+            'slots.min' => 'Add at least one daily time slot.',
+            'slots.*.start_time.date_format' => 'Start time must use the HH:MM format.',
+            'slots.*.end_time.date_format' => 'End time must use the HH:MM format.',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'game_id' => 'game',
+            'days_of_week' => 'active weekdays',
+            'matches_per_session' => 'matches per session',
+            'max_teams_per_slot' => 'max teams per slot',
+            'max_players_per_team' => 'max players per team',
+            'points_system_id' => 'point system',
+            'booking_opens_hours_before' => 'booking open window',
+            'booking_closes_minutes_before' => 'booking close window',
+            'slots.*.label' => 'slot label',
+            'slots.*.start_time' => 'slot start time',
+            'slots.*.end_time' => 'slot end time',
+            'slots.*.capacity' => 'slot capacity',
+        ];
+    }
+
+    private function validateDateRange(Validator $validator): void
+    {
+        $start = $this->input('start_date');
+        $end = $this->input('end_date');
+
+        if ($start !== null && $end !== null && strtotime((string) $end) < strtotime((string) $start)) {
+            $validator->errors()->add('end_date', 'End date must be on or after the start date.');
+        }
+    }
+
+    private function validateBookingWindow(Validator $validator): void
+    {
+        $opensHours = $this->input('booking_opens_hours_before');
+        $closesMinutes = $this->input('booking_closes_minutes_before');
+
+        if ($opensHours === null || $closesMinutes === null) {
+            return;
+        }
+
+        if (((int) $opensHours * 60) <= (int) $closesMinutes && (int) $closesMinutes > 0) {
+            $validator->errors()->add(
+                'booking_closes_minutes_before',
+                'Booking must close after it opens (increase opening hours or reduce closing minutes).',
+            );
+        }
+    }
+
+    private function validateSlotTimes(Validator $validator): void
+    {
+        $slots = $this->input('slots');
+        if (! is_array($slots)) {
+            return;
+        }
+
+        foreach ($slots as $idx => $slot) {
+            $start = $slot['start_time'] ?? null;
+            $end = $slot['end_time'] ?? null;
+
+            if (! is_string($start) || ! is_string($end) || $start === '' || $end === '') {
+                continue;
+            }
+
+            if ($end <= $start) {
+                $validator->errors()->add(
+                    "slots.{$idx}.end_time",
+                    'Slot end time must be after the start time.',
+                );
+            }
+        }
     }
 }

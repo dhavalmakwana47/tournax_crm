@@ -1,45 +1,45 @@
 <template>
   <!-- STAGE MODAL -->
-  <div v-if="modalType === 'stage'" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas/80 backdrop-blur-sm">
-    <div class="bg-surface border border-line rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
-      <div class="flex items-center justify-between border-b border-line pb-4">
-        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-          <i class="bi bi-diagram-3 text-zinc-300"></i>
+  <div v-if="modalType === 'stage'" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
+    <div class="tx-panel rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
+      <div class="flex items-center justify-between border-b tx-divider pb-4">
+        <h3 class="text-sm font-extrabold tx-ink flex items-center gap-2">
+          <i class="bi bi-diagram-3 tx-muted"></i>
           {{ mode === 'create' ? 'Add Tournament Stage' : 'Edit Stage' }}
         </h3>
-        <button type="button" @click="emit('close')" class="text-zinc-400 hover:text-white"><i class="bi bi-x-lg"></i></button>
+        <button type="button" @click="emit('close')" class="tx-muted hover:tx-ink"><i class="bi bi-x-lg"></i></button>
       </div>
 
       <form @submit.prevent="submitStage" class="space-y-4 text-xs">
         <div class="space-y-1.5">
-          <label class="block font-bold text-zinc-300">Stage Name <span class="text-red-400">*</span></label>
-          <input v-model="stageForm.name" type="text" required class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent" />
+          <label class="block font-bold tx-muted">Stage Name <span class="text-red-400">*</span></label>
+          <input v-model="stageForm.name" type="text" required class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
           <p v-if="stageForm.errors.name" class="text-red-400 text-[11px]">{{ stageForm.errors.name }}</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Stage Type</label>
-            <select v-model="stageForm.stage_type" class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-accent">
+            <label class="block font-bold tx-muted">Stage Type</label>
+            <select v-model="stageForm.stage_type" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500">
               <option v-for="t in stageTypeOptions" :key="t.value" :value="t.value">{{ t.label }}</option>
             </select>
           </div>
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Order</label>
-            <input v-model.number="stageForm.order" type="number" min="1" required class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-accent" />
+            <label class="block font-bold tx-muted">Order</label>
+            <input v-model.number="stageForm.order" type="number" min="1" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <label class="block font-bold text-zinc-300">Status</label>
-          <select v-model="stageForm.status" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent">
+          <label class="block font-bold tx-muted">Status</label>
+          <select v-model="stageForm.status" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500">
             <option v-for="s in stageStatusOptions" :key="s.value" :value="s.value">{{ s.label }}</option>
           </select>
         </div>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-line">
-          <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl bg-elevated text-zinc-300 font-bold cursor-pointer">Cancel</button>
-          <button type="submit" :disabled="stageForm.processing" class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold cursor-pointer">
+        <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
+          <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
+          <button type="submit" :disabled="stageForm.processing" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer">
             {{ mode === 'create' ? 'Create Stage' : 'Save Changes' }}
           </button>
         </div>
@@ -48,47 +48,47 @@
   </div>
 
   <!-- ROUND MODAL -->
-  <div v-else-if="modalType === 'round'" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas/80 backdrop-blur-sm">
-    <div class="bg-surface border border-line rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
-      <div class="flex items-center justify-between border-b border-line pb-4">
+  <div v-else-if="modalType === 'round'" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
+    <div class="tx-panel rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
+      <div class="flex items-center justify-between border-b tx-divider pb-4">
         <div>
-          <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-            <i class="bi bi-layers text-zinc-200"></i>
+          <h3 class="text-sm font-extrabold tx-ink flex items-center gap-2">
+            <i class="bi bi-layers tx-ink"></i>
             {{ mode === 'create' ? 'Add Round' : 'Edit Round' }}
           </h3>
-          <p class="text-[11px] text-zinc-400">Stage: <strong class="text-zinc-200">{{ context?.stage?.name }}</strong></p>
+          <p class="text-[11px] tx-muted">Stage: <strong class="tx-ink">{{ context?.stage?.name }}</strong></p>
         </div>
-        <button type="button" @click="emit('close')" class="text-zinc-400 hover:text-white"><i class="bi bi-x-lg"></i></button>
+        <button type="button" @click="emit('close')" class="tx-muted hover:tx-ink"><i class="bi bi-x-lg"></i></button>
       </div>
 
       <form @submit.prevent="submitRound" class="space-y-4 text-xs">
         <div class="space-y-1.5">
-          <label class="block font-bold text-zinc-300">Round Name <span class="text-red-400">*</span></label>
-          <input v-model="roundForm.name" type="text" required class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent" />
+          <label class="block font-bold tx-muted">Round Name <span class="text-red-400">*</span></label>
+          <input v-model="roundForm.name" type="text" required class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
           <p v-if="roundForm.errors.name" class="text-red-400 text-[11px]">{{ roundForm.errors.name }}</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Round #</label>
-            <input v-model.number="roundForm.round_number" type="number" min="1" required class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-accent" />
+            <label class="block font-bold tx-muted">Round #</label>
+            <input v-model.number="roundForm.round_number" type="number" min="1" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
           </div>
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Lobby Groups Count</label>
-            <input v-model.number="roundForm.number_of_groups" type="number" min="1" max="26" required class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-accent" />
+            <label class="block font-bold tx-muted">Lobby Groups Count</label>
+            <input v-model.number="roundForm.number_of_groups" type="number" min="1" max="26" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <label class="block font-bold text-zinc-300">Status</label>
-          <select v-model="roundForm.status" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent">
+          <label class="block font-bold tx-muted">Status</label>
+          <select v-model="roundForm.status" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500">
             <option v-for="s in roundStatusOptions" :key="s.value" :value="s.value">{{ s.label }}</option>
           </select>
         </div>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-line">
-          <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl bg-elevated text-zinc-300 font-bold cursor-pointer">Cancel</button>
-          <button type="submit" :disabled="roundForm.processing" class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold cursor-pointer">
+        <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
+          <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
+          <button type="submit" :disabled="roundForm.processing" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer">
             {{ mode === 'create' ? 'Create Round' : 'Save Changes' }}
           </button>
         </div>
@@ -97,42 +97,42 @@
   </div>
 
   <!-- GROUP MODAL -->
-  <div v-else-if="modalType === 'group'" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas/80 backdrop-blur-sm">
-    <div class="bg-surface border border-line rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
-      <div class="flex items-center justify-between border-b border-line pb-4">
+  <div v-else-if="modalType === 'group'" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
+    <div class="tx-panel rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
+      <div class="flex items-center justify-between border-b tx-divider pb-4">
         <div>
-          <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-            <i class="bi bi-collection text-zinc-200"></i>
+          <h3 class="text-sm font-extrabold tx-ink flex items-center gap-2">
+            <i class="bi bi-collection tx-ink"></i>
             {{ mode === 'create' ? 'Add Lobby Group' : 'Edit Lobby Group' }}
           </h3>
-          <p class="text-[11px] text-zinc-400">Round: <strong class="text-zinc-200">{{ context?.round?.name }}</strong></p>
+          <p class="text-[11px] tx-muted">Round: <strong class="tx-ink">{{ context?.round?.name }}</strong></p>
         </div>
-        <button type="button" @click="emit('close')" class="text-zinc-400 hover:text-white"><i class="bi bi-x-lg"></i></button>
+        <button type="button" @click="emit('close')" class="tx-muted hover:tx-ink"><i class="bi bi-x-lg"></i></button>
       </div>
 
       <form @submit.prevent="submitGroup" class="space-y-4 text-xs">
         <div class="space-y-1.5">
-          <label class="block font-bold text-zinc-300">Group Name <span class="text-red-400">*</span></label>
-          <input v-model="groupForm.name" type="text" required class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent" />
+          <label class="block font-bold tx-muted">Group Name <span class="text-red-400">*</span></label>
+          <input v-model="groupForm.name" type="text" required class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
           <p v-if="groupForm.errors.name" class="text-red-400 text-[11px]">{{ groupForm.errors.name }}</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Display Order</label>
-            <input v-model.number="groupForm.display_order" type="number" min="1" required class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-accent" />
+            <label class="block font-bold tx-muted">Display Order</label>
+            <input v-model.number="groupForm.display_order" type="number" min="1" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
           </div>
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Status</label>
-            <select v-model="groupForm.status" class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-accent">
+            <label class="block font-bold tx-muted">Status</label>
+            <select v-model="groupForm.status" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500">
               <option v-for="s in groupStatusOptions" :key="s.value" :value="s.value">{{ s.label }}</option>
             </select>
           </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-line">
-          <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl bg-elevated text-zinc-300 font-bold cursor-pointer">Cancel</button>
-          <button type="submit" :disabled="groupForm.processing" class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold cursor-pointer">
+        <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
+          <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
+          <button type="submit" :disabled="groupForm.processing" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer">
             {{ mode === 'create' ? 'Create Group' : 'Save Changes' }}
           </button>
         </div>
@@ -141,15 +141,15 @@
   </div>
 
   <!-- MATCH MODAL -->
-  <div v-else-if="modalType === 'match'" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas/80 backdrop-blur-sm">
-    <div class="bg-surface border border-line rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
-      <div class="flex items-center justify-between border-b border-line pb-4">
+  <div v-else-if="modalType === 'match'" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
+    <div class="tx-panel rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
+      <div class="flex items-center justify-between border-b tx-divider pb-4">
         <div>
-          <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-            <i class="bi bi-controller text-zinc-200"></i>
+          <h3 class="text-sm font-extrabold tx-ink flex items-center gap-2">
+            <i class="bi bi-controller tx-ink"></i>
             {{ mode === 'create' ? 'Schedule Match' : 'Edit Match' }}
           </h3>
-          <p class="text-[11px] text-zinc-400">
+          <p class="text-[11px] tx-muted">
             <template v-if="matchMode === 'round_robin'">
               One match — slot squads from the selected lobby groups
               <span v-if="mode === 'edit' && (matchForm.group_ids || []).length">
@@ -157,11 +157,11 @@
               </span>
             </template>
             <template v-else>
-              Lobby: <strong class="text-zinc-200">{{ selectedGroupOption?.label || context?.group?.name }}</strong>
+              Lobby: <strong class="tx-ink">{{ selectedGroupOption?.label || context?.group?.name }}</strong>
             </template>
           </p>
         </div>
-        <button type="button" @click="emit('close')" class="text-zinc-400 hover:text-white"><i class="bi bi-x-lg"></i></button>
+        <button type="button" @click="emit('close')" class="tx-muted hover:tx-ink"><i class="bi bi-x-lg"></i></button>
       </div>
 
       <form @submit.prevent="submitMatch" class="space-y-4 text-xs">
@@ -170,8 +170,8 @@
             type="button"
             class="px-3 py-2.5 rounded-xl border text-left cursor-pointer transition-colors"
             :class="matchMode === 'simple'
-              ? 'bg-accent/15 border-accent text-zinc-100'
-              : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200'"
+              ? 'bg-blue-600/15 border-blue-500 tx-ink'
+              : 'tx-well tx-divider tx-muted hover:tx-ink'"
             @click="setMatchMode('simple')"
           >
             <p class="font-bold text-[11px]">Simple Match</p>
@@ -181,8 +181,8 @@
             type="button"
             class="px-3 py-2.5 rounded-xl border text-left cursor-pointer transition-colors"
             :class="matchMode === 'round_robin'
-              ? 'bg-accent/15 border-accent text-zinc-100'
-              : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200'"
+              ? 'bg-blue-600/15 border-blue-500 tx-ink'
+              : 'tx-well tx-divider tx-muted hover:tx-ink'"
             @click="setMatchMode('round_robin')"
           >
             <p class="font-bold text-[11px]">Round Robin</p>
@@ -193,14 +193,14 @@
         <!-- SIMPLE MATCH FIELDS (create + edit) -->
         <template v-if="matchMode === 'simple'">
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">
+            <label class="block font-bold tx-muted">
               Lobby Group <span v-if="mode === 'create'" class="text-red-400">*</span>
             </label>
             <select
               v-if="mode === 'create'"
               v-model.number="matchForm.group_id"
               required
-              class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
             >
               <option v-for="opt in allGroupOptions" :key="opt.id" :value="opt.id">
                 {{ opt.label }}
@@ -208,7 +208,7 @@
             </select>
             <div
               v-else
-              class="w-full bg-canvas/70 border border-line rounded-xl px-3.5 py-2.5 text-zinc-400 cursor-not-allowed"
+              class="w-full tx-well border tx-divider rounded-xl px-3.5 py-2.5 tx-muted cursor-not-allowed"
             >
               {{ selectedGroupOption?.label || context?.group?.name }}
             </div>
@@ -217,13 +217,13 @@
 
           <div class="grid grid-cols-3 gap-3">
             <div class="space-y-1.5 col-span-1">
-              <label class="block font-bold text-zinc-300">Match # <span class="text-red-400">*</span></label>
-              <input v-model.number="matchForm.match_number" type="number" min="1" max="99" required class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-accent" />
+              <label class="block font-bold tx-muted">Match # <span class="text-red-400">*</span></label>
+              <input v-model.number="matchForm.match_number" type="number" min="1" max="99" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
               <p v-if="matchForm.errors.match_number" class="text-red-400 text-[11px]">{{ matchForm.errors.match_number }}</p>
             </div>
             <div class="space-y-1.5 col-span-2">
-              <label class="block font-bold text-zinc-300">Match Name</label>
-              <input v-model="matchForm.name" type="text" placeholder="e.g. Match 1" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent" />
+              <label class="block font-bold tx-muted">Match Name</label>
+              <input v-model="matchForm.name" type="text" placeholder="e.g. Match 1" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
             </div>
           </div>
         </template>
@@ -232,10 +232,10 @@
         <template v-else-if="mode === 'edit'">
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <label class="block font-bold text-zinc-300">Groups <span class="text-red-400">*</span></label>
+              <label class="block font-bold tx-muted">Groups <span class="text-red-400">*</span></label>
               <button
                 type="button"
-                class="text-[10px] font-bold text-accent hover:underline cursor-pointer"
+                class="text-[10px] font-bold text-blue-500 hover:underline cursor-pointer"
                 :disabled="editGroupOptions.length === 0"
                 @click="selectAllEditGroups"
               >
@@ -244,41 +244,41 @@
             </div>
             <div
               v-if="editGroupOptions.length === 0"
-              class="rounded-xl border border-dashed border-line bg-canvas px-3 py-3 text-[11px] text-zinc-500"
+              class="rounded-xl border border-dashed tx-divider tx-well px-3 py-3 text-[11px] tx-subtle"
             >
               No lobby groups found in this round.
             </div>
-            <div v-else class="max-h-40 overflow-y-auto rounded-xl border border-line bg-canvas p-2 space-y-1">
+            <div v-else class="max-h-40 overflow-y-auto rounded-xl border tx-divider tx-well p-2 space-y-1">
               <label
                 v-for="opt in editGroupOptions"
                 :key="opt.id"
-                class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-elevated/60 cursor-pointer"
+                class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:tx-elevated/60 cursor-pointer"
               >
                 <input
                   type="checkbox"
-                  class="rounded bg-surface border-line text-accent"
+                  class="rounded tx-panel tx-divider text-blue-500"
                   :checked="isEditGroupSelected(opt.id)"
                   @change="toggleEditGroup(opt.id, $event.target.checked)"
                 />
-                <span class="text-zinc-200 font-semibold">{{ opt.name }}</span>
-                <span class="text-[10px] text-zinc-500 ml-auto">{{ opt.teamCount }} team{{ opt.teamCount === 1 ? '' : 's' }}</span>
+                <span class="tx-ink font-semibold">{{ opt.name }}</span>
+                <span class="text-[10px] tx-subtle ml-auto">{{ opt.teamCount }} team{{ opt.teamCount === 1 ? '' : 's' }}</span>
               </label>
             </div>
             <p v-if="matchForm.errors.group_ids" class="text-red-400 text-[11px]">{{ matchForm.errors.group_ids }}</p>
-            <p class="text-[10px] text-zinc-500">
+            <p class="text-[10px] tx-subtle">
               Selected groups are used for slotting and results.
             </p>
           </div>
 
           <div class="grid grid-cols-3 gap-3">
             <div class="space-y-1.5 col-span-1">
-              <label class="block font-bold text-zinc-300">Match # <span class="text-red-400">*</span></label>
-              <input v-model.number="matchForm.match_number" type="number" min="1" max="99" required class="w-full bg-canvas border border-line rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-accent" />
+              <label class="block font-bold tx-muted">Match # <span class="text-red-400">*</span></label>
+              <input v-model.number="matchForm.match_number" type="number" min="1" max="99" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
               <p v-if="matchForm.errors.match_number" class="text-red-400 text-[11px]">{{ matchForm.errors.match_number }}</p>
             </div>
             <div class="space-y-1.5 col-span-2">
-              <label class="block font-bold text-zinc-300">Match Name</label>
-              <input v-model="matchForm.name" type="text" placeholder="e.g. Match 1" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent" />
+              <label class="block font-bold tx-muted">Match Name</label>
+              <input v-model="matchForm.name" type="text" placeholder="e.g. Match 1" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
             </div>
           </div>
         </template>
@@ -286,11 +286,11 @@
         <!-- ROUND ROBIN: CREATE -->
         <template v-else>
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Round <span class="text-red-400">*</span></label>
+            <label class="block font-bold tx-muted">Round <span class="text-red-400">*</span></label>
             <select
               v-model.number="rrForm.round_id"
               required
-              class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
             >
               <option disabled value="">Select round</option>
               <option v-for="opt in allRoundOptions" :key="opt.id" :value="opt.id">
@@ -302,10 +302,10 @@
 
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <label class="block font-bold text-zinc-300">Groups <span class="text-red-400">*</span></label>
+              <label class="block font-bold tx-muted">Groups <span class="text-red-400">*</span></label>
               <button
                 type="button"
-                class="text-[10px] font-bold text-accent hover:underline cursor-pointer"
+                class="text-[10px] font-bold text-blue-500 hover:underline cursor-pointer"
                 :disabled="rrGroupOptions.length === 0"
                 @click="selectAllRrGroups"
               >
@@ -314,38 +314,38 @@
             </div>
             <div
               v-if="rrGroupOptions.length === 0"
-              class="rounded-xl border border-dashed border-line bg-canvas px-3 py-3 text-[11px] text-zinc-500"
+              class="rounded-xl border border-dashed tx-divider tx-well px-3 py-3 text-[11px] tx-subtle"
             >
               Choose a round that has lobby groups.
             </div>
-            <div v-else class="max-h-40 overflow-y-auto rounded-xl border border-line bg-canvas p-2 space-y-1">
+            <div v-else class="max-h-40 overflow-y-auto rounded-xl border tx-divider tx-well p-2 space-y-1">
               <label
                 v-for="opt in rrGroupOptions"
                 :key="opt.id"
-                class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-elevated/60 cursor-pointer"
+                class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:tx-elevated/60 cursor-pointer"
               >
                 <input
                   v-model="rrForm.group_ids"
                   type="checkbox"
                   :value="opt.id"
-                  class="rounded bg-surface border-line text-accent"
+                  class="rounded tx-panel tx-divider text-blue-500"
                 />
-                <span class="text-zinc-200 font-semibold">{{ opt.name }}</span>
-                <span class="text-[10px] text-zinc-500 ml-auto">{{ opt.teamCount }} team{{ opt.teamCount === 1 ? '' : 's' }}</span>
+                <span class="tx-ink font-semibold">{{ opt.name }}</span>
+                <span class="text-[10px] tx-subtle ml-auto">{{ opt.teamCount }} team{{ opt.teamCount === 1 ? '' : 's' }}</span>
               </label>
             </div>
             <p v-if="rrForm.errors.group_ids" class="text-red-400 text-[11px]">{{ rrForm.errors.group_ids }}</p>
           </div>
 
-          <div class="rounded-xl border border-line bg-canvas px-3 py-2.5 text-[11px] text-zinc-400 space-y-1">
+          <div class="rounded-xl border tx-divider tx-well px-3 py-2.5 text-[11px] tx-muted space-y-1">
             <p>
               Creates
-              <strong class="text-zinc-200">1 match</strong>
+              <strong class="tx-ink">1 match</strong>
               with
-              <strong class="text-zinc-200">{{ rrPreview.teamCount }}</strong>
+              <strong class="tx-ink">{{ rrPreview.teamCount }}</strong>
               unique squad(s) auto-slotted.
             </p>
-            <p v-if="rrPreview.teamCount < 1" class="text-amber-300">
+            <p v-if="rrPreview.teamCount < 1" class="text-amber-500">
               Seed at least one team across the selected groups.
             </p>
             <p v-else>
@@ -355,7 +355,7 @@
         </template>
 
         <div class="space-y-1.5">
-          <label class="block font-bold text-zinc-300">Map / Arena</label>
+          <label class="block font-bold tx-muted">Map / Arena</label>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-1.5">
             <button
               v-for="mapName in popularMaps"
@@ -364,74 +364,74 @@
               @click="activeMapModel = mapName"
               :class="[
                 'py-1 px-1.5 text-[10px] font-bold rounded-lg border cursor-pointer',
-                activeMapModel === mapName ? 'bg-accent border-accent text-white' : 'bg-canvas border-line text-zinc-400 hover:text-white'
+                activeMapModel === mapName ? 'bg-blue-600 border-blue-500 text-white' : 'tx-well tx-divider tx-muted hover:tx-ink'
               ]"
             >
               {{ mapName }}
             </button>
           </div>
-          <input v-model="activeMapModel" type="text" placeholder="Custom map name" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2 text-white text-[11px]" />
+          <input v-model="activeMapModel" type="text" placeholder="Custom map name" class="w-full tx-well rounded-xl px-3.5 py-2 tx-ink text-[11px]" />
         </div>
 
         <div class="space-y-1.5">
-          <label class="block font-bold text-zinc-300">Scheduled Date & Time</label>
-          <input v-model="activeScheduledAtModel" type="datetime-local" style="color-scheme: dark;" @click="openPicker($event)" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white cursor-pointer" />
+          <label class="block font-bold tx-muted">Scheduled Date & Time</label>
+          <input v-model="activeScheduledAtModel" type="datetime-local" style="color-scheme: dark;" @click="openPicker($event)" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink cursor-pointer" />
         </div>
 
         <template v-if="mode === 'edit' || matchMode === 'simple'">
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Match Status</label>
-            <select v-model="matchForm.status" class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white">
+            <label class="block font-bold tx-muted">Match Status</label>
+            <select v-model="matchForm.status" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink">
               <option v-for="st in matchStatusOptions" :key="st.value" :value="st.value">{{ st.label }}</option>
             </select>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-canvas border border-line space-y-3">
+          <div class="p-3.5 rounded-xl tx-well space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-zinc-200 flex items-center gap-1.5">
+              <span class="font-bold tx-ink flex items-center gap-1.5">
                 <i class="bi bi-key-fill text-amber-400"></i>
                 Lobby Room Credentials
               </span>
-              <span class="text-[10px] text-zinc-500">Shown only to slotted/checked-in squads when published</span>
+              <span class="text-[10px] tx-subtle">Shown only to slotted/checked-in squads when published</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="space-y-1">
-                <label class="block text-[11px] font-semibold text-zinc-400">Custom Room ID</label>
+                <label class="block text-[11px] font-semibold tx-muted">Custom Room ID</label>
                 <input
                   v-model="matchForm.room_id"
                   type="text"
                   maxlength="64"
                   placeholder="e.g. 4829104"
-                  class="w-full bg-surface border border-line rounded-xl px-3 py-2 font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-accent"
+                  class="w-full tx-panel rounded-xl px-3 py-2 font-mono tx-ink placeholder-zinc-600 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
               <div class="space-y-1">
-                <label class="block text-[11px] font-semibold text-zinc-400">Room Password</label>
+                <label class="block text-[11px] font-semibold tx-muted">Room Password</label>
                 <input
                   v-model="matchForm.room_password"
                   type="text"
                   maxlength="64"
                   placeholder="e.g. TX99"
-                  class="w-full bg-surface border border-line rounded-xl px-3 py-2 font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-accent"
+                  class="w-full tx-panel rounded-xl px-3 py-2 font-mono tx-ink placeholder-zinc-600 focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
 
-            <label class="inline-flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
-              <input v-model="matchForm.publish_room" type="checkbox" class="rounded bg-surface border-line text-accent" />
+            <label class="inline-flex items-center gap-2 text-[11px] tx-muted cursor-pointer">
+              <input v-model="matchForm.publish_room" type="checkbox" class="rounded tx-panel tx-divider text-blue-500" />
               <span>Publish room ID &amp; password to eligible slotted squads</span>
             </label>
           </div>
         </template>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-line">
-          <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl bg-elevated text-zinc-300 font-bold cursor-pointer">Cancel</button>
+        <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
+          <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
           <button
             type="submit"
             :disabled="matchSubmitDisabled"
-            class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold cursor-pointer disabled:opacity-50"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer disabled:opacity-50"
           >
             <template v-if="mode === 'create' && matchMode === 'round_robin'">
               {{ rrForm.processing ? 'Creating…' : `Create Match (${rrPreview.teamCount || 0} squads)` }}

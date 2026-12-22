@@ -1,11 +1,11 @@
 <template>
-  <div class="space-y-4">
-    <div class="bg-surface border border-line rounded-2xl p-4 flex flex-wrap items-center gap-3">
+  <div class="space-y-3 sm:space-y-4">
+    <div class="tx-panel rounded-xl sm:rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2.5">
       <ScrimDateNav :date="filters.date" label="Slot date" @change="emit('change-date', $event)" />
-      <span class="text-[11px] text-zinc-500">Click a slot to load bookings & rosters</span>
+      <span class="hidden sm:inline text-[11px] tx-subtle shrink-0">Select a slot to view bookings &amp; rosters</span>
     </div>
 
-    <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-6 text-center text-sm text-zinc-400">
+    <div v-if="sessions.length === 0" class="tx-panel rounded-2xl p-5 text-center text-sm tx-muted">
       No slots — switch date or generate slots first.
     </div>
 
@@ -15,51 +15,58 @@
       @dismiss="showImportReport = false"
     />
 
-    <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <!-- Slot list -->
-      <div class="lg:col-span-4 space-y-2">
-        <p class="text-[10px] font-bold text-zinc-400 uppercase px-1">Slots</p>
-        <button
-          v-for="session in sessions"
-          :key="session.id"
-          type="button"
-          class="w-full text-left rounded-2xl border p-3.5 transition-all cursor-pointer"
-          :class="selectedSessionId === session.id
-            ? 'bg-elevated border-accent'
-            : 'bg-surface border-line hover:border-zinc-600'"
-          @click="selectSession(session.id)"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-white truncate">{{ session.slot?.label || 'Slot' }}</h3>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg border border-line text-zinc-400 shrink-0">
-              {{ session.status }}
-            </span>
-          </div>
-          <p class="text-[11px] text-zinc-500 mt-1">
-            confirmed {{ session.confirmed_count }}/{{ session.slot?.capacity || '—' }}
-            · {{ session.bookings?.length || 0 }} booking(s)
-          </p>
-        </button>
+    <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+      <!-- Mobile: compact horizontal scrollable slot strip | Desktop: tight vertical sidebar -->
+      <div class="lg:col-span-3 space-y-1.5 min-w-0">
+        <p class="hidden lg:block text-[10px] font-bold tx-subtle uppercase tracking-wider px-1">Slots ({{ sessions.length }})</p>
+        <div class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
+          <button
+            v-for="session in sessions"
+            :key="session.id"
+            type="button"
+            class="shrink-0 lg:shrink lg:w-full text-left rounded-xl border px-3 py-2 lg:py-2.5 transition-all cursor-pointer"
+            :class="selectedSessionId === session.id
+              ? 'bg-blue-600/12 border-blue-500/60 shadow-sm'
+              : 'tx-panel hover:border-blue-500/35'"
+            @click="selectSession(session.id)"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold tx-ink whitespace-nowrap lg:truncate">{{ session.slot?.label || 'Slot' }}</h3>
+              <span
+                class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0"
+                :class="selectedSessionId === session.id
+                  ? 'bg-blue-600 text-white'
+                  : 'tx-well tx-muted'"
+              >
+                {{ session.confirmed_count }}/{{ session.slot?.capacity || '—' }}
+              </span>
+            </div>
+            <p class="hidden lg:flex items-center justify-between gap-2 text-[10px] tx-subtle mt-1">
+              <span>{{ session.bookings?.length || 0 }} booking(s)</span>
+              <span class="uppercase font-semibold">{{ session.status }}</span>
+            </p>
+          </button>
+        </div>
       </div>
 
       <!-- Selected slot detail -->
-      <div class="lg:col-span-8">
-        <div v-if="!selectedSession" class="bg-surface border border-dashed border-line rounded-2xl p-6 text-center text-sm text-zinc-500">
+      <div class="lg:col-span-9 min-w-0">
+        <div v-if="!selectedSession" class="tx-panel border-dashed rounded-2xl p-5 text-center text-xs tx-subtle">
           Select a slot to load teams.
         </div>
 
-        <div v-else class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+        <div v-else class="tx-panel rounded-xl sm:rounded-2xl p-3 sm:p-4 space-y-3.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-extrabold text-white">{{ selectedSession.slot?.label || 'Slot' }}</h3>
-              <p class="text-[11px] text-zinc-500 mt-0.5">
+              <h3 class="text-sm font-extrabold tx-ink">{{ selectedSession.slot?.label || 'Slot' }}</h3>
+              <p class="text-[11px] tx-subtle mt-0.5">
                 {{ selectedSession.status }} · confirmed {{ selectedSession.confirmed_count }}/{{ selectedSession.slot?.capacity || '—' }}
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <a
                 :href="`/organizer/scrims/sessions/${selectedSession.id}/teams/export`"
-                class="px-3 py-2 rounded-xl bg-canvas hover:bg-elevated border border-line text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5"
+                class="px-3 py-2 rounded-xl tx-well hover:tx-elevated tx-ink text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <i class="bi bi-download text-sky-400"></i>
                 <span>Export .xlsx</span>
@@ -67,7 +74,7 @@
               <button
                 v-if="!['completed', 'cancelled'].includes(selectedSession.status)"
                 type="button"
-                class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-500 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
                 @click="importModalOpen = true"
               >
                 <i class="bi bi-file-earmark-spreadsheet"></i>
@@ -76,7 +83,7 @@
               <button
                 v-if="!['completed', 'cancelled'].includes(selectedSession.status)"
                 type="button"
-                class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer"
+                class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer"
                 @click="toggleRegisterForm(selectedSession.id)"
               >
                 {{ registerOpen[selectedSession.id] ? 'Close form' : '+ Register squad' }}
@@ -86,25 +93,25 @@
 
           <form
             v-if="registerOpen[selectedSession.id] && registerForms[selectedSession.id]"
-            class="rounded-xl border border-line bg-canvas p-3.5 space-y-3"
+            class="rounded-xl border tx-divider tx-well p-3.5 space-y-3"
             @submit.prevent="registerTeam(selectedSession.id)"
           >
-            <p class="text-[10px] text-zinc-500">Manual registration — creates a confirmed squad for this slot.</p>
+            <p class="text-[10px] tx-subtle">Manual registration — creates a confirmed squad for this slot.</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <label class="block sm:col-span-2">
-                <span class="text-[10px] text-zinc-500">Team name</span>
-                <input v-model="registerForms[selectedSession.id].name" type="text" required maxlength="40" placeholder="e.g. Team Soul" class="mt-1 w-full rounded-lg bg-surface border border-line px-2.5 py-2 text-xs text-zinc-100" />
+                <span class="text-[10px] tx-subtle">Team name</span>
+                <input v-model="registerForms[selectedSession.id].name" type="text" required maxlength="40" placeholder="e.g. Team Soul" class="mt-1 w-full rounded-lg tx-panel px-2.5 py-2 text-xs tx-ink" />
               </label>
               <label class="block">
-                <span class="text-[10px] text-zinc-500">Tag</span>
-                <input v-model="registerForms[selectedSession.id].short_name" type="text" maxlength="6" placeholder="SOUL" class="mt-1 w-full rounded-lg bg-surface border border-line px-2.5 py-2 text-xs text-zinc-100 uppercase" />
+                <span class="text-[10px] tx-subtle">Tag</span>
+                <input v-model="registerForms[selectedSession.id].short_name" type="text" maxlength="6" placeholder="SOUL" class="mt-1 w-full rounded-lg tx-panel px-2.5 py-2 text-xs tx-ink uppercase" />
               </label>
             </div>
             <div class="flex justify-end">
               <button
                 type="submit"
                 :disabled="registeringSessionId === selectedSession.id"
-                class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
               >
                 Register squad
               </button>
@@ -112,29 +119,29 @@
           </form>
 
           <div class="space-y-2">
-            <p class="text-[10px] font-bold text-zinc-400 uppercase">Bookings & rosters</p>
+            <p class="text-[10px] font-bold tx-muted uppercase">Bookings & rosters</p>
             <div
               v-for="booking in selectedSession.bookings"
               :key="booking.id"
-              class="rounded-xl bg-canvas border border-line overflow-hidden"
+              class="rounded-xl tx-well overflow-hidden"
             >
               <div class="flex items-center justify-between gap-2 px-3.5 py-2.5">
                 <button type="button" class="text-left min-w-0 cursor-pointer" @click="toggleRoster(booking.id)">
-                  <p class="text-xs font-semibold text-zinc-200">
+                  <p class="text-xs font-semibold tx-ink">
                     <span
                       v-if="booking.slot"
-                      class="inline-flex items-center justify-center min-w-[1.5rem] px-1 mr-1.5 rounded bg-elevated border border-line text-[10px] font-black text-accent tabular-nums"
+                      class="inline-flex items-center justify-center min-w-[1.5rem] px-1 mr-1.5 rounded tx-elevated text-[10px] font-black text-blue-500 tabular-nums"
                     >#{{ booking.slot }}</span>
                     {{ booking.team?.name }}
                   </p>
-                  <p class="text-[10px] text-zinc-500 uppercase">
+                  <p class="text-[10px] tx-subtle uppercase">
                     {{ booking.status }} · {{ booking.team?.players?.length || 0 }}/{{ series.max_players_per_team || 4 }} players
                   </p>
                 </button>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
-                    class="text-[10px] font-bold text-accent cursor-pointer px-2 py-1"
+                    class="text-[10px] font-bold text-blue-500 cursor-pointer px-2 py-1"
                     @click="toggleRoster(booking.id)"
                   >
                     {{ rosterOpen[booking.id] ? 'Hide roster' : 'Roster' }}
@@ -158,15 +165,15 @@
                 </div>
               </div>
 
-              <div v-if="rosterOpen[booking.id] && booking.team" class="border-t border-line p-3.5 space-y-2">
+              <div v-if="rosterOpen[booking.id] && booking.team" class="border-t tx-divider p-3.5 space-y-2">
                 <div
                   v-for="player in booking.team.players || []"
                   :key="player.id"
-                  class="flex items-center justify-between gap-2 rounded-lg bg-surface border border-line px-2.5 py-2"
+                  class="flex items-center justify-between gap-2 rounded-lg tx-panel px-2.5 py-2"
                 >
                   <div class="min-w-0">
-                    <p class="text-xs text-zinc-200 truncate">{{ player.name }}</p>
-                    <p class="text-[10px] text-zinc-500">
+                    <p class="text-xs tx-ink truncate">{{ player.name }}</p>
+                    <p class="text-[10px] tx-subtle">
                       {{ player.game_uid || 'No UID' }}
                       <span v-if="player.role"> · {{ player.role }}</span>
                     </p>
@@ -178,10 +185,10 @@
 
                 <form
                   v-if="(booking.team.players?.length || 0) < (series.max_players_per_team || 4)"
-                  class="rounded-lg border border-dashed border-line p-2.5 space-y-2"
+                  class="rounded-lg border border-dashed tx-divider p-2.5 space-y-2"
                   @submit.prevent="addPlayer(booking.team.id)"
                 >
-                  <p class="text-[10px] font-semibold text-zinc-400 uppercase">Add player</p>
+                  <p class="text-[10px] font-semibold tx-muted uppercase">Add player</p>
                   <div class="grid grid-cols-2 gap-2">
                     <input
                       v-model="playerForms[booking.team.id].name"
@@ -189,18 +196,18 @@
                       required
                       maxlength="20"
                       placeholder="IGN"
-                      class="rounded-lg bg-surface border border-line px-2 py-1.5 text-xs text-zinc-100"
+                      class="rounded-lg tx-panel px-2 py-1.5 text-xs tx-ink"
                     />
                     <input
                       v-model="playerForms[booking.team.id].game_uid"
                       type="text"
                       pattern="\d{2,18}"
                       placeholder="Game UID"
-                      class="rounded-lg bg-surface border border-line px-2 py-1.5 text-xs text-zinc-100"
+                      class="rounded-lg tx-panel px-2 py-1.5 text-xs tx-ink"
                     />
                   </div>
                   <div class="flex items-center justify-between gap-2">
-                    <select v-model="playerForms[booking.team.id].role" class="rounded-lg bg-surface border border-line px-2 py-1.5 text-xs text-zinc-100">
+                    <select v-model="playerForms[booking.team.id].role" class="rounded-lg tx-panel px-2 py-1.5 text-xs tx-ink">
                       <option value="">Role</option>
                       <option value="igl">IGL</option>
                       <option value="fragger">Fragger</option>
@@ -211,18 +218,18 @@
                     <button
                       type="submit"
                       :disabled="addingPlayerTeamId === booking.team.id"
-                      class="px-3 py-1.5 rounded-lg bg-accent text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer"
+                      class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer"
                     >
                       Add
                     </button>
                   </div>
                 </form>
-                <p v-else class="text-[10px] text-zinc-500">
+                <p v-else class="text-[10px] tx-subtle">
                   Squad is full ({{ series.max_players_per_team || 4 }} players).
                 </p>
               </div>
             </div>
-            <p v-if="selectedSession.bookings.length === 0" class="text-xs text-zinc-500">
+            <p v-if="selectedSession.bookings.length === 0" class="text-xs tx-subtle">
               No bookings yet — register a squad manually or wait for player bookings.
             </p>
           </div>
@@ -258,7 +265,7 @@ const props = defineProps({
 
 const emit = defineEmits(['change-date']);
 
-const selectedSessionId = ref(null);
+const selectedSessionId = ref(props.sessions[0]?.id || null);
 const registerOpen = reactive({});
 const registerForms = reactive({});
 const registeringSessionId = ref(null);
@@ -298,13 +305,13 @@ watch(() => props.sessions, (sessions) => {
       if (booking.team?.id) ensurePlayerForm(booking.team.id);
     }
   }
-  if (selectedSessionId.value && !sessions.some((s) => s.id === selectedSessionId.value)) {
+  if (!selectedSessionId.value || !sessions.some((s) => s.id === selectedSessionId.value)) {
     selectedSessionId.value = sessions[0]?.id || null;
   }
 }, { immediate: true, deep: true });
 
 watch(() => props.filters?.date, () => {
-  selectedSessionId.value = null;
+  selectedSessionId.value = props.sessions[0]?.id || null;
 });
 
 function postAction(url) {

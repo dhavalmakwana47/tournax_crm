@@ -1,22 +1,22 @@
 <template>
-  <div v-if="match" class="fixed inset-0 z-50 flex justify-end bg-canvas/80 backdrop-blur-sm">
+  <div v-if="match" class="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
     <div class="flex-1" @click="emit('close')"></div>
 
-    <div class="w-full max-w-2xl bg-surface border-l border-line h-full flex flex-col shadow-lg">
+    <div class="w-full max-w-2xl tx-panel border-l tx-divider h-full flex flex-col shadow-lg">
       <!-- Header -->
-      <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between gap-3">
+      <div class="p-4 sm:p-5 border-b tx-divider flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-elevated border border-line flex items-center justify-center font-mono font-bold text-xs text-zinc-200 flex-shrink-0">
+          <div class="w-10 h-10 rounded-xl tx-elevated flex items-center justify-center font-mono font-bold text-xs tx-ink flex-shrink-0">
             M{{ match.match_number }}
           </div>
           <div class="min-w-0">
-            <h3 class="text-base font-bold text-zinc-100 truncate">
+            <h3 class="text-base font-bold tx-ink truncate">
               {{ match.name || `Match ${match.match_number}` }} — Lineup & Slots
             </h3>
-            <p class="text-[11px] text-zinc-400">
-              Lobby: <strong class="text-zinc-200">{{ group?.name }}</strong>
+            <p class="text-[11px] tx-muted">
+              Lobby: <strong class="tx-ink">{{ group?.name }}</strong>
               <template v-if="roundGroups.length > 1">
-                · Pool: <strong class="text-zinc-200">{{ roundGroups.length }} groups</strong>
+                · Pool: <strong class="tx-ink">{{ roundGroups.length }} groups</strong>
               </template>
               • {{ match.map || 'Erangel' }}
               • {{ matchTeams.length }} squad(s) in match
@@ -27,7 +27,7 @@
         <button
           type="button"
           @click="emit('close')"
-          class="p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-elevated cursor-pointer"
+          class="p-2 rounded-lg tx-muted hover:tx-ink hover:tx-elevated cursor-pointer"
         >
           <i class="bi bi-x-lg"></i>
         </button>
@@ -38,16 +38,16 @@
         <!-- 1-Click Import Lobby Squads Banner -->
         <div
           v-if="poolTeams.length === 0"
-          class="p-4 rounded-xl bg-canvas border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          class="p-4 rounded-xl tx-well flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div class="space-y-0.5">
-            <div class="font-bold text-zinc-200">No squads in this round's lobby groups yet</div>
-            <p class="text-[11px] text-zinc-400">Seed squads into the round's groups first before assigning match slots.</p>
+            <div class="font-bold tx-ink">No squads in this round's lobby groups yet</div>
+            <p class="text-[11px] tx-muted">Seed squads into the round's groups first before assigning match slots.</p>
           </div>
           <button
             type="button"
             @click="emit('open-seeding')"
-            class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold cursor-pointer flex-shrink-0"
+            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer flex-shrink-0"
           >
             Go to Seeding Board →
           </button>
@@ -55,20 +55,20 @@
 
         <div
           v-else-if="availableGroupTeams.length > 0"
-          class="p-4 rounded-xl bg-canvas border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          class="p-4 rounded-xl tx-well flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div>
-            <div class="font-bold text-zinc-100">
+            <div class="font-bold tx-ink">
               {{ availableGroupTeams.length }} squad(s) ready to import
             </div>
-            <p class="text-[11px] text-zinc-400">
+            <p class="text-[11px] tx-muted">
               Auto-assign remaining squads from {{ poolLabel }} with sequential slot numbers.
             </p>
           </div>
 
           <div class="flex items-center gap-2.5 flex-shrink-0">
-            <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 bg-surface border border-line px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
-              <input v-model="shuffleImport" type="checkbox" class="rounded bg-canvas border-line text-accent focus:ring-0" />
+            <label class="flex items-center gap-1.5 text-[11px] tx-muted tx-panel px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
+              <input v-model="shuffleImport" type="checkbox" class="rounded tx-well tx-divider text-blue-500 focus:ring-0" />
               <span>Randomize</span>
             </label>
 
@@ -76,7 +76,7 @@
               type="button"
               @click="importAllFromGroup"
               :disabled="isImporting"
-              class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-semibold cursor-pointer flex items-center gap-1.5"
+              class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer flex items-center gap-1.5"
             >
               <span v-if="isImporting" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
               <i v-else class="bi bi-download"></i>
@@ -86,19 +86,19 @@
         </div>
 
         <!-- Add Single Squad Form -->
-        <div v-if="availableGroupTeams.length > 0" class="p-4 rounded-xl bg-canvas border border-line space-y-3">
-          <h4 class="font-bold text-zinc-200 flex items-center gap-1.5">
-            <i class="bi bi-plus-circle text-accent"></i>
+        <div v-if="availableGroupTeams.length > 0" class="p-4 rounded-xl tx-well space-y-3">
+          <h4 class="font-bold tx-ink flex items-center gap-1.5">
+            <i class="bi bi-plus-circle text-blue-500"></i>
             Add Individual Squad
           </h4>
 
           <form @submit.prevent="submitAddTeam" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
             <div class="sm:col-span-5 space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-zinc-400">Round Squad *</label>
+              <label class="block text-[10px] font-bold uppercase tx-muted">Round Squad *</label>
               <select
                 v-model="addForm.team_id"
                 required
-                class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-zinc-100 focus:outline-none focus:border-accent"
+                class="w-full tx-panel rounded-xl px-3 py-2 tx-ink focus:outline-none focus:border-blue-500"
               >
                 <option v-for="t in availableGroupTeams" :key="t.id" :value="t.id">
                   {{ t.name }} {{ t.short_name ? `[${t.short_name}]` : '' }}
@@ -107,24 +107,24 @@
             </div>
 
             <div class="sm:col-span-2 space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-zinc-400">Slot # *</label>
+              <label class="block text-[10px] font-bold uppercase tx-muted">Slot # *</label>
               <input
                 v-model.number="addForm.slot"
                 type="number"
                 min="1"
                 max="100"
                 required
-                class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-zinc-100 focus:outline-none focus:border-accent"
+                class="w-full tx-panel rounded-xl px-3 py-2 tx-ink focus:outline-none focus:border-blue-500"
               />
             </div>
 
             <div class="sm:col-span-3 space-y-1">
-              <label class="block text-[10px] font-bold uppercase text-zinc-400">Lane / Note</label>
+              <label class="block text-[10px] font-bold uppercase tx-muted">Lane / Note</label>
               <input
                 v-model="addForm.lane"
                 type="text"
                 placeholder="Optional"
-                class="w-full bg-surface border border-line rounded-xl px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+                class="w-full tx-panel rounded-xl px-3 py-2 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
               />
             </div>
 
@@ -132,7 +132,7 @@
               <button
                 type="submit"
                 :disabled="addForm.processing"
-                class="w-full py-2 px-3 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-100 font-semibold cursor-pointer"
+                class="w-full py-2 px-3 rounded-xl tx-elevated hover:opacity-90 border tx-divider tx-ink font-semibold cursor-pointer"
               >
                 + Add
               </button>
@@ -146,10 +146,10 @@
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400">
+              <h4 class="text-xs font-bold uppercase tracking-wider tx-muted">
                 Match Lineup & Drop Slots ({{ editableRows.length }})
               </h4>
-              <p class="text-[11px] text-zinc-500">
+              <p class="text-[11px] tx-subtle">
                 Drag rows (or use arrows) to reorder — slot numbers adjust automatically.
               </p>
             </div>
@@ -158,7 +158,7 @@
               <button
                 type="button"
                 @click="resequenceSlots"
-                class="px-2.5 py-1 rounded-lg bg-elevated hover:bg-line border border-line text-[11px] font-semibold text-zinc-300 cursor-pointer"
+                class="px-2.5 py-1 rounded-lg tx-elevated hover:opacity-90 border tx-divider text-[11px] font-semibold tx-muted cursor-pointer"
                 title="Reset slots sequentially 1..N"
               >
                 <i class="bi bi-sort-numeric-down mr-1"></i>1..{{ editableRows.length }}
@@ -166,7 +166,7 @@
               <button
                 type="button"
                 @click="shuffleRows"
-                class="px-2.5 py-1 rounded-lg bg-elevated hover:bg-line border border-line text-[11px] font-semibold text-zinc-300 cursor-pointer"
+                class="px-2.5 py-1 rounded-lg tx-elevated hover:opacity-90 border tx-divider text-[11px] font-semibold tx-muted cursor-pointer"
                 title="Randomize slot order"
               >
                 <i class="bi bi-shuffle mr-1"></i>Shuffle
@@ -176,7 +176,7 @@
 
           <p v-if="slotsError" class="text-red-400 text-[11px]">{{ slotsError }}</p>
 
-          <div v-if="editableRows.length === 0" class="py-10 text-center rounded-xl border border-dashed border-line text-zinc-500">
+          <div v-if="editableRows.length === 0" class="py-10 text-center rounded-xl border border-dashed tx-divider tx-subtle">
             No squads assigned to this match yet. Use <strong>Import All</strong> or add squads above.
           </div>
 
@@ -192,28 +192,28 @@
               :class="[
                 'p-3 rounded-xl border grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center transition-all',
                 draggingIndex === idx
-                  ? 'opacity-45 bg-elevated border-line'
+                  ? 'opacity-45 tx-elevated tx-divider'
                   : dragOverIndex === idx
-                    ? 'bg-accent/10 border-accent'
-                    : 'bg-canvas border-line hover:border-zinc-700'
+                    ? 'bg-blue-600/10 border-blue-500'
+                    : 'tx-well tx-divider hover:border-zinc-700'
               ]"
             >
               <!-- Drag Handle + Slot Input -->
               <div class="sm:col-span-3 flex items-center gap-1.5">
                 <span
-                  class="text-zinc-500 hover:text-zinc-200 cursor-grab active:cursor-grabbing px-1 py-1"
+                  class="tx-subtle hover:tx-ink cursor-grab active:cursor-grabbing px-1 py-1"
                   title="Drag to reorder slot"
                 >
                   <i class="bi bi-grip-vertical text-sm"></i>
                 </span>
-                <span class="text-[10px] font-mono text-zinc-500">#</span>
+                <span class="text-[10px] font-mono tx-subtle">#</span>
                 <input
                   v-model.number="row.slot"
                   @change="onManualSlotChange"
                   type="number"
                   min="1"
                   max="100"
-                  class="w-14 bg-surface border border-line rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-zinc-100 focus:outline-none focus:border-accent"
+                  class="w-14 tx-panel rounded-lg px-2 py-1.5 text-xs font-mono font-bold tx-ink focus:outline-none focus:border-blue-500"
                   title="Slot Number"
                 />
                 <div class="flex flex-col">
@@ -221,7 +221,7 @@
                     type="button"
                     :disabled="idx === 0"
                     @click="moveRow(idx, idx - 1)"
-                    class="text-zinc-500 hover:text-zinc-200 disabled:opacity-25 leading-none cursor-pointer"
+                    class="tx-subtle hover:tx-ink disabled:opacity-25 leading-none cursor-pointer"
                     title="Move up"
                   >
                     <i class="bi bi-chevron-up text-[10px]"></i>
@@ -230,7 +230,7 @@
                     type="button"
                     :disabled="idx === editableRows.length - 1"
                     @click="moveRow(idx, idx + 1)"
-                    class="text-zinc-500 hover:text-zinc-200 disabled:opacity-25 leading-none cursor-pointer"
+                    class="tx-subtle hover:tx-ink disabled:opacity-25 leading-none cursor-pointer"
                     title="Move down"
                   >
                     <i class="bi bi-chevron-down text-[10px]"></i>
@@ -240,8 +240,8 @@
 
               <!-- Team Name -->
               <div class="sm:col-span-3 min-w-0">
-                <div class="font-bold text-zinc-100 truncate">{{ row.name }}</div>
-                <div v-if="row.short_name" class="text-[10px] font-mono text-zinc-500">[{{ row.short_name }}]</div>
+                <div class="font-bold tx-ink truncate">{{ row.name }}</div>
+                <div v-if="row.short_name" class="text-[10px] font-mono tx-subtle">[{{ row.short_name }}]</div>
               </div>
 
               <!-- Lane Input -->
@@ -251,7 +251,7 @@
                   @input="hasUnsavedChanges = true"
                   type="text"
                   placeholder="Lane / drop..."
-                  class="w-full bg-surface border border-line rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-accent"
+                  class="w-full tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -260,7 +260,7 @@
                 <select
                   v-model="row.status"
                   @change="hasUnsavedChanges = true"
-                  class="w-full bg-surface border border-line rounded-lg px-2 py-1.5 text-[11px] text-zinc-200 focus:outline-none focus:border-accent"
+                  class="w-full tx-panel rounded-lg px-2 py-1.5 text-[11px] tx-ink focus:outline-none focus:border-blue-500"
                 >
                   <option value="confirmed">Confirmed</option>
                   <option value="no_show">No Show</option>
@@ -285,15 +285,15 @@
       </div>
 
       <!-- Sticky Footer Save Slots -->
-      <div v-if="editableRows.length > 0" class="p-4 border-t border-line bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <span :class="['text-[11px]', hasUnsavedChanges ? 'text-zinc-200 font-semibold' : 'text-zinc-400']">
+      <div v-if="editableRows.length > 0" class="p-4 border-t tx-divider tx-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <span :class="['text-[11px]', hasUnsavedChanges ? 'tx-ink font-semibold' : 'tx-muted']">
           {{ hasUnsavedChanges ? 'Unsaved slot adjustments — click Save to apply.' : 'Drag rows or edit slots above, then save.' }}
         </span>
         <button
           type="button"
           @click="saveAllSlots"
           :disabled="isSavingSlots"
-          class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+          class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer flex items-center gap-1.5"
         >
           <span v-if="isSavingSlots" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
           <span>Save Slots & Lineup</span>
