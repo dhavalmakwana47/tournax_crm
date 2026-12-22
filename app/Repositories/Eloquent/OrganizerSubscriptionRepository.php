@@ -114,6 +114,38 @@ class OrganizerSubscriptionRepository implements OrganizerSubscriptionRepository
         return $subscription->fresh('plan');
     }
 
+    public function findLatestByRazorpaySubscriptionId(string $razorpaySubscriptionId): ?UserSubscription
+    {
+        return UserSubscription::where('razorpay_subscription_id', $razorpaySubscriptionId)
+            ->latest('id')
+            ->first();
+    }
+
+    public function findActiveByRazorpaySubscriptionId(string $razorpaySubscriptionId): ?UserSubscription
+    {
+        return UserSubscription::where('razorpay_subscription_id', $razorpaySubscriptionId)
+            ->where('status', SubscriptionStatus::Active->value)
+            ->first();
+    }
+
+    public function renewFromWebhook(UserSubscription $subscription, string $newEndDate, ?string $razorpayPaymentId): UserSubscription
+    {
+        $subscription->update([
+            'status'              => SubscriptionStatus::Active->value,
+            'end_date'            => $newEndDate,
+            'razorpay_payment_id' => $razorpayPaymentId,
+        ]);
+
+        return $subscription->refresh();
+    }
+
+    public function markCancelled(UserSubscription $subscription): UserSubscription
+    {
+        $subscription->update(['status' => SubscriptionStatus::Cancelled->value]);
+
+        return $subscription->refresh();
+    }
+
     public function allActivePlans(): Collection
     {
         return SubscriptionPlan::where('is_active', true)
