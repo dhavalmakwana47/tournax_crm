@@ -1,20 +1,20 @@
 <template>
   <div
     v-if="show"
-    class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-canvas/80 backdrop-blur-sm"
+    class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm"
   >
-    <div class="bg-surface border border-line rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
-      <div class="flex items-center justify-between border-b border-line pb-4">
+    <div class="tx-panel rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-lg">
+      <div class="flex items-center justify-between border-b tx-divider pb-4">
         <div>
-          <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-            <i class="bi bi-lightning-charge-fill text-zinc-200"></i>
+          <h3 class="text-sm font-extrabold tx-ink flex items-center gap-2">
+            <i class="bi bi-lightning-charge-fill tx-ink"></i>
             Quick Generate Matches
           </h3>
-          <p class="text-[11px] text-zinc-400 mt-0.5">
+          <p class="text-[11px] tx-muted mt-0.5">
             Schedule multiple matches at once with rotating maps and automatic intervals.
           </p>
         </div>
-        <button type="button" @click="emit('close')" class="text-zinc-400 hover:text-white">
+        <button type="button" @click="emit('close')" class="tx-muted hover:tx-ink">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
@@ -28,12 +28,12 @@
             :class="[
               'p-3 rounded-xl border text-left cursor-pointer transition-all',
               scope === 'round'
-                ? 'border-accent bg-accent/10 text-zinc-100'
-                : 'border-line bg-canvas text-zinc-400'
+                ? 'border-blue-500 bg-blue-600/10 tx-ink'
+                : 'tx-divider tx-well tx-muted'
             ]"
           >
             <div class="font-bold">Entire Round</div>
-            <div class="text-[10px] text-zinc-400">All lobbies in the selected round</div>
+            <div class="text-[10px] tx-muted">All lobbies in the selected round</div>
           </button>
 
           <button
@@ -42,22 +42,22 @@
             :class="[
               'p-3 rounded-xl border text-left cursor-pointer transition-all',
               scope === 'group'
-                ? 'border-accent bg-accent/10 text-zinc-100'
-                : 'border-line bg-canvas text-zinc-400'
+                ? 'border-blue-500 bg-blue-600/10 tx-ink'
+                : 'tx-divider tx-well tx-muted'
             ]"
           >
             <div class="font-bold">Single Lobby Group</div>
-            <div class="text-[10px] text-zinc-400">Only one specific group</div>
+            <div class="text-[10px] tx-muted">Only one specific group</div>
           </button>
         </div>
 
         <!-- Round / Group Select -->
         <div v-if="scope === 'round'" class="space-y-1.5">
-          <label class="block font-bold text-zinc-300">Target Round</label>
+          <label class="block font-bold tx-muted">Target Round</label>
           <select
             v-model="form.round_id"
             required
-            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
           >
             <option v-for="r in roundsList" :key="r.id" :value="r.id">{{ r.label }}</option>
           </select>
@@ -65,11 +65,11 @@
         </div>
 
         <div v-else class="space-y-1.5">
-          <label class="block font-bold text-zinc-300">Target Lobby Group</label>
+          <label class="block font-bold tx-muted">Target Lobby Group</label>
           <select
             v-model="form.group_id"
             required
-            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
           >
             <option v-for="g in groupsList" :key="g.id" :value="g.id">{{ g.label }}</option>
           </select>
@@ -79,44 +79,44 @@
         <!-- Count & Interval -->
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Matches per Lobby</label>
+            <label class="block font-bold tx-muted">Matches per Lobby</label>
             <input
               v-model.number="form.count"
               type="number"
               min="1"
               max="12"
               required
-              class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
             />
           </div>
 
           <div class="space-y-1.5">
-            <label class="block font-bold text-zinc-300">Time Interval (mins)</label>
+            <label class="block font-bold tx-muted">Time Interval (mins)</label>
             <input
               v-model.number="form.interval_minutes"
               type="number"
               min="5"
               max="1440"
-              class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
             />
           </div>
         </div>
 
         <!-- Start Date/Time -->
         <div class="space-y-1.5">
-          <label class="block font-bold text-zinc-300">First Match Start Time (optional)</label>
+          <label class="block font-bold tx-muted">First Match Start Time (optional)</label>
           <input
             v-model="form.start_at"
             type="datetime-local"
             style="color-scheme: dark;"
             @click="openPicker($event)"
-            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-accent cursor-pointer"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500 cursor-pointer"
           />
         </div>
 
         <!-- Map Rotation -->
         <div class="space-y-2">
-          <label class="block font-bold text-zinc-300">Map Rotation (click to toggle)</label>
+          <label class="block font-bold tx-muted">Map Rotation (click to toggle)</label>
           <div class="flex flex-wrap gap-2">
             <button
               v-for="m in popularMaps"
@@ -126,8 +126,8 @@
               :class="[
                 'px-3 py-1.5 rounded-lg border text-[11px] font-bold transition-all cursor-pointer',
                 selectedMaps.includes(m)
-                  ? 'bg-accent border-accent text-white'
-                  : 'bg-canvas border-line text-zinc-400 hover:text-white'
+                  ? 'bg-blue-600 border-blue-500 text-white'
+                  : 'tx-well tx-divider tx-muted hover:tx-ink'
               ]"
             >
               {{ m }}
@@ -135,18 +135,18 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t tx-divider">
           <button
             type="button"
             @click="emit('close')"
-            class="px-4 py-2 rounded-xl bg-elevated hover:bg-line text-zinc-300 font-bold cursor-pointer"
+            class="px-4 py-2 rounded-xl tx-elevated hover:opacity-90 tx-muted font-bold cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             :disabled="form.processing"
-            class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-bold cursor-pointer flex items-center gap-1.5"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold cursor-pointer flex items-center gap-1.5"
           >
             <span v-if="form.processing" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             <span>Generate Matches</span>

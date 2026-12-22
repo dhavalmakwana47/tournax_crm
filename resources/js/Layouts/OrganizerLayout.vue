@@ -421,6 +421,17 @@
 
           <button
             type="button"
+            @click="toggleTheme"
+            class="inline-flex items-center justify-center gap-1.5 h-8 sm:h-[34px] px-2.5 sm:px-3 rounded-xl tx-panel tx-panel-hover tx-ink text-xs font-semibold transition-all cursor-pointer"
+            :aria-label="`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`"
+            :title="`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`"
+          >
+            <i :class="['bi text-sm', theme === 'dark' ? 'bi-sun-fill text-amber-400' : 'bi-moon-stars-fill text-blue-600']"></i>
+            <span class="hidden md:inline">{{ theme === 'dark' ? 'Light' : 'Dark' }}</span>
+          </button>
+
+          <button
+            type="button"
             @click="launchSpotlightTour"
             class="inline-flex items-center gap-1.5 bg-accent/15 hover:bg-accent/25 border border-accent/35 text-accent px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
             title="Start Interactive Step-by-Step Tour"
@@ -452,10 +463,13 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import OrganizerSpotlightTour from '../Components/Organizer/OrganizerSpotlightTour.vue';
 import { useOrganizerTour } from '../Composables/useOrganizerTour';
+import { usePortalTheme } from '../Composables/usePortalTheme';
+
+const { theme, toggleTheme } = usePortalTheme();
 
 const page = usePage();
 const mobileNavOpen = ref(false);
@@ -501,6 +515,25 @@ const isCurrent = (path) => {
 };
 
 const dismissed = ref(false);
+let flashTimer = null;
+
+const clearFlashTimer = () => {
+  if (flashTimer !== null) {
+    window.clearTimeout(flashTimer);
+    flashTimer = null;
+  }
+};
+
+const scheduleSuccessAutoDismiss = () => {
+  clearFlashTimer();
+  if (page.props.flash?.success && !page.props.flash?.error) {
+    flashTimer = window.setTimeout(() => {
+      dismissed.value = true;
+      flashTimer = null;
+    }, 4000);
+  }
+};
+
 const flashSuccess = computed(() => (!dismissed.value ? page.props.flash?.success : null));
 const flashError = computed(() => (!dismissed.value ? page.props.flash?.error : null));
 const showUpgradeOnError = computed(() => {
@@ -512,13 +545,17 @@ const showUpgradeOnError = computed(() => {
 
 watch(() => page.props.flash, () => {
   dismissed.value = false;
-});
+  scheduleSuccessAutoDismiss();
+}, { immediate: true, deep: true });
 
 watch(() => page.url, () => {
   mobileNavOpen.value = false;
 });
 
 const dismissFlash = () => {
+  clearFlashTimer();
   dismissed.value = true;
 };
+
+onBeforeUnmount(clearFlashTimer);
 </script>

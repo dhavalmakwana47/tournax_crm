@@ -1,14 +1,14 @@
 <template>
   <div class="space-y-6">
     <!-- Top Header & 5-Level Scope Switcher -->
-    <div class="bg-surface border border-line rounded-2xl p-4 sm:p-6 space-y-5">
+    <div class="tx-panel rounded-2xl p-4 sm:p-6 space-y-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h3 class="text-base font-bold text-zinc-100 flex items-center gap-2">
-            <i class="bi bi-bar-chart-line text-accent"></i>
+          <h3 class="text-base font-bold tx-ink flex items-center gap-2">
+            <i class="bi bi-bar-chart-line text-blue-500"></i>
             Leaderboards & Standings
           </h3>
-          <p class="text-xs text-zinc-400 mt-0.5">
+          <p class="text-xs tx-muted mt-0.5">
             View standings by Tournament, Stage, Round, Lobby Group, or Match.
             Round Robin multi-group matches count toward each linked lobby’s group standings (that lobby’s squads only).
             Tie-breaker: Points &gt; Placement Pts &gt; Kill Pts.
@@ -18,14 +18,14 @@
         <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
           <span
             v-if="liveMatchInProgress"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[11px] font-semibold text-rose-300"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[11px] font-semibold text-rose-500"
           >
             <span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>
             Live Match Active (Official Pending Finalize)
           </span>
           <span
             v-else-if="pusherConfig?.enabled"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-300"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-500"
           >
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
             Pusher Auto-Sync
@@ -33,7 +33,7 @@
           <button
             type="button"
             @click="emit('navigate-tab', 'matches')"
-            class="bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+            class="tx-elevated hover:opacity-90 border tx-divider tx-ink text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
           >
             <i class="bi bi-trophy"></i>
             <span>Submit Match Results</span>
@@ -42,7 +42,7 @@
       </div>
 
       <!-- Scope Pills & Design Switcher -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-line">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t tx-divider">
         <div class="flex flex-wrap items-center gap-2">
           <button
             v-for="s in scopes"
@@ -52,8 +52,8 @@
             :class="[
               'px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border flex items-center gap-1.5',
               activeScope === s.id
-                ? 'bg-accent border-accent text-white'
-                : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200'
+                ? 'bg-blue-600 border-blue-500 text-white'
+                : 'tx-well tx-divider tx-muted hover:tx-ink'
             ]"
           >
             <i :class="['bi', s.icon]"></i>
@@ -62,15 +62,15 @@
         </div>
 
         <!-- Leaderboard Design Toggle -->
-        <div class="inline-flex items-center gap-1 rounded-xl border border-line bg-canvas p-1 self-start lg:self-auto">
+        <div class="inline-flex items-center gap-1 rounded-xl border tx-divider tx-well p-1 self-start lg:self-auto">
           <button
             type="button"
             @click="boardDesign = 'classic'"
             :class="[
               'px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5',
               boardDesign === 'classic'
-                ? 'bg-elevated text-white border border-line'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'tx-elevated tx-ink border tx-divider'
+                : 'tx-muted hover:tx-ink'
             ]"
           >
             <i class="bi bi-table"></i>
@@ -82,8 +82,8 @@
             :class="[
               'px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5',
               boardDesign === 'pro'
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-amber-500/20 text-amber-500 border border-amber-400/40'
+                : 'tx-muted hover:tx-ink'
             ]"
           >
             <i class="bi bi-stars"></i>
@@ -98,7 +98,7 @@
           <select
             v-if="activeScope === 'stage'"
             v-model="selectedStageId"
-            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
           >
             <option v-if="stages.length === 0" :value="null" disabled>No stages created yet</option>
             <option v-for="st in stages" :key="st.id" :value="String(st.id)">
@@ -109,7 +109,7 @@
           <select
             v-else-if="activeScope === 'round'"
             v-model="selectedRoundId"
-            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
           >
             <option v-if="allRounds.length === 0" :value="null" disabled>No rounds created yet</option>
             <option v-for="r in allRounds" :key="r.id" :value="String(r.id)">
@@ -120,7 +120,7 @@
           <select
             v-else-if="activeScope === 'group'"
             v-model="selectedGroupId"
-            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
           >
             <option v-if="allGroups.length === 0" :value="null" disabled>No lobby groups created yet</option>
             <option v-for="g in allGroups" :key="g.id" :value="String(g.id)">
@@ -131,7 +131,7 @@
           <select
             v-else-if="activeScope === 'match'"
             v-model="selectedMatchId"
-            class="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
           >
             <option v-if="allMatches.length === 0" :value="null" disabled>No matches scheduled yet</option>
             <option v-for="m in allMatches" :key="m.id" :value="String(m.id)">
@@ -141,12 +141,12 @@
         </div>
 
         <div :class="activeScope === 'tournament' ? 'md:col-span-12' : 'md:col-span-5'" class="relative">
-          <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+          <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 tx-subtle text-xs"></i>
           <input
             v-model="searchQuery"
             type="text"
             placeholder="Filter squad in standings..."
-            class="w-full bg-canvas border border-line rounded-xl pl-9 pr-4 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+            class="w-full tx-well rounded-xl pl-9 pr-4 py-2.5 text-xs tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
           />
         </div>
       </div>
@@ -154,17 +154,17 @@
       <!-- Direct OBS Broadcast Overlay Strip for Active Scope -->
       <div
         v-if="obsToken"
-        class="pt-3 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
+        class="pt-3 border-t tx-divider flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
       >
-        <div class="flex items-center gap-2 text-zinc-400 min-w-0">
-          <i class="bi bi-display text-accent shrink-0"></i>
-          <span class="font-semibold text-zinc-200 shrink-0">OBS Overlay ({{ activeScope }}):</span>
-          <span class="truncate font-mono text-[11px] text-zinc-400">{{ obsOverlayUrl }}</span>
+        <div class="flex items-center gap-2 tx-muted min-w-0">
+          <i class="bi bi-display text-blue-500 shrink-0"></i>
+          <span class="font-semibold tx-ink shrink-0">OBS Overlay ({{ activeScope }}):</span>
+          <span class="truncate font-mono text-[11px] tx-muted">{{ obsOverlayUrl }}</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <select
             v-model="obsLayout"
-            class="bg-canvas border border-line rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-100 focus:outline-none focus:border-accent"
+            class="tx-well rounded-lg px-2.5 py-1.5 text-[11px] tx-ink focus:outline-none focus:border-blue-500"
           >
             <option value="side">OBS: Side Classic</option>
             <option value="side_pro">OBS: Side LAN Pro</option>
@@ -174,7 +174,7 @@
           <button
             type="button"
             @click="copyObsUrl"
-            class="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
+            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
           >
             <i :class="['bi', copiedObs ? 'bi-check2' : 'bi-clipboard']"></i>
             <span>{{ copiedObs ? 'Copied' : 'Copy OBS URL' }}</span>
@@ -183,7 +183,7 @@
             :href="obsOverlayUrl"
             target="_blank"
             rel="noopener"
-            class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold flex items-center gap-1"
+            class="px-3 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold flex items-center gap-1"
           >
             <i class="bi bi-box-arrow-up-right"></i>
             <span>Preview</span>
@@ -194,38 +194,38 @@
 
     <!-- Summary KPI Strip (when standings exist) -->
     <div v-if="currentRows.length > 0" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-surface border border-line rounded-2xl p-4">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Ranked Squads</span>
-        <div class="text-xl font-bold text-zinc-100">{{ currentRows.length }}</div>
+      <div class="tx-panel rounded-2xl p-4">
+        <span class="text-[10px] font-bold uppercase tracking-wider tx-subtle block mb-1">Ranked Squads</span>
+        <div class="text-xl font-bold tx-ink">{{ currentRows.length }}</div>
       </div>
-      <div class="bg-surface border border-line rounded-2xl p-4">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Current Leader</span>
-        <div class="text-sm font-bold text-zinc-100 truncate">{{ currentRows[0]?.team_name || '—' }}</div>
-        <span class="text-[11px] text-zinc-400">{{ currentRows[0]?.points ?? 0 }} pts</span>
+      <div class="tx-panel rounded-2xl p-4">
+        <span class="text-[10px] font-bold uppercase tracking-wider tx-subtle block mb-1">Current Leader</span>
+        <div class="text-sm font-bold tx-ink truncate">{{ currentRows[0]?.team_name || '—' }}</div>
+        <span class="text-[11px] tx-muted">{{ currentRows[0]?.points ?? 0 }} pts</span>
       </div>
-      <div class="bg-surface border border-line rounded-2xl p-4">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Most Kills</span>
-        <div class="text-sm font-bold text-zinc-100 truncate">{{ topKillsRow?.team_name || '—' }}</div>
-        <span class="text-[11px] text-zinc-400">{{ topKillsRow?.kills ?? 0 }} kills</span>
+      <div class="tx-panel rounded-2xl p-4">
+        <span class="text-[10px] font-bold uppercase tracking-wider tx-subtle block mb-1">Most Kills</span>
+        <div class="text-sm font-bold tx-ink truncate">{{ topKillsRow?.team_name || '—' }}</div>
+        <span class="text-[11px] tx-muted">{{ topKillsRow?.kills ?? 0 }} kills</span>
       </div>
-      <div class="bg-surface border border-line rounded-2xl p-4">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">Scope</span>
-        <div class="text-sm font-bold text-zinc-100 truncate">{{ activeScopeLabel }}</div>
+      <div class="tx-panel rounded-2xl p-4">
+        <span class="text-[10px] font-bold uppercase tracking-wider tx-subtle block mb-1">Scope</span>
+        <div class="text-sm font-bold tx-ink truncate">{{ activeScopeLabel }}</div>
       </div>
     </div>
 
     <!-- Empty Standings State -->
     <div
       v-if="filteredRows.length === 0"
-      class="bg-surface border border-line rounded-2xl p-10 sm:p-14 text-center space-y-3"
+      class="tx-panel rounded-2xl p-10 sm:p-14 text-center space-y-3"
     >
-      <div class="w-12 h-12 rounded-xl bg-elevated border border-line text-zinc-400 text-xl flex items-center justify-center mx-auto">
+      <div class="w-12 h-12 rounded-xl tx-elevated tx-muted text-xl flex items-center justify-center mx-auto">
         <i class="bi bi-bar-chart"></i>
       </div>
-      <h4 class="text-sm font-bold text-zinc-100">
+      <h4 class="text-sm font-bold tx-ink">
         {{ searchQuery ? 'No Squads Match Your Search' : 'No Standings Recorded Yet' }}
       </h4>
-      <p class="text-xs text-zinc-400 max-w-md mx-auto">
+      <p class="text-xs tx-muted max-w-md mx-auto">
         {{
           searchQuery
             ? 'Try clearing your search filter to view all ranked squads.'
@@ -236,7 +236,7 @@
         <button
           type="button"
           @click="emit('navigate-tab', 'matches')"
-          class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold cursor-pointer"
+          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer"
         >
           Go to Match Schedule
         </button>
@@ -247,11 +247,11 @@
     <BgmiProBoard v-else-if="boardDesign === 'pro'" :data="proBoardPayload" />
 
     <!-- Classic Standings View -->
-    <div v-else class="bg-surface border border-line rounded-2xl overflow-hidden">
+    <div v-else class="tx-panel rounded-2xl overflow-hidden">
       <!-- Desktop Table -->
       <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left text-xs">
-          <thead class="bg-canvas border-b border-line text-[10px] uppercase tracking-wider text-zinc-400">
+          <thead class="tx-well border-b tx-divider text-[10px] uppercase tracking-wider tx-muted">
             <tr>
               <th class="px-5 py-3.5 font-bold">Rank</th>
               <th class="px-5 py-3.5 font-bold">Squad</th>
@@ -262,37 +262,37 @@
               <th class="px-5 py-3.5 font-bold text-right">Total Points</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-line">
+          <tbody class="divide-y divide-[var(--tx-border)]">
             <tr
               v-for="row in filteredRows"
               :key="`${row.team_id}-${row.rank}`"
-              class="hover:bg-elevated/40 transition-colors"
+              class="hover:tx-elevated/40 transition-colors"
             >
               <td class="px-5 py-3.5">
                 <span
                   :class="[
                     'inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-xs border',
                     row.rank === 1
-                      ? 'bg-accent/15 border-accent text-zinc-100'
+                      ? 'bg-blue-600/15 border-blue-500 tx-ink'
                       : row.rank <= 3
-                        ? 'bg-elevated border-zinc-600 text-zinc-200'
-                        : 'bg-canvas border-line text-zinc-400'
+                        ? 'tx-elevated border-zinc-600 tx-ink'
+                        : 'tx-well tx-divider tx-muted'
                   ]"
                 >
                   #{{ row.rank }}
                 </span>
               </td>
               <td class="px-5 py-3.5">
-                <div class="font-bold text-zinc-100">{{ row.team_name }}</div>
-                <div v-if="row.team_short_name" class="text-[10px] font-mono text-zinc-500">
+                <div class="font-bold tx-ink">{{ row.team_name }}</div>
+                <div v-if="row.team_short_name" class="text-[10px] font-mono tx-subtle">
                   [{{ row.team_short_name }}]
                 </div>
               </td>
-              <td class="px-4 py-3.5 text-center font-mono text-zinc-300">{{ row.matches }}</td>
-              <td class="px-4 py-3.5 text-center font-mono text-zinc-300">{{ row.wins }}</td>
-              <td class="px-4 py-3.5 text-center font-mono text-zinc-300">{{ row.placement_points }}</td>
-              <td class="px-4 py-3.5 text-center font-mono text-zinc-300">{{ row.kills }}</td>
-              <td class="px-5 py-3.5 text-right font-mono font-bold text-sm text-zinc-100">
+              <td class="px-4 py-3.5 text-center font-mono tx-muted">{{ row.matches }}</td>
+              <td class="px-4 py-3.5 text-center font-mono tx-muted">{{ row.wins }}</td>
+              <td class="px-4 py-3.5 text-center font-mono tx-muted">{{ row.placement_points }}</td>
+              <td class="px-4 py-3.5 text-center font-mono tx-muted">{{ row.kills }}</td>
+              <td class="px-5 py-3.5 text-right font-mono font-bold text-sm tx-ink">
                 {{ row.points }}
               </td>
             </tr>
@@ -301,7 +301,7 @@
       </div>
 
       <!-- Mobile Card List -->
-      <div class="md:hidden divide-y divide-line">
+      <div class="md:hidden divide-y divide-[var(--tx-border)]">
         <div
           v-for="row in filteredRows"
           :key="`mob-${row.team_id}-${row.rank}`"
@@ -313,42 +313,42 @@
                 :class="[
                   'inline-flex items-center justify-center w-8 h-8 rounded-lg font-mono font-bold text-xs border flex-shrink-0',
                   row.rank === 1
-                    ? 'bg-accent/15 border-accent text-zinc-100'
-                    : 'bg-canvas border-line text-zinc-300'
+                    ? 'bg-blue-600/15 border-blue-500 tx-ink'
+                    : 'tx-well tx-divider tx-muted'
                 ]"
               >
                 #{{ row.rank }}
               </span>
               <div class="min-w-0">
-                <div class="text-sm font-bold text-zinc-100 truncate">{{ row.team_name }}</div>
-                <div v-if="row.team_short_name" class="text-[10px] font-mono text-zinc-500">
+                <div class="text-sm font-bold tx-ink truncate">{{ row.team_name }}</div>
+                <div v-if="row.team_short_name" class="text-[10px] font-mono tx-subtle">
                   [{{ row.team_short_name }}]
                 </div>
               </div>
             </div>
 
             <div class="text-right flex-shrink-0">
-              <div class="text-base font-bold font-mono text-zinc-100">{{ row.points }}</div>
-              <div class="text-[10px] uppercase text-zinc-500 font-semibold">Pts</div>
+              <div class="text-base font-bold font-mono tx-ink">{{ row.points }}</div>
+              <div class="text-[10px] uppercase tx-subtle font-semibold">Pts</div>
             </div>
           </div>
 
-          <div class="grid grid-cols-4 gap-2 p-2.5 rounded-xl bg-canvas border border-line text-center">
+          <div class="grid grid-cols-4 gap-2 p-2.5 rounded-xl tx-well text-center">
             <div>
-              <div class="text-[10px] text-zinc-500">Matches</div>
-              <div class="text-xs font-mono font-bold text-zinc-200">{{ row.matches }}</div>
+              <div class="text-[10px] tx-subtle">Matches</div>
+              <div class="text-xs font-mono font-bold tx-ink">{{ row.matches }}</div>
             </div>
             <div>
-              <div class="text-[10px] text-zinc-500">Wins</div>
-              <div class="text-xs font-mono font-bold text-zinc-200">{{ row.wins }}</div>
+              <div class="text-[10px] tx-subtle">Wins</div>
+              <div class="text-xs font-mono font-bold tx-ink">{{ row.wins }}</div>
             </div>
             <div>
-              <div class="text-[10px] text-zinc-500">Place</div>
-              <div class="text-xs font-mono font-bold text-zinc-200">{{ row.placement_points }}</div>
+              <div class="text-[10px] tx-subtle">Place</div>
+              <div class="text-xs font-mono font-bold tx-ink">{{ row.placement_points }}</div>
             </div>
             <div>
-              <div class="text-[10px] text-zinc-500">Kills</div>
-              <div class="text-xs font-mono font-bold text-zinc-200">{{ row.kills }}</div>
+              <div class="text-[10px] tx-subtle">Kills</div>
+              <div class="text-xs font-mono font-bold tx-ink">{{ row.kills }}</div>
             </div>
           </div>
         </div>

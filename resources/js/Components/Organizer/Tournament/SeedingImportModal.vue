@@ -1,16 +1,16 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-lg bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden">
+  <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg tx-panel rounded-2xl shadow-2xl overflow-hidden">
       <!-- Header -->
-      <div class="p-4 sm:p-5 border-b border-line flex items-center justify-between gap-3">
+      <div class="p-4 sm:p-5 border-b tx-divider flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 flex items-center justify-center">
             <i class="bi bi-diagram-3-fill text-base"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">Import Lobby Seeding</h3>
-            <p class="text-[11px] text-zinc-400">
-              Assign squads to groups for <span class="text-zinc-200 font-semibold">{{ roundLabel }}</span> via .xlsx or .csv.
+            <h3 class="text-sm sm:text-base font-bold tx-ink">Import Lobby Seeding</h3>
+            <p class="text-[11px] tx-muted">
+              Assign squads to groups for <span class="tx-ink font-semibold">{{ roundLabel }}</span> via .xlsx or .csv.
             </p>
           </div>
         </div>
@@ -18,7 +18,7 @@
         <button
           type="button"
           @click="closeModal"
-          class="p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-elevated cursor-pointer"
+          class="p-2 rounded-lg tx-muted hover:tx-ink hover:tx-elevated cursor-pointer"
           aria-label="Close modal"
         >
           <i class="bi bi-x-lg"></i>
@@ -28,40 +28,40 @@
       <!-- Body -->
       <form @submit.prevent="submitImport" class="p-4 sm:p-5 space-y-4 text-xs">
         <!-- Step 1: Sample Download -->
-        <div class="p-3.5 rounded-xl bg-canvas border border-line space-y-2.5">
+        <div class="p-3.5 rounded-xl tx-well space-y-2.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <div class="font-bold text-zinc-200">1. Download Sample Template</div>
-              <p class="text-[11px] text-zinc-400 mt-0.5">
+              <div class="font-bold tx-ink">1. Download Sample Template</div>
+              <p class="text-[11px] tx-muted mt-0.5">
                 Pre-filled with this round's lobby groups and sample tournament squads.
               </p>
             </div>
             <a
               v-if="roundId"
               :href="`/organizer/rounds/${roundId}/seeding/import-template`"
-              class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-100 font-semibold whitespace-nowrap"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink font-semibold whitespace-nowrap"
             >
-              <i class="bi bi-download text-accent"></i>
+              <i class="bi bi-download text-blue-500"></i>
               <span>Sample .xlsx</span>
             </a>
           </div>
 
-          <div class="text-[10px] text-zinc-500 bg-surface border border-line rounded-lg px-2.5 py-2 space-y-1">
+          <div class="text-[10px] tx-subtle tx-panel rounded-lg px-2.5 py-2 space-y-1">
             <div>
-              <strong class="text-zinc-300">Columns:</strong>
-              <code class="text-zinc-300">group_name</code>, <code class="text-zinc-300">team_name</code>,
-              <code class="text-zinc-300">short_name</code> <span class="text-zinc-500">(optional)</span>,
-              <code class="text-zinc-300">seed</code> <span class="text-zinc-500">(optional)</span>
+              <strong class="tx-muted">Columns:</strong>
+              <code class="tx-muted">group_name</code>, <code class="tx-muted">team_name</code>,
+              <code class="tx-muted">short_name</code> <span class="tx-subtle">(optional)</span>,
+              <code class="tx-muted">seed</code> <span class="tx-subtle">(optional)</span>
             </div>
             <div>
-              Active groups: <strong class="text-zinc-300">{{ groupCount }}</strong> • Unassigned squads: <strong class="text-zinc-300">{{ unassignedCount }}</strong>
+              Active groups: <strong class="tx-muted">{{ groupCount }}</strong> • Unassigned squads: <strong class="tx-muted">{{ unassignedCount }}</strong>
             </div>
           </div>
         </div>
 
         <!-- Step 2: File Picker -->
         <div class="space-y-2">
-          <label class="block font-bold text-zinc-200">
+          <label class="block font-bold tx-ink">
             2. Upload Spreadsheet (.xlsx or .csv) <span class="text-red-400">*</span>
           </label>
           <SpreadsheetDropzone
@@ -73,15 +73,15 @@
         </div>
 
         <!-- Options -->
-        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-canvas border border-line cursor-pointer">
+        <label class="flex items-center gap-2.5 p-3 rounded-xl tx-well cursor-pointer">
           <input
             v-model="form.replace_existing"
             type="checkbox"
-            class="h-4 w-4 rounded bg-surface border-line text-accent focus:ring-0 cursor-pointer"
+            class="h-4 w-4 rounded tx-panel tx-divider text-blue-500 focus:ring-0 cursor-pointer"
           />
           <div>
-            <span class="font-semibold text-zinc-200 block">Move/update squads already seeded in this round</span>
-            <span class="text-[10px] text-zinc-500">Enable this after editing an exported seeding sheet to reassign groups or seed numbers.</span>
+            <span class="font-semibold tx-ink block">Move/update squads already seeded in this round</span>
+            <span class="text-[10px] tx-subtle">Enable this after editing an exported seeding sheet to reassign groups or seed numbers.</span>
           </div>
         </label>
 
@@ -94,25 +94,25 @@
         />
         <div
           v-else-if="displayError"
-          class="p-3 rounded-xl bg-red-950/30 border border-red-500/35 text-red-300 text-[11px] whitespace-pre-line max-h-40 overflow-y-auto leading-relaxed"
+          class="p-3 rounded-xl bg-red-950/30 border border-red-500/35 text-rose-500 text-[11px] whitespace-pre-line max-h-40 overflow-y-auto leading-relaxed"
         >
           {{ displayError }}
         </div>
 
         <!-- Actions -->
-        <div class="pt-2 border-t border-line flex items-center justify-end gap-2">
+        <div class="pt-2 border-t tx-divider flex items-center justify-end gap-2">
           <button
             type="button"
             @click="closeModal"
             :disabled="form.processing"
-            class="px-4 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-300 font-semibold cursor-pointer disabled:opacity-50"
+            class="px-4 py-2 rounded-xl tx-elevated hover:opacity-90 border tx-divider tx-muted font-semibold cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             :disabled="form.processing || !form.file || !roundId"
-            class="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-semibold cursor-pointer inline-flex items-center gap-2"
+            class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer inline-flex items-center gap-2"
           >
             <span v-if="form.processing" class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             <span>{{ form.processing ? 'Importing...' : 'Import Seeding' }}</span>

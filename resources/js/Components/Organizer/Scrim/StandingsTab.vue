@@ -1,42 +1,42 @@
 <template>
-  <div class="space-y-5">
+  <div class="space-y-4 sm:space-y-5">
     <!-- Mode & Date Toolbar -->
-    <div class="bg-surface border border-line rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-canvas border border-line self-start">
+    <div class="tx-panel rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <div class="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl tx-well w-full sm:w-auto sm:self-start">
         <button
           type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
-          :class="viewMode === 'series' ? 'bg-accent text-white' : 'text-zinc-400 hover:text-zinc-200'"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+          :class="viewMode === 'series' ? 'bg-blue-600 text-white shadow-sm' : 'tx-muted hover:tx-ink'"
           @click="viewMode = 'series'"
         >
-          <i class="bi bi-trophy mr-1"></i>
-          Series Cumulative ({{ cumulativeRows.length }})
+          <i class="bi bi-trophy"></i>
+          <span>Series ({{ cumulativeRows.length }})</span>
         </button>
         <button
           type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
-          :class="viewMode === 'slots' ? 'bg-accent text-white' : 'text-zinc-400 hover:text-zinc-200'"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+          :class="viewMode === 'slots' ? 'bg-blue-600 text-white shadow-sm' : 'tx-muted hover:tx-ink'"
           @click="viewMode = 'slots'"
         >
-          <i class="bi bi-grid-3x3-gap mr-1"></i>
-          Per-Slot ({{ sessions.length }})
+          <i class="bi bi-grid-3x3-gap"></i>
+          <span>Per-Slot ({{ sessions.length }})</span>
         </button>
       </div>
 
-      <div v-if="viewMode === 'slots'" class="flex flex-wrap items-center gap-3">
+      <div v-if="viewMode === 'slots'" class="flex items-center justify-between gap-2.5">
         <ScrimDateNav :date="filters.date" label="Slot date" @change="emit('change-date', $event)" />
-        <span class="text-[11px] text-zinc-500">Slot standings after results</span>
+        <span class="hidden sm:inline text-[11px] tx-subtle shrink-0">Slot standings after results</span>
       </div>
 
-      <div v-else class="flex flex-wrap items-center gap-1.5">
+      <div v-else class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
         <button
           v-for="opt in periodOptions"
           :key="opt.id"
           type="button"
-          class="px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer"
+          class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all cursor-pointer whitespace-nowrap shrink-0"
           :class="activePeriod === opt.id
-            ? 'bg-accent/15 border-accent text-zinc-100'
-            : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200'"
+            ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
+            : 'tx-well tx-muted hover:tx-ink'"
           @click="selectPeriod(opt.id)"
         >
           {{ opt.label }}
@@ -46,39 +46,66 @@
 
     <!-- Cumulative Series-Wide Standings -->
     <template v-if="viewMode === 'series'">
-      <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- Top 3 Podium Strip -->
+      <div v-if="podiumRows.length > 0" class="grid grid-cols-3 gap-2 sm:gap-3">
+        <div
+          v-for="row in podiumRows"
+          :key="`pod-${row.team_id}`"
+          class="tx-panel rounded-2xl p-2.5 sm:p-4 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+        >
+          <span
+            aria-hidden="true"
+            :class="[
+              'absolute inset-x-0 top-0 h-[3px]',
+              row.rank === 1 ? 'bg-amber-400' : (row.rank === 2 ? 'bg-slate-300' : 'bg-amber-600'),
+            ]"
+          ></span>
+          <div class="flex items-center gap-2 min-w-0 pt-0.5">
+            <span
+              :class="[
+                'w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono text-[11px] font-black shrink-0',
+                row.rank === 1 ? 'bg-amber-400 text-slate-950' : (row.rank === 2 ? 'bg-slate-200 text-slate-950' : 'bg-amber-700 text-white'),
+              ]"
+            >
+              {{ row.rank }}
+            </span>
+            <div class="min-w-0">
+              <p class="text-[11px] sm:text-xs font-bold tx-ink truncate">{{ row.team_name }}</p>
+              <p class="text-[9px] sm:text-[10px] font-mono tx-muted truncate">{{ row.wins }}W · {{ row.kills }}K</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0 border-t sm:border-t-0 tx-divider pt-1 sm:pt-0">
+            <p :class="['text-sm sm:text-lg font-mono font-black leading-none', row.rank === 1 ? 'text-amber-500' : 'tx-ink']">
+              {{ row.points }}
+            </p>
+            <p class="text-[9px] uppercase tracking-wider tx-subtle mt-0.5">PTS</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tx-panel rounded-2xl overflow-hidden">
+        <div class="p-4 sm:px-5 border-b tx-divider flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
-            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-              <i class="bi bi-bar-chart-line text-accent"></i>
+            <h3 class="text-sm font-display font-bold tx-ink flex items-center gap-2">
+              <i class="bi bi-bar-chart-line text-blue-500"></i>
               <span>Cumulative Series Standings</span>
             </h3>
-            <p class="text-[11px] text-zinc-400 mt-0.5">
+            <p class="text-[11px] tx-muted mt-0.5">
               Aggregated across all scored scrim matches
               <template v-if="seriesStandings.from_date && seriesStandings.to_date">
                 ({{ seriesStandings.from_date }} → {{ seriesStandings.to_date }})
               </template>
-              <template v-else>
-                (All dates)
-              </template>
+              <template v-else>(All dates)</template>
             </p>
           </div>
 
           <div v-if="activePeriod === 'custom'" class="flex flex-wrap items-center gap-2 text-xs">
-            <input
-              v-model="customFrom"
-              type="date"
-              class="rounded-lg bg-canvas border border-line px-2.5 py-1.5 text-xs text-zinc-100"
-            />
-            <span class="text-zinc-500">to</span>
-            <input
-              v-model="customTo"
-              type="date"
-              class="rounded-lg bg-canvas border border-line px-2.5 py-1.5 text-xs text-zinc-100"
-            />
+            <input v-model="customFrom" type="date" class="rounded-lg tx-well px-2.5 py-1.5 text-xs font-mono tx-ink" />
+            <span class="tx-subtle">to</span>
+            <input v-model="customTo" type="date" class="rounded-lg tx-well px-2.5 py-1.5 text-xs font-mono tx-ink" />
             <button
               type="button"
-              class="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-bold cursor-pointer"
+              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
               @click="applyCustomRange"
             >
               Apply
@@ -86,87 +113,191 @@
           </div>
         </div>
 
-        <div v-if="cumulativeRows.length === 0" class="rounded-xl bg-canvas border border-line px-4 py-8 text-center text-xs text-zinc-500">
+        <div v-if="cumulativeRows.length === 0" class="p-8 text-center text-xs tx-muted">
           No match results recorded in this date window yet.
         </div>
 
-        <div v-else class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-line text-[10px] uppercase tracking-wider text-zinc-500">
-                <th class="py-2.5 px-2.5">#</th>
-                <th class="py-2.5 px-2.5">Squad</th>
-                <th class="py-2.5 px-2.5 text-right">Slots</th>
-                <th class="py-2.5 px-2.5 text-right">Matches</th>
-                <th class="py-2.5 px-2.5 text-right">WWCD</th>
-                <th class="py-2.5 px-2.5 text-right">Kills</th>
-                <th class="py-2.5 px-2.5 text-right">Place Pts</th>
-                <th class="py-2.5 px-2.5 text-right">Kill Pts</th>
-                <th class="py-2.5 px-2.5 text-right text-zinc-200">Total Pts</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-line/60">
-              <tr
-                v-for="row in cumulativeRows"
-                :key="row.team_id"
-                class="hover:bg-elevated/40 transition-colors"
-              >
-                <td class="py-2.5 px-2.5 font-mono font-black text-zinc-400">#{{ row.rank }}</td>
-                <td class="py-2.5 px-2.5">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="font-bold text-zinc-100 truncate">{{ row.team_name }}</span>
-                    <span v-if="row.short_name" class="px-1.5 py-0.5 rounded bg-canvas border border-line text-[10px] font-mono text-zinc-400">
-                      {{ row.short_name }}
-                    </span>
-                  </div>
-                </td>
-                <td class="py-2.5 px-2.5 text-right font-mono text-zinc-400">{{ row.sessions_played }}</td>
-                <td class="py-2.5 px-2.5 text-right font-mono text-zinc-400">{{ row.matches }}</td>
-                <td class="py-2.5 px-2.5 text-right font-mono text-amber-300 font-bold">{{ row.wins }}</td>
-                <td class="py-2.5 px-2.5 text-right font-mono text-zinc-300">{{ row.kills }}</td>
-                <td class="py-2.5 px-2.5 text-right font-mono text-zinc-400">{{ row.placement_points }}</td>
-                <td class="py-2.5 px-2.5 text-right font-mono text-zinc-400">{{ row.kill_points }}</td>
-                <td class="py-2.5 px-2.5 text-right font-mono font-black text-white">{{ row.points }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <template v-else>
+          <!-- Mobile Stacked Cards -->
+          <div class="md:hidden divide-y tx-divider">
+            <div
+              v-for="row in cumulativeRows"
+              :key="`mob-lb-${row.team_id}`"
+              class="p-3.5 flex items-center justify-between gap-3 relative"
+            >
+              <span
+                v-if="row.rank <= 3"
+                aria-hidden="true"
+                :class="[
+                  'absolute left-0 top-0 bottom-0 w-[3px]',
+                  row.rank === 1 ? 'bg-amber-400' : (row.rank === 2 ? 'bg-slate-300' : 'bg-amber-600'),
+                ]"
+              ></span>
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xs font-mono font-black tx-subtle w-6 text-center">#{{ row.rank }}</span>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold tx-ink truncate">{{ row.team_name }}</p>
+                  <p class="text-[10px] font-mono tx-muted mt-0.5">
+                    {{ row.matches }}M · {{ row.wins }}W · {{ row.kills }}K · {{ row.placement_points }}Plc
+                  </p>
+                </div>
+              </div>
+              <span class="text-sm font-mono font-black tx-ink tabular-nums shrink-0">{{ row.points }}</span>
+            </div>
+          </div>
+
+          <!-- Desktop Operations Table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="tx-well border-x-0 border-t-0 text-[10px] font-bold uppercase tracking-wider tx-subtle">
+                  <th class="py-3 px-4 w-12">#</th>
+                  <th class="py-3 px-3">Squad</th>
+                  <th class="py-3 px-3 text-right">Slots</th>
+                  <th class="py-3 px-3 text-right">Matches</th>
+                  <th class="py-3 px-3 text-right">WWCD</th>
+                  <th class="py-3 px-3 text-right">Kills</th>
+                  <th class="py-3 px-3 text-right">Place Pts</th>
+                  <th class="py-3 px-3 text-right">Kill Pts</th>
+                  <th class="py-3 px-4 text-right tx-ink">Total Pts</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y tx-divider">
+                <tr
+                  v-for="row in cumulativeRows"
+                  :key="row.team_id"
+                  class="hover:bg-[var(--tx-elevated)]/60 transition-colors"
+                >
+                  <td class="relative py-3 px-4 font-mono font-black tx-subtle">
+                    <span
+                      v-if="row.rank <= 3"
+                      aria-hidden="true"
+                      :class="[
+                        'absolute left-0 top-0 bottom-0 w-[3px]',
+                        row.rank === 1 ? 'bg-amber-400' : (row.rank === 2 ? 'bg-slate-300' : 'bg-amber-600'),
+                      ]"
+                    ></span>
+                    #{{ row.rank }}
+                  </td>
+                  <td class="py-3 px-3">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="font-bold tx-ink truncate">{{ row.team_name }}</span>
+                      <span v-if="row.short_name" class="px-1.5 py-0.5 rounded tx-well text-[10px] font-mono tx-muted">
+                        {{ row.short_name }}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-3 text-right font-mono tx-muted tabular-nums">{{ row.sessions_played }}</td>
+                  <td class="py-3 px-3 text-right font-mono tx-muted tabular-nums">{{ row.matches }}</td>
+                  <td class="py-3 px-3 text-right font-mono text-amber-500 font-bold tabular-nums">{{ row.wins }}</td>
+                  <td class="py-3 px-3 text-right font-mono tx-ink tabular-nums">{{ row.kills }}</td>
+                  <td class="py-3 px-3 text-right font-mono tx-muted tabular-nums">{{ row.placement_points }}</td>
+                  <td class="py-3 px-3 text-right font-mono tx-muted tabular-nums">{{ row.kill_points }}</td>
+                  <td class="py-3 px-4 text-right font-mono text-sm font-black tx-ink tabular-nums">{{ row.points }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
       </div>
     </template>
 
-    <!-- Per-Date / Per-Slot Standings -->
+    <!-- Per-Date / Per-Slot Standings (single selected slot at a time) -->
     <template v-else>
-      <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-6 text-center text-sm text-zinc-400">
+      <div v-if="sessions.length === 0" class="tx-panel rounded-2xl p-6 text-center text-sm tx-muted">
         No sessions for this date.
       </div>
 
-      <div
-        v-for="session in sessions"
-        :key="session.id"
-        class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-3"
-      >
-        <div>
-          <h3 class="text-sm font-extrabold text-white">{{ session.slot?.label || 'Slot' }}</h3>
-          <p class="text-[11px] text-zinc-500 mt-0.5">{{ session.status }} · {{ session.standings?.length || 0 }} ranked</p>
+      <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+        <!-- Mobile: compact horizontal scrollable slot strip | Desktop: tight vertical sidebar -->
+        <div class="lg:col-span-3 space-y-1.5 min-w-0">
+          <p class="hidden lg:block text-[10px] font-bold tx-subtle uppercase tracking-wider px-1">
+            Slots ({{ sessions.length }})
+          </p>
+          <div class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
+            <button
+              v-for="session in sessions"
+              :key="session.id"
+              type="button"
+              class="shrink-0 lg:shrink lg:w-full text-left rounded-xl border px-3 py-2 lg:py-2.5 transition-all cursor-pointer"
+              :class="selectedSessionId === session.id
+                ? 'bg-blue-600/12 border-blue-500/60 shadow-sm'
+                : 'tx-panel hover:border-blue-500/35'"
+              @click="selectedSessionId = session.id"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-bold tx-ink whitespace-nowrap lg:truncate">{{ session.slot?.label || 'Slot' }}</h3>
+                <span
+                  class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0"
+                  :class="selectedSessionId === session.id
+                    ? 'bg-blue-600 text-white'
+                    : 'tx-well tx-muted'"
+                >
+                  {{ session.standings?.length || 0 }}
+                </span>
+              </div>
+              <p class="hidden lg:flex items-center justify-between gap-2 text-[10px] tx-subtle mt-1">
+                <span>{{ session.standings?.length || 0 }} ranked</span>
+                <span class="uppercase font-semibold">{{ session.status }}</span>
+              </p>
+            </button>
+          </div>
         </div>
 
-        <div v-if="!(session.standings?.length)" class="rounded-xl bg-canvas border border-line px-4 py-6 text-center text-xs text-zinc-500">
-          Standings appear after match results are entered for this session.
-        </div>
+        <!-- Selected Slot Standings -->
+        <div class="lg:col-span-9 min-w-0">
+          <div v-if="!selectedSession" class="tx-panel border-dashed rounded-2xl p-6 text-center text-xs tx-subtle">
+            Select a slot to view its standings.
+          </div>
 
-        <div v-else class="space-y-1.5">
-          <div
-            v-for="row in session.standings"
-            :key="row.rank + '-' + row.team?.id"
-            class="flex items-center justify-between gap-3 rounded-xl bg-canvas border border-line px-3.5 py-2.5"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="text-xs font-black text-zinc-500 tabular-nums w-7">#{{ row.rank }}</span>
-              <span class="text-xs font-bold text-zinc-100 truncate">{{ row.team?.name }}</span>
+          <div v-else class="tx-panel rounded-2xl overflow-hidden">
+            <div class="p-3.5 sm:px-5 border-b tx-divider flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm font-display font-bold tx-ink truncate">{{ selectedSession.slot?.label || 'Slot' }}</h3>
+                <p class="text-[11px] tx-muted mt-0.5">
+                  {{ selectedSession.standings?.length || 0 }} ranked · {{ selectedSession.status }}
+                </p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full tx-well text-[10px] font-mono tx-muted uppercase shrink-0">
+                {{ selectedSession.status }}
+              </span>
             </div>
-            <span class="text-[11px] text-zinc-400 tabular-nums shrink-0">
-              {{ row.points }} pts · {{ row.kills }} kills
-            </span>
+
+            <div v-if="!(selectedSession.standings?.length)" class="p-8 text-center text-xs tx-muted">
+              Standings appear after match results are entered for this slot.
+            </div>
+
+            <div v-else class="divide-y tx-divider">
+              <div
+                v-for="row in selectedSession.standings"
+                :key="row.rank + '-' + row.team?.id"
+                class="relative flex items-center justify-between gap-3 px-4 py-3 hover:bg-[var(--tx-elevated)]/50 transition-colors"
+              >
+                <span
+                  v-if="row.rank <= 3"
+                  aria-hidden="true"
+                  :class="[
+                    'absolute left-0 top-0 bottom-0 w-[3px]',
+                    row.rank === 1 ? 'bg-amber-400' : (row.rank === 2 ? 'bg-slate-300' : 'bg-amber-600'),
+                  ]"
+                ></span>
+                <div class="flex items-center gap-3 min-w-0">
+                  <span
+                    :class="[
+                      'text-xs font-mono font-black tabular-nums w-7 text-center shrink-0',
+                      row.rank === 1 ? 'text-amber-500' : 'tx-subtle',
+                    ]"
+                  >
+                    #{{ row.rank }}
+                  </span>
+                  <span class="text-xs sm:text-sm font-bold tx-ink truncate">{{ row.team?.name }}</span>
+                </div>
+                <div class="flex items-center gap-3 shrink-0 font-mono text-xs tabular-nums">
+                  <span class="tx-muted">{{ row.kills }} kills</span>
+                  <span class="font-black tx-ink text-sm">{{ row.points }} <span class="text-[10px] font-semibold tx-subtle">pts</span></span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -175,7 +306,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
 
 const props = defineProps({
@@ -190,8 +321,23 @@ const props = defineProps({
 const emit = defineEmits(['change-date', 'change-standings-period']);
 
 const viewMode = ref('series');
+const selectedSessionId = ref(props.sessions[0]?.id || null);
 const customFrom = ref(props.seriesStandings?.from_date || '');
 const customTo = ref(props.seriesStandings?.to_date || '');
+
+const selectedSession = computed(() =>
+  props.sessions.find((s) => s.id === selectedSessionId.value) || null,
+);
+
+watch(() => props.sessions, (sessions) => {
+  if (!selectedSessionId.value || !sessions.some((s) => s.id === selectedSessionId.value)) {
+    selectedSessionId.value = sessions[0]?.id || null;
+  }
+}, { immediate: true, deep: true });
+
+watch(() => props.filters?.date, () => {
+  selectedSessionId.value = props.sessions[0]?.id || null;
+});
 
 const periodOptions = [
   { id: 'all', label: 'All Time' },
@@ -202,6 +348,7 @@ const periodOptions = [
 
 const activePeriod = computed(() => props.seriesStandings?.period || 'all');
 const cumulativeRows = computed(() => props.seriesStandings?.rows || []);
+const podiumRows = computed(() => cumulativeRows.value.slice(0, 3));
 
 function selectPeriod(period) {
   if (period === 'custom') {

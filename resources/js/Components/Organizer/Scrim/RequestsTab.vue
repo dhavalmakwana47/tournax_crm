@@ -1,43 +1,43 @@
 <template>
   <div class="space-y-4">
-    <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="tx-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="min-w-0">
-        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+        <h3 class="text-sm font-extrabold tx-ink flex items-center gap-2">
           <i class="bi bi-inbox-fill text-amber-400"></i>
           Participation Requests
         </h3>
-        <p class="text-xs text-zinc-400 mt-1">
+        <p class="text-xs tx-muted mt-1">
           Review player bookings waiting for approval, and browse rejected history across all sessions.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[11px] font-bold text-amber-300">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[11px] font-bold text-amber-500">
           {{ pendingOnlyCount }} pending
         </span>
         <span
           v-if="waitlistedCount > 0"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/35 text-[11px] font-bold text-blue-300"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/35 text-[11px] font-bold text-blue-500"
         >
           {{ waitlistedCount }} waitlisted
         </span>
         <span
           v-if="rejectedCount > 0"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/35 text-[11px] font-bold text-rose-300"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/35 text-[11px] font-bold text-rose-500"
         >
           {{ rejectedCount }} rejected
         </span>
       </div>
     </div>
 
-    <div class="bg-surface border border-line rounded-2xl p-3 sm:p-4 flex flex-wrap items-center gap-2">
+    <div class="tx-panel rounded-2xl p-3 sm:p-4 flex flex-wrap items-center gap-2">
       <button
         v-for="filter in statusFilters"
         :key="filter.id"
         type="button"
         class="px-3 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer transition-colors"
         :class="statusFilter === filter.id
-          ? 'bg-elevated border-accent text-zinc-100'
-          : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200'"
+          ? 'tx-elevated border-blue-500 tx-ink'
+          : 'tx-well tx-divider tx-muted hover:tx-ink'"
         @click="statusFilter = filter.id"
       >
         {{ filter.label }}
@@ -45,26 +45,26 @@
       </button>
     </div>
 
-    <div v-if="filteredRequests.length === 0" class="bg-surface border border-dashed border-line rounded-2xl p-6 text-center space-y-2">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-elevated border border-line flex items-center justify-center text-zinc-400">
+    <div v-if="filteredRequests.length === 0" class="tx-panel border-dashed rounded-2xl p-6 text-center space-y-2">
+      <div class="w-12 h-12 mx-auto rounded-2xl tx-elevated flex items-center justify-center tx-muted">
         <i :class="emptyIcon" class="text-xl"></i>
       </div>
-      <p class="text-sm font-semibold text-zinc-200">{{ emptyTitle }}</p>
-      <p class="text-xs text-zinc-500">{{ emptySubtitle }}</p>
+      <p class="text-sm font-semibold tx-ink">{{ emptyTitle }}</p>
+      <p class="text-xs tx-subtle">{{ emptySubtitle }}</p>
     </div>
 
     <div v-else class="space-y-3">
       <div
         v-for="request in filteredRequests"
         :key="request.id"
-        class="bg-surface border border-line rounded-2xl overflow-hidden"
+        class="tx-panel rounded-2xl overflow-hidden"
       >
         <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div class="min-w-0 space-y-2 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <h4 class="text-sm font-extrabold text-white">
+              <h4 class="text-sm font-extrabold tx-ink">
                 {{ request.team?.name || 'Unknown squad' }}
-                <span v-if="request.team?.short_name" class="font-mono text-xs text-blue-300 font-bold">
+                <span v-if="request.team?.short_name" class="font-mono text-xs text-blue-500 font-bold">
                   [{{ request.team.short_name }}]
                 </span>
               </h4>
@@ -73,13 +73,13 @@
               </span>
               <span
                 v-if="request.reference_code"
-                class="px-2 py-0.5 rounded-md bg-canvas border border-line font-mono text-[10px] font-bold text-blue-300"
+                class="px-2 py-0.5 rounded-md tx-well font-mono text-[10px] font-bold text-blue-500"
               >
                 {{ request.reference_code }}
               </span>
             </div>
 
-            <p class="text-xs text-zinc-400">
+            <p class="text-xs tx-muted">
               <span v-if="request.session?.session_date">{{ request.session.session_date }}</span>
               <span v-if="request.session?.slot_label"> · {{ request.session.slot_label }}</span>
               <span v-if="request.session?.starts_at"> · {{ request.session.starts_at }}–{{ request.session.ends_at }}</span>
@@ -88,7 +88,7 @@
               <span v-if="request.status === 'rejected' && request.reviewed_at"> · Rejected {{ formatDate(request.reviewed_at) }}</span>
             </p>
 
-            <p v-if="request.booker" class="text-[11px] text-zinc-500">
+            <p v-if="request.booker" class="text-[11px] tx-subtle">
               Booked by {{ request.booker.name }}
               <span v-if="request.booker.username"> (@{{ request.booker.username }})</span>
             </p>
@@ -109,11 +109,11 @@
               <span
                 v-for="player in request.team.players"
                 :key="player.id"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-canvas border border-line text-[10px] text-zinc-300"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg tx-well text-[10px] tx-muted"
               >
-                <span class="font-semibold text-zinc-200">{{ player.name }}</span>
-                <span v-if="player.game_uid" class="font-mono text-zinc-500">{{ player.game_uid }}</span>
-                <span v-if="player.role" class="uppercase text-zinc-500">{{ player.role }}</span>
+                <span class="font-semibold tx-ink">{{ player.name }}</span>
+                <span v-if="player.game_uid" class="font-mono tx-subtle">{{ player.game_uid }}</span>
+                <span v-if="player.role" class="uppercase tx-subtle">{{ player.role }}</span>
               </span>
             </div>
           </div>
@@ -145,25 +145,25 @@
 
     <div
       v-if="rejectTarget"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-canvas/80 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
       @click.self="closeRejectModal"
     >
-      <div class="bg-surface border border-rose-500/30 rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-lg relative">
+      <div class="tx-panel border border-rose-500/30 rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-lg relative">
         <div class="flex items-start justify-between gap-3">
           <div class="space-y-1 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-rose-950/40 border border-rose-500/30 text-rose-400 flex items-center justify-center text-lg">
               <i class="bi bi-x-circle-fill"></i>
             </div>
-            <h4 class="text-sm font-bold text-white pt-1">Reject booking</h4>
-            <p class="text-xs text-zinc-400">
+            <h4 class="text-sm font-bold tx-ink pt-1">Reject booking</h4>
+            <p class="text-xs tx-muted">
               Reject
-              <strong class="text-zinc-100">{{ rejectTarget.team?.name || 'this squad' }}</strong>
+              <strong class="tx-ink">{{ rejectTarget.team?.name || 'this squad' }}</strong>
               <span v-if="rejectTarget.session?.slot_label"> for {{ rejectTarget.session.slot_label }}</span>?
             </p>
           </div>
           <button
             type="button"
-            class="text-zinc-400 hover:text-zinc-100 cursor-pointer shrink-0"
+            class="tx-muted hover:tx-ink cursor-pointer shrink-0"
             :disabled="actingId === rejectTarget.id"
             @click="closeRejectModal"
           >
@@ -172,15 +172,15 @@
         </div>
 
         <label class="block space-y-1.5">
-          <span class="text-[11px] font-semibold text-zinc-400">
-            Rejection reason <span class="text-zinc-500 font-normal">(optional)</span>
+          <span class="text-[11px] font-semibold tx-muted">
+            Rejection reason <span class="tx-subtle font-normal">(optional)</span>
           </span>
           <textarea
             v-model="rejectionReason"
             rows="3"
             maxlength="500"
             placeholder="Tell the player why this request was declined…"
-            class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-rose-500/50 resize-y min-h-[84px]"
+            class="w-full rounded-xl tx-well px-3 py-2.5 text-sm tx-ink placeholder-zinc-600 focus:outline-none focus:border-rose-500/50 resize-y min-h-[84px]"
             :disabled="actingId === rejectTarget.id"
           />
         </label>
@@ -188,7 +188,7 @@
         <div class="flex items-center justify-end gap-2.5 pt-1">
           <button
             type="button"
-            class="px-4 py-2 rounded-xl bg-elevated hover:bg-line text-zinc-300 text-xs font-bold cursor-pointer disabled:opacity-50"
+            class="px-4 py-2 rounded-xl tx-elevated hover:opacity-90 tx-muted text-xs font-bold cursor-pointer disabled:opacity-50"
             :disabled="actingId === rejectTarget.id"
             @click="closeRejectModal"
           >

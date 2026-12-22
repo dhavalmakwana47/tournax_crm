@@ -8,23 +8,23 @@
     :class="[
       'flex flex-col items-center justify-center gap-1.5 p-5 rounded-xl border-2 border-dashed cursor-pointer transition-all text-center select-none',
       isDragging
-        ? 'border-accent bg-accent/10 ring-2 ring-accent/25'
-        : 'border-line hover:border-accent/60 bg-canvas',
+        ? 'border-blue-500 bg-blue-600/10 ring-2 ring-accent/25'
+        : 'tx-divider hover:border-blue-500/60 tx-well',
     ]"
   >
-    <i :class="['bi text-2xl transition-transform', isDragging ? 'bi-file-earmark-arrow-down text-accent scale-110' : 'bi-cloud-arrow-up text-accent']"></i>
+    <i :class="['bi text-2xl transition-transform', isDragging ? 'bi-file-earmark-arrow-down text-blue-500 scale-110' : 'bi-cloud-arrow-up text-blue-500']"></i>
 
-    <span v-if="isDragging" class="text-accent font-bold">
+    <span v-if="isDragging" class="text-blue-500 font-bold">
       Drop your .xlsx or .csv file here
     </span>
-    <span v-else-if="file" class="font-semibold text-emerald-300 break-all">
+    <span v-else-if="file" class="font-semibold text-emerald-500 break-all">
       {{ file.name }} ({{ formatFileSize(file.size) }})
     </span>
-    <span v-else class="text-zinc-300 font-semibold">
+    <span v-else class="tx-muted font-semibold">
       Drag &amp; drop or click to choose .xlsx / .csv file
     </span>
 
-    <span class="text-[10px] text-zinc-500">Maximum file size: 5 MB</span>
+    <span class="text-[10px] tx-subtle">Maximum file size: 5 MB</span>
 
     <input
       :id="inputId"

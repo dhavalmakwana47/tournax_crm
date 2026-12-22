@@ -1,12 +1,12 @@
 <template>
   <div class="space-y-4">
-    <div class="bg-surface border border-line rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="tx-panel rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div class="space-y-1">
-        <h3 class="text-base font-bold text-zinc-100 flex items-center gap-2">
-          <i class="bi bi-award text-accent"></i>
+        <h3 class="text-base font-bold tx-ink flex items-center gap-2">
+          <i class="bi bi-award text-blue-500"></i>
           Scoring & Point Systems
         </h3>
-        <p class="text-xs text-zinc-400 max-w-2xl leading-relaxed">
+        <p class="text-xs tx-muted max-w-2xl leading-relaxed">
           Configure kill points and placement rules for this scrim series. Set a series default, create custom systems, and override per session when needed.
         </p>
       </div>
@@ -14,7 +14,7 @@
       <button
         type="button"
         @click="emit('create-point-system', { assignTo: 'series' })"
-        class="bg-accent hover:bg-accent-hover text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
+        class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
       >
         <i class="bi bi-plus-lg"></i>
         <span>Create Custom System</span>
@@ -22,16 +22,16 @@
     </div>
 
     <!-- Templates -->
-    <div class="bg-surface border border-line rounded-2xl p-5 space-y-3">
+    <div class="tx-panel rounded-2xl p-5 space-y-3">
       <div class="flex items-center justify-between gap-3">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+        <h4 class="text-xs font-bold uppercase tracking-wider tx-muted flex items-center gap-2">
           <i class="bi bi-globe"></i>
           Templates
         </h4>
-        <span class="text-[11px] text-zinc-500">Use as starting point — customize to edit</span>
+        <span class="text-[11px] tx-subtle">Use as starting point — customize to edit</span>
       </div>
 
-      <div v-if="templates.length === 0" class="p-3.5 rounded-xl bg-canvas border border-line text-xs text-zinc-400">
+      <div v-if="templates.length === 0" class="p-3.5 rounded-xl tx-well text-xs tx-muted">
         No global templates yet. Create a custom system above.
       </div>
 
@@ -39,26 +39,26 @@
         <div
           v-for="ps in templates"
           :key="ps.id"
-          class="p-4 rounded-xl bg-canvas border border-line space-y-2.5"
+          class="p-4 rounded-xl tx-well space-y-2.5"
         >
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-bold text-zinc-100">{{ ps.name }}</span>
+                <span class="text-xs font-bold tx-ink">{{ ps.name }}</span>
                 <span
                   v-if="ps.is_default"
-                  class="text-[10px] font-semibold px-2 py-0.5 rounded bg-elevated border border-line text-zinc-300"
+                  class="text-[10px] font-semibold px-2 py-0.5 rounded tx-elevated tx-muted"
                 >
                   Global default
                 </span>
                 <span
                   v-if="isSeriesDefault(ps)"
-                  class="text-[10px] font-semibold px-2 py-0.5 rounded bg-accent/15 border border-accent/40 text-accent"
+                  class="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-600/15 border border-blue-500/40 text-blue-500"
                 >
                   Series default
                 </span>
               </div>
-              <p class="text-[11px] text-zinc-400 mt-0.5">
+              <p class="text-[11px] tx-muted mt-0.5">
                 {{ ps.kill_point }} pt / kill · {{ rulesOf(ps).length }} ranks
               </p>
             </div>
@@ -66,14 +66,14 @@
               <button
                 v-if="!isSeriesDefault(ps)"
                 type="button"
-                class="px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer"
+                class="px-2.5 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer"
                 @click="emit('set-series-default', ps.id)"
               >
                 Use as default
               </button>
               <button
                 type="button"
-                class="px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer"
+                class="px-2.5 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer"
                 @click="emit('create-point-system', { pointSystem: ps, assignTo: 'series' })"
               >
                 Customize
@@ -84,7 +84,7 @@
             <span
               v-for="r in rulesOf(ps).slice(0, 8)"
               :key="r.id || r.placement"
-              class="text-[10px] px-2 py-0.5 rounded bg-surface border border-line text-zinc-300 font-mono"
+              class="text-[10px] px-2 py-0.5 rounded tx-panel tx-muted font-mono"
             >
               #{{ r.placement }}: {{ r.placement_points }}
             </span>
@@ -94,32 +94,32 @@
     </div>
 
     <!-- Series default -->
-    <div class="bg-surface border border-line rounded-2xl p-5 space-y-3">
-      <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+    <div class="tx-panel rounded-2xl p-5 space-y-3">
+      <h4 class="text-xs font-bold uppercase tracking-wider tx-muted flex items-center gap-2">
         <i class="bi bi-star"></i>
         Series default
       </h4>
-      <p class="text-xs text-zinc-500">
+      <p class="text-xs tx-subtle">
         Used by all sessions unless a session override is set.
       </p>
 
       <div
         v-if="seriesDefault"
-        class="p-4 rounded-xl bg-canvas border border-line space-y-3"
+        class="p-4 rounded-xl tx-well space-y-3"
       >
         <div class="flex items-start justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm font-bold text-zinc-100">{{ seriesDefault.name }}</span>
+              <span class="text-sm font-bold tx-ink">{{ seriesDefault.name }}</span>
               <span
                 v-if="seriesDefault.is_custom"
-                class="text-[10px] font-semibold px-2 py-0.5 rounded bg-accent/15 border border-accent/40 text-accent"
+                class="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-600/15 border border-blue-500/40 text-blue-500"
               >
                 Custom
               </span>
             </div>
-            <p class="text-[11px] text-zinc-400 mt-0.5">
-              <strong class="text-zinc-200">{{ seriesDefault.kill_point }}</strong> pt / kill
+            <p class="text-[11px] tx-muted mt-0.5">
+              <strong class="tx-ink">{{ seriesDefault.kill_point }}</strong> pt / kill
               <span v-if="seriesDefault.description"> · {{ seriesDefault.description }}</span>
             </p>
           </div>
@@ -127,7 +127,7 @@
             <button
               v-if="seriesDefault.is_custom"
               type="button"
-              class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
+              class="px-3 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
               @click="emit('edit-point-system', seriesDefault)"
             >
               <i class="bi bi-pencil text-[10px]"></i>
@@ -136,14 +136,14 @@
             <button
               v-else
               type="button"
-              class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer"
+              class="px-3 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer"
               @click="emit('create-point-system', { pointSystem: seriesDefault, assignTo: 'series' })"
             >
               Customize copy
             </button>
             <button
               type="button"
-              class="px-3 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-400 text-[11px] font-semibold cursor-pointer"
+              class="px-3 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-muted text-[11px] font-semibold cursor-pointer"
               @click="emit('set-series-default', null)"
             >
               Clear
@@ -154,18 +154,18 @@
           <span
             v-for="r in rulesOf(seriesDefault)"
             :key="r.id || r.placement"
-            class="text-[10px] px-2 py-0.5 rounded bg-surface border border-line text-zinc-300 font-mono"
+            class="text-[10px] px-2 py-0.5 rounded tx-panel tx-muted font-mono"
           >
             #{{ r.placement }}: {{ r.placement_points }}
           </span>
         </div>
       </div>
 
-      <div v-else class="p-4 rounded-xl bg-canvas border border-dashed border-line text-xs text-zinc-400 flex flex-wrap items-center justify-between gap-3">
+      <div v-else class="p-4 rounded-xl tx-well border-dashed text-xs tx-muted flex flex-wrap items-center justify-between gap-3">
         <span>No series default — sessions use the global default template.</span>
         <button
           type="button"
-          class="text-accent hover:underline font-semibold cursor-pointer"
+          class="text-blue-500 hover:underline font-semibold cursor-pointer"
           @click="emit('create-point-system', { assignTo: 'series' })"
         >
           Configure now →
@@ -174,22 +174,22 @@
     </div>
 
     <!-- Custom systems -->
-    <div class="bg-surface border border-line rounded-2xl p-4 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
+    <div class="tx-panel rounded-2xl p-4 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b tx-divider pb-4">
         <div>
-          <h4 class="text-sm font-bold text-zinc-100">Custom systems for this series</h4>
-          <p class="text-xs text-zinc-400">Editable scoring rules owned by this scrim series.</p>
+          <h4 class="text-sm font-bold tx-ink">Custom systems for this series</h4>
+          <p class="text-xs tx-muted">Editable scoring rules owned by this scrim series.</p>
         </div>
         <button
           type="button"
-          class="px-3 py-2 rounded-xl bg-elevated border border-line text-zinc-200 text-xs font-semibold cursor-pointer"
+          class="px-3 py-2 rounded-xl tx-elevated tx-ink text-xs font-semibold cursor-pointer"
           @click="emit('create-point-system', { assignTo: 'series' })"
         >
           + New custom
         </button>
       </div>
 
-      <div v-if="customSystems.length === 0" class="py-5 px-4 text-center text-xs text-zinc-500">
+      <div v-if="customSystems.length === 0" class="py-5 px-4 text-center text-xs tx-subtle">
         No custom systems yet. Create one or customize a template.
       </div>
 
@@ -197,22 +197,22 @@
         <div
           v-for="ps in customSystems"
           :key="ps.id"
-          class="p-4 rounded-2xl bg-canvas border border-line space-y-3"
+          class="p-4 rounded-2xl tx-well space-y-3"
         >
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-bold text-zinc-100">{{ ps.name }}</span>
+                <span class="text-xs font-bold tx-ink">{{ ps.name }}</span>
                 <span
                   v-if="isSeriesDefault(ps)"
-                  class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-elevated border border-line text-zinc-300"
+                  class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded tx-elevated tx-muted"
                 >
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                   Series default
                 </span>
               </div>
-              <p class="text-[11px] text-zinc-400 mt-0.5">
-                <strong class="text-zinc-200">{{ ps.kill_point }}</strong> pt / kill
+              <p class="text-[11px] tx-muted mt-0.5">
+                <strong class="tx-ink">{{ ps.kill_point }}</strong> pt / kill
                 <span v-if="ps.description"> · {{ ps.description }}</span>
               </p>
             </div>
@@ -220,14 +220,14 @@
               <button
                 v-if="!isSeriesDefault(ps)"
                 type="button"
-                class="px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer"
+                class="px-2.5 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer"
                 @click="emit('set-series-default', ps.id)"
               >
                 Set default
               </button>
               <button
                 type="button"
-                class="px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
+                class="px-2.5 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
                 @click="emit('edit-point-system', ps)"
               >
                 <i class="bi bi-pencil text-[10px]"></i>
@@ -239,7 +239,7 @@
             <span
               v-for="r in rulesOf(ps)"
               :key="r.id || r.placement"
-              class="text-[10px] px-2 py-0.5 rounded bg-surface border border-line text-zinc-300 font-mono"
+              class="text-[10px] px-2 py-0.5 rounded tx-panel tx-muted font-mono"
             >
               #{{ r.placement }}: {{ r.placement_points }}
             </span>
@@ -249,24 +249,24 @@
     </div>
 
     <!-- Session overrides (current date) -->
-    <div class="bg-surface border border-line rounded-2xl p-4 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
+    <div class="tx-panel rounded-2xl p-4 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b tx-divider pb-4">
         <div>
-          <h4 class="text-sm font-bold text-zinc-100">Session overrides</h4>
-          <p class="text-xs text-zinc-400">
+          <h4 class="text-sm font-bold tx-ink">Session overrides</h4>
+          <p class="text-xs tx-muted">
             Slots for {{ filters.date || 'selected date' }} — override series default when needed.
           </p>
         </div>
         <button
           type="button"
-          class="text-xs text-accent font-semibold cursor-pointer"
+          class="text-xs text-blue-500 font-semibold cursor-pointer"
           @click="emit('navigate-tab', 'sessions')"
         >
           Manage slots →
         </button>
       </div>
 
-      <div v-if="sessions.length === 0" class="py-5 px-4 text-center text-xs text-zinc-500">
+      <div v-if="sessions.length === 0" class="py-5 px-4 text-center text-xs tx-subtle">
         No slots on this date. Generate or pick another date in Sessions.
       </div>
 
@@ -274,22 +274,22 @@
         <div
           v-for="session in sessions"
           :key="session.id"
-          class="p-4 rounded-2xl bg-canvas border border-line space-y-3"
+          class="p-4 rounded-2xl tx-well space-y-3"
         >
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
+              <div class="text-[10px] font-semibold tx-subtle uppercase tracking-wider">
                 {{ session.status }}
               </div>
-              <h5 class="text-sm font-bold text-zinc-100 mt-0.5">
+              <h5 class="text-sm font-bold tx-ink mt-0.5">
                 {{ session.slot?.label || 'Slot' }}
               </h5>
-              <p class="text-[11px] text-zinc-400 mt-0.5">
+              <p class="text-[11px] tx-muted mt-0.5">
                 Active:
-                <strong class="text-zinc-200">
+                <strong class="tx-ink">
                   {{ session.effective_point_system?.name || seriesDefault?.name || 'Global default' }}
                 </strong>
-                <span class="text-zinc-600">
+                <span class="tx-subtle">
                   ({{ sourceLabel(session.point_system_source) }})
                 </span>
               </p>
@@ -297,7 +297,7 @@
             <div class="flex flex-col gap-1.5 shrink-0">
               <button
                 type="button"
-                class="px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer"
+                class="px-2.5 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer"
                 @click="emit('create-point-system', {
                   pointSystem: session.effective_point_system || seriesDefault,
                   assignTo: 'session',
@@ -309,7 +309,7 @@
               <button
                 v-if="session.point_system?.is_custom"
                 type="button"
-                class="px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-[11px] font-semibold cursor-pointer"
+                class="px-2.5 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-[11px] font-semibold cursor-pointer"
                 @click="emit('edit-point-system', session.point_system)"
               >
                 Modify
@@ -317,7 +317,7 @@
               <button
                 v-if="session.points_system_id"
                 type="button"
-                class="px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-400 text-[11px] font-semibold cursor-pointer"
+                class="px-2.5 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-muted text-[11px] font-semibold cursor-pointer"
                 @click="emit('clear-session-override', session.id)"
               >
                 Clear override
@@ -329,7 +329,7 @@
             <span
               v-for="r in rulesOf(session.effective_point_system).slice(0, 8)"
               :key="r.id || r.placement"
-              class="text-[10px] px-2 py-0.5 rounded bg-surface border border-line text-zinc-300 font-mono"
+              class="text-[10px] px-2 py-0.5 rounded tx-panel tx-muted font-mono"
             >
               #{{ r.placement }}: {{ r.placement_points }}
             </span>

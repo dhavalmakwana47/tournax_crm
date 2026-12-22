@@ -34,6 +34,7 @@ use App\Repositories\Contracts\PlayerStatsRepositoryInterface;
 use App\Repositories\Contracts\PointSystemRepositoryInterface;
 use App\Repositories\Contracts\ProfileRepositoryInterface;
 use App\Repositories\Contracts\PushSubscriptionRepositoryInterface;
+use App\Repositories\Contracts\RazorpayWebhookEventRepositoryInterface;
 use App\Repositories\Contracts\RoleRepositoryInterface;
 use App\Repositories\Contracts\RoundRepositoryInterface;
 use App\Repositories\Contracts\ScrimRepositoryInterface;
@@ -73,6 +74,7 @@ use App\Repositories\Eloquent\PlayerStatsRepository;
 use App\Repositories\Eloquent\PointSystemRepository;
 use App\Repositories\Eloquent\ProfileRepository;
 use App\Repositories\Eloquent\PushSubscriptionRepository;
+use App\Repositories\Eloquent\RazorpayWebhookEventRepository;
 use App\Repositories\Eloquent\RoleRepository;
 use App\Repositories\Eloquent\RoundRepository;
 use App\Repositories\Eloquent\ScrimRepository;
@@ -113,6 +115,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(GameRepositoryInterface::class, GameRepository::class);
         $this->app->bind(OrganizerSubscriptionRepositoryInterface::class, OrganizerSubscriptionRepository::class);
+        $this->app->bind(RazorpayWebhookEventRepositoryInterface::class, RazorpayWebhookEventRepository::class);
         $this->app->bind(ProfileRepositoryInterface::class, ProfileRepository::class);
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(PermissionRepositoryInterface::class, PermissionRepository::class);

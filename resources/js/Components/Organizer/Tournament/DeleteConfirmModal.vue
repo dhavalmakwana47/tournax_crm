@@ -1,19 +1,19 @@
 <template>
   <div
     v-if="show"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-canvas/80 backdrop-blur-sm"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
   >
-    <div class="bg-surface border border-red-500/30 rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-lg relative text-center">
+    <div class="tx-panel border border-red-500/30 rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-lg relative text-center">
       <div class="w-12 h-12 rounded-2xl bg-red-950/40 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto text-xl">
         <i class="bi bi-exclamation-triangle-fill"></i>
       </div>
 
       <div class="space-y-1">
-        <h4 class="text-sm font-bold text-white capitalize">
+        <h4 class="text-sm font-bold tx-ink capitalize">
           {{ modalTitle }}
         </h4>
-        <p class="text-xs text-zinc-400">
-          {{ actionPrompt }} <strong class="text-white">"{{ target?.name }}"</strong>?
+        <p class="text-xs tx-muted">
+          {{ actionPrompt }} <strong class="tx-ink">"{{ target?.name }}"</strong>?
           <span class="block mt-1.5 text-red-400/90 text-[11px]">
             {{ warningText }}
           </span>
@@ -24,7 +24,7 @@
         v-if="teamWarning"
         class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-left space-y-1.5"
       >
-        <p class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+        <p class="text-[11px] font-bold text-amber-500 flex items-center gap-1.5">
           <i class="bi bi-people-fill"></i>
           {{ teamWarning }}
         </p>
@@ -34,8 +34,8 @@
       </div>
 
       <div v-if="requiresTypedDelete" class="space-y-1.5 text-left">
-        <label class="block text-[11px] font-semibold text-zinc-400">
-          Type <span class="font-mono text-red-300">delete</span> to confirm
+        <label class="block text-[11px] font-semibold tx-muted">
+          Type <span class="font-mono text-rose-500">delete</span> to confirm
         </label>
         <input
           v-model="confirmText"
@@ -43,7 +43,7 @@
           autocomplete="off"
           spellcheck="false"
           placeholder="delete"
-          class="w-full rounded-xl bg-canvas border border-line px-3 py-2.5 text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-red-500/50"
+          class="w-full rounded-xl tx-well px-3 py-2.5 text-xs tx-ink placeholder-zinc-600 focus:outline-none focus:border-red-500/50"
           @keyup.enter="tryConfirm"
         />
       </div>
@@ -52,7 +52,7 @@
         <button
           type="button"
           @click="emit('close')"
-          class="px-4 py-2 rounded-xl bg-elevated hover:bg-line text-zinc-300 text-xs font-bold transition-all cursor-pointer"
+          class="px-4 py-2 rounded-xl tx-elevated hover:opacity-90 tx-muted text-xs font-bold transition-all cursor-pointer"
         >
           Cancel
         </button>

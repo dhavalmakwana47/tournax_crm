@@ -1,103 +1,217 @@
 <template>
   <OrganizerLayout>
     <template #title>
-      <div class="flex items-center gap-2">
-        <Link href="/organizer/scrims" class="text-zinc-400 hover:text-white transition-colors">
+      <div class="flex items-center gap-2 min-w-0">
+        <Link href="/organizer/scrims" class="tx-muted hover:tx-ink transition-colors shrink-0">
           <i class="bi bi-arrow-left"></i>
         </Link>
-        <span class="truncate">{{ series.name || 'Scrim Workspace' }}</span>
+        <span class="truncate tx-ink">{{ series.name || 'Scrim Workspace' }}</span>
       </div>
     </template>
 
-    <div class="max-w-7xl mx-auto space-y-4">
-      <div class="bg-surface border border-line rounded-2xl p-4 space-y-3 sm:space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-elevated border border-line text-zinc-300">
-                {{ series.game?.name || 'Game' }}
-              </span>
-              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-elevated border border-line text-zinc-300">
-                {{ formatMode(series.mode) }}
-              </span>
-              <span :class="['text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border', statusClass(series.status)]">
-                {{ series.status }}
-              </span>
-            </div>
+    <div class="max-w-[1440px] mx-auto space-y-4 sm:space-y-5 pb-6">
+      <!-- HERO COMMAND HEADER WITH ARTWORK BANNER -->
+      <section class="tx-panel rounded-2xl overflow-hidden relative">
+        <!-- Subtle game-colored left accent -->
+        <span
+          aria-hidden="true"
+          class="absolute left-0 top-0 bottom-0 w-[3px] z-10"
+          :style="{ backgroundColor: gameTheme(series.game?.name).accent }"
+        ></span>
 
-            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
-              {{ series.name }}
-            </h2>
-            <p class="text-xs text-zinc-400 max-w-2xl">
-              {{ series.matches_per_session }} matches / session
-              · {{ series.point_system?.name || 'Default point system' }}
-              · {{ series.max_teams_per_slot }} teams / slot
-            </p>
+        <!-- Artwork Backdrop Header -->
+        <div class="relative p-4 sm:p-5 overflow-hidden">
+          <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+            <img
+              :src="getScrimBgUrl(series.id)"
+              alt=""
+              class="w-full h-full object-cover object-center opacity-20"
+            />
+            <div
+              class="absolute inset-0"
+              style="background: linear-gradient(135deg, color-mix(in srgb, var(--tx-surface) 92%, transparent) 0%, color-mix(in srgb, var(--tx-surface) 78%, transparent) 100%);"
+            ></div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-2 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <Link
+                  href="/organizer/scrims"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full tx-well tx-muted hover:tx-ink text-[10px] font-semibold transition-colors"
+                >
+                  <i class="bi bi-arrow-left"></i>
+                  <span>All Scrims</span>
+                </Link>
+                <span
+                  v-if="series.game?.name"
+                  :class="[
+                    'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border',
+                    gameTheme(series.game?.name).softBadge,
+                  ]"
+                >
+                  {{ series.game.name }}
+                </span>
+                <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full tx-well tx-ink">
+                  {{ formatMode(series.mode) }}
+                </span>
+                <span :class="['inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border', statusClass(series.status)]">
+                  <span :class="['w-1.5 h-1.5 rounded-full', statusDotClass(series.status)]"></span>
+                  <span>{{ series.status }}</span>
+                </span>
+              </div>
+
+              <h2 class="text-lg sm:text-2xl font-display font-extrabold tx-ink tracking-tight break-words leading-snug">
+                {{ series.name }}
+              </h2>
+              <p class="text-[11px] sm:text-xs tx-muted max-w-2xl">
+                {{ series.matches_per_session }} matches / session
+                · {{ series.point_system?.name || 'Default point system' }}
+                · {{ series.max_teams_per_slot }} teams / slot
+              </p>
+            </div>
+
+            <!-- Action Cluster -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a
+                v-if="series.slug && series.status === 'active'"
+                :href="`/scrims/${series.slug}`"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl tx-well tx-ink hover:opacity-90 text-xs font-semibold transition-all"
+              >
+                <i class="bi bi-box-arrow-up-right text-[11px]"></i>
+                <span class="hidden sm:inline">Public Page</span>
+              </a>
+
+              <button
+                v-if="series.status === 'draft' || series.status === 'paused' || series.status === 'closed'"
+                type="button"
+                @click="postAction(`/organizer/scrims/${series.id}/activate`)"
+                class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all cursor-pointer"
+              >
+                <i class="bi bi-play-fill"></i>
+                <span>Activate</span>
+              </button>
+              <button
+                v-if="series.status === 'active'"
+                type="button"
+                @click="postAction(`/organizer/scrims/${series.id}/pause`)"
+                class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all cursor-pointer"
+              >
+                <i class="bi bi-pause-fill"></i>
+                <span>Pause</span>
+              </button>
+              <button
+                v-if="series.status !== 'closed'"
+                type="button"
+                @click="postAction(`/organizer/scrims/${series.id}/close`)"
+                class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl tx-well tx-ink hover:opacity-90 text-xs font-bold transition-all cursor-pointer"
+              >
+                <span>Close</span>
+              </button>
+              <button
+                type="button"
+                @click="switchTab('settings')"
+                class="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+              >
+                <i class="bi bi-pencil-square"></i>
+                <span>Edit Settings</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Telemetry Strip -->
+          <div class="relative grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4 pt-4 border-t tx-divider">
             <button
-              v-if="series.status === 'draft' || series.status === 'paused' || series.status === 'closed'"
               type="button"
-              @click="postAction(`/organizer/scrims/${series.id}/activate`)"
-              class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer"
+              @click="switchTab('sessions')"
+              class="text-left p-2.5 sm:p-3 rounded-xl tx-well hover:opacity-95 transition-all cursor-pointer"
             >
-              Activate
+              <p class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Slots</p>
+              <p class="text-base sm:text-lg font-display font-extrabold tabular-nums tx-ink mt-0.5 leading-none">
+                {{ sessions.length }}
+              </p>
             </button>
             <button
-              v-if="series.status === 'active'"
               type="button"
-              @click="postAction(`/organizer/scrims/${series.id}/pause`)"
-              class="bg-amber-600/80 hover:bg-amber-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer"
+              @click="switchTab('squads')"
+              class="text-left p-2.5 sm:p-3 rounded-xl tx-well hover:opacity-95 transition-all cursor-pointer"
             >
-              Pause
-            </button>
-            <button
-              v-if="series.status !== 'closed'"
-              type="button"
-              @click="postAction(`/organizer/scrims/${series.id}/close`)"
-              class="bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer"
-            >
-              Close
+              <p class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Bookings</p>
+              <p class="text-base sm:text-lg font-display font-extrabold tabular-nums tx-ink mt-0.5 leading-none">
+                {{ bookingsCount }}
+              </p>
             </button>
             <button
               type="button"
-              @click="switchTab('settings')"
-              class="bg-accent hover:bg-accent-hover text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+              @click="switchTab('matches')"
+              class="text-left p-2.5 sm:p-3 rounded-xl tx-well hover:opacity-95 transition-all cursor-pointer"
             >
-              <i class="bi bi-pencil-square"></i>
-              <span>Edit Settings</span>
+              <p class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Matches</p>
+              <p class="text-base sm:text-lg font-display font-extrabold tabular-nums tx-ink mt-0.5 leading-none">
+                {{ matchesCount }}
+              </p>
+            </button>
+            <button
+              type="button"
+              @click="switchTab('requests')"
+              :class="[
+                'text-left p-2.5 sm:p-3 rounded-xl border transition-all cursor-pointer',
+                pendingBadge > 0
+                  ? 'bg-amber-500/12 border-amber-500/35'
+                  : 'tx-well',
+              ]"
+            >
+              <p :class="['text-[10px] font-bold uppercase tracking-wider', pendingBadge > 0 ? 'text-amber-500' : 'tx-subtle']">
+                Pending Requests
+              </p>
+              <p :class="['text-base sm:text-lg font-display font-extrabold tabular-nums mt-0.5 leading-none', pendingBadge > 0 ? 'text-amber-500' : 'tx-ink']">
+                {{ pendingBadge }}
+              </p>
             </button>
           </div>
         </div>
+      </section>
 
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-3 border-t border-line">
-          <button
-            v-for="tab in tabs"
-            :key="tab.id"
-            type="button"
-            @click="switchTab(tab.id)"
-            :class="[
-              'px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer border',
-              activeTab === tab.id
-                ? 'bg-elevated border-accent text-zinc-100'
-                : 'bg-canvas border-line text-zinc-400 hover:text-white hover:border-line',
-            ]"
-          >
-            <i :class="['bi', tab.icon]"></i>
-            <span>{{ tab.label }}</span>
-            <span
-              v-if="tab.badge !== undefined"
+      <!-- STICKY UNIFIED SEGMENTED TAB BAR -->
+      <div class="sticky top-0 z-20 -mx-1 px-1 py-1 backdrop-blur-md" style="background-color: color-mix(in srgb, var(--tx-canvas) 88%, transparent);">
+        <div class="relative">
+          <nav class="tx-panel rounded-2xl p-1 sm:p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar lg:flex-wrap pr-8 lg:pr-1.5">
+            <button
+              v-for="tab in tabs"
+              :key="tab.id"
+              type="button"
+              @click="switchTab(tab.id)"
               :class="[
-                'text-[10px] px-1.5 py-0.5 rounded font-black',
-                tab.badgeTone === 'amber'
-                  ? 'bg-amber-500/20 text-amber-300'
-                  : 'bg-elevated text-zinc-300',
+                'inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer',
+                activeTab === tab.id
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'tx-muted hover:tx-ink hover:bg-[var(--tx-elevated)]',
               ]"
             >
-              {{ tab.badge }}
-            </span>
-          </button>
+              <i :class="['bi', tab.icon]"></i>
+              <span>{{ tab.label }}</span>
+              <span
+                v-if="tab.badge !== undefined"
+                :class="[
+                  'text-[10px] px-1.5 py-0.5 rounded-md font-bold tabular-nums leading-none',
+                  activeTab === tab.id
+                    ? 'bg-white/20 text-white'
+                    : (tab.badgeTone === 'amber'
+                      ? 'bg-amber-500/20 text-amber-500'
+                      : 'tx-elevated tx-muted'),
+                ]"
+              >
+                {{ tab.badge }}
+              </span>
+            </button>
+          </nav>
+          <div
+            aria-hidden="true"
+            class="lg:hidden pointer-events-none absolute inset-y-0 right-0 w-9 rounded-r-2xl"
+            style="background: linear-gradient(to left, var(--tx-surface), transparent);"
+          ></div>
         </div>
       </div>
 
@@ -248,6 +362,7 @@ import VotingTab from '@/Components/Organizer/Tournament/VotingTab.vue';
 import ScrimLineupDrawer from '@/Components/Organizer/Scrim/ScrimLineupDrawer.vue';
 import ScrimPointSystemModal from '@/Components/Organizer/Scrim/ScrimPointSystemModal.vue';
 import DeleteConfirmModal from '@/Components/Organizer/Tournament/DeleteConfirmModal.vue';
+import { getScrimBgUrl } from '@/Composables/useTournamentArtwork';
 
 const props = defineProps({
   series: { type: Object, required: true },
@@ -399,16 +514,61 @@ function formatMode(mode) {
   return mode.charAt(0).toUpperCase() + mode.slice(1);
 }
 
+function gameTheme(gameName) {
+  const key = String(gameName || '').toLowerCase();
+  if (key.includes('bgmi') || key.includes('battlegrounds') || key.includes('pubg')) {
+    return {
+      accent: '#f59e0b',
+      softBadge: 'bg-amber-500/12 border-amber-500/30 text-amber-500',
+    };
+  }
+  if (key.includes('free fire') || key.includes('ff')) {
+    return {
+      accent: '#f97316',
+      softBadge: 'bg-orange-500/12 border-orange-500/30 text-orange-500',
+    };
+  }
+  if (key.includes('valorant')) {
+    return {
+      accent: '#f43f5e',
+      softBadge: 'bg-rose-500/12 border-rose-500/30 text-rose-500',
+    };
+  }
+  if (key.includes('cod') || key.includes('call of duty')) {
+    return {
+      accent: '#10b981',
+      softBadge: 'bg-emerald-500/12 border-emerald-500/30 text-emerald-500',
+    };
+  }
+  return {
+    accent: '#2563eb',
+    softBadge: 'bg-blue-500/12 border-blue-500/30 text-blue-500',
+  };
+}
+
+function statusDotClass(status) {
+  switch (status) {
+    case 'active':
+      return 'bg-emerald-400';
+    case 'paused':
+      return 'bg-amber-400';
+    case 'closed':
+      return 'bg-rose-400';
+    default:
+      return 'bg-zinc-400';
+  }
+}
+
 function statusClass(status) {
   switch (status) {
     case 'active':
-      return 'bg-elevated border-line text-emerald-400';
+      return 'bg-emerald-500/12 border-emerald-500/30 text-emerald-500';
     case 'paused':
-      return 'bg-elevated border-line text-amber-400';
+      return 'bg-amber-500/12 border-amber-500/30 text-amber-500';
     case 'closed':
-      return 'bg-elevated border-line text-zinc-300';
+      return 'bg-rose-500/12 border-rose-500/30 text-rose-500';
     default:
-      return 'bg-elevated border-line text-zinc-400';
+      return 'tx-well tx-muted';
   }
 }
 

@@ -13,13 +13,126 @@
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
         'Courier New', monospace;
 
-    /* Calm Matte Charcoal & Muted Steel Blue Theme */
+    /* Calm Matte Charcoal & Muted Steel Blue Theme (Default Dark) */
     --color-canvas: #111317;
     --color-surface: #181b20;
     --color-elevated: #1f232a;
     --color-line: #2a2f38;
     --color-accent: #3b6fd8;
     --color-accent-hover: #3260be;
+}
+
+/* Centralized Esports Design Tokens (Dark & Light) */
+:root {
+    --tx-canvas: #0f1117;
+    --tx-surface: #171a23;
+    --tx-elevated: #1f2430;
+    --tx-recessed: #12151e;
+    --tx-border: rgba(255, 255, 255, 0.08);
+    --tx-border-strong: rgba(255, 255, 255, 0.16);
+    --tx-ink: #f4f6fb;
+    --tx-ink-muted: #9aa3b2;
+    --tx-ink-subtle: #697386;
+    --tx-accent: #2563eb;
+    --tx-accent-hover: #1d4ed8;
+    --tx-accent-soft: rgba(37, 99, 235, 0.15);
+    --tx-shadow-card: 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+    --tx-shadow-hover: 0 14px 32px -12px rgba(0, 0, 0, 0.6);
+}
+
+html.theme-light {
+    --color-canvas: #f4f6fa;
+    --color-surface: #ffffff;
+    --color-elevated: #eef2f7;
+    --color-line: #d9e0ea;
+    --color-accent: #2563eb;
+    --color-accent-hover: #1d4ed8;
+
+    --tx-canvas: #f4f6fa;
+    --tx-surface: #ffffff;
+    --tx-elevated: #eef2f7;
+    --tx-recessed: #f8fafc;
+    --tx-border: #e2e8f0;
+    --tx-border-strong: #cbd5e1;
+    --tx-ink: #0f172a;
+    --tx-ink-muted: #475569;
+    --tx-ink-subtle: #64748b;
+    --tx-accent: #2563eb;
+    --tx-accent-hover: #1d4ed8;
+    --tx-accent-soft: rgba(37, 99, 235, 0.1);
+    --tx-shadow-card: 0 6px 20px -12px rgba(15, 23, 42, 0.12);
+    --tx-shadow-hover: 0 12px 28px -12px rgba(15, 23, 42, 0.18);
+}
+
+/* Scoped Theme Utility Classes (100% token-driven for Light & Dark) */
+.tx-panel {
+    background-color: var(--tx-surface);
+    border: 1px solid var(--tx-border);
+    box-shadow: var(--tx-shadow-card);
+}
+
+.tx-panel-hover:hover {
+    border-color: var(--tx-border-strong);
+    box-shadow: var(--tx-shadow-hover);
+}
+
+.tx-well {
+    background-color: var(--tx-recessed);
+    border: 1px solid var(--tx-border);
+}
+
+.tx-elevated {
+    background-color: var(--tx-elevated);
+    border: 1px solid var(--tx-border);
+}
+
+.tx-ink {
+    color: var(--tx-ink);
+}
+
+.tx-muted {
+    color: var(--tx-ink-muted);
+}
+
+.tx-subtle {
+    color: var(--tx-ink-subtle);
+}
+
+.tx-divider {
+    border-color: var(--tx-border);
+}
+
+html.theme-light .text-zinc-100,
+html.theme-light .text-zinc-200 {
+    color: #0f172a;
+}
+
+html.theme-light .text-zinc-300 {
+    color: #334155;
+}
+
+html.theme-light .text-zinc-400 {
+    color: #475569;
+}
+
+html.theme-light .text-zinc-500 {
+    color: #64748b;
+}
+
+html.theme-light .bg-surface\/95 {
+    background-color: rgba(255, 255, 255, 0.96);
+}
+
+html.theme-light .hover\:text-zinc-100:hover,
+html.theme-light .hover\:text-white:hover {
+    color: #0f172a;
+}
+
+html.theme-light .bg-accent.hover\:text-white:hover,
+html.theme-light .bg-blue-600.hover\:text-white:hover,
+html.theme-light .bg-accent.text-white,
+html.theme-light .bg-blue-600.text-white {
+    color: #ffffff;
 }
 
 html {
