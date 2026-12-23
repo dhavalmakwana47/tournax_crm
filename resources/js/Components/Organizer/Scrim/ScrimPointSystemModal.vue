@@ -11,7 +11,7 @@
             {{ mode === 'edit' ? 'Edit Point System' : 'Customize Point System' }}
           </h3>
           <p class="text-[11px] tx-muted mt-0.5">
-            Set kill points and placement scores for this scrim{{ assignTo === 'session' ? ' session' : ' series' }}.
+            Set kill points and placement scores for this scrim{{ assignTo === 'session' ? ' lobby' : ' series' }}.
           </p>
         </div>
         <button type="button" @click="emit('close')" class="tx-muted hover:tx-ink cursor-pointer">

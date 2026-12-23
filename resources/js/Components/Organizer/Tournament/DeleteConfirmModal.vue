@@ -115,7 +115,7 @@ const modalTitle = computed(() => {
     return 'Reset Group Seeding?';
   }
   if (props.target?.type === 'slot') {
-    return 'Delete slot?';
+    return 'Delete lobby?';
   }
   return `Delete ${props.target?.type?.replace('_', ' ')}?`;
 });
@@ -158,10 +158,10 @@ const warningText = computed(() => {
       return 'All recorded team & player points for this match will be cleared, leaderboards recalculated, and match status reverted to Scheduled.';
     case 'slot':
       return teamCount.value > 0
-        ? 'This cannot be undone. Type delete below to permanently remove this slot and all registered teams.'
-        : 'Bookings and matches for this slot date will be permanently removed.';
+        ? 'This cannot be undone. Type delete below to permanently remove this lobby and all registered teams.'
+        : 'Bookings and matches for this lobby date will be permanently removed.';
     case 'scrim_match':
-      return 'This match will be removed from the session. Recorded results cannot be recovered.';
+      return 'This match will be removed from the lobby. Recorded results cannot be recovered.';
     case 'scrim_player':
       return 'This player will be removed from the squad roster.';
     default:

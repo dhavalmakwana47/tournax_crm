@@ -14,11 +14,11 @@
                 {{ match.name || `Match ${match.match_number}` }} — Lineup & Slots
               </template>
               <template v-else>
-                {{ session?.slot?.label || 'Session' }} — Lineup & Slots
+                {{ session?.slot?.label || 'Lobby' }} — Lineup & Slots
               </template>
             </h3>
             <p class="text-[11px] tx-muted">
-              Session lobby
+              Scrim lobby
               <template v-if="match"> • {{ match.map || 'No map' }}</template>
               • {{ editableRows.length }} squad(s) in lineup
             </p>
@@ -41,7 +41,7 @@
         >
           <div class="space-y-0.5">
             <div class="font-bold tx-ink">No confirmed squads yet</div>
-            <p class="text-[11px] tx-muted">Register or approve squads for this session before assigning lobby slots.</p>
+            <p class="text-[11px] tx-muted">Register or approve squads for this lobby before assigning team slots.</p>
           </div>
           <button
             type="button"
@@ -61,7 +61,7 @@
               {{ availableTeams.length }} confirmed squad(s) ready to import
             </div>
             <p class="text-[11px] tx-muted">
-              Auto-assign remaining confirmed session squads with sequential slot numbers.
+              Auto-assign remaining confirmed lobby squads with sequential slot numbers.
             </p>
           </div>
 

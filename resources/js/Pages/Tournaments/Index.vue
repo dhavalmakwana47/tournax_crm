@@ -32,8 +32,8 @@
               <p class="text-zinc-400 text-xs sm:text-base leading-relaxed">
                 {{ activeType === 'scrims'
                   ? (activeGame
-                    ? `Book ${activeGame.name} daily scrim slots, register your squad, and compete for instant session standings.`
-                    : 'Browse active scrim series, book daily time slots, and register your squad the same way you join tournaments.')
+                    ? `Book ${activeGame.name} daily scrim lobbies, register your squad, and compete for instant lobby standings.`
+                    : 'Browse active scrim series, book daily lobbies, and register your squad the same way you join tournaments.')
                   : (activeGame
                     ? `Explore live, upcoming, and completed ${activeGame.name} lobbies, register your squad roster online, and track verified points tables.`
                     : 'Explore published BGMI, Free Fire MAX, COD Mobile & Valorant lobbies open for squad registration, follow live brackets, or check completed standings.')
@@ -114,7 +114,7 @@
               <div class="p-2.5 sm:p-3 rounded-xl border bg-surface border-line text-zinc-300 min-w-0">
                 <div class="flex items-center gap-1.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                   <i class="bi bi-calendar2-week text-[10px] shrink-0"></i>
-                  <span class="truncate">Open Slots</span>
+                  <span class="truncate">Open Lobbies</span>
                 </div>
                 <div class="text-lg sm:text-2xl font-bold font-mono mt-1 tabular-nums">
                   {{ openSlotsTotal }}
@@ -326,14 +326,14 @@
                   {{ scrim.name }}
                 </Link>
                 <p class="text-xs text-zinc-400 leading-relaxed line-clamp-2 break-words">
-                  {{ scrim.description || 'Recurring scrim slots with session booking and instant standings.' }}
+                  {{ scrim.description || 'Recurring scrim lobbies with instant booking and standings.' }}
                 </p>
               </div>
 
                 <div class="p-3 rounded-xl bg-canvas border border-line">
                   <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="min-w-0">
-                      <p class="text-[10px] uppercase tracking-wider text-zinc-500">Cap / Slot</p>
+                      <p class="text-[10px] uppercase tracking-wider text-zinc-500">Cap / Lobby</p>
                       <p class="text-xs font-mono font-bold text-zinc-100 mt-0.5">{{ scrim.max_teams_per_slot }}</p>
                     </div>
                     <div class="border-x border-line min-w-0 px-1">
@@ -571,7 +571,7 @@
             </h3>
             <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
               {{ activeType === 'scrims'
-                ? 'Try clearing your search or check back when organizers publish new daily slots.'
+                ? 'Try clearing your search or check back when organizers publish new daily lobbies.'
                 : 'Try switching the status filter above or clearing your search to explore other circuits.' }}
             </p>
           </div>

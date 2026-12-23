@@ -2,8 +2,8 @@
   <div class="space-y-3 sm:space-y-4">
     <div class="tx-panel rounded-xl sm:rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <ScrimDateNav :date="filters.date" label="Slot date" @change="emit('change-date', $event)" />
-        <span class="hidden md:inline text-[11px] tx-subtle shrink-0">{{ sessions.length }} slot(s)</span>
+        <ScrimDateNav :date="filters.date" label="Lobby date" @change="emit('change-date', $event)" />
+        <span class="hidden md:inline text-[11px] tx-subtle shrink-0">{{ sessions.length }} lobby(ies)</span>
       </div>
       <div class="flex items-center gap-1.5 sm:ml-auto">
         <span
@@ -19,7 +19,7 @@
           class="flex-1 sm:flex-initial h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
           @click="openAddModal()"
         >
-          + Add slot
+          + Add lobby
         </button>
         <button
           v-if="series.status === 'active'"
@@ -27,15 +27,15 @@
           class="flex-1 sm:flex-initial h-8 px-3 rounded-lg tx-elevated tx-muted hover:tx-ink text-xs font-bold cursor-pointer whitespace-nowrap"
           @click="emit('generate-sessions')"
         >
-          Generate slots
+          Generate lobbies
         </button>
       </div>
     </div>
 
     <div v-if="sessions.length === 0" class="tx-panel rounded-2xl p-6 text-center space-y-3">
-      <p class="text-sm tx-muted">No slots for this date.</p>
+      <p class="text-sm tx-muted">No lobbies for this date.</p>
       <p class="text-[11px] tx-subtle">
-        Add a session from an existing template, create a custom time slot, or generate from the weekly schedule.
+        Add a lobby from an existing template, create a custom lobby, or generate from the weekly schedule.
       </p>
       <button
         v-if="canAddSession"
@@ -43,14 +43,14 @@
         class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
         @click="openAddModal()"
       >
-        + Add slot for {{ filters.date }}
+        + Add lobby for {{ filters.date }}
       </button>
     </div>
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
-      <!-- Mobile: compact horizontal scrollable slot strip | Desktop: tight vertical sidebar -->
+      <!-- Mobile: compact horizontal scrollable lobby strip | Desktop: tight vertical sidebar -->
       <div class="lg:col-span-3 space-y-1.5 min-w-0">
-        <p class="hidden lg:block text-[10px] font-bold tx-subtle uppercase tracking-wider px-1">Slots ({{ sessions.length }})</p>
+        <p class="hidden lg:block text-[10px] font-bold tx-subtle uppercase tracking-wider px-1">Lobbies ({{ sessions.length }})</p>
         <div class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
           <button
             v-for="session in sessions"
@@ -63,7 +63,7 @@
             @click="selectSession(session.id)"
           >
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xs font-bold tx-ink whitespace-nowrap lg:truncate">{{ session.slot?.label || 'Slot' }}</h3>
+              <h3 class="text-xs font-bold tx-ink whitespace-nowrap lg:truncate">{{ session.slot?.label || 'Lobby' }}</h3>
               <span
                 class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0"
                 :class="selectedSessionId === session.id
@@ -85,14 +85,14 @@
 
       <div class="lg:col-span-9 min-w-0">
         <div v-if="!selectedSession" class="tx-panel border-dashed rounded-2xl p-5 text-center text-xs tx-subtle">
-          Select a slot to load details.
+          Select a lobby to load details.
         </div>
 
         <div v-else class="tx-panel rounded-xl sm:rounded-2xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="min-w-0 space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-sm font-extrabold tx-ink">{{ selectedSession.slot?.label || 'Slot' }}</h3>
+                <h3 class="text-sm font-extrabold tx-ink">{{ selectedSession.slot?.label || 'Lobby' }}</h3>
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg border tx-divider tx-muted">
                   {{ selectedSession.status }}
                 </span>
@@ -132,7 +132,7 @@
                 @click="openEditModal(selectedSession)"
               >
                 <i class="bi bi-pencil"></i>
-                Edit slot
+                Edit lobby
               </button>
               <button
                 v-if="canReopenBooking(selectedSession)"
@@ -150,7 +150,7 @@
                 class="px-3.5 py-2 rounded-xl bg-amber-600/80 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer"
                 @click="emit('unlock-session', selectedSession.id)"
               >
-                Unlock session
+                Unlock lobby
               </button>
               <button
                 v-if="['open', 'locked'].includes(selectedSession.status)"
@@ -160,7 +160,7 @@
               >
                 {{ selectedSession.status === 'locked'
                   ? (selectedSession.matches?.length ? 'Sync matches' : `Create ${series.matches_per_session} matches`)
-                  : (selectedSession.matches?.length ? 'Lock session' : `Create ${series.matches_per_session} matches & lock`) }}
+                  : (selectedSession.matches?.length ? 'Lock lobby' : `Create ${series.matches_per_session} matches & lock`) }}
               </button>
               <button
                 v-if="canDeleteSession(selectedSession)"
@@ -168,7 +168,7 @@
                 class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-rose-500 text-xs font-bold cursor-pointer"
                 @click="deleteSession(selectedSession)"
               >
-                Delete slot
+                Delete lobby
               </button>
             </div>
           </div>
@@ -181,7 +181,7 @@
                   Point system
                 </p>
                 <p class="text-[11px] tx-subtle mt-0.5">
-                  Override for this session, or leave blank to use series / global default.
+                  Override for this lobby, or leave blank to use series / global default.
                 </p>
                 <p class="text-[10px] tx-subtle mt-1">
                   Active:
@@ -251,7 +251,7 @@
               <span v-if="team.short_name" class="text-[10px] font-mono tx-subtle">[{{ team.short_name }}]</span>
             </div>
           </div>
-          <p v-else class="text-xs tx-subtle">No confirmed squads in this slot yet.</p>
+          <p v-else class="text-xs tx-subtle">No confirmed squads in this lobby yet.</p>
         </div>
       </div>
     </div>
@@ -264,9 +264,9 @@
       <div class="tx-panel rounded-2xl w-full max-w-md shadow-lg">
         <div class="p-4 sm:p-5 border-b tx-divider flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold tx-ink">Add slot</h3>
+            <h3 class="text-sm font-bold tx-ink">Add lobby</h3>
             <p class="text-[11px] tx-subtle mt-0.5">
-              Use an existing series time slot, or create a custom one for this date.
+              Use an existing series lobby template, or create a custom one for this date.
             </p>
           </div>
           <button type="button" class="tx-muted hover:tx-ink cursor-pointer" @click="closeAddModal">
@@ -290,7 +290,7 @@
               :class="addMode === 'custom' ? 'tx-elevated tx-ink border tx-divider' : 'tx-subtle'"
               @click="addMode = 'custom'"
             >
-              Custom slot
+              Custom lobby
             </button>
           </div>
 
@@ -310,13 +310,13 @@
 
           <template v-if="addMode === 'template'">
             <label class="block space-y-1.5">
-              <span class="font-semibold tx-muted">Time slot template *</span>
+              <span class="font-semibold tx-muted">Lobby template *</span>
               <select
                 v-model="addForm.slot_template_id"
                 required
                 class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
               >
-                <option value="" disabled>Select a slot</option>
+                <option value="" disabled>Select a lobby</option>
                 <option v-for="slot in slotTemplates" :key="slot.id" :value="String(slot.id)">
                   {{ slot.label || `${formatClockAmPm(slot.start_time)} – ${formatClockAmPm(slot.end_time)}` }}
                   <template v-if="slot.capacity"> (cap {{ slot.capacity }})</template>
@@ -324,7 +324,7 @@
                 </option>
               </select>
               <p v-if="slotTemplates.length === 0" class="text-amber-400 text-[11px]">
-                No templates yet — use Custom slot, or add slots in Settings.
+                No templates yet — use Custom lobby, or add lobbies in Settings.
               </p>
             </label>
           </template>
@@ -386,7 +386,7 @@
               :disabled="addingSession || (addMode === 'template' && slotTemplates.length === 0)"
               class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer"
             >
-              {{ addingSession ? 'Adding…' : (addMode === 'custom' ? 'Add custom slot' : 'Add session') }}
+              {{ addingSession ? 'Adding…' : (addMode === 'custom' ? 'Add custom lobby' : 'Add lobby') }}
             </button>
           </div>
         </form>
@@ -401,9 +401,9 @@
       <div class="tx-panel rounded-2xl w-full max-w-md shadow-lg">
         <div class="p-4 sm:p-5 border-b tx-divider flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold tx-ink">Edit slot</h3>
+            <h3 class="text-sm font-bold tx-ink">Edit lobby</h3>
             <p class="text-[11px] tx-subtle mt-0.5">
-              Update date, time, label, and capacity for this session.
+              Update date, time, label, and capacity for this lobby.
             </p>
           </div>
           <button type="button" class="tx-muted hover:tx-ink cursor-pointer" @click="closeEditModal">
@@ -432,7 +432,7 @@
               v-model="editForm.label"
               type="text"
               maxlength="80"
-              placeholder="e.g. Evening Slot"
+              placeholder="e.g. Evening Lobby"
               class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
             />
           </label>
@@ -475,7 +475,7 @@
             <span>
               <span class="font-semibold tx-ink block">Reopen booking until start</span>
               <span class="text-[11px] tx-subtle">
-                Sets booking close to session start (overrides series close-before-start rule).
+                Sets booking close to lobby start (overrides series close-before-start rule).
               </span>
             </span>
           </label>
@@ -484,7 +484,7 @@
             v-if="editingSession?.slot?.is_active"
             class="text-[11px] text-amber-500/90 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2"
           >
-            This slot uses a shared series template. Saving updates the template label/time/capacity used by this session.
+            This lobby uses a shared series template. Saving updates the template label/time/capacity used by this lobby.
           </p>
 
           <div class="flex justify-end gap-2 pt-2 border-t tx-divider">
@@ -659,7 +659,7 @@ function canEditSession(session) {
 function bookingStatusLabel(session) {
   if (!session) return '';
   if (session.is_full) {
-    return `Slot full · ${session.confirmed_count || 0}/${session.slot?.capacity || '—'} confirmed`;
+    return `Lobby full · ${session.confirmed_count || 0}/${session.slot?.capacity || '—'} confirmed`;
   }
   if (session.is_bookable) {
     return `Open for booking · closes ${session.booking_closes_label || 'at start'}`;
@@ -771,7 +771,7 @@ function deleteSession(session) {
   deleteTarget.value = {
     type: 'slot',
     id: session.id,
-    name: session.slot?.label || 'Slot',
+    name: session.slot?.label || 'Lobby',
     teamCount,
     teamNames: uniqueNames,
     requireTypeConfirm: teamCount > 0,

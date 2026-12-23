@@ -5,7 +5,7 @@
       <div class="tx-panel rounded-2xl p-3.5 sm:p-4">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <span class="text-[10px] font-bold tx-subtle uppercase tracking-wider block">Slots Today</span>
+            <span class="text-[10px] font-bold tx-subtle uppercase tracking-wider block">Lobbies Today</span>
             <div class="text-xl sm:text-2xl font-display font-extrabold tabular-nums tx-ink mt-1 leading-none">
               {{ sessions.length }}
             </div>
@@ -62,7 +62,7 @@
               {{ matchesCount }}
             </div>
             <span class="text-[10px] sm:text-[11px] tx-muted mt-1.5 block truncate">
-              {{ series.matches_per_session }} / session target
+              {{ series.matches_per_session }} / lobby target
             </span>
           </div>
           <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-500 flex items-center justify-center shrink-0">
@@ -189,7 +189,7 @@
             <span class="tx-ink font-bold uppercase font-mono text-[11px]">{{ (series.days_of_week || []).join(', ') || '—' }}</span>
           </div>
           <div class="flex justify-between gap-2 p-3 rounded-xl tx-well">
-            <span class="tx-muted">Time Slots</span>
+            <span class="tx-muted">Lobbies</span>
             <span class="tx-ink font-bold font-mono">{{ (series.slots || []).length }}</span>
           </div>
           <div class="flex justify-between gap-2 p-3 rounded-xl tx-well">
@@ -236,20 +236,20 @@ const steps = computed(() => [
     id: 'settings',
     tab: 'settings',
     label: 'Configure series',
-    hint: 'Mode, slots, days, point system',
+    hint: 'Mode, lobbies, days, point system',
     done: (props.series.slots || []).length > 0 && (props.series.days_of_week || []).length > 0,
   },
   {
     id: 'points',
     tab: 'points',
     label: 'Configure point systems',
-    hint: 'Kill points, placement table, session overrides',
+    hint: 'Kill points, placement table, lobby overrides',
     done: !!props.series.points_system_id || !!props.series.point_system,
   },
   {
     id: 'sessions',
     tab: 'sessions',
-    label: 'Generate & configure slots',
+    label: 'Generate & configure lobbies',
     hint: 'Create match shells and assign lobby lineup',
     done: props.sessions.some((s) => (s.matches || []).length > 0),
   },
@@ -280,7 +280,7 @@ const steps = computed(() => [
     id: 'standings',
     tab: 'standings',
     label: 'Review standings',
-    hint: 'Session points after results',
+    hint: 'Lobby points after results',
     done: props.sessions.some((s) => (s.standings || []).length > 0),
   },
 ]);

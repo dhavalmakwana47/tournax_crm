@@ -63,7 +63,7 @@
                 class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
               >
                 <i class="bi bi-calendar2-check"></i>
-                <span>Register / Book Slot</span>
+                <span>Register / Book Lobby</span>
                 <i class="bi bi-arrow-right"></i>
               </Link>
               <Link
@@ -87,9 +87,9 @@
           <!-- Key Telemetry Strip -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 pt-2">
             <div class="p-3 sm:p-3.5 rounded-xl bg-surface border border-line min-w-0">
-              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Slot Capacity</p>
+              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Lobby Capacity</p>
               <p class="text-xs sm:text-sm font-mono font-bold text-zinc-100 mt-1 truncate">
-                {{ series.max_teams_per_slot }} Teams / Slot
+                {{ series.max_teams_per_slot }} Teams / Lobby
               </p>
             </div>
             <div class="p-3 sm:p-3.5 rounded-xl bg-surface border border-line min-w-0">
@@ -99,7 +99,7 @@
               </p>
             </div>
             <div class="p-3 sm:p-3.5 rounded-xl bg-surface border border-line min-w-0">
-              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Matches / Slot</p>
+              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Matches / Lobby</p>
               <p class="text-xs sm:text-sm font-mono font-bold text-zinc-100 mt-1 truncate">
                 {{ series.matches_per_session }} Matches
               </p>
@@ -274,8 +274,8 @@
               </div>
 
               <div class="bg-surface border border-line rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                <ScrimDateNav :date="filters.date" label="Slot date" @change="changeDate" />
-                <span class="text-xs text-zinc-400">{{ sessions.length }} slot(s) on {{ filters.date }}</span>
+                <ScrimDateNav :date="filters.date" label="Lobby date" @change="changeDate" />
+                <span class="text-xs text-zinc-400">{{ sessions.length }} lobby(ies) on {{ filters.date }}</span>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -298,9 +298,9 @@
                 </div>
 
                 <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-3">
-                  <h2 class="text-sm font-extrabold text-white">Daily Slots</h2>
+                  <h2 class="text-sm font-extrabold text-white">Daily Lobbies</h2>
                   <div v-if="sessions.length === 0" class="text-xs text-zinc-500 py-6 text-center">
-                    No slots scheduled on {{ filters.date }}. Pick another date above.
+                    No lobbies scheduled on {{ filters.date }}. Pick another date above.
                   </div>
                   <div
                     v-for="session in sessions"
@@ -382,7 +382,7 @@
                     ]"
                   >
                     <i class="bi bi-grid-3x3-gap mr-1"></i>
-                    Slot Leaderboard ({{ sessions.length }})
+                    Lobby Leaderboard ({{ sessions.length }})
                   </button>
                 </div>
 
@@ -402,7 +402,7 @@
                     {{ opt.label }}
                   </button>
                 </div>
-                <ScrimDateNav v-else :date="filters.date" label="Slot date" @change="changeDate" />
+                <ScrimDateNav v-else :date="filters.date" label="Lobby date" @change="changeDate" />
               </div>
 
               <!-- Series-Wide Cumulative Table -->
@@ -410,7 +410,7 @@
                 <div>
                   <h2 class="text-sm sm:text-base font-bold text-white">Cumulative Series Standings</h2>
                   <p class="text-xs text-zinc-400 mt-0.5">
-                    Combined points across all scored scrim slots
+                    Combined points across all scored scrim lobbies
                     <template v-if="seriesStandings.from_date && seriesStandings.to_date">
                       ({{ seriesStandings.from_date }} → {{ seriesStandings.to_date }})
                     </template>
@@ -427,7 +427,7 @@
                       <tr class="border-b border-line text-[10px] uppercase tracking-wider text-zinc-500">
                         <th class="py-2.5 px-2.5">#</th>
                         <th class="py-2.5 px-2.5">Squad</th>
-                        <th class="py-2.5 px-2.5 text-right">Slots</th>
+                        <th class="py-2.5 px-2.5 text-right">Lobbies</th>
                         <th class="py-2.5 px-2.5 text-right">Matches</th>
                         <th class="py-2.5 px-2.5 text-right">WWCD</th>
                         <th class="py-2.5 px-2.5 text-right">Kills</th>
@@ -460,10 +460,10 @@
                 </div>
               </div>
 
-              <!-- Per-Slot Standings -->
+              <!-- Per-Lobby Standings -->
               <template v-else>
                 <div v-if="sessions.length === 0" class="bg-surface border border-line rounded-2xl p-6 text-center text-xs text-zinc-400">
-                  No slots found for {{ filters.date }}.
+                  No lobbies found for {{ filters.date }}.
                 </div>
 
                 <div
@@ -488,7 +488,7 @@
                   </div>
 
                   <div v-if="!(session.standings?.length)" class="rounded-xl bg-canvas border border-line px-4 py-6 text-center text-xs text-zinc-500">
-                    Standings appear once results are recorded for this slot.
+                    Standings appear once results are recorded for this lobby.
                   </div>
 
                   <div v-else class="overflow-x-auto">
@@ -523,7 +523,7 @@
             <div v-else-if="activeTab === 'participants'" class="space-y-4">
               <div class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <ScrimDateNav :date="filters.date" label="Slot date" @change="changeDate" />
+                  <ScrimDateNav :date="filters.date" label="Lobby date" @change="changeDate" />
                   <input
                     v-model="participantSearch"
                     type="search"
@@ -543,7 +543,7 @@
                         : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
                     ]"
                   >
-                    All Slots ({{ totalParticipantsCount }})
+                    All Lobbies ({{ totalParticipantsCount }})
                   </button>
                   <button
                     v-for="s in sessions"
@@ -794,7 +794,7 @@
                   <div class="rounded-xl bg-canvas border border-line p-3.5 space-y-1">
                     <p class="text-zinc-500 uppercase text-[10px]">Format &amp; Roster</p>
                     <p class="text-zinc-200 font-semibold">{{ series.mode }} · {{ series.max_players_per_team }} players max / team</p>
-                    <p class="text-zinc-400">{{ series.matches_per_session }} match(es) per slot · {{ series.max_teams_per_slot }} teams max</p>
+                    <p class="text-zinc-400">{{ series.matches_per_session }} match(es) per lobby · {{ series.max_teams_per_slot }} teams max</p>
                   </div>
                   <div class="rounded-xl bg-canvas border border-line p-3.5 space-y-1">
                     <p class="text-zinc-500 uppercase text-[10px]">Booking Policy</p>
@@ -956,7 +956,7 @@
       </section>
     </div>
 
-    <!-- Floating Mobile Book Slot Bar -->
+    <!-- Floating Mobile Book Lobby Bar -->
     <div
       v-if="showMobileRegisterBar"
       class="sm:hidden fixed inset-x-0 bottom-0 z-40 px-3 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-[#0f1117]/92 backdrop-blur-md border-t border-white/[0.08] shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"
@@ -968,7 +968,7 @@
             <span>Daily Scrims Open</span>
           </div>
           <p class="text-[11px] font-mono text-zinc-300 truncate mt-0.5">
-            {{ series.max_teams_per_slot }} Teams / Slot · {{ totalParticipantsCount }} Joined
+            {{ series.max_teams_per_slot }} Teams / Lobby · {{ totalParticipantsCount }} Joined
           </p>
         </div>
 
@@ -978,7 +978,7 @@
           class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 whitespace-nowrap"
         >
           <i class="bi bi-calendar2-check"></i>
-          <span>Book Slot</span>
+          <span>Book Lobby</span>
           <i class="bi bi-arrow-right"></i>
         </Link>
         <Link
@@ -1076,7 +1076,7 @@ const organizerLinks = computed(() => props.series?.organizer?.organization?.lin
 const descriptionPreview = computed(() => {
   const raw = String(props.series?.description || '').trim();
   if (!raw) {
-    return 'Daily scrim slots — book your squad into an open slot and compete for instant standings.';
+    return 'Daily scrim lobbies — book your squad into an open lobby and compete for instant standings.';
   }
   return raw.length > 220 ? `${raw.slice(0, 220).trim()}…` : raw;
 });

@@ -22,7 +22,7 @@
             New Scrim Series
           </h2>
           <p class="text-[11px] sm:text-xs tx-muted mt-0.5">
-            Configure game rules, recurring weekdays, daily lobby slots, and scoring once — sessions generate automatically.
+            Configure game rules, recurring weekdays, daily lobbies, and scoring once — lobbies generate automatically.
           </p>
         </div>
 
@@ -171,7 +171,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label class="block">
-                <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">Matches / Session</span>
+                <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">Matches / Lobby</span>
                 <input
                   v-model.number="form.matches_per_session"
                   type="number"
@@ -183,7 +183,7 @@
                     form.errors.matches_per_session ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
                   ]"
                 />
-                <span class="mt-1 block text-[10px] tx-subtle">Match rows created when a session locks (usually 3–4).</span>
+                <span class="mt-1 block text-[10px] tx-subtle">Match rows created when a lobby locks (usually 3–4).</span>
                 <p v-if="form.errors.matches_per_session" class="text-[11px] text-rose-500 mt-1">{{ form.errors.matches_per_session }}</p>
               </label>
 
@@ -203,7 +203,7 @@
               </label>
 
               <label class="block">
-                <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">Max Teams / Slot</span>
+                <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">Max Teams / Lobby</span>
                 <input
                   v-model.number="form.max_teams_per_slot"
                   type="number"
@@ -236,14 +236,14 @@
             </div>
           </section>
 
-          <!-- SECTION 3: WEEKLY SCHEDULE & TIME SLOTS -->
+          <!-- SECTION 3: WEEKLY SCHEDULE & LOBBIES -->
           <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex items-center gap-2.5 pb-3 border-b tx-divider">
               <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
                 3
               </span>
               <div class="min-w-0">
-                <h3 class="text-sm font-display font-bold tx-ink">Weekly Schedule &amp; Time Slots</h3>
+                <h3 class="text-sm font-display font-bold tx-ink">Weekly Schedule &amp; Lobbies</h3>
                 <p class="text-[11px] tx-muted">Choose active days, date range, and daily lobby timings.</p>
               </div>
             </div>
@@ -305,11 +305,11 @@
               <p v-if="form.errors.days_of_week" class="text-[11px] text-rose-500">{{ form.errors.days_of_week }}</p>
             </div>
 
-            <!-- Time Slot Builder -->
+            <!-- Lobby Builder -->
             <div class="space-y-2.5 pt-2 border-t tx-divider">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">
-                  Daily Time Slots ({{ form.slots.length }})
+                  Daily Lobbies ({{ form.slots.length }})
                 </span>
                 <button
                   type="button"
@@ -317,7 +317,7 @@
                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-500 text-xs font-bold transition-colors cursor-pointer"
                 >
                   <i class="bi bi-plus-lg text-[10px]"></i>
-                  <span>Add Slot</span>
+                  <span>Add Lobby</span>
                 </button>
               </div>
 
@@ -332,7 +332,7 @@
                 >
                   <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end">
                     <label class="block col-span-2 sm:col-span-4">
-                      <span class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Slot Label</span>
+                      <span class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Lobby Label</span>
                       <input
                         v-model="slot.label"
                         type="text"
@@ -371,7 +371,7 @@
                         class="inline-flex items-center justify-center gap-1 h-9 px-3 rounded-lg border border-rose-500/25 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-[11px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto"
                       >
                         <i class="bi bi-trash3 text-[11px]"></i>
-                        <span class="sm:hidden">Remove Slot</span>
+                        <span class="sm:hidden">Remove Lobby</span>
                       </button>
                     </div>
                   </div>
@@ -394,7 +394,7 @@
               </span>
               <div class="min-w-0">
                 <h3 class="text-sm font-display font-bold tx-ink">Booking Window &amp; Automation</h3>
-                <p class="text-[11px] tx-muted">Control when squads can book and whether sessions go live right away.</p>
+                <p class="text-[11px] tx-muted">Control when squads can book and whether lobbies go live right away.</p>
               </div>
             </div>
 
@@ -467,7 +467,7 @@
                 />
                 <div class="min-w-0">
                   <p class="text-xs font-bold tx-ink">Activate immediately</p>
-                  <p class="text-[11px] tx-muted mt-0.5">Generate upcoming weekday sessions right after saving.</p>
+                  <p class="text-[11px] tx-muted mt-0.5">Generate upcoming weekday lobbies right after saving.</p>
                 </div>
               </label>
             </div>
@@ -520,7 +520,7 @@
             <div class="p-4 space-y-3.5">
               <div class="grid grid-cols-3 gap-2 p-3 rounded-xl tx-well text-[10px]">
                 <div>
-                  <span class="tx-subtle block uppercase tracking-wider">Slots</span>
+                  <span class="tx-subtle block uppercase tracking-wider">Lobbies</span>
                   <span class="text-sm font-mono font-bold tx-ink">{{ form.slots.length }}</span>
                 </div>
                 <div>
@@ -548,14 +548,14 @@
               </div>
 
               <div class="space-y-1.5 pt-2 border-t tx-divider">
-                <span class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Slot Schedule</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Lobby Schedule</span>
                 <div class="space-y-1.5">
                   <div
                     v-for="(slot, idx) in form.slots"
                     :key="`prev-slot-${idx}`"
                     class="flex items-center justify-between px-2.5 py-1.5 rounded-lg tx-well text-[11px]"
                   >
-                    <span class="font-semibold tx-ink truncate">{{ slot.label || `Slot ${idx + 1}` }}</span>
+                    <span class="font-semibold tx-ink truncate">{{ slot.label || `Lobby ${idx + 1}` }}</span>
                     <span class="font-mono tx-muted shrink-0">{{ slot.start_time || '--:--' }} – {{ slot.end_time || '--:--' }}</span>
                   </div>
                 </div>
@@ -604,7 +604,7 @@
       <div class="flex items-center justify-between gap-3">
         <div class="min-w-0">
           <p class="text-[10px] font-bold uppercase tracking-wider tx-subtle">
-            {{ form.days_of_week.length }} Days · {{ form.slots.length }} Slots
+            {{ form.days_of_week.length }} Days · {{ form.slots.length }} Lobbies
           </p>
           <p class="text-xs font-semibold tx-ink truncate">
             {{ form.name || 'New Scrim Series' }}
@@ -771,13 +771,13 @@ function validateClient() {
 
   const matchesPerSession = Number(form.matches_per_session);
   if (!Number.isInteger(matchesPerSession) || matchesPerSession < 1 || matchesPerSession > 8) {
-    form.setError('matches_per_session', 'Matches per session must be a whole number between 1 and 8.');
+    form.setError('matches_per_session', 'Matches per lobby must be a whole number between 1 and 8.');
     valid = false;
   }
 
   const maxTeams = Number(form.max_teams_per_slot);
   if (!Number.isInteger(maxTeams) || maxTeams < 2 || maxTeams > 128) {
-    form.setError('max_teams_per_slot', 'Max teams per slot must be a whole number between 2 and 128.');
+    form.setError('max_teams_per_slot', 'Max teams per lobby must be a whole number between 2 and 128.');
     valid = false;
   }
 
@@ -816,13 +816,13 @@ function validateClient() {
   }
 
   if (!form.slots.length) {
-    form.setError('slots', 'Add at least one daily time slot.');
+    form.setError('slots', 'Add at least one daily lobby.');
     valid = false;
   }
 
   form.slots.forEach((slot, idx) => {
     if (String(slot.label ?? '').length > 80) {
-      form.setError(`slots.${idx}.label`, 'Slot label may not exceed 80 characters.');
+      form.setError(`slots.${idx}.label`, 'Lobby label may not exceed 80 characters.');
       valid = false;
     }
     if (!slot.start_time) {

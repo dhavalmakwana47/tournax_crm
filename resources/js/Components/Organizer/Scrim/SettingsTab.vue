@@ -105,7 +105,7 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <label class="block">
-          <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">Matches / Session</span>
+          <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">Matches / Lobby</span>
           <input
             v-model.number="form.matches_per_session"
             type="number"
@@ -117,7 +117,7 @@
         </label>
 
         <label class="block">
-          <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">Max Teams / Slot</span>
+          <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">Max Teams / Lobby</span>
           <input
             v-model.number="form.max_teams_per_slot"
             type="number"
@@ -197,20 +197,20 @@
           />
           <div class="min-w-0">
             <p class="text-xs font-bold tx-ink">Auto-confirm bookings when capacity allows</p>
-            <p class="text-[10px] tx-muted mt-0.5">Existing slots keep their saved window until you edit or reopen them.</p>
+            <p class="text-[10px] tx-muted mt-0.5">Existing lobbies keep their saved window until you edit or reopen them.</p>
           </div>
         </label>
       </div>
     </section>
 
-    <!-- SECTION 3: SCHEDULE & TIME SLOTS -->
+    <!-- SECTION 3: SCHEDULE & LOBBIES -->
     <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center gap-2.5 pb-3 border-b tx-divider">
         <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
           3
         </span>
         <div class="min-w-0">
-          <h3 class="text-sm font-display font-bold tx-ink">Weekly Schedule &amp; Time Slots</h3>
+          <h3 class="text-sm font-display font-bold tx-ink">Weekly Schedule &amp; Lobbies</h3>
           <p class="text-[11px] tx-muted">Select active weekdays and customize daily lobby timings and capacities.</p>
         </div>
       </div>
@@ -247,7 +247,7 @@
       <div class="space-y-2.5 pt-2 border-t tx-divider">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">
-            Time Slots ({{ form.slots.length }})
+            Lobbies ({{ form.slots.length }})
           </span>
           <button
             type="button"
@@ -255,7 +255,7 @@
             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-500 text-xs font-bold transition-colors cursor-pointer"
           >
             <i class="bi bi-plus-lg text-[10px]"></i>
-            <span>Add Slot</span>
+            <span>Add Lobby</span>
           </button>
         </div>
 
@@ -316,7 +316,7 @@
                   @click="removeSlot(idx)"
                   :disabled="form.slots.length <= 1"
                   class="inline-flex items-center justify-center gap-1 h-9 px-3 rounded-lg border border-rose-500/25 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-[11px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer w-full sm:w-auto"
-                  :title="slot.is_active === false ? 'One-off slots with sessions are kept (deactivated) if removed here' : 'Remove slot'"
+                  :title="slot.is_active === false ? 'One-off lobbies with scheduled matches are kept (deactivated) if removed here' : 'Remove lobby'"
                 >
                   <i class="bi bi-trash3 text-[11px]"></i>
                   <span class="sm:hidden">Remove</span>

@@ -65,9 +65,9 @@
                 {{ series.name }}
               </h2>
               <p class="text-[11px] sm:text-xs tx-muted max-w-2xl">
-                {{ series.matches_per_session }} matches / session
+                {{ series.matches_per_session }} matches / lobby
                 · {{ series.point_system?.name || 'Default point system' }}
-                · {{ series.max_teams_per_slot }} teams / slot
+                · {{ series.max_teams_per_slot }} teams / lobby
               </p>
             </div>
 
@@ -128,7 +128,7 @@
               @click="switchTab('sessions')"
               class="text-left p-2.5 sm:p-3 rounded-xl tx-well hover:opacity-95 transition-all cursor-pointer"
             >
-              <p class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Slots</p>
+              <p class="text-[10px] font-bold uppercase tracking-wider tx-subtle">Lobbies</p>
               <p class="text-base sm:text-lg font-display font-extrabold tabular-nums tx-ink mt-0.5 leading-none">
                 {{ sessions.length }}
               </p>
@@ -445,7 +445,7 @@ const tabs = computed(() => [
   { id: 'overview', label: 'Overview', icon: 'bi-compass' },
   { id: 'settings', label: 'Settings', icon: 'bi-sliders' },
   { id: 'points', label: 'Point Systems', icon: 'bi-award', badge: customPointSystemsCount.value || undefined },
-  { id: 'sessions', label: 'Slots', icon: 'bi-grid-3x3-gap', badge: props.sessions.length },
+  { id: 'sessions', label: 'Lobbies', icon: 'bi-grid-3x3-gap', badge: props.sessions.length },
   {
     id: 'requests',
     label: 'Requests',
@@ -474,7 +474,7 @@ const activeResultsContext = computed(() => {
         match,
         session,
         group: {
-          name: session.slot?.label || 'Session',
+          name: session.slot?.label || 'Lobby',
           point_systems: sessionPs ? [sessionPs] : [],
         },
       };

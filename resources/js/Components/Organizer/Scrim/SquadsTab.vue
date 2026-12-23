@@ -1,12 +1,12 @@
 <template>
   <div class="space-y-3 sm:space-y-4">
     <div class="tx-panel rounded-xl sm:rounded-2xl px-2.5 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2.5">
-      <ScrimDateNav :date="filters.date" label="Slot date" @change="emit('change-date', $event)" />
-      <span class="hidden sm:inline text-[11px] tx-subtle shrink-0">Select a slot to view bookings &amp; rosters</span>
+      <ScrimDateNav :date="filters.date" label="Lobby date" @change="emit('change-date', $event)" />
+      <span class="hidden sm:inline text-[11px] tx-subtle shrink-0">Select a lobby to view bookings &amp; rosters</span>
     </div>
 
     <div v-if="sessions.length === 0" class="tx-panel rounded-2xl p-5 text-center text-sm tx-muted">
-      No slots — switch date or generate slots first.
+      No lobbies — switch date or generate lobbies first.
     </div>
 
     <ImportReportPanel
@@ -16,9 +16,9 @@
     />
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
-      <!-- Mobile: compact horizontal scrollable slot strip | Desktop: tight vertical sidebar -->
+      <!-- Mobile: compact horizontal scrollable lobby strip | Desktop: tight vertical sidebar -->
       <div class="lg:col-span-3 space-y-1.5 min-w-0">
-        <p class="hidden lg:block text-[10px] font-bold tx-subtle uppercase tracking-wider px-1">Slots ({{ sessions.length }})</p>
+        <p class="hidden lg:block text-[10px] font-bold tx-subtle uppercase tracking-wider px-1">Lobbies ({{ sessions.length }})</p>
         <div class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
           <button
             v-for="session in sessions"
@@ -31,7 +31,7 @@
             @click="selectSession(session.id)"
           >
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xs font-bold tx-ink whitespace-nowrap lg:truncate">{{ session.slot?.label || 'Slot' }}</h3>
+              <h3 class="text-xs font-bold tx-ink whitespace-nowrap lg:truncate">{{ session.slot?.label || 'Lobby' }}</h3>
               <span
                 class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0"
                 :class="selectedSessionId === session.id
@@ -49,16 +49,16 @@
         </div>
       </div>
 
-      <!-- Selected slot detail -->
+      <!-- Selected lobby detail -->
       <div class="lg:col-span-9 min-w-0">
         <div v-if="!selectedSession" class="tx-panel border-dashed rounded-2xl p-5 text-center text-xs tx-subtle">
-          Select a slot to load teams.
+          Select a lobby to load teams.
         </div>
 
         <div v-else class="tx-panel rounded-xl sm:rounded-2xl p-3 sm:p-4 space-y-3.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-extrabold tx-ink">{{ selectedSession.slot?.label || 'Slot' }}</h3>
+              <h3 class="text-sm font-extrabold tx-ink">{{ selectedSession.slot?.label || 'Lobby' }}</h3>
               <p class="text-[11px] tx-subtle mt-0.5">
                 {{ selectedSession.status }} · confirmed {{ selectedSession.confirmed_count }}/{{ selectedSession.slot?.capacity || '—' }}
               </p>
@@ -96,7 +96,7 @@
             class="rounded-xl border tx-divider tx-well p-3.5 space-y-3"
             @submit.prevent="registerTeam(selectedSession.id)"
           >
-            <p class="text-[10px] tx-subtle">Manual registration — creates a confirmed squad for this slot.</p>
+            <p class="text-[10px] tx-subtle">Manual registration — creates a confirmed squad for this lobby.</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <label class="block sm:col-span-2">
                 <span class="text-[10px] tx-subtle">Team name</span>
@@ -242,7 +242,7 @@
       :open="importModalOpen"
       :template-url="`/organizer/scrims/${series.id}/teams/import-template`"
       :submit-url="`/organizer/scrims/sessions/${selectedSession.id}/teams/import`"
-      context-label="this scrim slot"
+      context-label="this scrim lobby"
       :max-players="Number(series.max_players_per_team || 4)"
       :remaining-slots="Math.max(0, Number(selectedSession.slot?.capacity || series.max_teams_per_slot || 16) - Number(selectedSession.confirmed_count || 0))"
       @close="importModalOpen = false"

@@ -205,7 +205,7 @@
               >
                 <option value="latest">Sort: Default Order</option>
                 <option value="requests">Sort: Most Requests</option>
-                <option value="slots">Sort: Most Slots</option>
+                <option value="slots">Sort: Most Lobbies</option>
                 <option value="name">Sort: Name (A–Z)</option>
               </select>
 
@@ -241,7 +241,7 @@
             >
               <option value="latest">Default Order</option>
               <option value="requests">Most Requests</option>
-              <option value="slots">Most Slots</option>
+              <option value="slots">Most Lobbies</option>
               <option value="name">Name (A–Z)</option>
             </select>
 
@@ -383,7 +383,7 @@
                 <!-- Metrics Box -->
                 <div class="grid grid-cols-3 gap-2 p-2.5 sm:p-3 rounded-xl tx-well text-[10px]">
                   <div class="min-w-0">
-                    <span class="tx-subtle block uppercase tracking-wider">Slots</span>
+                    <span class="tx-subtle block uppercase tracking-wider">Lobbies</span>
                     <span class="text-xs font-mono font-bold tx-ink">{{ slotCount(item) }}</span>
                   </div>
                   <div class="min-w-0">
@@ -482,7 +482,7 @@
                   <th class="py-3.5 px-4">Scrim Series &amp; Game</th>
                   <th class="py-3.5 px-3">Status</th>
                   <th class="py-3.5 px-3">Weekly Schedule</th>
-                  <th class="py-3.5 px-3">Slots &amp; Matches</th>
+                  <th class="py-3.5 px-3">Lobbies &amp; Matches</th>
                   <th class="py-3.5 px-3">Requests</th>
                   <th class="py-3.5 px-4 text-right">Actions</th>
                 </tr>
@@ -556,11 +556,11 @@
                     <span v-else class="text-[11px] tx-subtle italic">Not set</span>
                   </td>
 
-                  <!-- Slots & Matches -->
+                  <!-- Lobbies & Matches -->
                   <td class="py-3.5 px-3 whitespace-nowrap">
                     <div class="space-y-0.5 text-[11px]">
-                      <p class="font-bold tx-ink tabular-nums">{{ slotCount(item) }} slots</p>
-                      <p class="tx-muted tabular-nums">{{ item.matches_per_session ?? 0 }} matches / session</p>
+                      <p class="font-bold tx-ink tabular-nums">{{ slotCount(item) }} lobbies</p>
+                      <p class="tx-muted tabular-nums">{{ item.matches_per_session ?? 0 }} matches / lobby</p>
                     </div>
                   </td>
 

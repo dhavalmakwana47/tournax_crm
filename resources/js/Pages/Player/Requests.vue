@@ -4,7 +4,7 @@
   <PlayerLayout>
     <template #title>My Requests</template>
     <template #subtitle>
-      Track tournament applications and scrim slot bookings in one place.
+      Track tournament applications and scrim lobby bookings in one place.
     </template>
 
     <template #actions>
@@ -15,7 +15,7 @@
           class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
         >
           <i class="bi bi-joystick text-xs"></i>
-          Book Slots
+          Book Lobbies
         </Link>
         <Link
           :href="activeType === 'scrims' ? '/tournaments?type=scrims' : '/tournaments'"
@@ -316,7 +316,7 @@
             >
               <p class="text-xs text-emerald-200">
                 <i class="bi bi-patch-check-fill text-emerald-400 mr-1.5"></i>
-                Confirmed for this slot.
+                Confirmed for this lobby.
                 <span v-if="booking.my_standing">
                   Rank #{{ booking.my_standing.rank }} · {{ booking.my_standing.points }} pts
                 </span>

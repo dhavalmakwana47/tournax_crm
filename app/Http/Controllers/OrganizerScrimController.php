@@ -211,7 +211,7 @@ class OrganizerScrimController extends Controller
                 ->with('upgrade_required', $e instanceof PlanQuotaException);
         }
 
-        return back()->with('success', 'Scrim series activated. Upcoming sessions generated.');
+        return back()->with('success', 'Scrim series activated. Upcoming lobbies generated.');
     }
 
     public function pause(Request $request, int $scrim): RedirectResponse
@@ -248,7 +248,7 @@ class OrganizerScrimController extends Controller
             ? " (plan limit: up to {$maxAllowed} day(s) ahead)."
             : '.';
 
-        return back()->with('success', "Generated {$created} session(s){$suffix}");
+        return back()->with('success', "Generated {$created} lobby(ies){$suffix}");
     }
 
     public function storeSession(Request $request, int $scrim): RedirectResponse
@@ -277,7 +277,7 @@ class OrganizerScrimController extends Controller
                 'date' => $session->session_date?->toDateString() ?? $data['session_date'],
                 'tab' => 'sessions',
             ])
-            ->with('success', 'Session added for '.$data['session_date'].'.');
+            ->with('success', 'Lobby added for '.$data['session_date'].'.');
     }
 
     public function storeCustomSession(Request $request, int $scrim): RedirectResponse
@@ -310,7 +310,7 @@ class OrganizerScrimController extends Controller
                 'date' => $session->session_date?->toDateString() ?? $data['session_date'],
                 'tab' => 'sessions',
             ])
-            ->with('success', 'Custom slot added for '.$data['session_date'].'.');
+            ->with('success', 'Custom lobby added for '.$data['session_date'].'.');
     }
 
     public function registerTeam(Request $request, int $session): RedirectResponse
@@ -337,7 +337,7 @@ class OrganizerScrimController extends Controller
 
         $teamName = $booking->team?->name ?? 'Team';
 
-        return back()->with('success', "Team '{$teamName}' registered for this session.");
+        return back()->with('success', "Team '{$teamName}' registered for this lobby.");
     }
 
     public function storePlayer(Request $request, int $scrim): RedirectResponse
@@ -454,7 +454,7 @@ class OrganizerScrimController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Session locked and matches created.');
+        return back()->with('success', 'Lobby locked and matches created.');
     }
 
     public function unlockSession(Request $request, int $session): RedirectResponse
@@ -468,7 +468,7 @@ class OrganizerScrimController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Session unlocked — bookings are open again.');
+        return back()->with('success', 'Lobby unlocked — bookings are open again.');
     }
 
     public function updateSession(Request $request, int $session): RedirectResponse
@@ -509,7 +509,7 @@ class OrganizerScrimController extends Controller
                 'date' => $updated->session_date?->toDateString() ?? $data['session_date'],
                 'tab' => 'sessions',
             ])
-            ->with('success', 'Slot updated.');
+            ->with('success', 'Lobby updated.');
     }
 
     public function destroySession(Request $request, int $session): RedirectResponse
@@ -531,7 +531,7 @@ class OrganizerScrimController extends Controller
                 'date' => $date,
                 'tab' => 'sessions',
             ]))
-            ->with('success', 'Slot deleted.');
+            ->with('success', 'Lobby deleted.');
     }
 
     public function updateSessionPointSystem(Request $request, int $session): RedirectResponse
@@ -543,7 +543,7 @@ class OrganizerScrimController extends Controller
             \App\Enums\ScrimSessionStatus::Completed,
             \App\Enums\ScrimSessionStatus::Cancelled,
         ], true)) {
-            return back()->with('error', 'Cannot change point system on a completed or cancelled session.');
+            return back()->with('error', 'Cannot change point system on a completed or cancelled lobby.');
         }
 
         $data = $request->validate([
@@ -696,7 +696,7 @@ class OrganizerScrimController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Session slot lineup saved.');
+        return back()->with('success', 'Lobby slot lineup saved.');
     }
 
     public function importMatchTeams(Request $request, int $session): RedirectResponse

@@ -19,13 +19,13 @@
           @click="viewMode = 'slots'"
         >
           <i class="bi bi-grid-3x3-gap"></i>
-          <span>Per-Slot ({{ sessions.length }})</span>
+          <span>Per-Lobby ({{ sessions.length }})</span>
         </button>
       </div>
 
       <div v-if="viewMode === 'slots'" class="flex items-center justify-between gap-2.5">
-        <ScrimDateNav :date="filters.date" label="Slot date" @change="emit('change-date', $event)" />
-        <span class="hidden sm:inline text-[11px] tx-subtle shrink-0">Slot standings after results</span>
+        <ScrimDateNav :date="filters.date" label="Lobby date" @change="emit('change-date', $event)" />
+        <span class="hidden sm:inline text-[11px] tx-subtle shrink-0">Lobby standings after results</span>
       </div>
 
       <div v-else class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
@@ -153,7 +153,7 @@
                 <tr class="tx-well border-x-0 border-t-0 text-[10px] font-bold uppercase tracking-wider tx-subtle">
                   <th class="py-3 px-4 w-12">#</th>
                   <th class="py-3 px-3">Squad</th>
-                  <th class="py-3 px-3 text-right">Slots</th>
+                  <th class="py-3 px-3 text-right">Lobbies</th>
                   <th class="py-3 px-3 text-right">Matches</th>
                   <th class="py-3 px-3 text-right">WWCD</th>
                   <th class="py-3 px-3 text-right">Kills</th>
@@ -202,17 +202,17 @@
       </div>
     </template>
 
-    <!-- Per-Date / Per-Slot Standings (single selected slot at a time) -->
+    <!-- Per-Date / Per-Lobby Standings (single selected lobby at a time) -->
     <template v-else>
       <div v-if="sessions.length === 0" class="tx-panel rounded-2xl p-6 text-center text-sm tx-muted">
-        No sessions for this date.
+        No lobbies for this date.
       </div>
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
-        <!-- Mobile: compact horizontal scrollable slot strip | Desktop: tight vertical sidebar -->
+        <!-- Mobile: compact horizontal scrollable lobby strip | Desktop: tight vertical sidebar -->
         <div class="lg:col-span-3 space-y-1.5 min-w-0">
           <p class="hidden lg:block text-[10px] font-bold tx-subtle uppercase tracking-wider px-1">
-            Slots ({{ sessions.length }})
+            Lobbies ({{ sessions.length }})
           </p>
           <div class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
             <button
@@ -226,7 +226,7 @@
               @click="selectedSessionId = session.id"
             >
               <div class="flex items-center justify-between gap-2">
-                <h3 class="text-xs font-bold tx-ink whitespace-nowrap lg:truncate">{{ session.slot?.label || 'Slot' }}</h3>
+                <h3 class="text-xs font-bold tx-ink whitespace-nowrap lg:truncate">{{ session.slot?.label || 'Lobby' }}</h3>
                 <span
                   class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0"
                   :class="selectedSessionId === session.id
@@ -244,16 +244,16 @@
           </div>
         </div>
 
-        <!-- Selected Slot Standings -->
+        <!-- Selected Lobby Standings -->
         <div class="lg:col-span-9 min-w-0">
           <div v-if="!selectedSession" class="tx-panel border-dashed rounded-2xl p-6 text-center text-xs tx-subtle">
-            Select a slot to view its standings.
+            Select a lobby to view its standings.
           </div>
 
           <div v-else class="tx-panel rounded-2xl overflow-hidden">
             <div class="p-3.5 sm:px-5 border-b tx-divider flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <h3 class="text-sm font-display font-bold tx-ink truncate">{{ selectedSession.slot?.label || 'Slot' }}</h3>
+                <h3 class="text-sm font-display font-bold tx-ink truncate">{{ selectedSession.slot?.label || 'Lobby' }}</h3>
                 <p class="text-[11px] tx-muted mt-0.5">
                   {{ selectedSession.standings?.length || 0 }} ranked · {{ selectedSession.status }}
                 </p>
@@ -264,7 +264,7 @@
             </div>
 
             <div v-if="!(selectedSession.standings?.length)" class="p-8 text-center text-xs tx-muted">
-              Standings appear after match results are entered for this slot.
+              Standings appear after match results are entered for this lobby.
             </div>
 
             <div v-else class="divide-y tx-divider">

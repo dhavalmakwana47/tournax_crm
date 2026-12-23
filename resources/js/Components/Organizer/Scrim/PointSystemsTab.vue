@@ -7,7 +7,7 @@
           Scoring & Point Systems
         </h3>
         <p class="text-xs tx-muted max-w-2xl leading-relaxed">
-          Configure kill points and placement rules for this scrim series. Set a series default, create custom systems, and override per session when needed.
+          Configure kill points and placement rules for this scrim series. Set a series default, create custom systems, and override per lobby when needed.
         </p>
       </div>
 
@@ -100,7 +100,7 @@
         Series default
       </h4>
       <p class="text-xs tx-subtle">
-        Used by all sessions unless a session override is set.
+        Used by all lobbies unless a lobby override is set.
       </p>
 
       <div
@@ -162,7 +162,7 @@
       </div>
 
       <div v-else class="p-4 rounded-xl tx-well border-dashed text-xs tx-muted flex flex-wrap items-center justify-between gap-3">
-        <span>No series default — sessions use the global default template.</span>
+        <span>No series default — lobbies use the global default template.</span>
         <button
           type="button"
           class="text-blue-500 hover:underline font-semibold cursor-pointer"
@@ -248,13 +248,13 @@
       </div>
     </div>
 
-    <!-- Session overrides (current date) -->
+    <!-- Lobby overrides (current date) -->
     <div class="tx-panel rounded-2xl p-4 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b tx-divider pb-4">
         <div>
-          <h4 class="text-sm font-bold tx-ink">Session overrides</h4>
+          <h4 class="text-sm font-bold tx-ink">Lobby overrides</h4>
           <p class="text-xs tx-muted">
-            Slots for {{ filters.date || 'selected date' }} — override series default when needed.
+            Lobbies for {{ filters.date || 'selected date' }} — override series default when needed.
           </p>
         </div>
         <button
@@ -262,12 +262,12 @@
           class="text-xs text-blue-500 font-semibold cursor-pointer"
           @click="emit('navigate-tab', 'sessions')"
         >
-          Manage slots →
+          Manage lobbies →
         </button>
       </div>
 
       <div v-if="sessions.length === 0" class="py-5 px-4 text-center text-xs tx-subtle">
-        No slots on this date. Generate or pick another date in Sessions.
+        No lobbies on this date. Generate or pick another date in Lobbies.
       </div>
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -282,7 +282,7 @@
                 {{ session.status }}
               </div>
               <h5 class="text-sm font-bold tx-ink mt-0.5">
-                {{ session.slot?.label || 'Slot' }}
+                {{ session.slot?.label || 'Lobby' }}
               </h5>
               <p class="text-[11px] tx-muted mt-0.5">
                 Active:
@@ -385,7 +385,7 @@ function rulesOf(ps) {
 }
 
 function sourceLabel(source) {
-  if (source === 'session') return 'session override';
+  if (source === 'session') return 'lobby override';
   if (source === 'series') return 'series default';
   return 'global default';
 }

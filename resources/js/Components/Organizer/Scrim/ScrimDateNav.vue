@@ -38,7 +38,7 @@
 <script setup>
 const props = defineProps({
   date: { type: String, default: '' },
-  label: { type: String, default: 'Slot date' },
+  label: { type: String, default: 'Lobby date' },
 });
 
 const emit = defineEmits(['change']);
