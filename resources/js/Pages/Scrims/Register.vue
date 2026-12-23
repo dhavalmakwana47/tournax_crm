@@ -31,8 +31,8 @@
               {{ series.name }} — Team Participation Form
             </h1>
             <p class="text-xs text-zinc-400">
-              Pick an open slot and register your squad with a full player roster.
-              Confirmation is per slot
+              Pick an open lobby and register your squad with a full player roster.
+              Confirmation is per lobby
               {{ series.auto_confirm_bookings ? '(auto-confirm when capacity allows)' : '(organizer approval may be required)' }}.
             </p>
             <div
@@ -48,7 +48,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-line text-xs">
             <div class="p-3 rounded-xl bg-canvas border border-line">
-              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Capacity / Slot</p>
+              <p class="text-[10px] uppercase tracking-wider text-zinc-500">Capacity / Lobby</p>
               <p class="font-mono font-bold text-zinc-100 mt-1">{{ series.max_teams_per_slot }} teams</p>
             </div>
             <div class="p-3 rounded-xl bg-canvas border border-line">
@@ -57,7 +57,7 @@
             </div>
             <div class="p-3 rounded-xl bg-canvas border border-line">
               <p class="text-[10px] uppercase tracking-wider text-zinc-500">Matches</p>
-              <p class="font-mono font-bold text-zinc-100 mt-1">{{ series.matches_per_session }} / slot</p>
+              <p class="font-mono font-bold text-zinc-100 mt-1">{{ series.matches_per_session }} / lobby</p>
             </div>
           </div>
         </section>
@@ -203,7 +203,7 @@
           v-if="!isLoggedIn && !showingReceipt"
           class="bg-surface border border-line rounded-2xl p-4 sm:p-6 text-center space-y-3"
         >
-          <p class="text-sm text-zinc-300">Sign in as a player to register your squad for an open slot.</p>
+          <p class="text-sm text-zinc-300">Sign in as a player to register your squad for an open lobby.</p>
           <div class="flex flex-wrap items-center justify-center gap-2.5">
             <Link
               :href="portalLoginHref"
@@ -261,14 +261,14 @@
           </div>
 
           <div class="space-y-2">
-            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">1. Slot date</label>
+            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">1. Lobby date</label>
             <ScrimDateNav :date="filters.date" label="" @change="changeDate" />
           </div>
 
           <div class="space-y-2">
-            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">2. Slot *</label>
+            <label class="block text-[11px] font-semibold text-zinc-400 uppercase">2. Lobby *</label>
             <div v-if="sessions.length === 0" class="rounded-xl border border-dashed border-line p-6 text-center text-xs text-zinc-500">
-              No slots on this date.
+              No lobbies on this date.
             </div>
             <div v-else class="space-y-2">
               <label
@@ -581,8 +581,8 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-line">
             <p class="text-xs text-zinc-500 leading-relaxed">
               {{ form.preset_id
-                ? 'Booking your saved squad preset into the selected slot.'
-                : 'Submitting creates your squad roster and books the selected slot.' }}
+                ? 'Booking your saved squad preset into the selected lobby.'
+                : 'Submitting creates your squad roster and books the selected lobby.' }}
             </p>
             <div class="flex justify-end gap-2 flex-shrink-0">
               <Link
@@ -671,7 +671,7 @@ const copyReferenceCode = async (code) => {
 
 const sessionStatusHint = (session) => {
   if (session?.not_bookable_reason) return session.not_bookable_reason;
-  if (session?.spots_left === 0) return 'slot full';
+  if (session?.spots_left === 0) return 'lobby full';
   if (session?.status === 'locked') return 'locked — booking closed';
   if (session?.status === 'live') return 'live — booking closed';
   if (session?.status === 'completed') return 'completed';
@@ -1017,7 +1017,7 @@ function submit() {
   const errors = {};
 
   if (!form.session_id) {
-    errors.session_id = 'Please select an open slot.';
+    errors.session_id = 'Please select an open lobby.';
   }
 
   if (!usingPreset) {

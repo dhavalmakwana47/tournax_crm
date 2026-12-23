@@ -7,7 +7,7 @@
           Participation Requests
         </h3>
         <p class="text-xs tx-muted mt-1">
-          Review player bookings waiting for approval, and browse rejected history across all sessions.
+          Review player bookings waiting for approval, and browse rejected history across all lobbies.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">

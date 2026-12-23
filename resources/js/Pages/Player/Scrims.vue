@@ -2,8 +2,8 @@
   <Head title="Scrims" />
 
   <PlayerLayout>
-    <template #title>Open Scrim Slots</template>
-    <template #subtitle>Pick a date, choose a saved squad preset, and book an open slot. Track bookings under My Requests.</template>
+    <template #title>Open Scrim Lobbies</template>
+    <template #subtitle>Pick a date, choose a saved squad preset, and book an open lobby. Track bookings under My Requests.</template>
 
     <template #actions>
       <div class="flex flex-wrap items-center gap-2.5">
@@ -28,7 +28,7 @@
       <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold text-white">Book a slot</h3>
+            <h3 class="text-sm font-bold text-white">Book a lobby</h3>
             <p class="text-[11px] text-slate-400 mt-0.5">
               Select date, series filter, and a saved squad preset — then book. Status and SX codes live in
               <Link href="/player/requests?type=scrims" class="text-cyan-400 hover:text-cyan-300 font-semibold">My Requests → Scrims</Link>.
@@ -77,7 +77,7 @@
           v-if="sessions.length === 0"
           class="rounded-xl border border-dashed border-slate-800 bg-slate-950/40 py-8 px-4 text-center space-y-2"
         >
-          <p class="text-sm font-semibold text-slate-200">No open slots for this date</p>
+          <p class="text-sm font-semibold text-slate-200">No open lobbies for this date</p>
           <p class="text-xs text-slate-500">
             Try another day
             <span v-if="filters.series_id"> or clear the series filter</span>,
@@ -126,7 +126,7 @@
                   class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-xs font-bold text-white cursor-pointer"
                   @click="book(session.id)"
                 >
-                  {{ session.is_full ? 'Slot full' : (booking ? 'Booking…' : 'Book preset') }}
+                  {{ session.is_full ? 'Lobby full' : (booking ? 'Booking…' : 'Book preset') }}
                 </button>
                 <a
                   :href="session.register_url"

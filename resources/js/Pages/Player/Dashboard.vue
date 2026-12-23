@@ -426,7 +426,7 @@
             </div>
 
             <p v-else class="text-xs text-slate-400">
-              No scrim bookings yet. Book a slot from Scrims, then track it here under Requests.
+              No scrim bookings yet. Book a lobby from Scrims, then track it here under Requests.
             </p>
           </div>
 

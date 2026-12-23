@@ -180,7 +180,7 @@ class PublicScrimController extends Controller
             ->exists();
 
         if (! $sessionOk) {
-            return back()->withInput()->with('error', 'That slot is not open for booking.');
+            return back()->withInput()->with('error', 'That lobby is not open for booking.');
         }
 
         $payload = $data;

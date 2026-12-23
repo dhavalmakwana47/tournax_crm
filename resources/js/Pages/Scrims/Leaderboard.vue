@@ -10,7 +10,7 @@
             class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-zinc-100 transition-colors"
           >
             <i class="bi bi-arrow-left"></i>
-            Back to slots
+            Back to lobbies
           </Link>
 
           <div class="space-y-2">
@@ -45,7 +45,7 @@
               <i class="bi bi-bar-chart-line text-xl"></i>
             </div>
             <p class="text-sm font-semibold text-zinc-200">No standings yet</p>
-            <p class="text-xs text-zinc-500">Leaderboard appears after match results are recorded for this slot.</p>
+            <p class="text-xs text-zinc-500">Leaderboard appears after match results are recorded for this lobby.</p>
           </div>
 
           <div v-else class="overflow-x-auto">
