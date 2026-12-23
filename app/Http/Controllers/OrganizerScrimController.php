@@ -25,6 +25,7 @@ use App\Services\Scrim\ScrimRosterService;
 use App\Services\Scrim\ScrimSessionMatchService;
 use App\Services\Scrim\ScrimSessionScheduler;
 use App\Services\Scrim\ScrimSeriesService;
+use App\Services\PlanQuotaService;
 use App\Services\TournamentPollService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,7 @@ class OrganizerScrimController extends Controller
         private readonly EnsureGlobalPointSystemsAction $ensureGlobalPointSystems,
         private readonly ScrimPointSystemService $scrimPointSystemService,
         private readonly ?TournamentPollService $pollService = null,
+        private readonly ?PlanQuotaService $planQuotaService = null,
     ) {}
 
     public function index(Request $request): InertiaResponse
@@ -146,6 +148,10 @@ class OrganizerScrimController extends Controller
             ->limit(150)
             ->get();
 
+        $maxSlotDaysAhead = $this->planQuotaService
+            ? $this->planQuotaService->getOrganizerPlanSummary((int) $request->user()->id)->maxScrimSlotDaysAhead
+            : null;
+
         return Inertia::render('Organizer/Scrims/Show', [
             'series' => $this->serializeSeries($series),
             'sessions' => $sessions->map(fn (ScrimSession $s) => $this->serializeSession($s))->values()->all(),
@@ -170,6 +176,10 @@ class OrganizerScrimController extends Controller
                 $standingsTo,
             ),
             'polls' => $this->pollService ? $this->pollService->listForOrganizerScrim($series) : [],
+            'maxScrimSlotDaysAhead' => $maxSlotDaysAhead,
+            'maxScrimSlotDate' => $maxSlotDaysAhead !== null
+                ? now()->startOfDay()->addDays(max(1, $maxSlotDaysAhead))->toDateString()
+                : null,
             'initialTab' => $request->string('tab')->toString() ?: 'overview',
         ]);
     }
@@ -229,9 +239,16 @@ class OrganizerScrimController extends Controller
     {
         $series = $this->seriesService->findOwnedOrFail($scrim, (int) $request->user()->id);
         $days = max(1, min(60, (int) $request->input('days', 14)));
+        $maxAllowed = $this->planQuotaService
+            ? $this->planQuotaService->getOrganizerPlanSummary((int) $request->user()->id)->maxScrimSlotDaysAhead
+            : null;
         $created = $this->scheduler->generateForSeries($series, $days);
 
-        return back()->with('success', "Generated {$created} session(s).");
+        $suffix = ($maxAllowed !== null && $days > $maxAllowed)
+            ? " (plan limit: up to {$maxAllowed} day(s) ahead)."
+            : '.';
+
+        return back()->with('success', "Generated {$created} session(s){$suffix}");
     }
 
     public function storeSession(Request $request, int $scrim): RedirectResponse
@@ -249,8 +266,9 @@ class OrganizerScrimController extends Controller
 
         try {
             $session = $this->scheduler->createSessionForDate($series, $slot, $data['session_date']);
-        } catch (ScrimException $e) {
-            return back()->with('error', $e->getMessage());
+        } catch (PlanQuotaException|ScrimException $e) {
+            return back()->with('error', $e->getMessage())
+                ->with('upgrade_required', $e instanceof PlanQuotaException);
         }
 
         return redirect()
@@ -281,8 +299,9 @@ class OrganizerScrimController extends Controller
                 'end_time' => $data['end_time'],
                 'capacity' => $data['capacity'] ?? null,
             ]);
-        } catch (ScrimException $e) {
-            return back()->with('error', $e->getMessage());
+        } catch (PlanQuotaException|ScrimException $e) {
+            return back()->with('error', $e->getMessage())
+                ->with('upgrade_required', $e instanceof PlanQuotaException);
         }
 
         return redirect()
@@ -479,8 +498,9 @@ class OrganizerScrimController extends Controller
                 'booking_closes_at' => $data['booking_closes_at'] ?? null,
                 'reopen_booking' => (bool) ($data['reopen_booking'] ?? false),
             ]);
-        } catch (ScrimException $e) {
-            return back()->with('error', $e->getMessage());
+        } catch (PlanQuotaException|ScrimException $e) {
+            return back()->with('error', $e->getMessage())
+                ->with('upgrade_required', $e instanceof PlanQuotaException);
         }
 
         return redirect()

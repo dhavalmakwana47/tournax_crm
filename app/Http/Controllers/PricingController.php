@@ -37,6 +37,6 @@ class PricingController extends Controller
         return Inertia::render('Pricing', [
             'plans'           => $activePlans->toArray(),
             'currentPlanSlug' => $currentPlanSlug,
-        ])->withViewData('seo', $this->seoService->forPricing());
+        ])->with('seo', $seo = $this->seoService->forPricing())->withViewData('seo', $seo);
     }
 }

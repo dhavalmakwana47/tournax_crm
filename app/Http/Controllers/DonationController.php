@@ -31,7 +31,7 @@ class DonationController extends Controller
             'razorpayConfigured' => $pageData['razorpayConfigured'],
             'summary' => $pageData['summary'],
             'recentSupporters' => DonationResource::collection($pageData['recentSupporters'])->resolve(),
-        ])->withViewData('seo', $this->seoService->forDonate());
+        ])->with('seo', $seo = $this->seoService->forDonate())->withViewData('seo', $seo);
     }
 
     public function initiate(InitiateDonationRequest $request): JsonResponse

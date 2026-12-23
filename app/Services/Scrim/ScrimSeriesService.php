@@ -25,6 +25,8 @@ final class ScrimSeriesService
      */
     public function create(int $organizerId, array $data, array $slots = []): ScrimSeries
     {
+        $this->planQuotaService->assertCanCreateScrimSeries($organizerId);
+
         return DB::transaction(function () use ($organizerId, $data, $slots): ScrimSeries {
             $series = ScrimSeries::create([
                 'game_id' => (int) $data['game_id'],

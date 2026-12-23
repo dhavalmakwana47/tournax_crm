@@ -61,7 +61,7 @@ class PublicBlogController extends Controller
             'post'         => (new BlogPostResource($data['post']))->resolve($request),
             'relatedPosts' => BlogPostResource::collection($data['relatedPosts'])->resolve($request),
             'ctaWidget'    => $data['ctaWidget'],
-        ])->withViewData('seo', $data['seo']);
+        ])->with('seo', $data['seo'])->withViewData('seo', $data['seo']);
     }
 
     public function redirectNewsShow(string $slug): RedirectResponse
@@ -93,7 +93,7 @@ class PublicBlogController extends Controller
                 'tag'      => $filters->tagSlug ?? '',
                 'type'     => $filters->postType ?? '',
             ],
-        ])->withViewData('seo', $data['seo']);
+        ])->with('seo', $data['seo'])->withViewData('seo', $data['seo']);
     }
 }
 

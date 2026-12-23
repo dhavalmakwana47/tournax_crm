@@ -68,7 +68,7 @@ class PublicScrimController extends Controller
                 'standings_to'     => $standingsTo,
             ],
             'initialTab' => $request->string('tab')->toString() ?: 'format',
-        ])->withViewData('seo', $this->seoService->forScrimDetail($series));
+        ])->with('seo', $seo = $this->seoService->forScrimDetail($series))->withViewData('seo', $seo);
     }
 
     public function leaderboard(string $slug, int $session): InertiaResponse
@@ -83,7 +83,7 @@ class PublicScrimController extends Controller
         return Inertia::render('Scrims/Leaderboard', [
             'series' => $this->scrimService->serializeSeriesDetail($series),
             'session' => $this->scrimService->serializeSessionLeaderboard($series, $scrimSession),
-        ])->withViewData('seo', $this->seoService->forScrimLeaderboard($series, $scrimSession));
+        ])->with('seo', $seo = $this->seoService->forScrimLeaderboard($series, $scrimSession))->withViewData('seo', $seo);
     }
 
     public function register(Request $request, string $slug): InertiaResponse
@@ -131,7 +131,7 @@ class PublicScrimController extends Controller
             'defaultGameProfile' => $defaultGameProfile,
             'submittedBooking' => session('submitted_scrim_booking'),
             'lookupResult' => $lookupResult,
-        ])->withViewData('seo', $this->seoService->forScrimRegistration($series));
+        ])->with('seo', $seo = $this->seoService->forScrimRegistration($series))->withViewData('seo', $seo);
     }
 
     public function store(Request $request, string $slug): RedirectResponse

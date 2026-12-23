@@ -54,7 +54,7 @@ class PublicTournamentParticipationController extends Controller
             'lookupResult'        => $lookupResult,
             'savedLineups'        => $savedLineups,
             'defaultGameProfile'  => $defaultGameProfile,
-        ])->withViewData('seo', $this->seoService->forTournamentRegistration($tournament));
+        ])->with('seo', $seo = $this->seoService->forTournamentRegistration($tournament))->withViewData('seo', $seo);
     }
 
     public function store(SubmitPublicParticipationRequest $request, string $slug): RedirectResponse

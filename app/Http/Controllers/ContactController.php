@@ -22,7 +22,7 @@ class ContactController extends Controller
     public function index(): InertiaResponse
     {
         return Inertia::render('Contact')
-            ->withViewData('seo', $this->seoService->forContact());
+            ->with('seo', $seo = $this->seoService->forContact())->withViewData('seo', $seo);
     }
 
     public function store(SubmitContactRequest $request): RedirectResponse

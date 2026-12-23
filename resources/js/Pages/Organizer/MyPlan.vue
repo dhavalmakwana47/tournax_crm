@@ -197,9 +197,16 @@ const usagePercent = computed(() => {
     return Math.min(100, Math.round((props.summary.active_tournaments_count / props.summary.max_tournaments) * 100));
 });
 
+const scrimUsagePercent = computed(() => {
+    if (!props.summary.max_active_scrim_series) return 0;
+    return Math.min(100, Math.round(((props.summary.active_scrim_series_count ?? 0) / props.summary.max_active_scrim_series) * 100));
+});
+
 const featureRows = computed(() => [
     { label: 'Max Stages / Tournament',      value: props.summary.max_stages_per_tournament ?? 'Unlimited' },
     { label: 'Max Rounds / Tournament',      value: props.summary.max_rounds_per_tournament ?? 'Unlimited' },
+    { label: 'Max Active Scrim Series',      value: props.summary.max_active_scrim_series ?? 'Unlimited' },
+    { label: 'Scrim Slot Scheduling Window', value: props.summary.max_scrim_slot_days_ahead ? `Up to ${props.summary.max_scrim_slot_days_ahead} days ahead` : 'Unlimited' },
     { label: 'Auto-Generate Groups & Matches', value: props.summary.allow_auto_generate },
     { label: 'Bulk Seeding & Auto-Distribute', value: props.summary.allow_bulk_seeding },
     { label: 'Custom Point Systems',           value: props.summary.allow_custom_point_system },
@@ -428,25 +435,47 @@ const paidTransactions = computed(() =>
                         </div>
                     </div>
 
-                    <!-- Usage bar -->
-                    <div class="mt-6 space-y-2">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-medium text-zinc-300">Active Tournaments</span>
-                            <span class="tabular-nums text-zinc-400">
-                                {{ summary.active_tournaments_count }} / {{ summary.max_tournaments ?? '∞' }}
-                            </span>
+                    <!-- Usage bars -->
+                    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-medium text-zinc-300">Active Tournaments</span>
+                                <span class="tabular-nums text-zinc-400">
+                                    {{ summary.active_tournaments_count }} / {{ summary.max_tournaments ?? '∞' }}
+                                </span>
+                            </div>
+                            <div class="h-2 w-full rounded-full bg-canvas border border-line overflow-hidden">
+                                <div
+                                    class="h-full rounded-full transition-all duration-500"
+                                    :class="usagePercent >= 90 ? 'bg-red-500' : usagePercent >= 70 ? 'bg-amber-500' : 'bg-accent'"
+                                    :style="{ width: `${usagePercent}%` }"
+                                ></div>
+                            </div>
+                            <p v-if="summary.max_tournaments && summary.active_tournaments_count >= summary.max_tournaments" class="text-[11px] text-amber-300">
+                                <i class="bi bi-exclamation-triangle-fill mr-1"></i>
+                                Tournament limit reached. Complete an event or upgrade to create more.
+                            </p>
                         </div>
-                        <div class="h-2 w-full rounded-full bg-canvas border border-line overflow-hidden">
-                            <div
-                                class="h-full rounded-full transition-all duration-500"
-                                :class="usagePercent >= 90 ? 'bg-red-500' : usagePercent >= 70 ? 'bg-amber-500' : 'bg-accent'"
-                                :style="{ width: `${usagePercent}%` }"
-                            ></div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-medium text-zinc-300">Active Scrim Series</span>
+                                <span class="tabular-nums text-zinc-400">
+                                    {{ summary.active_scrim_series_count ?? 0 }} / {{ summary.max_active_scrim_series ?? '∞' }}
+                                </span>
+                            </div>
+                            <div class="h-2 w-full rounded-full bg-canvas border border-line overflow-hidden">
+                                <div
+                                    class="h-full rounded-full transition-all duration-500"
+                                    :class="scrimUsagePercent >= 90 ? 'bg-red-500' : scrimUsagePercent >= 70 ? 'bg-amber-500' : 'bg-accent'"
+                                    :style="{ width: `${scrimUsagePercent}%` }"
+                                ></div>
+                            </div>
+                            <p v-if="summary.max_active_scrim_series && (summary.active_scrim_series_count ?? 0) >= summary.max_active_scrim_series" class="text-[11px] text-amber-300">
+                                <i class="bi bi-exclamation-triangle-fill mr-1"></i>
+                                Scrim series limit reached. Close a series or upgrade to add more.
+                            </p>
                         </div>
-                        <p v-if="summary.max_tournaments && summary.active_tournaments_count >= summary.max_tournaments" class="text-[11px] text-amber-300">
-                            <i class="bi bi-exclamation-triangle-fill mr-1"></i>
-                            Tournament limit reached. Complete an event or upgrade to create more.
-                        </p>
                     </div>
 
                     <!-- Feature grid -->

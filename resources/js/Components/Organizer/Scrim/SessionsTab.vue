@@ -6,6 +6,13 @@
         <span class="hidden md:inline text-[11px] tx-subtle shrink-0">{{ sessions.length }} slot(s)</span>
       </div>
       <div class="flex items-center gap-1.5 sm:ml-auto">
+        <span
+          v-if="maxSlotDaysAhead !== null"
+          class="hidden sm:inline-flex items-center h-8 px-2.5 rounded-lg tx-well text-[10px] font-bold tx-muted whitespace-nowrap"
+          :title="maxSlotDate ? `Plan allows scheduling up to ${maxSlotDate}` : undefined"
+        >
+          Max {{ maxSlotDaysAhead }}d ahead
+        </span>
         <button
           v-if="canAddSession"
           type="button"
@@ -292,9 +299,13 @@
             <input
               v-model="addForm.session_date"
               type="date"
+              :max="maxSlotDate || undefined"
               required
               class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
             />
+            <p v-if="maxSlotDaysAhead !== null && maxSlotDate" class="text-[11px] tx-subtle">
+              Plan limit: up to {{ maxSlotDaysAhead }} day(s) ahead (through {{ maxSlotDate }}).
+            </p>
           </label>
 
           <template v-if="addMode === 'template'">
@@ -406,9 +417,13 @@
             <input
               v-model="editForm.session_date"
               type="date"
+              :max="maxSlotDate && (!editingOriginalDate || editingOriginalDate <= maxSlotDate) ? maxSlotDate : undefined"
               required
               class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
             />
+            <p v-if="maxSlotDaysAhead !== null && maxSlotDate" class="text-[11px] tx-subtle">
+              Plan limit: up to {{ maxSlotDaysAhead }} day(s) ahead (through {{ maxSlotDate }}).
+            </p>
           </label>
 
           <label class="block space-y-1.5">
@@ -523,6 +538,8 @@ const props = defineProps({
   sessions: { type: Array, default: () => [] },
   filters: { type: Object, default: () => ({}) },
   pointSystems: { type: Array, default: () => [] },
+  maxSlotDaysAhead: { type: Number, default: null },
+  maxSlotDate: { type: String, default: null },
 });
 
 const emit = defineEmits(['change-date', 'generate-sessions', 'lock-session', 'unlock-session', 'navigate-tab', 'customize-point-system']);
@@ -536,6 +553,7 @@ const addMode = ref('template');
 const addingSession = ref(false);
 const showEditModal = ref(false);
 const editingSessionId = ref(null);
+const editingOriginalDate = ref('');
 const savingSession = ref(false);
 const reopeningBooking = ref(false);
 const deleteTarget = ref(null);
@@ -683,7 +701,8 @@ function reopenBooking(session) {
 function openEditModal(session) {
   if (!canEditSession(session)) return;
   editingSessionId.value = session.id;
-  editForm.session_date = session.session_date || props.filters?.date || '';
+  editingOriginalDate.value = session.session_date || props.filters?.date || '';
+  editForm.session_date = editingOriginalDate.value;
   editForm.label = session.slot?.label_raw || session.slot?.label || '';
   editForm.start_time = session.slot?.start_time || timeFromIso(session.starts_at);
   editForm.end_time = session.slot?.end_time || timeFromIso(session.ends_at);
@@ -698,6 +717,7 @@ function closeEditModal() {
   if (savingSession.value) return;
   showEditModal.value = false;
   editingSessionId.value = null;
+  editingOriginalDate.value = '';
 }
 
 function submitEditSession() {

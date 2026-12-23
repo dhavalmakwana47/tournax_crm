@@ -17,31 +17,31 @@ class PublicPageController extends Controller
     public function home(): InertiaResponse
     {
         return Inertia::render('Welcome')
-            ->withViewData('seo', $this->seoService->forHome());
+            ->with('seo', $seo = $this->seoService->forHome())->withViewData('seo', $seo);
     }
 
     public function features(): InertiaResponse
     {
         return Inertia::render('Features')
-            ->withViewData('seo', $this->seoService->forFeatures());
+            ->with('seo', $seo = $this->seoService->forFeatures())->withViewData('seo', $seo);
     }
 
     public function faq(): InertiaResponse
     {
         return Inertia::render('FAQ')
-            ->withViewData('seo', $this->seoService->forFaq());
+            ->with('seo', $seo = $this->seoService->forFaq())->withViewData('seo', $seo);
     }
 
     public function downloadBeta(): InertiaResponse
     {
         return Inertia::render('DownloadBeta')
-            ->withViewData('seo', $this->seoService->forDownloadBeta());
+            ->with('seo', $seo = $this->seoService->forDownloadBeta())->withViewData('seo', $seo);
     }
 
     public function privacyPolicy(): InertiaResponse
     {
         return Inertia::render('PrivacyPolicy')
-            ->withViewData('seo', $this->seoService->forPrivacyPolicy());
+            ->with('seo', $seo = $this->seoService->forPrivacyPolicy())->withViewData('seo', $seo);
     }
 }
 

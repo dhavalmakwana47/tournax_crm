@@ -50,12 +50,14 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
         <form
           id="create-scrim-form"
+          novalidate
           @submit.prevent="submit"
           class="lg:col-span-8 space-y-4 sm:space-y-5 min-w-0"
         >
           <!-- Global Form Validation Banner -->
           <div
             v-if="hasErrors"
+            ref="errorBannerRef"
             class="rounded-2xl border border-rose-500/35 bg-rose-500/10 p-3.5 flex items-start gap-2.5 text-xs text-rose-500"
           >
             <i class="bi bi-exclamation-octagon-fill text-sm shrink-0 mt-0.5"></i>
@@ -84,9 +86,12 @@
                   v-model="form.name"
                   type="text"
                   maxlength="120"
-                  required
                   placeholder="e.g. Evening BGMI Tier-1 Daily Scrims"
-                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm tx-ink placeholder:text-[var(--tx-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
+                  @input="form.clearErrors('name')"
+                  :class="[
+                    'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm tx-ink placeholder:text-[var(--tx-ink-subtle)] focus:outline-none focus:ring-2 transition-all',
+                    form.errors.name ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                  ]"
                 />
                 <p v-if="form.errors.name" class="text-[11px] text-rose-500 mt-1">{{ form.errors.name }}</p>
               </label>
@@ -95,8 +100,11 @@
                 <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">Game *</span>
                 <select
                   v-model="form.game_id"
-                  required
-                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 cursor-pointer"
+                  @change="form.clearErrors('game_id')"
+                  :class="[
+                    'mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 cursor-pointer',
+                    form.errors.game_id ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                  ]"
                 >
                   <option value="" disabled>Select game</option>
                   <option v-for="g in games" :key="g.id" :value="g.id">{{ g.name }}</option>
@@ -135,7 +143,11 @@
                   rows="4"
                   maxlength="2000"
                   placeholder="Rules, entry notes, Discord link, map pool, prize info — shown on the public scrim page."
-                  class="mt-1.5 w-full rounded-xl tx-well px-3.5 py-2.5 text-sm tx-ink placeholder:text-[var(--tx-ink-subtle)] resize-y min-h-[100px] focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
+                  @input="form.clearErrors('description')"
+                  :class="[
+                    'mt-1.5 w-full rounded-xl tx-well px-3.5 py-2.5 text-sm tx-ink placeholder:text-[var(--tx-ink-subtle)] resize-y min-h-[100px] focus:outline-none focus:ring-2 transition-all',
+                    form.errors.description ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                  ]"
                 />
                 <span class="mt-1 block text-[10px] tx-subtle">
                   Displayed to players on your public scrim page.
@@ -165,8 +177,11 @@
                   type="number"
                   min="1"
                   max="8"
-                  required
-                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+                  @input="form.clearErrors('matches_per_session')"
+                  :class="[
+                    'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2',
+                    form.errors.matches_per_session ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                  ]"
                 />
                 <span class="mt-1 block text-[10px] tx-subtle">Match rows created when a session locks (usually 3–4).</span>
                 <p v-if="form.errors.matches_per_session" class="text-[11px] text-rose-500 mt-1">{{ form.errors.matches_per_session }}</p>
@@ -194,8 +209,11 @@
                   type="number"
                   min="2"
                   max="128"
-                  required
-                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+                  @input="form.clearErrors('max_teams_per_slot')"
+                  :class="[
+                    'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2',
+                    form.errors.max_teams_per_slot ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                  ]"
                 />
                 <p v-if="form.errors.max_teams_per_slot" class="text-[11px] text-rose-500 mt-1">{{ form.errors.max_teams_per_slot }}</p>
               </label>
@@ -207,8 +225,11 @@
                   type="number"
                   min="1"
                   max="10"
-                  required
-                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+                  @input="form.clearErrors('max_players_per_team')"
+                  :class="[
+                    'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2',
+                    form.errors.max_players_per_team ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                  ]"
                 />
                 <p v-if="form.errors.max_players_per_team" class="text-[11px] text-rose-500 mt-1">{{ form.errors.max_players_per_team }}</p>
               </label>
@@ -244,7 +265,11 @@
                   v-model="form.end_date"
                   type="date"
                   :min="form.start_date || undefined"
-                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+                  @change="form.clearErrors('end_date')"
+                  :class="[
+                    'mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2',
+                    form.errors.end_date ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                  ]"
                 />
                 <p v-if="form.errors.end_date" class="text-[11px] text-rose-500 mt-1">{{ form.errors.end_date }}</p>
               </label>
@@ -313,6 +338,7 @@
                         type="text"
                         maxlength="80"
                         placeholder="e.g. Evening Lobby"
+                        @input="form.clearErrors(`slots.${idx}.label`)"
                         class="mt-1 w-full h-9 rounded-lg tx-panel px-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
                       />
                     </label>
@@ -322,7 +348,7 @@
                       <input
                         v-model="slot.start_time"
                         type="time"
-                        required
+                        @change="form.clearErrors(`slots.${idx}.start_time`, `slots.${idx}.end_time`)"
                         class="mt-1 w-full h-9 rounded-lg tx-panel px-2 text-xs font-mono tx-ink focus:outline-none focus:border-blue-500"
                       />
                     </label>
@@ -332,7 +358,7 @@
                       <input
                         v-model="slot.end_time"
                         type="time"
-                        required
+                        @change="form.clearErrors(`slots.${idx}.end_time`)"
                         class="mt-1 w-full h-9 rounded-lg tx-panel px-2 text-xs font-mono tx-ink focus:outline-none focus:border-blue-500"
                       />
                     </label>
@@ -380,7 +406,11 @@
                   type="number"
                   min="0"
                   max="168"
-                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+                  @input="form.clearErrors('booking_opens_hours_before', 'booking_closes_minutes_before')"
+                  :class="[
+                    'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2',
+                    form.errors.booking_opens_hours_before ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                  ]"
                 />
                 <p v-if="form.errors.booking_opens_hours_before" class="text-[11px] text-rose-500 mt-1">{{ form.errors.booking_opens_hours_before }}</p>
               </label>
@@ -392,7 +422,11 @@
                   type="number"
                   min="0"
                   max="1440"
-                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+                  @input="form.clearErrors('booking_closes_minutes_before')"
+                  :class="[
+                    'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2',
+                    form.errors.booking_closes_minutes_before ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                  ]"
                 />
                 <p v-if="form.errors.booking_closes_minutes_before" class="text-[11px] text-rose-500 mt-1">{{ form.errors.booking_closes_minutes_before }}</p>
               </label>
@@ -593,10 +627,12 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import OrganizerLayout from '@/Layouts/OrganizerLayout.vue';
 import { getScrimBgUrl } from '@/Composables/useTournamentArtwork';
+
+const errorBannerRef = ref(null);
 
 const props = defineProps({
   games: { type: Array, default: () => [] },
@@ -669,14 +705,17 @@ function toggleDay(day) {
   } else {
     form.days_of_week = [...form.days_of_week, day];
   }
+  form.clearErrors('days_of_week');
 }
 
 function applyDayPreset(days) {
   form.days_of_week = [...days];
+  form.clearErrors('days_of_week');
 }
 
 function addSlot() {
   form.slots.push({ label: '', start_time: '16:00', end_time: '17:00' });
+  form.clearErrors('slots');
 }
 
 function removeSlot(idx) {
@@ -701,9 +740,52 @@ function hasSlotError(idx) {
   return Boolean(slotErrorMessage(idx));
 }
 
+function scrollToErrors() {
+  nextTick(() => {
+    errorBannerRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+}
+
 function validateClient() {
   form.clearErrors();
   let valid = true;
+
+  const trimmedName = String(form.name ?? '').trim();
+  if (!trimmedName) {
+    form.setError('name', 'Series name is required.');
+    valid = false;
+  } else if (trimmedName.length > 120) {
+    form.setError('name', 'Series name may not exceed 120 characters.');
+    valid = false;
+  }
+
+  if (!form.game_id) {
+    form.setError('game_id', 'Please select a game.');
+    valid = false;
+  }
+
+  if (String(form.description ?? '').length > 2000) {
+    form.setError('description', 'Description may not exceed 2,000 characters.');
+    valid = false;
+  }
+
+  const matchesPerSession = Number(form.matches_per_session);
+  if (!Number.isInteger(matchesPerSession) || matchesPerSession < 1 || matchesPerSession > 8) {
+    form.setError('matches_per_session', 'Matches per session must be a whole number between 1 and 8.');
+    valid = false;
+  }
+
+  const maxTeams = Number(form.max_teams_per_slot);
+  if (!Number.isInteger(maxTeams) || maxTeams < 2 || maxTeams > 128) {
+    form.setError('max_teams_per_slot', 'Max teams per slot must be a whole number between 2 and 128.');
+    valid = false;
+  }
+
+  const maxPlayers = Number(form.max_players_per_team);
+  if (!Number.isInteger(maxPlayers) || maxPlayers < 1 || maxPlayers > 10) {
+    form.setError('max_players_per_team', 'Max players per team must be a whole number between 1 and 10.');
+    valid = false;
+  }
 
   if (!form.days_of_week.length) {
     form.setError('days_of_week', 'Select at least one active weekday.');
@@ -715,10 +797,17 @@ function validateClient() {
     valid = false;
   }
 
-  if (
-    Number(form.booking_closes_minutes_before) > 0 &&
-    Number(form.booking_opens_hours_before) * 60 <= Number(form.booking_closes_minutes_before)
-  ) {
+  const opensHours = Number(form.booking_opens_hours_before);
+  if (form.booking_opens_hours_before === '' || !Number.isInteger(opensHours) || opensHours < 0 || opensHours > 168) {
+    form.setError('booking_opens_hours_before', 'Booking open window must be between 0 and 168 hours.');
+    valid = false;
+  }
+
+  const closesMinutes = Number(form.booking_closes_minutes_before);
+  if (form.booking_closes_minutes_before === '' || !Number.isInteger(closesMinutes) || closesMinutes < 0 || closesMinutes > 1440) {
+    form.setError('booking_closes_minutes_before', 'Booking close window must be between 0 and 1,440 minutes.');
+    valid = false;
+  } else if (closesMinutes > 0 && opensHours * 60 <= closesMinutes) {
     form.setError(
       'booking_closes_minutes_before',
       'Booking must close after it opens (increase opening hours or reduce closing minutes).',
@@ -726,12 +815,33 @@ function validateClient() {
     valid = false;
   }
 
+  if (!form.slots.length) {
+    form.setError('slots', 'Add at least one daily time slot.');
+    valid = false;
+  }
+
   form.slots.forEach((slot, idx) => {
+    if (String(slot.label ?? '').length > 80) {
+      form.setError(`slots.${idx}.label`, 'Slot label may not exceed 80 characters.');
+      valid = false;
+    }
+    if (!slot.start_time) {
+      form.setError(`slots.${idx}.start_time`, 'Start time is required.');
+      valid = false;
+    }
+    if (!slot.end_time) {
+      form.setError(`slots.${idx}.end_time`, 'End time is required.');
+      valid = false;
+    }
     if (slot.start_time && slot.end_time && slot.end_time <= slot.start_time) {
       form.setError(`slots.${idx}.end_time`, 'End time must be after the start time.');
       valid = false;
     }
   });
+
+  if (!valid) {
+    scrollToErrors();
+  }
 
   return valid;
 }
@@ -740,9 +850,12 @@ function submit() {
   if (!validateClient()) return;
   form.transform((data) => ({
     ...data,
+    name: String(data.name ?? '').trim(),
     points_system_id: data.points_system_id === '' || data.points_system_id == null
       ? null
       : Number(data.points_system_id),
-  })).post('/organizer/scrims');
+  })).post('/organizer/scrims', {
+    onError: () => scrollToErrors(),
+  });
 }
 </script>
