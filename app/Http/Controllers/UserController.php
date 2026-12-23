@@ -53,6 +53,7 @@ class UserController extends Controller
             ->orderColumn('last_activity_date', 'users.last_activity_date $1')
             ->editColumn('web_last_activity_date', fn(User $u) => $u->web_last_activity_date?->toDateTimeString())
             ->orderColumn('web_last_activity_date', 'users.web_last_activity_date $1')
+            ->addColumn('can_delete', fn(User $u) => ! $u->hasAnyRole(RoleEnum::protected()))
             ->addColumn('actions', fn(User $u) => $u->id)
             ->toJson();
     }
@@ -87,12 +88,32 @@ class UserController extends Controller
         return redirect('/users')->with('success', 'User created successfully.');
     }
 
-    public function destroy(User $user): RedirectResponse
+    public function destroy(Request $request, User $user): JsonResponse|RedirectResponse
     {
+        if ($user->hasAnyRole(RoleEnum::protected())) {
+            $message = 'Super Admin users cannot be deleted.';
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 403);
+            }
+
+            return redirect('/users')->with('error', $message);
+        }
+
         DB::transaction(function () use ($user): void {
             Log::info('User deleted', ['user' => $user->id]);
             $user->delete();
         });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'User deleted.',
+            ]);
+        }
 
         return redirect('/users')->with('success', 'User deleted.');
     }

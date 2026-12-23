@@ -10,6 +10,7 @@ use App\Exceptions\ScrimException;
 use App\Models\ScrimSeries;
 use App\Models\ScrimSession;
 use App\Models\ScrimSlotTemplate;
+use App\Services\PlanQuotaService;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Collection;
@@ -17,6 +18,10 @@ use Illuminate\Support\Facades\DB;
 
 final class ScrimSessionScheduler
 {
+    public function __construct(
+        private readonly PlanQuotaService $planQuotaService,
+    ) {}
+
     /**
      * @return int Number of sessions created
      */
@@ -53,10 +58,14 @@ final class ScrimSessionScheduler
         }
 
         $today = Carbon::today();
+        $effectiveHorizonDays = $this->planQuotaService->getEffectiveScrimHorizonDays(
+            (int) $series->created_by,
+            $horizonDays,
+        );
         $start = $series->start_date
             ? Carbon::parse($series->start_date)->startOfDay()->max($today)
             : $today->copy();
-        $end = $today->copy()->addDays(max(1, $horizonDays));
+        $end = $today->copy()->addDays(max(1, $effectiveHorizonDays));
 
         if ($series->end_date !== null) {
             $seriesEnd = Carbon::parse($series->end_date)->startOfDay();
@@ -107,6 +116,7 @@ final class ScrimSessionScheduler
         }
 
         $day = $date instanceof Carbon ? $date->copy()->startOfDay() : Carbon::parse($date)->startOfDay();
+        $this->planQuotaService->assertScrimSessionDateAllowed((int) $series->created_by, $day);
 
         $existing = ScrimSession::query()
             ->where('slot_template_id', $slot->id)
@@ -141,6 +151,7 @@ final class ScrimSessionScheduler
         }
 
         $day = $date instanceof Carbon ? $date->copy()->startOfDay() : Carbon::parse($date)->startOfDay();
+        $this->planQuotaService->assertScrimSessionDateAllowed((int) $series->created_by, $day);
 
         return DB::transaction(function () use ($series, $day, $slotAttrs): ScrimSession {
             $sortOrder = (int) ($series->slotTemplates()->max('sort_order') ?? 0) + 1;
@@ -190,6 +201,10 @@ final class ScrimSessionScheduler
         }
 
         $day = Carbon::parse($data['session_date'])->startOfDay();
+        $previousDate = $session->session_date?->toDateString();
+        if ($previousDate !== $day->toDateString()) {
+            $this->planQuotaService->assertScrimSessionDateAllowed((int) $session->series->created_by, $day);
+        }
         $startTime = $this->combineDateAndTime($day, (string) $data['start_time']);
         $endTime = $this->combineDateAndTime($day, (string) $data['end_time']);
         if ($endTime->lte($startTime)) {

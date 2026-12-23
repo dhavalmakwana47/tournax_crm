@@ -115,19 +115,19 @@ const defaultPlans = [
         id: 'free', name: 'Free Starter', slug: 'free-starter', price: 0, currency: 'INR',
         billing_cycle: 'forever', max_tournaments: 2, max_teams: 32, popular: false,
         description: 'Run up to 2 active scrims or single-lobby tournaments with up to 32 teams, 1 stage, 2 rounds, and manual result entry.',
-        features: ['Up to 2 active tournaments','Up to 32 teams per tournament','1 stage & 2 rounds','Manual result entry'],
+        features: ['Up to 2 active tournaments','Up to 32 teams per tournament','1 stage & 2 rounds','1 active scrim series','2-day scrim slot scheduling','Manual result entry'],
     },
     {
         id: 'pro', name: 'Pro Organizer', slug: 'pro-organizer', price: 19, currency: 'INR',
         billing_cycle: 'monthly', max_tournaments: 10, max_teams: 512, popular: true,
         description: 'Host up to 10 concurrent tournaments with 4 stages, 8 rounds, Auto-Generate, Auto-Distribute, custom scoring, and Live Scorer + OBS overlay.',
-        features: ['Up to 10 concurrent tournaments','Up to 512 teams','4 stages & 8 rounds','Auto-Generate & Auto-Distribute','Custom point systems','Live Scorer & OBS Overlay'],
+        features: ['Up to 10 concurrent tournaments','Up to 512 teams','4 stages & 8 rounds','5 active scrim series','14-day scrim slot scheduling','Auto-Generate & Auto-Distribute','Custom point systems','Live Scorer & OBS Overlay'],
     },
     {
         id: 'enterprise', name: 'Esports Suite', slug: 'esports-suite', price: 49, currency: 'INR',
         billing_cycle: 'monthly', max_tournaments: null, max_teams: 10000, popular: false,
         description: 'Full scale for major qualifiers — unlimited events, 10,000 teams, white-label OBS overlays.',
-        features: ['Unlimited tournaments','Up to 10,000 teams','Unlimited stages & rounds','Everything in Pro','White-label OBS Overlay'],
+        features: ['Unlimited tournaments','Up to 10,000 teams','Unlimited stages & rounds','Unlimited scrim series','Unlimited scrim slot scheduling','Everything in Pro','White-label OBS Overlay'],
     },
 ];
 

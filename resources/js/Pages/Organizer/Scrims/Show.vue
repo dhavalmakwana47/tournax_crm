@@ -250,6 +250,8 @@
         :sessions="sessions"
         :filters="filters"
         :point-systems="pointSystems"
+        :max-slot-days-ahead="maxScrimSlotDaysAhead"
+        :max-slot-date="maxScrimSlotDate"
         @change-date="changeDate"
         @generate-sessions="postAction(`/organizer/scrims/${series.id}/generate-sessions`)"
         @lock-session="(id) => postAction(`/organizer/scrims/sessions/${id}/lock`)"
@@ -377,6 +379,8 @@ const props = defineProps({
     default: () => ({ period: 'all', from_date: null, to_date: null, rows: [] }),
   },
   polls: { type: Array, default: () => [] },
+  maxScrimSlotDaysAhead: { type: Number, default: null },
+  maxScrimSlotDate: { type: String, default: null },
   initialTab: { type: String, default: 'overview' },
 });
 

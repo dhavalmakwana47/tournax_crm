@@ -24,6 +24,12 @@ class SubscriptionPlanSeeder extends Seeder
                 'Max Rounds Per Tournament' => [
                     'description' => 'Maximum total rounds allowed across stages in each tournament.',
                 ],
+                'Max Active Scrim Series' => [
+                    'description' => 'Maximum active or paused scrim series allowed at once.',
+                ],
+                'Max Scrim Slot Days Ahead' => [
+                    'description' => 'Maximum upcoming days ahead organizers can generate or schedule scrim slots.',
+                ],
                 'Auto-Generate Groups & Matches' => [
                     'description' => '1-click sequential lobby creation and bulk match schedule generator.',
                 ],
@@ -94,6 +100,8 @@ class SubscriptionPlanSeeder extends Seeder
             $freePlan->features()->sync([
                 $featuresByName['Max Stages Per Tournament']->id      => ['value' => '1 Stage'],
                 $featuresByName['Max Rounds Per Tournament']->id      => ['value' => '2 Rounds'],
+                $featuresByName['Max Active Scrim Series']->id        => ['value' => '1 Series'],
+                $featuresByName['Max Scrim Slot Days Ahead']->id      => ['value' => '2 Days'],
                 $featuresByName['Auto-Generate Groups & Matches']->id => ['value' => 'No'],
                 $featuresByName['Bulk Seeding & Auto-Distribute']->id => ['value' => 'No'],
                 $featuresByName['Custom Point Systems']->id           => ['value' => 'No'],
@@ -104,6 +112,8 @@ class SubscriptionPlanSeeder extends Seeder
             $proPlan->features()->sync([
                 $featuresByName['Max Stages Per Tournament']->id      => ['value' => '4 Stages'],
                 $featuresByName['Max Rounds Per Tournament']->id      => ['value' => '8 Rounds'],
+                $featuresByName['Max Active Scrim Series']->id        => ['value' => '5 Series'],
+                $featuresByName['Max Scrim Slot Days Ahead']->id      => ['value' => '14 Days'],
                 $featuresByName['Auto-Generate Groups & Matches']->id => ['value' => 'Yes'],
                 $featuresByName['Bulk Seeding & Auto-Distribute']->id => ['value' => 'Yes'],
                 $featuresByName['Custom Point Systems']->id           => ['value' => 'Yes'],
@@ -114,6 +124,8 @@ class SubscriptionPlanSeeder extends Seeder
             $esportsPlan->features()->sync([
                 $featuresByName['Max Stages Per Tournament']->id      => ['value' => 'Unlimited'],
                 $featuresByName['Max Rounds Per Tournament']->id      => ['value' => 'Unlimited'],
+                $featuresByName['Max Active Scrim Series']->id        => ['value' => 'Unlimited'],
+                $featuresByName['Max Scrim Slot Days Ahead']->id      => ['value' => 'Unlimited'],
                 $featuresByName['Auto-Generate Groups & Matches']->id => ['value' => 'Yes'],
                 $featuresByName['Bulk Seeding & Auto-Distribute']->id => ['value' => 'Yes'],
                 $featuresByName['Custom Point Systems']->id           => ['value' => 'Yes'],

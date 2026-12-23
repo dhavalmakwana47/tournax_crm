@@ -14,6 +14,7 @@ use App\Models\ScrimSeries;
 use App\Models\SubscriptionPlan;
 use App\Models\Tournament;
 use App\Repositories\Contracts\PlanQuotaRepositoryInterface;
+use Carbon\Carbon;
 
 final readonly class PlanQuotaService
 {
@@ -114,6 +115,7 @@ final readonly class PlanQuotaService
             maxRoundsPerTournament: $this->resolveFeatureLimit($featureMap, 'Max Rounds Per Tournament', $tierDefaults['max_rounds_per_tournament'] ?? null),
             maxActiveScrimSeries: $this->resolveFeatureLimit($featureMap, 'Max Active Scrim Series', $tierDefaults['max_active_scrim_series'] ?? null),
             activeScrimSeriesCount: $activeScrimCount,
+            maxScrimSlotDaysAhead: $this->resolveFeatureLimit($featureMap, 'Max Scrim Slot Days Ahead', $tierDefaults['max_scrim_slot_days_ahead'] ?? null),
             allowAutoGenerate: $this->resolveFeatureBool($featureMap, 'Auto-Generate Groups & Matches', (bool) ($tierDefaults['allow_auto_generate'] ?? false)),
             allowBulkSeeding: $this->resolveFeatureBool($featureMap, 'Bulk Seeding & Auto-Distribute', (bool) ($tierDefaults['allow_bulk_seeding'] ?? false)),
             allowCustomPointSystem: $this->resolveFeatureBool($featureMap, 'Custom Point Systems', (bool) ($tierDefaults['allow_custom_point_system'] ?? false)),
@@ -136,20 +138,57 @@ final readonly class PlanQuotaService
 
     public function assertCanActivateScrimSeries(int $organizerId, ScrimSeries $series): void
     {
-        $activeStatuses = (array) config('plans.active_scrim_series_statuses', ['active', 'paused']);
         $current = $series->status instanceof ScrimSeriesStatus
             ? $series->status->value
             : (string) $series->status;
 
-        if (in_array($current, $activeStatuses, true)) {
+        if ($current === ScrimSeriesStatus::Active->value) {
             return;
         }
 
         $summary = $this->getOrganizerPlanSummary($organizerId);
-        if ($summary->maxActiveScrimSeries !== null && $summary->activeScrimSeriesCount >= $summary->maxActiveScrimSeries) {
+        if ($summary->maxActiveScrimSeries === null) {
+            return;
+        }
+
+        $currentlyActiveCount = ScrimSeries::query()
+            ->where('created_by', $organizerId)
+            ->where('status', ScrimSeriesStatus::Active->value)
+            ->where('id', '!=', $series->id)
+            ->count();
+
+        if ($currentlyActiveCount >= $summary->maxActiveScrimSeries) {
             throw new PlanQuotaException(
-                "Your {$summary->planName} plan allows up to {$summary->maxActiveScrimSeries} active scrim series. Close another series or upgrade your plan.",
+                "Your {$summary->planName} plan allows up to {$summary->maxActiveScrimSeries} active scrim series ({$currentlyActiveCount} currently active). Pause or close another active series, or upgrade your plan.",
                 'max_active_scrim_series',
+            );
+        }
+    }
+
+    public function getEffectiveScrimHorizonDays(int $organizerId, int $requestedDays): int
+    {
+        $days = max(1, $requestedDays);
+        $summary = $this->getOrganizerPlanSummary($organizerId);
+
+        if ($summary->maxScrimSlotDaysAhead === null) {
+            return $days;
+        }
+
+        return min($days, max(1, $summary->maxScrimSlotDaysAhead));
+    }
+
+    public function assertScrimSessionDateAllowed(int $organizerId, Carbon $date): void
+    {
+        $summary = $this->getOrganizerPlanSummary($organizerId);
+        if ($summary->maxScrimSlotDaysAhead === null) {
+            return;
+        }
+
+        $maxDate = Carbon::today()->addDays(max(1, $summary->maxScrimSlotDaysAhead));
+        if ($date->copy()->startOfDay()->gt($maxDate)) {
+            throw new PlanQuotaException(
+                "Your {$summary->planName} plan allows scrim slots up to {$summary->maxScrimSlotDaysAhead} day(s) ahead (through {$maxDate->toDateString()}). Upgrade your plan to schedule further ahead.",
+                'max_scrim_slot_days_ahead',
             );
         }
     }

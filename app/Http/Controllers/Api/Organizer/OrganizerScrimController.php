@@ -373,6 +373,12 @@ class OrganizerScrimController extends Controller
 
         try {
             $session = $this->scheduler->createSessionForDate($series, $slot, $data['session_date']);
+        } catch (PlanQuotaException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'upgrade_required' => true,
+            ], 403);
         } catch (ScrimException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         }
@@ -406,6 +412,12 @@ class OrganizerScrimController extends Controller
                 'end_time' => $data['end_time'],
                 'capacity' => $data['capacity'] ?? null,
             ]);
+        } catch (PlanQuotaException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'upgrade_required' => true,
+            ], 403);
         } catch (ScrimException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         }
@@ -444,6 +456,12 @@ class OrganizerScrimController extends Controller
                 'booking_closes_at' => $data['booking_closes_at'] ?? null,
                 'reopen_booking' => (bool) ($data['reopen_booking'] ?? false),
             ]);
+        } catch (PlanQuotaException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'upgrade_required' => true,
+            ], 403);
         } catch (ScrimException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
         }
