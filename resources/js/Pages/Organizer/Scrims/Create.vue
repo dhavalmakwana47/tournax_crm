@@ -154,6 +154,16 @@
                 </span>
                 <p v-if="form.errors.description" class="text-[11px] text-rose-500 mt-1">{{ form.errors.description }}</p>
               </label>
+
+              <div class="sm:col-span-2">
+                <WhatsAppPhoneInput
+                  v-model="form.whatsapp_number"
+                  input-id="scrim_whatsapp_number"
+                  variant="portal"
+                  :error="form.errors.whatsapp_number"
+                  @change="form.clearErrors('whatsapp_number')"
+                />
+              </div>
             </div>
           </section>
 
@@ -630,6 +640,7 @@
 import { computed, nextTick, ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import OrganizerLayout from '@/Layouts/OrganizerLayout.vue';
+import WhatsAppPhoneInput from '@/Components/Form/WhatsAppPhoneInput.vue';
 import { getScrimBgUrl } from '@/Composables/useTournamentArtwork';
 
 const errorBannerRef = ref(null);
@@ -658,6 +669,7 @@ const weekdays = [
 const form = useForm({
   name: '',
   description: '',
+  whatsapp_number: '',
   game_id: '',
   mode: 'squad',
   start_date: '',
@@ -766,6 +778,12 @@ function validateClient() {
 
   if (String(form.description ?? '').length > 2000) {
     form.setError('description', 'Description may not exceed 2,000 characters.');
+    valid = false;
+  }
+
+  const trimmedWhatsapp = String(form.whatsapp_number ?? '').trim();
+  if (trimmedWhatsapp !== '' && !/^\+?[\d\s\-]{7,20}$/.test(trimmedWhatsapp)) {
+    form.setError('whatsapp_number', 'Please enter a valid WhatsApp number with country code (e.g. +919876543210).');
     valid = false;
   }
 

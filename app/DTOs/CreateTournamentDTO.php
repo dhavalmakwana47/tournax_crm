@@ -30,6 +30,7 @@ final readonly class CreateTournamentDTO
         public ?string         $rules,
         public int             $createdBy,
         public TournamentStatus $status = TournamentStatus::Draft,
+        public ?string         $whatsappNumber = null,
     ) {}
 
     public static function fromArray(array $data, int $userId): self
@@ -53,6 +54,7 @@ final readonly class CreateTournamentDTO
             rules:             $data['rules'] ?? null,
             createdBy:         $userId,
             status:            TournamentStatus::from($data['status'] ?? 'draft'),
+            whatsappNumber:    \App\Traits\HasWhatsAppNumber::normalizeWhatsAppInput($data['whatsapp_number'] ?? null),
         );
     }
 
@@ -77,6 +79,7 @@ final readonly class CreateTournamentDTO
             rules:             $this->rules,
             createdBy:         $this->createdBy,
             status:            $this->status,
+            whatsappNumber:    $this->whatsappNumber,
         );
     }
 }

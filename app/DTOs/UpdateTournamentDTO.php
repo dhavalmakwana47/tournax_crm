@@ -24,6 +24,8 @@ final readonly class UpdateTournamentDTO
         public ?string $leaderboardType,
         public ?string $rules,
         public ?string $status,
+        public ?string $whatsappNumber = null,
+        public bool    $hasWhatsappNumber = false,
     ) {}
 
     public static function fromArray(array $data): self
@@ -46,6 +48,8 @@ final readonly class UpdateTournamentDTO
             leaderboardType:   $data['leaderboard_type'] ?? null,
             rules:             $data['rules'] ?? null,
             status:            $data['status'] ?? null,
+            whatsappNumber:    \App\Traits\HasWhatsAppNumber::normalizeWhatsAppInput($data['whatsapp_number'] ?? null),
+            hasWhatsappNumber: array_key_exists('whatsapp_number', $data),
         );
     }
 }

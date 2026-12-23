@@ -249,6 +249,7 @@ final class PublicScrimService
         return [
             ...$this->serializeSeriesCard($series),
             'description' => $series->description,
+            'whatsapp_number' => $series->whatsappDigits(),
             'days_of_week' => $series->days_of_week ?? [],
             'matches_per_session' => $series->matches_per_session,
             'max_teams_per_slot' => $series->max_teams_per_slot,

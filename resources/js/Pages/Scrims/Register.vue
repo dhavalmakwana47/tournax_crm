@@ -106,6 +106,24 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              v-if="organizerWhatsAppUrl"
+              :href="organizerWhatsAppUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors"
+            >
+              <i class="bi bi-whatsapp text-sm"></i>
+              <span>Inform Organiser on WhatsApp</span>
+            </a>
+            <button
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+              @click="copyWhatsAppMessage"
+            >
+              <i :class="['bi', waMsgCopied ? 'bi-check2 text-emerald-400' : 'bi-chat-left-text']"></i>
+              <span>{{ waMsgCopied ? 'Message Copied!' : 'Copy WhatsApp Message' }}</span>
+            </button>
             <Link
               :href="`/scrims/${series.slug}`"
               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
@@ -604,6 +622,14 @@
         </form>
       </div>
     </div>
+
+    <WhatsAppInformModal
+      :show="showWhatsAppPopup"
+      :whatsapp-url="organizerWhatsAppUrl"
+      :message="organizerWhatsAppMessage"
+      :reference-code="submittedBooking?.reference_code || ''"
+      @close="showWhatsAppPopup = false"
+    />
   </PublicLayout>
 </template>
 
@@ -619,6 +645,11 @@ import {
   validateNumericUid,
   validatePlayerIgn,
 } from '@/Utils/formValidation';
+import {
+  buildRegistrationWhatsAppMessage,
+  buildWhatsAppShareUrl,
+} from '@/Utils/whatsapp';
+import WhatsAppInformModal from '@/Components/Public/WhatsAppInformModal.vue';
 
 const props = defineProps({
   series: { type: Object, required: true },
@@ -653,8 +684,55 @@ const showingReceipt = computed(
 );
 
 const refCopied = ref(false);
+const waMsgCopied = ref(false);
+const showWhatsAppPopup = ref(false);
 const lookupCodeInput = ref(props.lookupResult?.query || '');
 const lookupLoading = ref(false);
+
+const organizerWhatsAppMessage = computed(() => {
+  if (!props.submittedBooking) return '';
+  return buildRegistrationWhatsAppMessage({
+    eventType: 'scrim',
+    eventName: props.series?.name || 'Scrim',
+    teamName: props.submittedBooking.team_name || 'Squad',
+    shortName: props.submittedBooking.short_name || '',
+    playerCount: Number(props.submittedBooking.player_count || 0),
+    referenceCode: props.submittedBooking.reference_code || '',
+    statusLabel: lookupStatusLabel(props.submittedBooking.status),
+    lobbyLabel: props.submittedBooking.session_label || '',
+    lobbyDate: props.submittedBooking.session_date || props.filters?.date || '',
+  });
+});
+
+const organizerWhatsAppUrl = computed(() =>
+  buildWhatsAppShareUrl(
+    props.series?.whatsapp_number,
+    organizerWhatsAppMessage.value,
+  ),
+);
+
+watch(
+  () => props.submittedBooking?.id,
+  (id) => {
+    if (id && !showNewSubmissionForm.value && organizerWhatsAppUrl.value) {
+      showWhatsAppPopup.value = true;
+    }
+  },
+  { immediate: true },
+);
+
+const copyWhatsAppMessage = async () => {
+  if (!organizerWhatsAppMessage.value || typeof navigator === 'undefined') return;
+  try {
+    await navigator.clipboard.writeText(organizerWhatsAppMessage.value);
+    waMsgCopied.value = true;
+    setTimeout(() => {
+      waMsgCopied.value = false;
+    }, 2000);
+  } catch {
+    waMsgCopied.value = false;
+  }
+};
 
 const copyReferenceCode = async (code) => {
   if (!code || typeof navigator === 'undefined') return;

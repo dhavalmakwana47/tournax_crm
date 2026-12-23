@@ -257,6 +257,7 @@ class PublicScrimController extends Controller
                 'short_name' => $booking->team?->short_name,
                 'player_count' => $playerCount,
                 'status' => $status,
+                'session_date' => $dateString,
                 'session_label' => $booking->session?->slotTemplate?->displayLabel()
                     ?? \App\Support\TimeDisplay::time($booking->session?->starts_at),
             ]);

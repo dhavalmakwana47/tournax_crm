@@ -18,7 +18,7 @@ class StoreScrimSeriesRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $nullable = ['start_date', 'end_date', 'description', 'points_system_id'];
+        $nullable = ['start_date', 'end_date', 'description', 'whatsapp_number', 'points_system_id'];
         $merged = [];
 
         foreach ($nullable as $field) {
@@ -42,6 +42,7 @@ class StoreScrimSeriesRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'whatsapp_number' => ['nullable', 'string', 'max:20', 'regex:/^\+?[\d\s\-]{7,20}$/'],
             'game_id' => ['required', 'integer', Rule::exists('games', 'id')->where('is_active', true)],
             'mode' => ['required', 'string', Rule::in(['solo', 'duo', 'squad'])],
             'start_date' => ['nullable', 'date'],
@@ -90,6 +91,7 @@ class StoreScrimSeriesRequest extends FormRequest
     {
         return [
             'game_id.exists' => 'The selected game is invalid or inactive.',
+            'whatsapp_number.regex' => 'Please enter a valid WhatsApp number with country code (e.g. +919876543210).',
             'days_of_week.min' => 'Select at least one active weekday.',
             'days_of_week.*.distinct' => 'Duplicate weekdays are not allowed.',
             'points_system_id.exists' => 'The selected point system is not an available global template.',
@@ -106,6 +108,7 @@ class StoreScrimSeriesRequest extends FormRequest
     {
         return [
             'game_id' => 'game',
+            'whatsapp_number' => 'WhatsApp number',
             'days_of_week' => 'active weekdays',
             'matches_per_session' => 'matches per session',
             'max_teams_per_slot' => 'max teams per slot',

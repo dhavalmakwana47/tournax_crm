@@ -33,6 +33,7 @@ final class ScrimSeriesService
                 'created_by' => $organizerId,
                 'name' => trim((string) $data['name']),
                 'description' => $this->nullableText($data['description'] ?? null),
+                'whatsapp_number' => \App\Traits\HasWhatsAppNumber::normalizeWhatsAppInput($data['whatsapp_number'] ?? null),
                 'mode' => $data['mode'] ?? 'squad',
                 'status' => ScrimSeriesStatus::Draft,
                 'start_date' => $this->nullableDate($data['start_date'] ?? null),
@@ -66,6 +67,9 @@ final class ScrimSeriesService
                 'description' => array_key_exists('description', $data)
                     ? $this->nullableText($data['description'])
                     : $series->description,
+                'whatsapp_number' => array_key_exists('whatsapp_number', $data)
+                    ? \App\Traits\HasWhatsAppNumber::normalizeWhatsAppInput($data['whatsapp_number'])
+                    : $series->whatsapp_number,
                 'mode' => $data['mode'] ?? $series->mode,
                 'start_date' => array_key_exists('start_date', $data)
                     ? $this->nullableDate($data['start_date'])
