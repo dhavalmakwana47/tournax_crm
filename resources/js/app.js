@@ -1,6 +1,11 @@
 import './bootstrap';
 import { createApp, h } from 'vue';
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
+import { syncSeoHead } from './Utils/seoHead';
+
+router.on('navigate', (event) => {
+    syncSeoHead(event.detail?.page?.props?.seo ?? null);
+});
 
 createInertiaApp({
     resolve: name => {
@@ -11,5 +16,7 @@ createInertiaApp({
         createApp({ render: () => h(App, props) })
             .use(plugin)
             .mount(el);
+
+        syncSeoHead(props?.initialPage?.props?.seo ?? null);
     },
 });

@@ -27,7 +27,7 @@ class PublicPlayerController extends Controller
 
         return Inertia::render('Players/Show', [
             'resume' => $resume,
-        ])->withViewData('seo', $this->seoService->forPublicPlayerResume($resume));
+        ])->with('seo', $seo = $this->seoService->forPublicPlayerResume($resume))->withViewData('seo', $seo);
     }
 }
 

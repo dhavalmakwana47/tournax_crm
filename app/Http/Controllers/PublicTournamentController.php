@@ -78,7 +78,7 @@ class PublicTournamentController extends Controller
             'polls'             => $this->pollService->listForPublic($tournament, $request->user()?->id, $voterKey),
             'initialTab'        => $request->query('tab', 'format'),
             'hostedEventsCount' => $this->publicTournamentService->countHostedEvents($tournament->created_by),
-        ])->withViewData('seo', $this->seoService->forTournamentDetail($tournament));
+        ])->with('seo', $seo = $this->seoService->forTournamentDetail($tournament))->withViewData('seo', $seo);
     }
 
     public function stageDetails(string $slug, int $stage): PublicStageDetailResource
@@ -123,6 +123,6 @@ class PublicTournamentController extends Controller
                 'search'  => $filter->search ?? '',
                 'game_id' => $filter->gameId ? (string) $filter->gameId : '',
             ],
-        ])->withViewData('seo', $this->seoService->forTournamentsIndex($activeGame));
+        ])->with('seo', $seo = $this->seoService->forTournamentsIndex($activeGame))->withViewData('seo', $seo);
     }
 }
