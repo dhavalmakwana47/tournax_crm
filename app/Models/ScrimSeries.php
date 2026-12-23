@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\ScrimSeriesStatus;
 use App\Enums\TournamentMode;
+use App\Traits\HasWhatsAppNumber;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +15,8 @@ use Illuminate\Support\Str;
 
 class ScrimSeries extends Model
 {
+    use HasWhatsAppNumber;
+
     protected $table = 'scrim_series';
 
     protected $fillable = [
@@ -23,6 +26,7 @@ class ScrimSeries extends Model
         'slug',
         'obs_token',
         'description',
+        'whatsapp_number',
         'mode',
         'status',
         'start_date',

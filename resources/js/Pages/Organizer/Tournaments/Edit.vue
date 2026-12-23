@@ -112,6 +112,15 @@
                 ></textarea>
                 <p v-if="form.errors.description" class="text-xs text-red-400 mt-1.5">{{ form.errors.description }}</p>
               </div>
+
+              <!-- Organizer WhatsApp Number -->
+              <WhatsAppPhoneInput
+                v-model="form.whatsapp_number"
+                input-id="whatsapp_number"
+                variant="dark"
+                :error="form.errors.whatsapp_number"
+                @change="form.clearErrors('whatsapp_number')"
+              />
             </div>
 
             <!-- Game Mode -->
@@ -702,6 +711,7 @@
 import { ref, computed } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import OrganizerLayout from '../../../Layouts/OrganizerLayout.vue';
+import WhatsAppPhoneInput from '../../../Components/Form/WhatsAppPhoneInput.vue';
 
 const page = usePage();
 const organizerPlan = computed(() => page.props.auth?.user?.organizer_plan || null);
@@ -798,6 +808,7 @@ const form = useForm({
   game_id: t.game_id ?? null,
   name: t.name || '',
   description: t.description || '',
+  whatsapp_number: t.whatsapp_number || '',
   mode: t.mode || 'squad',
   tournament_type: t.tournament_type || 'battle_royale',
   max_teams: t.max_teams || 16,

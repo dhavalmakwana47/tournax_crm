@@ -759,6 +759,7 @@ class OrganizerScrimController extends Controller
             'name' => $series->name,
             'slug' => $series->slug,
             'description' => $series->description,
+            'whatsapp_number' => $series->whatsapp_number,
             'mode' => $series->mode instanceof \BackedEnum ? $series->mode->value : $series->mode,
             'status' => $series->status instanceof \BackedEnum ? $series->status->value : $series->status,
             'start_date' => $series->start_date?->toDateString(),

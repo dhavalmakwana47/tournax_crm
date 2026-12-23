@@ -88,6 +88,16 @@
           />
           <p v-if="form.errors.description" class="text-[11px] text-rose-500 mt-1">{{ form.errors.description }}</p>
         </label>
+
+        <div class="sm:col-span-2">
+          <WhatsAppPhoneInput
+            v-model="form.whatsapp_number"
+            input-id="scrim_settings_whatsapp_number"
+            variant="portal"
+            :error="form.errors.whatsapp_number"
+            @change="form.clearErrors('whatsapp_number')"
+          />
+        </div>
       </div>
     </section>
 
@@ -351,6 +361,7 @@
 <script setup>
 import { computed, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import WhatsAppPhoneInput from '@/Components/Form/WhatsAppPhoneInput.vue';
 
 const props = defineProps({
   series: { type: Object, required: true },
@@ -395,6 +406,7 @@ function mapSlots(slots) {
 const form = useForm({
   name: props.series.name || '',
   description: props.series.description || '',
+  whatsapp_number: props.series.whatsapp_number || '',
   mode: props.series.mode || 'squad',
   matches_per_session: props.series.matches_per_session ?? 3,
   points_system_id: props.series.points_system_id ? String(props.series.points_system_id) : '',
@@ -412,6 +424,7 @@ const form = useForm({
 watch(() => props.series, (series) => {
   form.name = series.name || '';
   form.description = series.description || '';
+  form.whatsapp_number = series.whatsapp_number || '';
   form.mode = series.mode || 'squad';
   form.matches_per_session = series.matches_per_session ?? 3;
   form.points_system_id = series.points_system_id ? String(series.points_system_id) : '';

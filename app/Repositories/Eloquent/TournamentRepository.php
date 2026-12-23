@@ -29,6 +29,7 @@ class TournamentRepository implements TournamentRepositoryInterface
                 'name' => $dto->name,
                 'slug' => Str::slug($dto->name).'-'.Str::random(6),
                 'description' => $dto->description,
+                'whatsapp_number' => $dto->whatsappNumber,
                 'mode' => $dto->mode,
                 'tournament_type' => $dto->tournamentType,
                 'status' => $dto->status,
@@ -299,7 +300,7 @@ class TournamentRepository implements TournamentRepositoryInterface
     public function update(Tournament $tournament, UpdateTournamentDTO $dto): Tournament
     {
         return \DB::transaction(function () use ($tournament, $dto): Tournament {
-            $tournament->update(array_filter([
+            $tournamentData = array_filter([
                 'game_id' => $dto->gameId,
                 'name' => $dto->name,
                 'description' => $dto->description,
@@ -310,7 +311,13 @@ class TournamentRepository implements TournamentRepositoryInterface
                 'max_players_per_team' => $dto->maxPlayersPerTeam,
                 'start_date' => $dto->startDate,
                 'end_date' => $dto->endDate,
-            ], fn ($v) => $v !== null));
+            ], fn ($v) => $v !== null);
+
+            if ($dto->hasWhatsappNumber) {
+                $tournamentData['whatsapp_number'] = $dto->whatsappNumber;
+            }
+
+            $tournament->update($tournamentData);
 
             $settingsData = array_filter([
                 'check_in_enabled' => $dto->checkInEnabled,

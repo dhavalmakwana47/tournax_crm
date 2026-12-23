@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\TournamentMode;
 use App\Enums\TournamentStatus;
 use App\Enums\TournamentType;
+use App\Traits\HasWhatsAppNumber;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,8 +16,10 @@ use Illuminate\Support\Str;
 
 class Tournament extends Model
 {
+    use HasWhatsAppNumber;
+
     protected $fillable = [
-        'game_id', 'name', 'slug', 'obs_token', 'description', 'mode', 'tournament_type',
+        'game_id', 'name', 'slug', 'obs_token', 'description', 'whatsapp_number', 'mode', 'tournament_type',
         'status', 'max_teams', 'max_players_per_team', 'start_date', 'end_date',
         'points_system_id', 'created_by',
     ];

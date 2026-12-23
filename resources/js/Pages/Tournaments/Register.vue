@@ -194,6 +194,24 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              v-if="organizerWhatsAppUrl"
+              :href="organizerWhatsAppUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors"
+            >
+              <i class="bi bi-whatsapp text-sm"></i>
+              <span>Inform Organiser on WhatsApp</span>
+            </a>
+            <button
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-elevated hover:bg-line border border-line text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+              @click="copyWhatsAppMessage"
+            >
+              <i :class="['bi', waMsgCopied ? 'bi-check2 text-emerald-400' : 'bi-chat-left-text']"></i>
+              <span>{{ waMsgCopied ? 'Message Copied!' : 'Copy WhatsApp Message' }}</span>
+            </button>
             <Link
               :href="`/tournaments/${tournament.slug}`"
               class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
@@ -757,11 +775,19 @@
         </form>
       </div>
     </div>
+
+    <WhatsAppInformModal
+      :show="showWhatsAppPopup"
+      :whatsapp-url="organizerWhatsAppUrl"
+      :message="organizerWhatsAppMessage"
+      :reference-code="submittedRequest?.reference_code || ''"
+      @close="showWhatsAppPopup = false"
+    />
   </PublicLayout>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
@@ -772,6 +798,11 @@ import {
   validateNumericUid,
   validatePlayerIgn,
 } from '../../Utils/formValidation';
+import {
+  buildRegistrationWhatsAppMessage,
+  buildWhatsAppShareUrl,
+} from '../../Utils/whatsapp';
+import WhatsAppInformModal from '../../Components/Public/WhatsAppInformModal.vue';
 
 const props = defineProps({
   tournament: { type: Object, required: true },
@@ -784,11 +815,56 @@ const props = defineProps({
 });
 
 const refCopied = ref(false);
+const waMsgCopied = ref(false);
+const showWhatsAppPopup = ref(false);
 const showNewSubmissionForm = ref(false);
 const lookupCodeInput = ref(props.lookupResult?.query || '');
 const lookupLoading = ref(false);
 
 const showingReceipt = computed(() => Boolean(props.submittedRequest) && !showNewSubmissionForm.value);
+
+const organizerWhatsAppMessage = computed(() => {
+  if (!props.submittedRequest) return '';
+  return buildRegistrationWhatsAppMessage({
+    eventType: 'tournament',
+    eventName: props.tournament?.name || 'Tournament',
+    teamName: props.submittedRequest.team_name || 'Squad',
+    shortName: props.submittedRequest.short_name || '',
+    playerCount: Number(props.submittedRequest.player_count || 0),
+    referenceCode: props.submittedRequest.reference_code || '',
+    statusLabel: 'Pending Organiser Approval',
+  });
+});
+
+const organizerWhatsAppUrl = computed(() =>
+  buildWhatsAppShareUrl(
+    props.tournament?.whatsapp_number,
+    organizerWhatsAppMessage.value,
+  ),
+);
+
+watch(
+  () => props.submittedRequest?.id,
+  (id) => {
+    if (id && !showNewSubmissionForm.value && organizerWhatsAppUrl.value) {
+      showWhatsAppPopup.value = true;
+    }
+  },
+  { immediate: true },
+);
+
+const copyWhatsAppMessage = async () => {
+  if (!organizerWhatsAppMessage.value || typeof navigator === 'undefined') return;
+  try {
+    await navigator.clipboard.writeText(organizerWhatsAppMessage.value);
+    waMsgCopied.value = true;
+    setTimeout(() => {
+      waMsgCopied.value = false;
+    }, 2000);
+  } catch {
+    waMsgCopied.value = false;
+  }
+};
 
 const copyReferenceCode = async (code) => {
   if (!code || typeof navigator === 'undefined') return;
