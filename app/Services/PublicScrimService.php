@@ -266,7 +266,6 @@ final class PublicScrimService
         return [
             ...$this->serializeSeriesCard($series),
             'description' => $series->description,
-            'whatsapp_number' => $series->whatsappDigits(),
             'days_of_week' => $series->days_of_week ?? [],
             'matches_per_session' => $series->matches_per_session,
             'max_teams_per_slot' => $series->max_teams_per_slot,
@@ -310,6 +309,7 @@ final class PublicScrimService
             'id' => $series->id,
             'name' => $series->name,
             'slug' => $series->slug,
+            'whatsapp_number' => $series->whatsappDigits(),
             'mode' => $series->mode instanceof \BackedEnum ? $series->mode->value : $series->mode,
             'status' => $series->status instanceof \BackedEnum ? $series->status->value : $series->status,
             'description' => $series->description,

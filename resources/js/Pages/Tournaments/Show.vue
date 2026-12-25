@@ -132,6 +132,15 @@
                 <i class="bi bi-flag-fill"></i>
                 <span>Event Completed</span>
               </span>
+
+              <WhatsAppChatButton
+                v-if="tournament.whatsapp_number"
+                :whatsapp-number="tournament.whatsapp_number"
+                event-type="tournament"
+                :event-name="tournament.name"
+                :page-path="`/tournaments/${tournament.slug}`"
+                variant="hero"
+              />
             </div>
           </div>
 
@@ -1369,6 +1378,14 @@
                   </div>
 
                   <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <WhatsAppChatButton
+                      v-if="tournament.whatsapp_number"
+                      :whatsapp-number="tournament.whatsapp_number"
+                      event-type="tournament"
+                      :event-name="tournament.name"
+                      :page-path="`/tournaments/${tournament.slug}`"
+                      variant="pill"
+                    />
                     <a
                       v-if="tournament.organizer?.organization?.contact_email"
                       :href="`mailto:${tournament.organizer.organization.contact_email}`"
@@ -1729,6 +1746,15 @@
                 </div>
               </div>
 
+              <WhatsAppChatButton
+                v-if="tournament.whatsapp_number"
+                :whatsapp-number="tournament.whatsapp_number"
+                event-type="tournament"
+                :event-name="tournament.name"
+                :page-path="`/tournaments/${tournament.slug}`"
+                variant="block"
+              />
+
               <a
                 v-if="tournament.organizer?.organization?.contact_email"
                 :href="`mailto:${tournament.organizer.organization.contact_email}`"
@@ -1903,9 +1929,17 @@
           />
 
           <div
-            v-if="tournament.organizer?.organization?.contact_email || tournament.organizer?.organization?.links?.length"
+            v-if="tournament.whatsapp_number || tournament.organizer?.organization?.contact_email || tournament.organizer?.organization?.links?.length"
             class="pt-4 border-t border-line flex flex-wrap items-center gap-2"
           >
+            <WhatsAppChatButton
+              v-if="tournament.whatsapp_number"
+              :whatsapp-number="tournament.whatsapp_number"
+              event-type="tournament"
+              :event-name="tournament.name"
+              :page-path="`/tournaments/${tournament.slug}`"
+              variant="pill"
+            />
             <a
               v-if="tournament.organizer?.organization?.contact_email"
               :href="`mailto:${tournament.organizer.organization.contact_email}`"
@@ -1941,6 +1975,7 @@ import PublicLayout from '../../Layouts/PublicLayout.vue';
 import RichTextContent from '../../Components/Common/RichTextContent.vue';
 import { extractPlainText } from '../../Utils/richText';
 import { getTournamentBgUrl } from '@/Composables/useTournamentArtwork';
+import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
 
 const props = defineProps({
   tournament: {

@@ -25,15 +25,28 @@
                 {{ session.status }}
               </span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">
-              {{ session.slot_label }}
-            </h1>
-            <p class="text-sm text-zinc-400">
-              {{ series.name }}
-              <span v-if="session.session_date"> · {{ session.session_date }}</span>
-              <span v-if="session.starts_at"> · {{ session.starts_at }}–{{ session.ends_at }}</span>
-              · {{ session.confirmed_count }}/{{ session.capacity }} booked
-            </p>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div class="space-y-1">
+                <h1 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">
+                  {{ session.slot_label }}
+                </h1>
+                <p class="text-sm text-zinc-400">
+                  {{ series.name }}
+                  <span v-if="session.session_date"> · {{ session.session_date }}</span>
+                  <span v-if="session.starts_at"> · {{ session.starts_at }}–{{ session.ends_at }}</span>
+                  · {{ session.confirmed_count }}/{{ session.capacity }} booked
+                </p>
+              </div>
+              <WhatsAppChatButton
+                v-if="series.whatsapp_number"
+                :whatsapp-number="series.whatsapp_number"
+                event-type="scrim"
+                :event-name="series.name"
+                :page-path="series.detail_url || `/scrims/${series.slug}`"
+                variant="default"
+                class="self-start sm:self-auto shrink-0"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -89,6 +102,7 @@
 import { computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
 
 const props = defineProps({
   series: { type: Object, required: true },

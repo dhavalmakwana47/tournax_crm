@@ -81,6 +81,15 @@
                 <i class="bi bi-shield-lock"></i>
                 <span>Players Only</span>
               </span>
+
+              <WhatsAppChatButton
+                v-if="series.whatsapp_number"
+                :whatsapp-number="series.whatsapp_number"
+                event-type="scrim"
+                :event-name="series.name"
+                :page-path="series.detail_url || `/scrims/${series.slug}`"
+                variant="hero"
+              />
             </div>
           </div>
 
@@ -848,14 +857,24 @@
                 </div>
               </div>
 
-              <a
-                v-if="series.organizer?.organization?.contact_email"
-                :href="`mailto:${series.organizer.organization.contact_email}`"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-canvas border border-line text-xs text-zinc-200 hover:bg-elevated"
-              >
-                <i class="bi bi-envelope text-gold-light"></i>
-                <span>{{ series.organizer.organization.contact_email }}</span>
-              </a>
+              <div class="flex flex-wrap items-center gap-2">
+                <WhatsAppChatButton
+                  v-if="series.whatsapp_number"
+                  :whatsapp-number="series.whatsapp_number"
+                  event-type="scrim"
+                  :event-name="series.name"
+                  :page-path="series.detail_url || `/scrims/${series.slug}`"
+                  variant="default"
+                />
+                <a
+                  v-if="series.organizer?.organization?.contact_email"
+                  :href="`mailto:${series.organizer.organization.contact_email}`"
+                  class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-canvas border border-line text-xs text-zinc-200 hover:bg-elevated"
+                >
+                  <i class="bi bi-envelope text-gold-light"></i>
+                  <span>{{ series.organizer.organization.contact_email }}</span>
+                </a>
+              </div>
 
               <RichTextContent
                 :content="series.organizer?.organization?.description"
@@ -908,6 +927,15 @@
                   <p class="text-xs text-zinc-400 truncate">Managed by {{ series.organizer?.name || 'TournaX Host' }}</p>
                 </div>
               </div>
+
+              <WhatsAppChatButton
+                v-if="series.whatsapp_number"
+                :whatsapp-number="series.whatsapp_number"
+                event-type="scrim"
+                :event-name="series.name"
+                :page-path="series.detail_url || `/scrims/${series.slug}`"
+                variant="block"
+              />
 
               <a
                 v-if="series.organizer?.organization?.contact_email"
@@ -1002,6 +1030,7 @@ import PublicLayout from '@/Layouts/PublicLayout.vue';
 import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
 import RichTextContent from '@/Components/Common/RichTextContent.vue';
 import { getScrimBgUrl } from '@/Composables/useTournamentArtwork';
+import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
 
 const props = defineProps({
   series: { type: Object, required: true },

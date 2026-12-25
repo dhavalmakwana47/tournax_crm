@@ -379,6 +379,16 @@
                 <i class="bi bi-shield-lock"></i>
                 <span>Players Only</span>
               </span>
+
+              <WhatsAppChatButton
+                v-if="scrim.whatsapp_number"
+                :whatsapp-number="scrim.whatsapp_number"
+                event-type="scrim"
+                :event-name="scrim.name"
+                :page-path="scrim.detail_url"
+                variant="compact"
+                class="w-full"
+              />
             </div>
           </article>
         </div>
@@ -550,6 +560,16 @@
                 <i class="bi bi-check2-all"></i>
                 <span>Finished</span>
               </span>
+
+              <WhatsAppChatButton
+                v-if="tournament.whatsapp_number"
+                :whatsapp-number="tournament.whatsapp_number"
+                event-type="tournament"
+                :event-name="tournament.name"
+                :page-path="`/tournaments/${tournament.slug}`"
+                variant="compact"
+                class="w-full"
+              />
             </div>
           </article>
         </div>
@@ -640,6 +660,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
 import { getScrimBgUrl, getTournamentBgUrl } from '@/Composables/useTournamentArtwork';
+import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
 
 const props = defineProps({
   type: {

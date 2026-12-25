@@ -27,9 +27,20 @@
                 {{ series.mode }}
               </span>
             </div>
-            <h1 class="text-lg sm:text-2xl font-bold text-zinc-100 leading-snug break-words">
-              {{ series.name }} — Team Participation Form
-            </h1>
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+              <h1 class="text-lg sm:text-2xl font-bold text-zinc-100 leading-snug break-words">
+                {{ series.name }} — Team Participation Form
+              </h1>
+              <WhatsAppChatButton
+                v-if="series.whatsapp_number"
+                :whatsapp-number="series.whatsapp_number"
+                event-type="scrim"
+                :event-name="series.name"
+                :page-path="series.detail_url || `/scrims/${series.slug}`"
+                variant="default"
+                class="self-start shrink-0"
+              />
+            </div>
             <p class="text-xs text-zinc-400">
               Pick an open lobby and register your squad with a full player roster.
               Confirmation is per lobby
@@ -650,6 +661,7 @@ import {
   buildWhatsAppShareUrl,
 } from '@/Utils/whatsapp';
 import WhatsAppInformModal from '@/Components/Public/WhatsAppInformModal.vue';
+import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
 
 const props = defineProps({
   series: { type: Object, required: true },

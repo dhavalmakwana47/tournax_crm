@@ -140,6 +140,15 @@
                 <i :class="['bi', slide.type === 'scrim' ? 'bi-calendar-plus' : 'bi-person-plus']"></i>
                 <span>{{ slide.type === 'scrim' ? 'Book Lobby' : 'Register Squad' }}</span>
               </Link>
+
+              <WhatsAppChatButton
+                v-if="slide.whatsappNumber"
+                :whatsapp-number="slide.whatsappNumber"
+                :event-type="slide.type"
+                :event-name="slide.title"
+                :page-path="slide.detailUrl"
+                variant="slider"
+              />
             </div>
           </div>
         </div>
@@ -230,6 +239,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
 
 const props = defineProps({
   tournaments: {
@@ -333,6 +343,7 @@ const slides = computed(() => {
       image: resolvePhoto(idx),
       detailUrl: `/tournaments/${t.slug}`,
       registerUrl: canRegister ? `/tournaments/${t.slug}/register` : null,
+      whatsappNumber: t.whatsapp_number || null,
       meta: [
         { icon: 'bi-people-fill', label: 'Teams', value: `${t.registered_teams_count ?? 0}/${t.max_teams ?? '—'}` },
         { icon: 'bi-calendar-event', label: 'Starts', value: formatDateShort(t.start_date) },
@@ -359,6 +370,7 @@ const slides = computed(() => {
       image: resolvePhoto(mappedTournaments.length + idx),
       detailUrl: s.detail_url || `/scrims/${s.slug}`,
       registerUrl: s.register_url || `/scrims/${s.slug}/register`,
+      whatsappNumber: s.whatsapp_number || null,
       meta: [
         { icon: 'bi-grid-fill', label: 'Teams/Lobby', value: s.max_teams_per_slot ?? '—' },
         { icon: 'bi-layers-fill', label: 'Matches', value: s.matches_per_session ?? '—' },
