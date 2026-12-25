@@ -30,7 +30,7 @@
           <Link
             v-if="showUpgradeOnError"
             href="/pricing"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-bold transition-colors whitespace-nowrap"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg tx-gold-btn-flat text-[11px] font-bold transition-colors whitespace-nowrap"
           >
             <span>Upgrade Plan</span>
             <i class="bi bi-arrow-right text-[10px]"></i>
@@ -46,7 +46,7 @@
     <aside class="hidden lg:flex w-64 bg-surface border-r border-line flex-col flex-shrink-0 z-20">
       <div class="h-16 flex items-center justify-between px-6 border-b border-line">
         <a href="/" class="font-display text-xl font-bold tracking-tight text-zinc-100">
-          Tourna<span class="text-accent">X</span>
+          Tourna<span class="text-gold-light">X</span>
         </a>
         <span class="text-[10px] uppercase font-semibold tracking-wider text-zinc-400 bg-elevated px-2 py-0.5 rounded-md border border-line">
           Organizer
@@ -57,7 +57,7 @@
         <Link
           href="/organizer/tournaments/create"
           data-tour="sidebar-create-btn"
-          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent-hover text-white transition-colors cursor-pointer"
+          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold tx-gold-btn-flat transition-colors cursor-pointer"
         >
           <i class="bi bi-plus-lg text-xs"></i>
           <span>Create Tournament</span>
@@ -129,7 +129,7 @@
           href="/organizer/organization"
           data-tour="sidebar-org"
           :class="isCurrent('/organizer/organization')
-            ? 'bg-accent/15 text-blue-400 border border-blue-500/20'
+            ? 'bg-gold/15 text-gold-light border border-gold/20'
             : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60'"
           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors"
         >
@@ -152,7 +152,7 @@
           </div>
           <span
             v-if="organizerPlan && !organizerPlan.is_paid"
-            class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-accent/20 border border-accent/30 text-accent"
+            class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-gold/20 border border-gold/30 text-gold-light"
           >
             Free
           </span>
@@ -172,7 +172,7 @@
             <Link
               v-if="organizerPlan.plan_slug !== 'esports-suite'"
               href="/pricing"
-              class="text-[10px] font-semibold text-accent hover:underline flex-shrink-0"
+              class="text-[10px] font-semibold text-gold-light hover:underline flex-shrink-0"
             >
               Upgrade
             </Link>
@@ -230,7 +230,7 @@
       <aside class="relative w-72 max-w-[82vw] bg-surface border-r border-line flex flex-col h-full z-10 shadow-lg">
         <div class="h-16 flex items-center justify-between px-5 border-b border-line">
           <a href="/" class="font-display text-lg font-bold tracking-tight text-zinc-100">
-            Tourna<span class="text-accent">X</span>
+            Tourna<span class="text-gold-light">X</span>
           </a>
           <button
             type="button"
@@ -246,7 +246,7 @@
           <Link
             href="/organizer/tournaments/create"
             @click="mobileNavOpen = false"
-            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-accent hover:bg-accent-hover text-white transition-colors"
+            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold tx-gold-btn-flat transition-colors"
           >
             <i class="bi bi-plus-lg text-xs"></i>
             <span>Create Tournament</span>
@@ -322,7 +322,7 @@
             href="/organizer/organization"
             @click="mobileNavOpen = false"
             :class="isCurrent('/organizer/organization')
-              ? 'bg-accent/15 text-blue-400 border border-blue-500/20'
+              ? 'bg-gold/15 text-gold-light border border-gold/20'
               : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60'"
             class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors"
           >
@@ -346,7 +346,7 @@
             </div>
             <span
               v-if="organizerPlan && !organizerPlan.is_paid"
-              class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-accent/20 border border-accent/30 text-accent"
+              class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-gold/20 border border-gold/30 text-gold-light"
             >
               Free
             </span>
@@ -426,14 +426,14 @@
             :aria-label="`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`"
             :title="`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`"
           >
-            <i :class="['bi text-sm', theme === 'dark' ? 'bi-sun-fill text-amber-400' : 'bi-moon-stars-fill text-blue-600']"></i>
+            <i :class="['bi text-sm', theme === 'dark' ? 'bi-sun-fill text-amber-400' : 'bi-moon-stars-fill text-gold']"></i>
             <span class="hidden md:inline">{{ theme === 'dark' ? 'Light' : 'Dark' }}</span>
           </button>
 
           <button
             type="button"
             @click="launchSpotlightTour"
-            class="inline-flex items-center gap-1.5 bg-accent/15 hover:bg-accent/25 border border-accent/35 text-accent px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+            class="inline-flex items-center gap-1.5 bg-gold/15 hover:bg-gold/25 border border-gold/35 text-gold-light px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
             title="Start Interactive Step-by-Step Tour"
           >
             <i class="bi bi-stars"></i>

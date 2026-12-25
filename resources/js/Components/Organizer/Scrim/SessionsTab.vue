@@ -16,7 +16,7 @@
         <button
           v-if="canAddSession"
           type="button"
-          class="flex-1 sm:flex-initial h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+          class="flex-1 sm:flex-initial h-8 px-3 rounded-lg tx-gold-btn-flat text-xs font-bold cursor-pointer whitespace-nowrap"
           @click="openAddModal()"
         >
           + Add lobby
@@ -40,7 +40,7 @@
       <button
         v-if="canAddSession"
         type="button"
-        class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
+        class="px-3.5 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold cursor-pointer"
         @click="openAddModal()"
       >
         + Add lobby for {{ filters.date }}
@@ -58,8 +58,8 @@
             type="button"
             class="shrink-0 lg:shrink lg:w-full text-left rounded-xl border px-3 py-2 lg:py-2.5 transition-all cursor-pointer"
             :class="selectedSessionId === session.id
-              ? 'bg-blue-600/12 border-blue-500/60 shadow-sm'
-              : 'tx-panel hover:border-blue-500/35'"
+              ? 'bg-gold/15 border-gold/60 shadow-sm'
+              : 'tx-panel hover:border-gold/35'"
             @click="selectSession(session.id)"
           >
             <div class="flex items-center justify-between gap-2">
@@ -67,7 +67,7 @@
               <span
                 class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0"
                 :class="selectedSessionId === session.id
-                  ? 'bg-blue-600 text-white'
+                  ? 'tx-gold-btn-flat'
                   : 'tx-well tx-muted'"
               >
                 {{ session.confirmed_count }}/{{ session.slot?.capacity || '—' }}
@@ -155,7 +155,7 @@
               <button
                 v-if="['open', 'locked'].includes(selectedSession.status)"
                 type="button"
-                class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
+                class="px-3.5 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold cursor-pointer"
                 @click="emit('lock-session', selectedSession.id)"
               >
                 {{ selectedSession.status === 'locked'
@@ -177,7 +177,7 @@
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="min-w-0">
                 <p class="text-xs font-bold tx-ink flex items-center gap-1.5">
-                  <i class="bi bi-trophy text-blue-500"></i>
+                  <i class="bi bi-trophy text-gold-light"></i>
                   Point system
                 </p>
                 <p class="text-[11px] tx-subtle mt-0.5">
@@ -220,7 +220,7 @@
           <div class="rounded-xl border tx-divider tx-well p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <p class="text-xs font-bold tx-ink flex items-center gap-1.5">
-                <i class="bi bi-grid-3x3-gap text-blue-500"></i>
+                <i class="bi bi-grid-3x3-gap text-gold-light"></i>
                 Lineup & Slots
               </p>
               <p class="text-[11px] tx-subtle mt-0.5">
@@ -229,7 +229,7 @@
             </div>
             <button
               type="button"
-              class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5 shrink-0"
+              class="px-3.5 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold cursor-pointer flex items-center gap-1.5 shrink-0"
               @click="openLineup(selectedSession)"
             >
               <i class="bi bi-sliders"></i>
@@ -245,7 +245,7 @@
               class="flex items-center justify-between gap-2 rounded-xl tx-well px-3.5 py-2"
             >
               <span class="text-xs font-semibold tx-ink truncate">
-                <span v-if="team.slot" class="text-blue-500 font-black tabular-nums mr-1.5">#{{ team.slot }}</span>
+                <span v-if="team.slot" class="text-gold-light font-black tabular-nums mr-1.5">#{{ team.slot }}</span>
                 {{ team.name }}
               </span>
               <span v-if="team.short_name" class="text-[10px] font-mono tx-subtle">[{{ team.short_name }}]</span>
@@ -301,7 +301,7 @@
               type="date"
               :max="maxSlotDate || undefined"
               required
-              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-gold"
             />
             <p v-if="maxSlotDaysAhead !== null && maxSlotDate" class="text-[11px] tx-subtle">
               Plan limit: up to {{ maxSlotDaysAhead }} day(s) ahead (through {{ maxSlotDate }}).
@@ -314,7 +314,7 @@
               <select
                 v-model="addForm.slot_template_id"
                 required
-                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-gold"
               >
                 <option value="" disabled>Select a lobby</option>
                 <option v-for="slot in slotTemplates" :key="slot.id" :value="String(slot.id)">
@@ -337,7 +337,7 @@
                 type="text"
                 maxlength="80"
                 placeholder="e.g. Extra Evening"
-                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
               />
             </label>
             <div class="grid grid-cols-2 gap-3">
@@ -347,7 +347,7 @@
                   v-model="addForm.start_time"
                   type="time"
                   required
-                  class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+                  class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-gold"
                 />
               </label>
               <label class="block space-y-1.5">
@@ -356,7 +356,7 @@
                   v-model="addForm.end_time"
                   type="time"
                   required
-                  class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+                  class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-gold"
                 />
               </label>
             </div>
@@ -368,7 +368,7 @@
                 min="2"
                 max="128"
                 :placeholder="String(series.max_teams_per_slot || 16)"
-                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
               />
             </label>
           </template>
@@ -384,7 +384,7 @@
             <button
               type="submit"
               :disabled="addingSession || (addMode === 'template' && slotTemplates.length === 0)"
-              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer"
+              class="px-4 py-2 rounded-xl tx-gold-btn-flat disabled:opacity-50 font-semibold cursor-pointer"
             >
               {{ addingSession ? 'Adding…' : (addMode === 'custom' ? 'Add custom lobby' : 'Add lobby') }}
             </button>
@@ -419,7 +419,7 @@
               type="date"
               :max="maxSlotDate && (!editingOriginalDate || editingOriginalDate <= maxSlotDate) ? maxSlotDate : undefined"
               required
-              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-gold"
             />
             <p v-if="maxSlotDaysAhead !== null && maxSlotDate" class="text-[11px] tx-subtle">
               Plan limit: up to {{ maxSlotDaysAhead }} day(s) ahead (through {{ maxSlotDate }}).
@@ -433,7 +433,7 @@
               type="text"
               maxlength="80"
               placeholder="e.g. Evening Lobby"
-              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
             />
           </label>
 
@@ -444,7 +444,7 @@
                 v-model="editForm.start_time"
                 type="time"
                 required
-                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-gold"
               />
             </label>
             <label class="block space-y-1.5">
@@ -453,7 +453,7 @@
                 v-model="editForm.end_time"
                 type="time"
                 required
-                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+                class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink focus:outline-none focus:border-gold"
               />
             </label>
           </div>
@@ -466,7 +466,7 @@
               min="2"
               max="128"
               :placeholder="String(series.max_teams_per_slot || 16)"
-              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+              class="w-full rounded-xl tx-well px-3 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
             />
           </label>
 
@@ -498,7 +498,7 @@
             <button
               type="submit"
               :disabled="savingSession || !editingSessionId"
-              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer"
+              class="px-4 py-2 rounded-xl tx-gold-btn-flat disabled:opacity-50 font-semibold cursor-pointer"
             >
               {{ savingSession ? 'Saving…' : 'Save changes' }}
             </button>

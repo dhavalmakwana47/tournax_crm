@@ -4,7 +4,7 @@
       <div class="space-y-1 min-w-0">
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-sm font-extrabold tx-ink flex items-center gap-2">
-            <i class="bi bi-link-45deg text-blue-500 text-base"></i>
+            <i class="bi bi-link-45deg text-gold-light text-base"></i>
             <span>Open Participation Form Link</span>
           </h3>
 
@@ -102,7 +102,7 @@
           :href="registrationSummary.public_register_url"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition-colors"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg tx-gold-btn-flat text-xs font-semibold transition-colors"
         >
           <span>Open</span>
           <i class="bi bi-box-arrow-up-right text-[10px]"></i>

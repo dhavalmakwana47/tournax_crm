@@ -16,7 +16,7 @@
         </span>
         <span
           v-if="waitlistedCount > 0"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/35 text-[11px] font-bold text-blue-500"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gold/15 border border-gold/35 text-[11px] font-bold text-gold-light"
         >
           {{ waitlistedCount }} waitlisted
         </span>
@@ -36,7 +36,7 @@
         type="button"
         class="px-3 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer transition-colors"
         :class="statusFilter === filter.id
-          ? 'tx-elevated border-blue-500 tx-ink'
+          ? 'tx-elevated border-gold tx-ink'
           : 'tx-well tx-divider tx-muted hover:tx-ink'"
         @click="statusFilter = filter.id"
       >
@@ -64,7 +64,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <h4 class="text-sm font-extrabold tx-ink">
                 {{ request.team?.name || 'Unknown squad' }}
-                <span v-if="request.team?.short_name" class="font-mono text-xs text-blue-500 font-bold">
+                <span v-if="request.team?.short_name" class="font-mono text-xs text-gold-light font-bold">
                   [{{ request.team.short_name }}]
                 </span>
               </h4>
@@ -73,7 +73,7 @@
               </span>
               <span
                 v-if="request.reference_code"
-                class="px-2 py-0.5 rounded-md tx-well font-mono text-[10px] font-bold text-blue-500"
+                class="px-2 py-0.5 rounded-md tx-well font-mono text-[10px] font-bold text-gold-light"
               >
                 {{ request.reference_code }}
               </span>
@@ -282,7 +282,7 @@ function canReview(status) {
 function statusBadgeClass(status) {
   const base = 'px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider';
   if (status === 'pending') return `${base} bg-amber-500/15 border-amber-500/35 text-amber-300`;
-  if (status === 'waitlisted') return `${base} bg-blue-500/15 border-blue-500/35 text-blue-300`;
+  if (status === 'waitlisted') return `${base} bg-gold/15 border-gold/35 text-gold-light`;
   if (status === 'rejected') return `${base} bg-rose-500/15 border-rose-500/35 text-rose-300`;
   return `${base} bg-elevated border-line text-zinc-400`;
 }

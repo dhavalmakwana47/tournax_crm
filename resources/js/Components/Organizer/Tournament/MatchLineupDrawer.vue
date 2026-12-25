@@ -47,7 +47,7 @@
           <button
             type="button"
             @click="emit('open-seeding')"
-            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer flex-shrink-0"
+            class="px-3.5 py-2 rounded-xl tx-gold-btn-flat font-semibold cursor-pointer flex-shrink-0"
           >
             Go to Seeding Board →
           </button>
@@ -68,7 +68,7 @@
 
           <div class="flex items-center gap-2.5 flex-shrink-0">
             <label class="flex items-center gap-1.5 text-[11px] tx-muted tx-panel px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
-              <input v-model="shuffleImport" type="checkbox" class="rounded tx-well tx-divider text-blue-500 focus:ring-0" />
+              <input v-model="shuffleImport" type="checkbox" class="rounded tx-well tx-divider text-gold-light focus:ring-0" />
               <span>Randomize</span>
             </label>
 
@@ -76,7 +76,7 @@
               type="button"
               @click="importAllFromGroup"
               :disabled="isImporting"
-              class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer flex items-center gap-1.5"
+              class="px-3.5 py-2 rounded-xl tx-gold-btn-flat disabled:opacity-50 font-semibold cursor-pointer flex items-center gap-1.5"
             >
               <span v-if="isImporting" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
               <i v-else class="bi bi-download"></i>
@@ -88,7 +88,7 @@
         <!-- Add Single Squad Form -->
         <div v-if="availableGroupTeams.length > 0" class="p-4 rounded-xl tx-well space-y-3">
           <h4 class="font-bold tx-ink flex items-center gap-1.5">
-            <i class="bi bi-plus-circle text-blue-500"></i>
+            <i class="bi bi-plus-circle text-gold-light"></i>
             Add Individual Squad
           </h4>
 
@@ -98,7 +98,7 @@
               <select
                 v-model="addForm.team_id"
                 required
-                class="w-full tx-panel rounded-xl px-3 py-2 tx-ink focus:outline-none focus:border-blue-500"
+                class="w-full tx-panel rounded-xl px-3 py-2 tx-ink focus:outline-none focus:border-gold"
               >
                 <option v-for="t in availableGroupTeams" :key="t.id" :value="t.id">
                   {{ t.name }} {{ t.short_name ? `[${t.short_name}]` : '' }}
@@ -114,7 +114,7 @@
                 min="1"
                 max="100"
                 required
-                class="w-full tx-panel rounded-xl px-3 py-2 tx-ink focus:outline-none focus:border-blue-500"
+                class="w-full tx-panel rounded-xl px-3 py-2 tx-ink focus:outline-none focus:border-gold"
               />
             </div>
 
@@ -124,7 +124,7 @@
                 v-model="addForm.lane"
                 type="text"
                 placeholder="Optional"
-                class="w-full tx-panel rounded-xl px-3 py-2 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                class="w-full tx-panel rounded-xl px-3 py-2 tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
               />
             </div>
 
@@ -194,7 +194,7 @@
                 draggingIndex === idx
                   ? 'opacity-45 tx-elevated tx-divider'
                   : dragOverIndex === idx
-                    ? 'bg-blue-600/10 border-blue-500'
+                    ? 'bg-gold/10 border-gold'
                     : 'tx-well tx-divider hover:border-zinc-700'
               ]"
             >
@@ -213,7 +213,7 @@
                   type="number"
                   min="1"
                   max="100"
-                  class="w-14 tx-panel rounded-lg px-2 py-1.5 text-xs font-mono font-bold tx-ink focus:outline-none focus:border-blue-500"
+                  class="w-14 tx-panel rounded-lg px-2 py-1.5 text-xs font-mono font-bold tx-ink focus:outline-none focus:border-gold"
                   title="Slot Number"
                 />
                 <div class="flex flex-col">
@@ -251,7 +251,7 @@
                   @input="hasUnsavedChanges = true"
                   type="text"
                   placeholder="Lane / drop..."
-                  class="w-full tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                  class="w-full tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
                 />
               </div>
 
@@ -260,7 +260,7 @@
                 <select
                   v-model="row.status"
                   @change="hasUnsavedChanges = true"
-                  class="w-full tx-panel rounded-lg px-2 py-1.5 text-[11px] tx-ink focus:outline-none focus:border-blue-500"
+                  class="w-full tx-panel rounded-lg px-2 py-1.5 text-[11px] tx-ink focus:outline-none focus:border-gold"
                 >
                   <option value="confirmed">Confirmed</option>
                   <option value="no_show">No Show</option>
@@ -293,7 +293,7 @@
           type="button"
           @click="saveAllSlots"
           :disabled="isSavingSlots"
-          class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+          class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl tx-gold-btn-flat disabled:opacity-50 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
         >
           <span v-if="isSavingSlots" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
           <span>Save Slots & Lineup</span>

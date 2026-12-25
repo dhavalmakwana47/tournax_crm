@@ -10,7 +10,7 @@
         <button
           type="button"
           @click="showCareerCard = true"
-          class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5 cursor-pointer"
+          class="tx-gold-btn-flat text-xs font-extrabold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5 cursor-pointer"
         >
           <i class="bi bi-card-image"></i>Share My Career Card
         </button>
@@ -18,7 +18,7 @@
         <Link
           v-if="authUsername"
           :href="`/players/${authUsername}`"
-          class="bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 text-xs font-bold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
+          class="bg-slate-900 hover:bg-slate-800 border border-gold/40 text-gold-light text-xs font-bold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
         >
           <i class="bi bi-box-arrow-up-right text-[11px]"></i>Public Resume
         </Link>
@@ -35,7 +35,7 @@
           href="/player/matches"
           class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
         >
-          <i class="bi bi-calendar2-check text-cyan-400"></i>Match Lobbies
+          <i class="bi bi-calendar2-check text-gold-light"></i>Match Lobbies
         </Link>
       </div>
     </template>
@@ -74,7 +74,7 @@
               <Link
                 v-if="award.tournamentUrl"
                 :href="award.tournamentUrl"
-                class="text-xs font-bold text-white hover:text-cyan-400 block truncate mt-0.5"
+                class="text-xs font-bold text-white hover:text-gold-light block truncate mt-0.5"
               >
                 {{ award.tournamentName }}
               </Link>
@@ -117,14 +117,14 @@
               <tbody class="divide-y divide-slate-800/70">
                 <tr v-for="row in tournamentBreakdown" :key="`${row.tournamentId}-${row.teamName}`" class="hover:bg-slate-950/40">
                   <td class="py-3 pr-4">
-                    <Link :href="row.tournamentUrl" class="font-bold text-white hover:text-cyan-400 block">
+                    <Link :href="row.tournamentUrl" class="font-bold text-white hover:text-gold-light block">
                       {{ row.tournamentName }}
                     </Link>
                     <span class="text-[11px] text-slate-400">{{ row.game || 'Esports' }}</span>
                   </td>
                   <td class="py-3 px-3 text-slate-200 font-semibold">{{ row.teamName }}</td>
                   <td class="py-3 px-3 text-center">
-                    <span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 font-black text-cyan-300 tabular-nums">
+                    <span class="px-2 py-0.5 rounded bg-gold/15 border border-gold/30 font-black text-gold-light tabular-nums">
                       #{{ row.rank }}
                     </span>
                   </td>
@@ -175,7 +175,7 @@
                 <tr v-for="m in recentMatches" :key="m.id" class="hover:bg-slate-950/40">
                   <td class="py-3 pr-4">
                     <p class="font-bold text-white">{{ m.matchName }}</p>
-                    <Link v-if="m.tournamentUrl" :href="m.tournamentUrl" class="text-[11px] text-cyan-400 hover:text-cyan-300">
+                    <Link v-if="m.tournamentUrl" :href="m.tournamentUrl" class="text-[11px] text-gold-light hover:text-gold-light">
                       {{ m.tournamentName }}
                     </Link>
                     <span class="text-[11px] text-slate-500 ml-1">&middot; {{ m.playedAt }}</span>
@@ -374,7 +374,7 @@ const telemetryCards = computed(() => [
       : 'N/A',
     sub: `${telemetry.value.totalDamage ?? 0} Total DMG`,
     icon: 'bi-graph-up',
-    color: 'text-cyan-400',
+    color: 'text-gold-light',
   },
   {
     label: 'Chicken Dinners',

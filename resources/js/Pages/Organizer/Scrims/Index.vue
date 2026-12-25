@@ -10,7 +10,7 @@
             <h2 class="text-lg sm:text-2xl font-display font-extrabold tracking-tight tx-ink truncate">
               Scrim Series
             </h2>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-600/15 text-blue-500 border border-blue-500/25">
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold/15 text-gold-light border border-gold/25">
               {{ totalSeriesCount }} Total
             </span>
           </div>
@@ -23,7 +23,7 @@
           <!-- Desktop / Tablet Primary CTA -->
           <Link
             href="/organizer/scrims/create"
-            class="hidden md:inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-colors whitespace-nowrap"
+            class="hidden md:inline-flex items-center gap-2 h-9 px-4 rounded-xl tx-gold-btn-flat text-xs font-bold shadow-sm transition-colors whitespace-nowrap"
           >
             <i class="bi bi-plus-lg"></i>
             <span>Create Scrim Series</span>
@@ -40,7 +40,7 @@
           @click="kpi.onClick()"
           :class="[
             'group text-left rounded-2xl p-3 sm:p-4 tx-panel tx-panel-hover transition-all cursor-pointer relative overflow-hidden',
-            kpi.active ? 'ring-2 ring-blue-500/60' : '',
+            kpi.active ? 'ring-2 ring-gold/60' : '',
           ]"
         >
           <div class="flex items-start justify-between gap-2">
@@ -81,7 +81,7 @@
                 :class="[
                   'inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer border whitespace-nowrap shrink-0',
                   activeStatus === tab.value
-                    ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
+                    ? 'tx-gold-btn-flat border border-gold/60 shadow-sm'
                     : 'tx-well tx-muted hover:tx-ink',
                 ]"
               >
@@ -114,7 +114,7 @@
               :class="[
                 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
                 viewMode === 'table'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'tx-gold-btn-flat shadow-sm'
                   : 'tx-muted hover:tx-ink',
               ]"
               title="Operations Table View"
@@ -128,7 +128,7 @@
               :class="[
                 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
                 viewMode === 'cards'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'tx-gold-btn-flat shadow-sm'
                   : 'tx-muted hover:tx-ink',
               ]"
               title="Esports Card Grid View"
@@ -148,7 +148,7 @@
                 v-model="searchQuery"
                 type="text"
                 placeholder="Search scrim series, game, or mode..."
-                class="w-full h-9 sm:h-10 tx-well rounded-xl pl-9 pr-9 text-xs tx-ink placeholder:text-[var(--tx-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
+                class="w-full h-9 sm:h-10 tx-well rounded-xl pl-9 pr-9 text-xs tx-ink placeholder:text-[var(--tx-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all"
               />
               <button
                 v-if="searchQuery"
@@ -168,7 +168,7 @@
               :class="[
                 'md:hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer shrink-0',
                 mobileFiltersOpen || gameFilter || sortBy !== 'latest'
-                  ? 'bg-blue-600/15 border-blue-500/40 text-blue-500'
+                  ? 'bg-gold/15 border-gold/40 text-gold-light'
                   : 'tx-well tx-ink',
               ]"
             >
@@ -176,7 +176,7 @@
               <span>Filter</span>
               <span
                 v-if="secondaryFilterCount > 0"
-                class="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center"
+                class="w-4 h-4 rounded-full tx-gold-btn-flat text-[10px] font-bold flex items-center justify-center"
               >
                 {{ secondaryFilterCount }}
               </span>
@@ -187,7 +187,7 @@
               <select
                 v-model="gameFilter"
                 aria-label="Filter by game"
-                class="w-full h-10 tx-well rounded-xl px-3 text-xs font-medium tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 cursor-pointer"
+                class="w-full h-10 tx-well rounded-xl px-3 text-xs font-medium tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold cursor-pointer"
               >
                 <option value="">All Games</option>
                 <option v-for="gameName in availableGames" :key="gameName" :value="gameName">
@@ -201,7 +201,7 @@
               <select
                 v-model="sortBy"
                 aria-label="Sort scrim series"
-                class="w-full h-10 tx-well rounded-xl px-3 text-xs font-medium tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 cursor-pointer"
+                class="w-full h-10 tx-well rounded-xl px-3 text-xs font-medium tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold cursor-pointer"
               >
                 <option value="latest">Sort: Default Order</option>
                 <option value="requests">Sort: Most Requests</option>
@@ -226,7 +226,7 @@
             <select
               v-model="gameFilter"
               aria-label="Filter by game"
-              class="w-full h-9 tx-well rounded-xl px-2.5 text-xs font-medium tx-ink focus:outline-none focus:border-blue-500 cursor-pointer"
+              class="w-full h-9 tx-well rounded-xl px-2.5 text-xs font-medium tx-ink focus:outline-none focus:border-gold cursor-pointer"
             >
               <option value="">All Games</option>
               <option v-for="gameName in availableGames" :key="gameName" :value="gameName">
@@ -237,7 +237,7 @@
             <select
               v-model="sortBy"
               aria-label="Sort scrim series"
-              class="w-full h-9 tx-well rounded-xl px-2.5 text-xs font-medium tx-ink focus:outline-none focus:border-blue-500 cursor-pointer"
+              class="w-full h-9 tx-well rounded-xl px-2.5 text-xs font-medium tx-ink focus:outline-none focus:border-gold cursor-pointer"
             >
               <option value="latest">Default Order</option>
               <option value="requests">Most Requests</option>
@@ -293,7 +293,7 @@
           <Link
             v-else
             href="/organizer/scrims/create"
-            class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-colors"
+            class="inline-flex items-center gap-2 tx-gold-btn-flat text-xs font-bold px-5 py-2.5 rounded-xl transition-colors"
           >
             <i class="bi bi-plus-lg"></i>
             <span>Create Your First Scrim Series</span>
@@ -370,7 +370,7 @@
               <div class="absolute inset-x-3 bottom-2.5">
                 <Link
                   :href="seriesHref(item)"
-                  class="block text-sm sm:text-base font-display font-bold text-white hover:text-blue-300 transition-colors truncate drop-shadow-sm"
+                  class="block text-sm sm:text-base font-display font-bold text-white hover:text-gold-light transition-colors truncate drop-shadow-sm"
                 >
                   {{ item.name }}
                 </Link>
@@ -459,7 +459,7 @@
 
                 <Link
                   :href="seriesHref(item)"
-                  class="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors whitespace-nowrap"
+                  class="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg tx-gold-btn-flat text-xs font-bold transition-colors whitespace-nowrap"
                 >
                   <span>{{ pendingCount(item) > 0 ? 'Review' : 'Open Hub' }}</span>
                   <i class="bi bi-chevron-right text-[10px]"></i>
@@ -509,7 +509,7 @@
                       <div class="min-w-0 space-y-1">
                         <Link
                           :href="seriesHref(item)"
-                          class="block text-sm font-display font-bold tx-ink hover:text-blue-500 transition-colors truncate"
+                          class="block text-sm font-display font-bold tx-ink hover:text-gold-light transition-colors truncate"
                         >
                           {{ item.name }}
                         </Link>
@@ -602,7 +602,7 @@
                       </a>
                       <Link
                         :href="seriesHref(item)"
-                        class="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors"
+                        class="inline-flex items-center gap-1 h-8 px-3 rounded-lg tx-gold-btn-flat text-xs font-bold transition-colors"
                       >
                         <span>{{ pendingCount(item) > 0 ? 'Review' : 'Hub' }}</span>
                         <i class="bi bi-chevron-right text-[10px]"></i>
@@ -636,7 +636,7 @@
               :class="[
                 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors',
                 link.active
-                  ? 'bg-blue-600 border-blue-500 text-white'
+                  ? 'tx-gold-btn-flat border border-gold/60'
                   : 'tx-well tx-muted hover:tx-ink',
               ]"
               v-html="link.label"
@@ -665,7 +665,7 @@
         </div>
         <Link
           href="/organizer/scrims/create"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/25 transition-all shrink-0 whitespace-nowrap"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl tx-gold-btn-flat active:scale-[0.98] text-xs font-bold shadow-lg shadow-gold/20 transition-all shrink-0 whitespace-nowrap"
         >
           <i class="bi bi-plus-lg"></i>
           <span>Create Scrim</span>
@@ -788,7 +788,7 @@ const kpiCards = computed(() => [
     value: totalSeriesCount.value,
     hint: `${Number(props.statusCounts?.draft ?? 0)} drafts saved`,
     icon: 'bi-controller',
-    iconClass: 'bg-blue-600/15 border-blue-500/25 text-blue-500',
+    iconClass: 'bg-gold/15 border-gold/25 text-gold-light',
     active: activeStatus.value === 'all',
     onClick: () => setStatus('all'),
   },
@@ -884,9 +884,9 @@ function gameTheme(gameName) {
     };
   }
   return {
-    accent: '#2563eb',
-    bannerBadge: 'bg-blue-500/25 border-blue-400/40 text-blue-200',
-    softBadge: 'bg-blue-500/12 border-blue-500/30 text-blue-500',
+    accent: '#d4a853',
+    bannerBadge: 'bg-gold/25 border-gold-light/40 text-gold-light',
+    softBadge: 'bg-gold/15 border-gold/30 text-gold-light',
   };
 }
 

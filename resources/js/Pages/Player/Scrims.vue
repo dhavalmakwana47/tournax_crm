@@ -16,7 +16,7 @@
         </Link>
         <Link
           href="/tournaments?type=scrims"
-          class="bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-cyan-500/10 inline-flex items-center gap-1.5"
+          class="tx-gold-btn-flat active:scale-95 text-xs font-bold px-4 py-2.5 rounded-xl transition-all  inline-flex items-center gap-1.5"
         >
           <i class="bi bi-search text-xs"></i>
           Find Scrims
@@ -31,7 +31,7 @@
             <h3 class="text-sm font-bold text-white">Book a lobby</h3>
             <p class="text-[11px] text-slate-400 mt-0.5">
               Select date, series filter, and a saved squad preset — then book. Status and SX codes live in
-              <Link href="/player/requests?type=scrims" class="text-cyan-400 hover:text-cyan-300 font-semibold">My Requests → Scrims</Link>.
+              <Link href="/player/requests?type=scrims" class="text-gold-light hover:text-gold-light font-semibold">My Requests → Scrims</Link>.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -85,7 +85,7 @@
           </p>
           <Link
             href="/tournaments?type=scrims"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold mt-1"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold mt-1"
           >
             Browse Scrims
           </Link>
@@ -123,7 +123,7 @@
                 <button
                   type="button"
                   :disabled="!selectedPresetId || booking || session.is_full || presets.length === 0"
-                  class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-xs font-bold text-white cursor-pointer"
+                  class="px-3 py-2 rounded-xl tx-gold-btn-flat disabled:opacity-40 text-xs cursor-pointer"
                   @click="book(session.id)"
                 >
                   {{ session.is_full ? 'Lobby full' : (booking ? 'Booking…' : 'Book preset') }}

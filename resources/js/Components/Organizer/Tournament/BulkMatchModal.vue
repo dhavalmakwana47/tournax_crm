@@ -28,7 +28,7 @@
             :class="[
               'p-3 rounded-xl border text-left cursor-pointer transition-all',
               scope === 'round'
-                ? 'border-blue-500 bg-blue-600/10 tx-ink'
+                ? 'border-gold bg-gold/10 tx-ink'
                 : 'tx-divider tx-well tx-muted'
             ]"
           >
@@ -42,7 +42,7 @@
             :class="[
               'p-3 rounded-xl border text-left cursor-pointer transition-all',
               scope === 'group'
-                ? 'border-blue-500 bg-blue-600/10 tx-ink'
+                ? 'border-gold bg-gold/10 tx-ink'
                 : 'tx-divider tx-well tx-muted'
             ]"
           >
@@ -57,7 +57,7 @@
           <select
             v-model="form.round_id"
             required
-            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold"
           >
             <option v-for="r in roundsList" :key="r.id" :value="r.id">{{ r.label }}</option>
           </select>
@@ -69,7 +69,7 @@
           <select
             v-model="form.group_id"
             required
-            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold"
           >
             <option v-for="g in groupsList" :key="g.id" :value="g.id">{{ g.label }}</option>
           </select>
@@ -86,7 +86,7 @@
               min="1"
               max="12"
               required
-              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold"
             />
           </div>
 
@@ -97,7 +97,7 @@
               type="number"
               min="5"
               max="1440"
-              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold"
             />
           </div>
         </div>
@@ -110,7 +110,7 @@
             type="datetime-local"
             style="color-scheme: dark;"
             @click="openPicker($event)"
-            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500 cursor-pointer"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold cursor-pointer"
           />
         </div>
 
@@ -126,7 +126,7 @@
               :class="[
                 'px-3 py-1.5 rounded-lg border text-[11px] font-bold transition-all cursor-pointer',
                 selectedMaps.includes(m)
-                  ? 'bg-blue-600 border-blue-500 text-white'
+                  ? 'tx-gold-btn-flat border border-gold/60'
                   : 'tx-well tx-divider tx-muted hover:tx-ink'
               ]"
             >
@@ -146,7 +146,7 @@
           <button
             type="submit"
             :disabled="form.processing"
-            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold cursor-pointer flex items-center gap-1.5"
+            class="px-4 py-2 rounded-xl tx-gold-btn-flat disabled:opacity-50 font-bold cursor-pointer flex items-center gap-1.5"
           >
             <span v-if="form.processing" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             <span>Generate Matches</span>

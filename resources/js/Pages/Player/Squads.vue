@@ -11,13 +11,13 @@
           href="/player/teams"
           class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-colors inline-flex items-center gap-1.5"
         >
-          <i class="bi bi-trophy text-cyan-400"></i>Tournament Teams
+          <i class="bi bi-trophy text-gold-light"></i>Tournament Teams
         </Link>
         <button
           type="button"
           :disabled="isPresetLimitReached"
           @click="openNewPresetForm"
-          class="bg-cyan-500 hover:bg-cyan-400 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-lg shadow-cyan-500/10 inline-flex items-center gap-1.5"
+          class="tx-gold-btn-flat active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer  inline-flex items-center gap-1.5"
           :title="isPresetLimitReached ? `Maximum ${maxPresets} saved presets reached` : 'Create a new squad preset'"
         >
           <i class="bi bi-plus-lg"></i>New Squad Preset
@@ -31,11 +31,11 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="space-y-1 max-w-2xl">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i class="bi bi-link-45deg text-cyan-400 text-base"></i>
+              <i class="bi bi-link-45deg text-gold-light text-base"></i>
               Claim an Existing Roster Slot
             </h3>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Added manually by an organizer or captain? Enter the Claim Code (e.g. <code class="text-cyan-300 font-mono">TXC-XXXXXXXXXX</code>) to link that slot, stats, and match lobbies directly to your account.
+              Added manually by an organizer or captain? Enter the Claim Code (e.g. <code class="text-gold-light font-mono">TXC-XXXXXXXXXX</code>) to link that slot, stats, and match lobbies directly to your account.
             </p>
           </div>
 
@@ -46,12 +46,12 @@
               required
               maxlength="64"
               placeholder="Enter Claim Code (TXC-...)"
-              class="w-full sm:w-64 px-3.5 py-2.5 bg-slate-950/90 border border-slate-800 focus:border-cyan-500/50 focus:outline-none rounded-xl text-xs font-mono uppercase text-white placeholder-slate-500"
+              class="w-full sm:w-64 px-3.5 py-2.5 bg-slate-950/90 border border-slate-800 focus:border-gold/50 focus:outline-none rounded-xl text-xs font-mono uppercase text-white placeholder-slate-500"
             />
             <button
               type="submit"
               :disabled="claimForm.processing || !claimForm.claim_token.trim()"
-              class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 text-xs font-bold transition-all cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5"
+              class="px-4 py-2.5 rounded-xl tx-gold-btn-flat disabled:opacity-50 text-xs font-bold transition-all cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5"
             >
               <i class="bi bi-person-check-fill"></i>
               <span>{{ claimForm.processing ? 'Linking...' : 'Claim Roster Slot' }}</span>
@@ -66,7 +66,7 @@
       <!-- Preset Editor Modal / Drawer Card -->
       <section
         v-if="showPresetForm"
-        class="bg-slate-900/80 border border-cyan-500/30 rounded-2xl p-4 space-y-4"
+        class="bg-slate-900/80 border border-gold/30 rounded-2xl p-4 space-y-4"
       >
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -98,7 +98,7 @@
                 required
                 maxlength="40"
                 placeholder="e.g. Apex Phantoms"
-                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-gold/50 focus:outline-none"
               />
               <p v-if="presetForm.errors.name" class="text-[11px] text-rose-400 mt-1">{{ presetForm.errors.name }}</p>
             </div>
@@ -110,7 +110,7 @@
                 type="text"
                 maxlength="6"
                 placeholder="APX"
-                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs uppercase text-white focus:border-cyan-500/50 focus:outline-none"
+                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs uppercase text-white focus:border-gold/50 focus:outline-none"
               />
               <p v-if="presetForm.errors.short_name" class="text-[11px] text-rose-400 mt-1">{{ presetForm.errors.short_name }}</p>
             </div>
@@ -119,7 +119,7 @@
               <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Preferred Game</label>
               <select
                 v-model="presetForm.game_id"
-                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-gold/50 focus:outline-none"
               >
                 <option value="">Any Game</option>
                 <option v-for="game in games" :key="game.id" :value="game.id">{{ game.name }}</option>
@@ -133,7 +133,7 @@
                 type="text"
                 maxlength="3"
                 placeholder="IN"
-                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs uppercase text-white focus:border-cyan-500/50 focus:outline-none"
+                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs uppercase text-white focus:border-gold/50 focus:outline-none"
               />
             </div>
 
@@ -144,7 +144,7 @@
                 type="text"
                 maxlength="20"
                 placeholder="Captain IGN / Name"
-                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-gold/50 focus:outline-none"
               />
               <p v-if="presetForm.errors.captain_name" class="text-[11px] text-rose-400 mt-1">{{ presetForm.errors.captain_name }}</p>
             </div>
@@ -156,7 +156,7 @@
                 type="email"
                 maxlength="100"
                 placeholder="captain@team.gg"
-                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-gold/50 focus:outline-none"
               />
               <p v-if="presetForm.errors.captain_email" class="text-[11px] text-rose-400 mt-1">{{ presetForm.errors.captain_email }}</p>
             </div>
@@ -167,7 +167,7 @@
                 v-model="presetForm.captain_phone"
                 :max-length="20"
                 placeholder="e.g. 9876543210 (numbers only)"
-                input-class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none"
+                input-class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-white placeholder-slate-500 focus:border-gold/50 focus:outline-none"
               />
               <p v-if="presetForm.errors.captain_phone" class="text-[11px] text-rose-400 mt-1">{{ presetForm.errors.captain_phone }}</p>
             </div>
@@ -184,7 +184,7 @@
                   v-if="matchedGameProfile"
                   type="button"
                   @click="fillSelfIntoPreset"
-                  class="px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-[11px] font-bold text-cyan-300 cursor-pointer"
+                  class="px-3 py-1.5 rounded-lg bg-gold/10 hover:bg-gold/20 border border-gold/30 text-[11px] font-bold text-gold-light cursor-pointer"
                   :title="`Fill Slot #1 with ${matchedGameProfile.in_game_name} (${matchedGameProfile.game_uid})`"
                 >
                   <i class="bi bi-person-check mr-1"></i>Fill My IGN / UID
@@ -193,7 +193,7 @@
                   v-if="presetForm.players.length < 8"
                   type="button"
                   @click="addPresetPlayer"
-                  class="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-400 cursor-pointer"
+                  class="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-gold-light cursor-pointer"
                 >
                   <i class="bi bi-person-plus mr-1"></i>Add Player
                 </button>
@@ -221,9 +221,9 @@
                     required
                     maxlength="20"
                     :placeholder="`Player #${idx + 1} IGN *`"
-                    class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none"
+                    class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:border-gold/50 focus:outline-none"
                   />
-                  <p v-if="player.user_id" class="text-[10px] text-cyan-300/90 font-mono mt-1 flex items-center gap-2">
+                  <p v-if="player.user_id" class="text-[10px] text-gold-light/90 font-mono mt-1 flex items-center gap-2">
                     <span>
                       <i class="bi bi-patch-check-fill mr-1"></i>{{ player.username ? `@${player.username}` : `Linked #${player.user_id}` }}
                     </span>
@@ -249,7 +249,7 @@
                     v-model="player.game_uid"
                     required
                     placeholder="Numeric Game UID *"
-                    input-class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs font-mono text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none"
+                    input-class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs font-mono text-white placeholder-slate-500 focus:border-gold/50 focus:outline-none"
                   />
                   <p v-if="presetForm.errors[`players.${idx}.game_uid`]" class="text-[10px] text-rose-400 mt-1">
                     {{ presetForm.errors[`players.${idx}.game_uid`] }}
@@ -260,7 +260,7 @@
                   <select
                     v-model="player.role"
                     required
-                    class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+                    class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white focus:border-gold/50 focus:outline-none"
                   >
                     <option v-for="role in playerRoles" :key="role.value" :value="role.value">
                       {{ role.label }}
@@ -285,7 +285,7 @@
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-800">
             <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-              <input v-model="presetForm.is_default" type="checkbox" class="rounded bg-slate-950 border-slate-700 text-cyan-500" />
+              <input v-model="presetForm.is_default" type="checkbox" class="rounded bg-slate-950 border-slate-700 text-gold" />
               <span>Set as default autofill squad for new registrations</span>
             </label>
 
@@ -300,7 +300,7 @@
               <button
                 type="submit"
                 :disabled="presetForm.processing"
-                class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 text-xs font-bold cursor-pointer"
+                class="px-5 py-2.5 rounded-xl tx-gold-btn-flat disabled:opacity-50 text-xs font-bold cursor-pointer"
               >
                 {{ presetForm.processing ? 'Saving...' : (editingPresetId ? 'Update Preset' : 'Save Squad Preset') }}
               </button>
@@ -338,7 +338,7 @@
                     <span v-if="preset.short_name" class="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
                       {{ preset.short_name }}
                     </span>
-                    <span v-if="preset.is_default" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
+                    <span v-if="preset.is_default" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-gold/15 border border-gold/30 text-gold-light">
                       Default
                     </span>
                   </div>
@@ -377,7 +377,7 @@
                   <div class="min-w-0">
                     <p class="text-xs font-bold text-slate-200 truncate flex items-center gap-1.5">
                       <span class="truncate">{{ p.name }}</span>
-                      <span v-if="p.username" class="text-[10px] font-mono text-cyan-400/90 shrink-0">@{{ p.username }}</span>
+                      <span v-if="p.username" class="text-[10px] font-mono text-gold-light/90 shrink-0">@{{ p.username }}</span>
                     </p>
                     <p class="text-[10px] font-mono text-slate-500 truncate">{{ p.game_uid }}</p>
                   </div>
@@ -392,7 +392,7 @@
               <span class="text-[11px] text-slate-400 truncate">
                 Captain: <span class="text-slate-200">{{ preset.captain_name || 'Account Default' }}</span>
               </span>
-              <Link href="/tournaments" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 shrink-0">
+              <Link href="/tournaments" class="text-xs font-bold text-gold-light hover:text-gold-light shrink-0">
                 Use in Tournament <i class="bi bi-arrow-right text-[10px]"></i>
               </Link>
             </div>
@@ -407,7 +407,7 @@
           <button
             type="button"
             @click="openNewPresetForm"
-            class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer"
+            class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold cursor-pointer"
           >
             <i class="bi bi-plus-lg"></i>Create Your First Preset
           </button>

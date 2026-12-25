@@ -13,33 +13,33 @@
       <form @submit.prevent="submitStage" class="space-y-4 text-xs">
         <div class="space-y-1.5">
           <label class="block font-bold tx-muted">Stage Name <span class="text-red-400">*</span></label>
-          <input v-model="stageForm.name" type="text" required class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+          <input v-model="stageForm.name" type="text" required class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold" />
           <p v-if="stageForm.errors.name" class="text-red-400 text-[11px]">{{ stageForm.errors.name }}</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1.5">
             <label class="block font-bold tx-muted">Stage Type</label>
-            <select v-model="stageForm.stage_type" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500">
+            <select v-model="stageForm.stage_type" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-gold">
               <option v-for="t in stageTypeOptions" :key="t.value" :value="t.value">{{ t.label }}</option>
             </select>
           </div>
           <div class="space-y-1.5">
             <label class="block font-bold tx-muted">Order</label>
-            <input v-model.number="stageForm.order" type="number" min="1" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+            <input v-model.number="stageForm.order" type="number" min="1" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-gold" />
           </div>
         </div>
 
         <div class="space-y-1.5">
           <label class="block font-bold tx-muted">Status</label>
-          <select v-model="stageForm.status" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500">
+          <select v-model="stageForm.status" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold">
             <option v-for="s in stageStatusOptions" :key="s.value" :value="s.value">{{ s.label }}</option>
           </select>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
           <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
-          <button type="submit" :disabled="stageForm.processing" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer">
+          <button type="submit" :disabled="stageForm.processing" class="px-4 py-2 rounded-xl tx-gold-btn-flat font-bold cursor-pointer">
             {{ mode === 'create' ? 'Create Stage' : 'Save Changes' }}
           </button>
         </div>
@@ -64,31 +64,31 @@
       <form @submit.prevent="submitRound" class="space-y-4 text-xs">
         <div class="space-y-1.5">
           <label class="block font-bold tx-muted">Round Name <span class="text-red-400">*</span></label>
-          <input v-model="roundForm.name" type="text" required class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+          <input v-model="roundForm.name" type="text" required class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold" />
           <p v-if="roundForm.errors.name" class="text-red-400 text-[11px]">{{ roundForm.errors.name }}</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1.5">
             <label class="block font-bold tx-muted">Round #</label>
-            <input v-model.number="roundForm.round_number" type="number" min="1" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+            <input v-model.number="roundForm.round_number" type="number" min="1" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-gold" />
           </div>
           <div class="space-y-1.5">
             <label class="block font-bold tx-muted">Lobby Groups Count</label>
-            <input v-model.number="roundForm.number_of_groups" type="number" min="1" max="26" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+            <input v-model.number="roundForm.number_of_groups" type="number" min="1" max="26" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-gold" />
           </div>
         </div>
 
         <div class="space-y-1.5">
           <label class="block font-bold tx-muted">Status</label>
-          <select v-model="roundForm.status" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500">
+          <select v-model="roundForm.status" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold">
             <option v-for="s in roundStatusOptions" :key="s.value" :value="s.value">{{ s.label }}</option>
           </select>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
           <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
-          <button type="submit" :disabled="roundForm.processing" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer">
+          <button type="submit" :disabled="roundForm.processing" class="px-4 py-2 rounded-xl tx-gold-btn-flat font-bold cursor-pointer">
             {{ mode === 'create' ? 'Create Round' : 'Save Changes' }}
           </button>
         </div>
@@ -113,18 +113,18 @@
       <form @submit.prevent="submitGroup" class="space-y-4 text-xs">
         <div class="space-y-1.5">
           <label class="block font-bold tx-muted">Group Name <span class="text-red-400">*</span></label>
-          <input v-model="groupForm.name" type="text" required class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+          <input v-model="groupForm.name" type="text" required class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold" />
           <p v-if="groupForm.errors.name" class="text-red-400 text-[11px]">{{ groupForm.errors.name }}</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1.5">
             <label class="block font-bold tx-muted">Display Order</label>
-            <input v-model.number="groupForm.display_order" type="number" min="1" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+            <input v-model.number="groupForm.display_order" type="number" min="1" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-gold" />
           </div>
           <div class="space-y-1.5">
             <label class="block font-bold tx-muted">Status</label>
-            <select v-model="groupForm.status" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500">
+            <select v-model="groupForm.status" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-gold">
               <option v-for="s in groupStatusOptions" :key="s.value" :value="s.value">{{ s.label }}</option>
             </select>
           </div>
@@ -132,7 +132,7 @@
 
         <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
           <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
-          <button type="submit" :disabled="groupForm.processing" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer">
+          <button type="submit" :disabled="groupForm.processing" class="px-4 py-2 rounded-xl tx-gold-btn-flat font-bold cursor-pointer">
             {{ mode === 'create' ? 'Create Group' : 'Save Changes' }}
           </button>
         </div>
@@ -170,7 +170,7 @@
             type="button"
             class="px-3 py-2.5 rounded-xl border text-left cursor-pointer transition-colors"
             :class="matchMode === 'simple'
-              ? 'bg-blue-600/15 border-blue-500 tx-ink'
+              ? 'bg-gold/15 border-gold tx-ink'
               : 'tx-well tx-divider tx-muted hover:tx-ink'"
             @click="setMatchMode('simple')"
           >
@@ -181,7 +181,7 @@
             type="button"
             class="px-3 py-2.5 rounded-xl border text-left cursor-pointer transition-colors"
             :class="matchMode === 'round_robin'
-              ? 'bg-blue-600/15 border-blue-500 tx-ink'
+              ? 'bg-gold/15 border-gold tx-ink'
               : 'tx-well tx-divider tx-muted hover:tx-ink'"
             @click="setMatchMode('round_robin')"
           >
@@ -200,7 +200,7 @@
               v-if="mode === 'create'"
               v-model.number="matchForm.group_id"
               required
-              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold"
             >
               <option v-for="opt in allGroupOptions" :key="opt.id" :value="opt.id">
                 {{ opt.label }}
@@ -218,12 +218,12 @@
           <div class="grid grid-cols-3 gap-3">
             <div class="space-y-1.5 col-span-1">
               <label class="block font-bold tx-muted">Match # <span class="text-red-400">*</span></label>
-              <input v-model.number="matchForm.match_number" type="number" min="1" max="99" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+              <input v-model.number="matchForm.match_number" type="number" min="1" max="99" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-gold" />
               <p v-if="matchForm.errors.match_number" class="text-red-400 text-[11px]">{{ matchForm.errors.match_number }}</p>
             </div>
             <div class="space-y-1.5 col-span-2">
               <label class="block font-bold tx-muted">Match Name</label>
-              <input v-model="matchForm.name" type="text" placeholder="e.g. Match 1" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+              <input v-model="matchForm.name" type="text" placeholder="e.g. Match 1" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold" />
             </div>
           </div>
         </template>
@@ -235,7 +235,7 @@
               <label class="block font-bold tx-muted">Groups <span class="text-red-400">*</span></label>
               <button
                 type="button"
-                class="text-[10px] font-bold text-blue-500 hover:underline cursor-pointer"
+                class="text-[10px] font-bold text-gold-light hover:underline cursor-pointer"
                 :disabled="editGroupOptions.length === 0"
                 @click="selectAllEditGroups"
               >
@@ -256,7 +256,7 @@
               >
                 <input
                   type="checkbox"
-                  class="rounded tx-panel tx-divider text-blue-500"
+                  class="rounded tx-panel tx-divider text-gold-light"
                   :checked="isEditGroupSelected(opt.id)"
                   @change="toggleEditGroup(opt.id, $event.target.checked)"
                 />
@@ -273,12 +273,12 @@
           <div class="grid grid-cols-3 gap-3">
             <div class="space-y-1.5 col-span-1">
               <label class="block font-bold tx-muted">Match # <span class="text-red-400">*</span></label>
-              <input v-model.number="matchForm.match_number" type="number" min="1" max="99" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+              <input v-model.number="matchForm.match_number" type="number" min="1" max="99" required class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-gold" />
               <p v-if="matchForm.errors.match_number" class="text-red-400 text-[11px]">{{ matchForm.errors.match_number }}</p>
             </div>
             <div class="space-y-1.5 col-span-2">
               <label class="block font-bold tx-muted">Match Name</label>
-              <input v-model="matchForm.name" type="text" placeholder="e.g. Match 1" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+              <input v-model="matchForm.name" type="text" placeholder="e.g. Match 1" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold" />
             </div>
           </div>
         </template>
@@ -290,7 +290,7 @@
             <select
               v-model.number="rrForm.round_id"
               required
-              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold"
             >
               <option disabled value="">Select round</option>
               <option v-for="opt in allRoundOptions" :key="opt.id" :value="opt.id">
@@ -305,7 +305,7 @@
               <label class="block font-bold tx-muted">Groups <span class="text-red-400">*</span></label>
               <button
                 type="button"
-                class="text-[10px] font-bold text-blue-500 hover:underline cursor-pointer"
+                class="text-[10px] font-bold text-gold-light hover:underline cursor-pointer"
                 :disabled="rrGroupOptions.length === 0"
                 @click="selectAllRrGroups"
               >
@@ -328,7 +328,7 @@
                   v-model="rrForm.group_ids"
                   type="checkbox"
                   :value="opt.id"
-                  class="rounded tx-panel tx-divider text-blue-500"
+                  class="rounded tx-panel tx-divider text-gold-light"
                 />
                 <span class="tx-ink font-semibold">{{ opt.name }}</span>
                 <span class="text-[10px] tx-subtle ml-auto">{{ opt.teamCount }} team{{ opt.teamCount === 1 ? '' : 's' }}</span>
@@ -364,7 +364,7 @@
               @click="activeMapModel = mapName"
               :class="[
                 'py-1 px-1.5 text-[10px] font-bold rounded-lg border cursor-pointer',
-                activeMapModel === mapName ? 'bg-blue-600 border-blue-500 text-white' : 'tx-well tx-divider tx-muted hover:tx-ink'
+                activeMapModel === mapName ? 'tx-gold-btn-flat border border-gold/60' : 'tx-well tx-divider tx-muted hover:tx-ink'
               ]"
             >
               {{ mapName }}
@@ -403,7 +403,7 @@
                   type="text"
                   maxlength="64"
                   placeholder="e.g. 4829104"
-                  class="w-full tx-panel rounded-xl px-3 py-2 font-mono tx-ink placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+                  class="w-full tx-panel rounded-xl px-3 py-2 font-mono tx-ink placeholder-zinc-600 focus:outline-none focus:border-gold"
                 />
               </div>
 
@@ -414,13 +414,13 @@
                   type="text"
                   maxlength="64"
                   placeholder="e.g. TX99"
-                  class="w-full tx-panel rounded-xl px-3 py-2 font-mono tx-ink placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+                  class="w-full tx-panel rounded-xl px-3 py-2 font-mono tx-ink placeholder-zinc-600 focus:outline-none focus:border-gold"
                 />
               </div>
             </div>
 
             <label class="inline-flex items-center gap-2 text-[11px] tx-muted cursor-pointer">
-              <input v-model="matchForm.publish_room" type="checkbox" class="rounded tx-panel tx-divider text-blue-500" />
+              <input v-model="matchForm.publish_room" type="checkbox" class="rounded tx-panel tx-divider text-gold-light" />
               <span>Publish room ID &amp; password to eligible slotted squads</span>
             </label>
           </div>
@@ -431,7 +431,7 @@
           <button
             type="submit"
             :disabled="matchSubmitDisabled"
-            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer disabled:opacity-50"
+            class="px-4 py-2 rounded-xl tx-gold-btn-flat font-bold cursor-pointer disabled:opacity-50"
           >
             <template v-if="mode === 'create' && matchMode === 'round_robin'">
               {{ rrForm.processing ? 'Creating…' : `Create Match (${rrPreview.teamCount || 0} squads)` }}

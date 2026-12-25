@@ -114,7 +114,7 @@
                 maxlength="150"
                 required
                 placeholder="e.g. TournaX Esports Federation"
-                class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors"
+                class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold transition-colors"
               />
 
               <p v-if="form.errors.organization_name" class="text-xs text-red-400 mt-1.5 break-words">
@@ -138,7 +138,7 @@
                 type="email"
                 :maxlength="maxContactEmailLength"
                 placeholder="e.g. contact@tournax.gg"
-                class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors"
+                class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold transition-colors"
               />
 
               <p v-if="form.errors.contact_email" class="text-xs text-red-400 mt-1.5 break-words">
@@ -179,7 +179,7 @@
               <div class="w-full h-1.5 bg-elevated rounded-full overflow-hidden">
                 <div
                   class="h-full transition-all duration-200 rounded-full"
-                  :class="isOverLimit ? 'bg-red-500' : isNearLimit ? 'bg-amber-400' : 'bg-accent'"
+                  :class="isOverLimit ? 'bg-red-500' : isNearLimit ? 'bg-amber-400' : 'bg-gold'"
                   :style="{ width: `${progressPercent}%` }"
                 ></div>
               </div>
@@ -286,7 +286,7 @@
                       :maxlength="maxLinkTitleLength"
                       required
                       placeholder="e.g. Discord"
-                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors"
+                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold transition-colors"
                     />
 
                     <p v-if="form.errors[`links.${index}.title`]" class="text-[11px] text-red-400 mt-1 break-words">
@@ -316,7 +316,7 @@
                       :maxlength="maxLinkUrlLength"
                       required
                       placeholder="https://discord.gg/your-server"
-                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors"
+                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold transition-colors"
                     />
 
                     <p v-if="form.errors[`links.${index}.url`]" class="text-[11px] text-red-400 mt-1 break-words">
@@ -336,7 +336,7 @@
             <button
               type="submit"
               :disabled="form.processing || isOverLimit || hasInvalidLinkLength || Boolean(logoClientError)"
-              class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-xl transition-colors cursor-pointer flex-shrink-0"
+              class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 tx-gold-btn-flat disabled:cursor-not-allowed text-sm font-medium rounded-xl transition-colors cursor-pointer flex-shrink-0"
             >
               <i v-if="form.processing" class="bi bi-arrow-repeat animate-spin"></i>
               <i v-else class="bi bi-check2-circle"></i>
@@ -369,7 +369,7 @@
           </div>
 
           <div class="flex items-center gap-3 pt-1 min-w-0">
-            <div class="w-11 h-11 rounded-xl bg-accent/15 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm uppercase flex-shrink-0 overflow-hidden">
+            <div class="w-11 h-11 rounded-xl bg-gold/15 border border-gold/20 flex items-center justify-center text-gold-light font-bold text-sm uppercase flex-shrink-0 overflow-hidden">
               <img
                 v-if="effectiveLogoUrl"
                 :src="effectiveLogoUrl"

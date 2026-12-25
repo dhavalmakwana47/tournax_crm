@@ -128,7 +128,19 @@ html.theme-light {
     height: 2px;
     background: linear-gradient(90deg, var(--tx-gold-light), var(--tx-gold), transparent);
     pointer-events: none;
-    z-index: 2;
+    z-index: 20;
+}
+
+.tx-card-ticket::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(225deg, rgba(245, 212, 135, 0.9) 0, rgba(245, 212, 135, 0.9) 15.8px, transparent 16.4px);
+    pointer-events: none;
+    z-index: 20;
 }
 
 .tx-card-ticket-sm {
@@ -238,6 +250,18 @@ html.theme-light {
 .tx-gold-btn {
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+
+/* Flat rounded gold button for Organizer/Player/Admin dashboards (keeps menus & tables crisp) */
+.tx-gold-btn-flat {
+    background: linear-gradient(135deg, var(--tx-gold-light) 0%, var(--tx-gold) 52%, var(--tx-gold-dark) 100%);
+    color: #0b0c10;
+    font-weight: 700;
+    box-shadow: 0 6px 18px -10px rgba(212, 168, 83, 0.45);
+}
+
+.tx-gold-btn-flat:hover {
+    filter: brightness(1.06);
 }
 
 /* Scoped Theme Utility Classes (100% token-driven for Light & Dark) */

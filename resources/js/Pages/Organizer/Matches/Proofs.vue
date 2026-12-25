@@ -29,7 +29,7 @@
             <span v-if="tournament.game" class="text-xs font-semibold text-zinc-400">
               {{ tournament.game }}
             </span>
-            <span class="text-xs font-bold text-accent truncate">{{ tournament.name }}</span>
+            <span class="text-xs font-bold text-gold-light truncate">{{ tournament.name }}</span>
           </div>
 
           <h2 class="text-xl font-black text-white">
@@ -62,7 +62,7 @@
 
           <Link
             :href="resolvedScoreboardUrl"
-            class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold inline-flex items-center gap-1.5"
+            class="px-4 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold inline-flex items-center gap-1.5"
           >
             <i class="bi bi-trophy-fill text-[11px]"></i>
             <span>Open Scoreboard Drawer</span>
@@ -125,7 +125,7 @@
               :class="[
                 'px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer inline-flex items-center gap-1.5',
                 activeFilter === tab.key
-                  ? 'bg-accent/15 border-accent text-white'
+                  ? 'bg-gold/15 border-gold text-white'
                   : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
               ]"
             >
@@ -171,7 +171,7 @@
                 v-model="searchQuery"
                 type="search"
                 placeholder="Search squad or submitter..."
-                class="w-full bg-canvas border border-line focus:border-accent focus:outline-none rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-zinc-500"
+                class="w-full bg-canvas border border-line focus:border-gold focus:outline-none rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-zinc-500"
               />
             </div>
           </div>
@@ -301,7 +301,7 @@
                 :key="img.index"
                 type="button"
                 @click="previewImageUrl = img.url"
-                class="group relative h-32 rounded-xl overflow-hidden border border-line hover:border-accent transition cursor-pointer bg-canvas"
+                class="group relative h-32 rounded-xl overflow-hidden border border-line hover:border-gold transition cursor-pointer bg-canvas"
               >
                 <img :src="img.url" alt="Match proof screenshot" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                 <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-canvas/85 text-[10px] font-bold text-zinc-200 border border-line">
@@ -327,7 +327,7 @@
               <button
                 type="button"
                 @click="applyOcrAndOpenScoreboard(sub.id)"
-                class="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                class="px-3 py-1.5 rounded-lg tx-gold-btn-flat text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
               >
                 <i class="bi bi-box-arrow-up-right"></i>
                 <span>Apply OCR &amp; Open Scoreboard Drawer</span>
@@ -382,7 +382,7 @@
               type="text"
               maxlength="1000"
               :placeholder="sub.organizer_note || 'Add optional review note for the squad...'"
-              class="flex-1 px-3 py-2 rounded-xl bg-canvas border border-line text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+              class="flex-1 px-3 py-2 rounded-xl bg-canvas border border-line text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-gold"
             />
             <div class="flex items-center gap-2 shrink-0">
               <button

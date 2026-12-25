@@ -7,7 +7,7 @@
       <div class="bg-surface border border-line rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="min-w-0 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-accent/15 text-blue-400 border border-blue-500/25">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-light border border-gold/25">
               <i class="bi bi-broadcast"></i>
               Organizer Operations
             </span>
@@ -30,7 +30,7 @@
           <Link
             href="/organizer/tournaments/create"
             data-tour="dashboard-create-btn"
-            class="bg-accent hover:bg-accent-hover text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
+            class="tx-gold-btn-flat text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
           >
             <i class="bi bi-plus-lg"></i>
             <span>Create Tournament</span>
@@ -108,7 +108,7 @@
         </div>
         <Link
           href="/organizer/tournaments"
-          class="text-xs font-semibold text-accent hover:underline inline-flex items-center gap-1"
+          class="text-xs font-semibold text-gold-light hover:underline inline-flex items-center gap-1"
         >
           <span>Open All Tournaments</span>
           <i class="bi bi-arrow-right text-[11px]"></i>
@@ -124,7 +124,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h4 class="text-sm font-bold text-zinc-100 flex items-center gap-2">
-                  <i class="bi bi-controller text-accent"></i>
+                  <i class="bi bi-controller text-gold-light"></i>
                   <span>Live & Scheduled Match Lobbies</span>
                 </h4>
                 <p class="text-[11px] text-zinc-500 mt-0.5">
@@ -160,7 +160,7 @@
                       <span
                         :class="[
                           'w-1.5 h-1.5 rounded-full',
-                          match.status === 'live' ? 'bg-emerald-400 animate-pulse' : 'bg-blue-400',
+                          match.status === 'live' ? 'bg-emerald-400 animate-pulse' : 'bg-gold',
                         ]"
                       ></span>
                       {{ match.status }}
@@ -201,7 +201,7 @@
                       'text-xs font-semibold px-3 py-2 rounded-lg transition-colors inline-flex items-center gap-1.5',
                       match.status === 'live'
                         ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                        : 'bg-accent hover:bg-accent-hover text-white',
+                        : 'tx-gold-btn-flat',
                     ]"
                   >
                     <i class="bi bi-broadcast"></i>
@@ -225,7 +225,7 @@
               </p>
               <Link
                 href="/organizer/tournaments"
-                class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-light hover:underline"
               >
                 <span>Open a tournament to create stages & matches</span>
                 <i class="bi bi-arrow-right text-[11px]"></i>
@@ -242,7 +242,7 @@
                   Slot capacity, registration state, and quick workspace access.
                 </p>
               </div>
-              <Link href="/organizer/tournaments" class="text-xs font-semibold text-accent hover:underline">
+              <Link href="/organizer/tournaments" class="text-xs font-semibold text-gold-light hover:underline">
                 View All ({{ stats?.totalTournaments ?? recentTournaments.length }})
               </Link>
             </div>
@@ -283,7 +283,7 @@
                           t.status === 'live'
                             ? 'bg-emerald-400'
                             : t.status === 'published'
-                              ? 'bg-accent'
+                              ? 'bg-gold'
                               : t.status === 'completed'
                                 ? 'bg-zinc-400'
                                 : 'bg-zinc-500',
@@ -340,7 +340,7 @@
               <p class="text-xs text-zinc-400">No tournaments created yet.</p>
               <Link
                 href="/organizer/tournaments/create"
-                class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-light hover:underline"
               >
                 <i class="bi bi-plus-lg"></i> Create your first tournament
               </Link>
@@ -362,7 +362,7 @@
                   {{ pendingCount }}
                 </span>
               </div>
-              <Link href="/organizer/participation-requests" class="text-xs font-semibold text-accent hover:underline">
+              <Link href="/organizer/participation-requests" class="text-xs font-semibold text-gold-light hover:underline">
                 Manage All
               </Link>
             </div>
@@ -406,7 +406,7 @@
                     v-model="rejectionReason"
                     type="text"
                     placeholder="Reason for rejection (optional)"
-                    class="w-full px-2.5 py-1.5 text-xs bg-elevated border border-line rounded-lg text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-accent"
+                    class="w-full px-2.5 py-1.5 text-xs bg-elevated border border-line rounded-lg text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-gold"
                   />
                   <div class="flex items-center justify-end gap-1.5">
                     <button
@@ -456,7 +456,7 @@
               <p class="text-xs text-zinc-400">No pending squad requests right now.</p>
               <Link
                 href="/organizer/participation-requests"
-                class="inline-block text-[11px] font-semibold text-accent hover:underline"
+                class="inline-block text-[11px] font-semibold text-gold-light hover:underline"
               >
                 Manage registration forms
               </Link>
@@ -521,7 +521,7 @@
               </p>
               <Link
                 href="/organizer/participation-requests"
-                class="inline-flex items-center gap-1 text-[11px] font-semibold text-accent hover:underline"
+                class="inline-flex items-center gap-1 text-[11px] font-semibold text-gold-light hover:underline"
               >
                 <span>Toggle signup links</span>
                 <i class="bi bi-arrow-right"></i>
@@ -561,7 +561,7 @@
 
             <div class="w-full h-1.5 bg-canvas rounded-full overflow-hidden border border-line">
               <div
-                class="h-full bg-accent transition-all duration-300"
+                class="h-full bg-gold transition-all duration-300"
                 :style="{ width: `${organizationSummary?.completionPercent ?? 0}%` }"
               ></div>
             </div>
@@ -704,7 +704,7 @@ const displayStats = computed(() => [
 
 const tournamentStatusPills = computed(() => [
   { key: 'live', label: 'Live', count: byStatus.value.live, dot: 'bg-emerald-400' },
-  { key: 'published', label: 'Published', count: byStatus.value.published, dot: 'bg-accent' },
+  { key: 'published', label: 'Published', count: byStatus.value.published, dot: 'bg-gold' },
   { key: 'draft', label: 'Draft', count: byStatus.value.draft, dot: 'bg-zinc-500' },
   { key: 'completed', label: 'Completed', count: byStatus.value.completed, dot: 'bg-zinc-300' },
 ]);

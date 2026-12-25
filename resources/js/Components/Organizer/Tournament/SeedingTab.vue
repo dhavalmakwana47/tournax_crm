@@ -15,7 +15,7 @@
       <div v-if="allRounds.length > 0" class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
         <select
           v-model="selectedRoundId"
-          class="w-full sm:w-auto tx-well rounded-xl px-3.5 py-2 text-xs tx-ink font-semibold focus:outline-none focus:border-blue-500"
+          class="w-full sm:w-auto tx-well rounded-xl px-3.5 py-2 text-xs tx-ink font-semibold focus:outline-none focus:border-gold"
         >
           <option v-for="r in allRounds" :key="r.id" :value="r.id">
             {{ r.stageName }} → {{ r.round.name }}
@@ -27,7 +27,7 @@
           :href="`/organizer/rounds/${selectedRoundId}/seeding/export`"
           class="tx-elevated hover:opacity-90 tx-ink border tx-divider text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5"
         >
-          <i class="bi bi-download text-blue-500"></i>
+          <i class="bi bi-download text-gold-light"></i>
           <span>Export Excel</span>
         </a>
 
@@ -50,7 +50,7 @@
           type="button"
           @click="autoDistribute"
           :disabled="isDistributing || unassignedTeams.length === 0 || activeGroups.length === 0"
-          class="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all  flex items-center gap-1.5 cursor-pointer"
+          class="tx-gold-btn-flat disabled:opacity-50 text-xs font-bold px-4 py-2 rounded-xl transition-all  flex items-center gap-1.5 cursor-pointer"
         >
           <i class="bi bi-shuffle"></i>
           <span>Auto-Distribute ({{ unassignedTeams.length }})</span>
@@ -76,7 +76,7 @@
       <button
         type="button"
         @click="emit('navigate-tab', 'structure')"
-        class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
+        class="tx-gold-btn-flat text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
       >
         Go to Structure & Lobbies
       </button>
@@ -94,7 +94,7 @@
             v-if="filteredUnassigned.length > 0"
             type="button"
             @click="toggleSelectAll"
-            class="text-[11px] font-bold text-blue-500 hover:underline cursor-pointer"
+            class="text-[11px] font-bold text-gold-light hover:underline cursor-pointer"
           >
             {{ allVisibleSelected ? 'Clear Selection' : 'Select All' }}
           </button>
@@ -106,7 +106,7 @@
             v-model="searchUnassigned"
             type="text"
             placeholder="Filter unassigned squads..."
-            class="w-full tx-panel rounded-xl pl-8 pr-3 py-2 text-xs tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+            class="w-full tx-panel rounded-xl pl-8 pr-3 py-2 text-xs tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
           />
         </div>
 
@@ -129,7 +129,7 @@
               type="button"
               @click="submitBulkAssign"
               :disabled="isBulkAssigning || !bulkTargetGroupId"
-              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+              class="px-3 py-1.5 rounded-lg tx-gold-btn-flat disabled:opacity-50 text-xs font-bold cursor-pointer"
             >
               Move →
             </button>
@@ -148,7 +148,7 @@
             :class="[
               'flex items-center justify-between gap-3 p-2.5 rounded-xl border cursor-pointer transition-all',
               selectedTeamIds.includes(team.id)
-                ? 'bg-blue-600/10 border-blue-500/40'
+                ? 'bg-gold/10 border-gold/40'
                 : 'tx-panel tx-divider hover:tx-divider'
             ]"
           >
@@ -157,7 +157,7 @@
                 type="checkbox"
                 :value="team.id"
                 v-model="selectedTeamIds"
-                class="rounded tx-well tx-divider text-blue-500 focus:ring-0"
+                class="rounded tx-well tx-divider text-gold-light focus:ring-0"
               />
               <div class="min-w-0">
                 <div class="text-xs font-bold tx-ink truncate">{{ team.name }}</div>

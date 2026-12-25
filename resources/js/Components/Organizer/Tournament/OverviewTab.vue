@@ -47,7 +47,7 @@
           </h3>
           <Link
             :href="`/organizer/tournaments/${tournament.id}/edit`"
-            class="text-[11px] font-bold text-blue-500 hover:underline flex-shrink-0"
+            class="text-[11px] font-bold text-gold-light hover:underline flex-shrink-0"
           >
             Edit Settings
           </Link>

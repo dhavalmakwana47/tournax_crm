@@ -67,7 +67,7 @@
             :class="[
               'px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer',
               statusFilter === tab.value
-                ? 'bg-elevated border-accent text-zinc-100'
+                ? 'bg-elevated border-gold text-zinc-100'
                 : 'bg-canvas border-line text-zinc-400 hover:text-zinc-100',
             ]"
           >
@@ -80,7 +80,7 @@
             <select
               v-model="selectedTournamentId"
               @change="applyTournamentFilter"
-              class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent truncate"
+              class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-gold truncate"
             >
               <option value="">All Tournaments</option>
               <option v-for="t in tournamentList" :key="t.id" :value="String(t.id)">
@@ -96,7 +96,7 @@
               type="text"
               placeholder="Search team, captain, or player UID..."
               aria-label="Search team, captain, or player UID"
-              class="w-full min-w-0 pl-8 pr-8 py-2.5 sm:py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+              class="w-full min-w-0 pl-8 pr-8 py-2.5 sm:py-2 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-gold"
             />
             <button
               v-if="searchQuery"
@@ -143,7 +143,7 @@
                 <Link
                   v-if="req.tournament"
                   :href="`/organizer/tournaments/${req.tournament.id}?tab=teams`"
-                  class="text-xs font-semibold text-blue-400 hover:text-blue-300 break-words"
+                  class="text-xs font-semibold text-gold-light hover:text-gold-light break-words"
                 >
                   {{ req.tournament.name }}
                 </Link>
@@ -172,7 +172,7 @@
                 <h3 class="text-base font-bold text-white break-words">{{ req.team_name }}</h3>
                 <span
                   v-if="req.short_name"
-                  class="px-1.5 py-0.5 rounded bg-elevated border border-line text-[10px] font-mono text-blue-300 flex-shrink-0"
+                  class="px-1.5 py-0.5 rounded bg-elevated border border-line text-[10px] font-mono text-gold-light flex-shrink-0"
                 >
                   {{ req.short_name }}
                 </span>
@@ -295,7 +295,7 @@
             <Link
               v-if="req.tournament"
               :href="`/organizer/tournaments/${req.tournament.id}?tab=teams`"
-              class="text-blue-400 hover:text-blue-300 font-semibold"
+              class="text-gold-light hover:text-gold-light font-semibold"
             >
               View Squads →
             </Link>

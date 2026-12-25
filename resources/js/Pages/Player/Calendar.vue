@@ -10,7 +10,7 @@
         href="/player/matches"
         class="w-full sm:w-auto justify-center bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl transition-all inline-flex items-center gap-1.5"
       >
-        <i class="bi bi-controller text-cyan-400"></i>
+        <i class="bi bi-controller text-gold-light"></i>
         <span>Match Lobbies</span>
       </Link>
     </template>
@@ -31,9 +31,9 @@
         <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 min-w-0">
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Upcoming</p>
-            <p class="text-lg sm:text-xl font-bold text-cyan-400 mt-0.5 tabular-nums">{{ summary.upcomingCount }}</p>
+            <p class="text-lg sm:text-xl font-bold text-gold-light mt-0.5 tabular-nums">{{ summary.upcomingCount }}</p>
           </div>
-          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gold/10 border border-gold/20 text-gold-light flex items-center justify-center shrink-0">
             <i class="bi bi-calendar-event"></i>
           </div>
         </div>
@@ -93,7 +93,7 @@
               <button
                 type="button"
                 @click="jumpToToday"
-                class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-bold cursor-pointer transition shrink-0"
+                class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/35 text-gold-light text-xs font-bold cursor-pointer transition shrink-0"
               >
                 Today
               </button>
@@ -110,7 +110,7 @@
                   :class="[
                     'px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold transition cursor-pointer text-center whitespace-nowrap',
                     viewMode === mode.key
-                      ? 'bg-cyan-500 text-slate-950'
+                      ? 'bg-gold text-slate-950'
                       : 'text-slate-400 hover:text-white',
                   ]"
                 >
@@ -128,7 +128,7 @@
                   :class="[
                     'px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-bold border transition cursor-pointer text-center truncate',
                     statusFilter === pill.key
-                      ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+                      ? 'bg-gold/15 border-gold/40 text-gold-light'
                       : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white',
                   ]"
                 >
@@ -162,7 +162,7 @@
                 :class="[
                   'min-h-[56px] sm:min-h-[104px] p-1 sm:p-2 rounded-lg sm:rounded-xl border text-left flex flex-col items-center sm:items-stretch justify-between transition cursor-pointer overflow-hidden min-w-0',
                   cell.dateKey === selectedDateKey
-                    ? 'border-cyan-400 bg-cyan-500/10 ring-1 ring-cyan-400/30'
+                    ? 'border-gold bg-gold/10 ring-1 ring-gold/30'
                     : cell.isToday
                       ? 'border-emerald-500/45 bg-emerald-500/5 hover:border-emerald-400'
                       : cell.inCurrentMonth
@@ -177,7 +177,7 @@
                       cell.isToday
                         ? 'bg-emerald-500 text-slate-950'
                         : cell.dateKey === selectedDateKey
-                          ? 'bg-cyan-500 text-slate-950'
+                          ? 'bg-gold text-slate-950'
                           : 'text-slate-300',
                     ]"
                   >
@@ -208,7 +208,7 @@
 
                   <div
                     v-if="cell.events.length > 3"
-                    class="text-[9px] font-bold text-cyan-300 px-1"
+                    class="text-[9px] font-bold text-gold-light px-1"
                   >
                     +{{ cell.events.length - 3 }} more
                   </div>
@@ -222,11 +222,11 @@
                       :key="ev.id"
                       :class="[
                         'w-1.5 h-1.5 rounded-full',
-                        ev.isLive ? 'bg-emerald-400' : ev.isCompleted ? 'bg-slate-400' : 'bg-cyan-400',
+                        ev.isLive ? 'bg-emerald-400' : ev.isCompleted ? 'bg-slate-400' : 'bg-gold',
                       ]"
                     ></span>
                   </div>
-                  <span class="text-[9px] font-black text-cyan-300 leading-none tabular-nums">
+                  <span class="text-[9px] font-black text-gold-light leading-none tabular-nums">
                     {{ cell.events.length }}
                   </span>
                 </div>
@@ -244,7 +244,7 @@
                 :class="[
                   'rounded-xl border p-2 flex flex-col gap-1.5 min-w-0 cursor-pointer transition max-h-[220px] sm:max-h-[240px] lg:max-h-[320px] lg:min-h-[200px]',
                   day.dateKey === selectedDateKey
-                    ? 'border-cyan-400 bg-cyan-500/10'
+                    ? 'border-gold bg-gold/10'
                     : day.isToday
                       ? 'border-emerald-500/45 bg-emerald-500/5'
                       : 'border-slate-800/90 bg-slate-950/65 hover:border-slate-700',
@@ -258,14 +258,14 @@
                     <span
                       :class="[
                         'text-sm font-black tabular-nums',
-                        day.isToday ? 'text-emerald-400' : day.dateKey === selectedDateKey ? 'text-cyan-300' : 'text-white',
+                        day.isToday ? 'text-emerald-400' : day.dateKey === selectedDateKey ? 'text-gold-light' : 'text-white',
                       ]"
                     >
                       {{ day.dayNumber }}
                     </span>
                     <span
                       v-if="day.events.length > 0"
-                      class="lg:hidden text-[9px] font-bold text-cyan-300 tabular-nums"
+                      class="lg:hidden text-[9px] font-bold text-gold-light tabular-nums"
                     >
                       · {{ day.events.length }}
                     </span>
@@ -313,10 +313,10 @@
           <template v-else>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-950/75 border border-slate-800 text-xs">
               <div class="flex items-center gap-2 text-slate-300 font-semibold min-w-0">
-                <i class="bi bi-clock text-cyan-400 shrink-0"></i>
+                <i class="bi bi-clock text-gold-light shrink-0"></i>
                 <span class="truncate">24-Hour Timeline &middot; {{ selectedDateLabel }}</span>
               </div>
-              <span class="text-[11px] font-bold text-cyan-300 shrink-0">
+              <span class="text-[11px] font-bold text-gold-light shrink-0">
                 {{ selectedDayEvents.length }} {{ selectedDayEvents.length === 1 ? 'match' : 'matches' }} scheduled
               </span>
             </div>
@@ -368,7 +368,7 @@
                         <Link
                           :href="ev.matchUrl"
                           @click.stop
-                          class="px-2 py-0.5 rounded bg-slate-950/70 hover:bg-slate-950 border border-slate-700 text-[10px] font-bold text-cyan-300 shrink-0"
+                          class="px-2 py-0.5 rounded bg-slate-950/70 hover:bg-slate-950 border border-slate-700 text-[10px] font-bold text-gold-light shrink-0"
                         >
                           Open &rarr;
                         </Link>
@@ -398,7 +398,7 @@
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Live Match
             </span>
             <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Scheduled / Upcoming
+              <span class="w-2.5 h-2.5 rounded-full bg-gold"></span> Scheduled / Upcoming
             </span>
             <span class="inline-flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Completed
@@ -410,7 +410,7 @@
         <div class="xl:col-span-4 min-w-0 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5 sm:p-4 flex flex-col max-h-[min(70vh,560px)] xl:max-h-[min(78vh,720px)] xl:sticky xl:top-4 overflow-hidden">
           <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80 shrink-0">
             <div class="min-w-0">
-              <p class="text-[10px] font-bold uppercase tracking-widest text-cyan-400">Selected Date</p>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-gold-light">Selected Date</p>
               <h3 class="text-sm font-extrabold text-white mt-0.5 truncate">{{ selectedDateLabel }}</h3>
             </div>
             <span class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-300 tabular-nums shrink-0">
@@ -428,7 +428,7 @@
               :class="[
                 'p-3 rounded-xl border space-y-2 transition min-w-0',
                 selectedMatchId === ev.id
-                  ? 'bg-cyan-950/25 border-cyan-500/50'
+                  ? 'bg-gold/10 border-gold/50'
                   : 'bg-slate-950/75 border-slate-800',
               ]"
             >
@@ -443,7 +443,7 @@
                   </div>
 
                   <h4 class="text-xs font-bold text-white truncate">{{ ev.name }}</h4>
-                  <p v-if="ev.tournament?.name" class="text-[11px] font-semibold text-cyan-400 truncate">
+                  <p v-if="ev.tournament?.name" class="text-[11px] font-semibold text-gold-light truncate">
                     {{ ev.tournament.name }}
                   </p>
                   <p class="text-[10px] text-slate-500 truncate">
@@ -456,7 +456,7 @@
                 <div class="p-1.5 rounded-lg bg-slate-900/80 border border-slate-800 min-w-0">
                   <span class="text-[8px] uppercase tracking-wider text-slate-500 block font-bold">Slot</span>
                   <span class="font-bold text-white truncate block">
-                    <span v-if="ev.team?.slot" class="text-cyan-400">#{{ ev.team.slot }}</span>
+                    <span v-if="ev.team?.slot" class="text-gold-light">#{{ ev.team.slot }}</span>
                     <span v-else>{{ ev.team?.shortName || ev.team?.name || 'TBD' }}</span>
                   </span>
                 </div>
@@ -474,14 +474,14 @@
                   {{ ev.scorecard.placement !== null ? `#${ev.scorecard.placement}` : 'Logged' }}
                 </span>
                 <span class="text-slate-400 font-semibold tabular-nums shrink-0">
-                  {{ ev.scorecard.kills }}K · <strong class="text-cyan-400">{{ ev.scorecard.totalPoints }}p</strong>
+                  {{ ev.scorecard.kills }}K · <strong class="text-gold-light">{{ ev.scorecard.totalPoints }}p</strong>
                 </span>
               </div>
 
               <div class="flex flex-wrap items-center gap-1.5">
                 <Link
                   :href="ev.matchUrl"
-                  class="flex-1 text-center px-2.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[10px] font-bold transition inline-flex items-center justify-center gap-1"
+                  class="flex-1 text-center px-2.5 py-1.5 rounded-lg tx-gold-btn-flat text-[10px] font-bold transition inline-flex items-center justify-center gap-1"
                 >
                   <i class="bi bi-box-arrow-up-right text-[10px]"></i>
                   <span>Open</span>
@@ -494,7 +494,7 @@
                   class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1"
                   title="Download calendar reminder (.ics)"
                 >
-                  <i class="bi bi-calendar-plus text-cyan-400"></i>
+                  <i class="bi bi-calendar-plus text-gold-light"></i>
                   <span>.ics</span>
                 </button>
               </div>
@@ -529,11 +529,11 @@
             v-for="ev in tbdMatches"
             :key="ev.id"
             :href="ev.matchUrl"
-            class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 hover:border-cyan-500/40 transition flex items-center justify-between gap-3"
+            class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 hover:border-gold/40 transition flex items-center justify-between gap-3"
           >
             <div class="min-w-0">
               <p class="text-xs font-bold text-white truncate">{{ ev.name }}</p>
-              <p class="text-[11px] text-cyan-400 truncate">{{ ev.tournament?.name }}</p>
+              <p class="text-[11px] text-gold-light truncate">{{ ev.tournament?.name }}</p>
               <p class="text-[10px] text-slate-400 truncate">{{ ev.hierarchy.stage }} &middot; {{ ev.hierarchy.group }}</p>
             </div>
             <span class="px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-300 shrink-0">
@@ -912,7 +912,7 @@ function eventBadgeClass(ev) {
   if (ev.isCompleted) {
     return 'bg-slate-800/90 border-slate-700 text-slate-300';
   }
-  return 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300';
+  return 'bg-gold/15 border-gold/40 text-gold-light';
 }
 
 function formatIcsUtc(date) {

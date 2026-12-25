@@ -15,7 +15,7 @@
     <!-- SECTION 1: BASICS -->
     <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center gap-2.5 pb-3 border-b tx-divider">
-        <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+        <span class="w-7 h-7 rounded-full tx-gold-btn-flat text-xs font-bold flex items-center justify-center shrink-0">
           1
         </span>
         <div class="min-w-0">
@@ -32,7 +32,7 @@
             type="text"
             maxlength="120"
             required
-            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
+            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all"
           />
           <p v-if="form.errors.name" class="text-[11px] text-rose-500 mt-1">{{ form.errors.name }}</p>
         </label>
@@ -48,7 +48,7 @@
               :class="[
                 'rounded-lg text-xs font-semibold transition-all cursor-pointer',
                 form.mode === m.value
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'tx-gold-btn-flat shadow-sm'
                   : 'tx-muted hover:tx-ink',
               ]"
             >
@@ -67,7 +67,7 @@
           </div>
           <button
             type="button"
-            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer shrink-0 transition-colors"
+            class="px-3 py-1.5 rounded-lg tx-gold-btn-flat text-[11px] font-bold cursor-pointer shrink-0 transition-colors"
             @click="emit('navigate-tab', 'points')"
           >
             Manage
@@ -84,7 +84,7 @@
             rows="4"
             maxlength="2000"
             placeholder="Rules, entry notes, Discord link, map pool — shown on the public scrim page."
-            class="mt-1.5 w-full rounded-xl tx-well px-3.5 py-2.5 text-sm tx-ink placeholder:text-[var(--tx-ink-subtle)] resize-y min-h-[96px] focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
+            class="mt-1.5 w-full rounded-xl tx-well px-3.5 py-2.5 text-sm tx-ink placeholder:text-[var(--tx-ink-subtle)] resize-y min-h-[96px] focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all"
           />
           <p v-if="form.errors.description" class="text-[11px] text-rose-500 mt-1">{{ form.errors.description }}</p>
         </label>
@@ -104,7 +104,7 @@
     <!-- SECTION 2: CAPACITY & BOOKING WINDOW -->
     <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center gap-2.5 pb-3 border-b tx-divider">
-        <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+        <span class="w-7 h-7 rounded-full tx-gold-btn-flat text-xs font-bold flex items-center justify-center shrink-0">
           2
         </span>
         <div class="min-w-0">
@@ -122,7 +122,7 @@
             min="1"
             max="8"
             required
-            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold"
           />
         </label>
 
@@ -134,7 +134,7 @@
             min="2"
             max="128"
             required
-            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold"
           />
         </label>
 
@@ -146,7 +146,7 @@
             min="1"
             max="10"
             required
-            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold"
           />
         </label>
 
@@ -155,7 +155,7 @@
           <input
             v-model="form.start_date"
             type="date"
-            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold"
           />
         </label>
 
@@ -165,7 +165,7 @@
             v-model="form.end_date"
             type="date"
             :min="form.start_date || undefined"
-            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold"
           />
           <p v-if="form.errors.end_date" class="text-[11px] text-rose-500 mt-1">{{ form.errors.end_date }}</p>
         </label>
@@ -177,7 +177,7 @@
             type="number"
             min="0"
             max="168"
-            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold"
           />
           <p v-if="form.errors.booking_opens_hours_before" class="text-[11px] text-rose-500 mt-1">{{ form.errors.booking_opens_hours_before }}</p>
         </label>
@@ -189,7 +189,7 @@
             type="number"
             min="0"
             max="1440"
-            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+            class="mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold"
           />
           <p v-if="form.errors.booking_closes_minutes_before" class="text-[11px] text-rose-500 mt-1">{{ form.errors.booking_closes_minutes_before }}</p>
         </label>
@@ -203,7 +203,7 @@
           <input
             v-model="form.auto_confirm_bookings"
             type="checkbox"
-            class="mt-0.5 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0"
+            class="mt-0.5 w-4 h-4 rounded accent-gold cursor-pointer shrink-0"
           />
           <div class="min-w-0">
             <p class="text-xs font-bold tx-ink">Auto-confirm bookings when capacity allows</p>
@@ -216,7 +216,7 @@
     <!-- SECTION 3: SCHEDULE & LOBBIES -->
     <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center gap-2.5 pb-3 border-b tx-divider">
-        <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+        <span class="w-7 h-7 rounded-full tx-gold-btn-flat text-xs font-bold flex items-center justify-center shrink-0">
           3
         </span>
         <div class="min-w-0">
@@ -244,7 +244,7 @@
             :class="[
               'h-9 sm:h-10 rounded-xl text-[11px] sm:text-xs font-bold border transition-all cursor-pointer uppercase',
               form.days_of_week.includes(day.value)
-                ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
+                ? 'tx-gold-btn-flat border border-gold/60 shadow-sm'
                 : 'tx-well tx-muted hover:tx-ink',
             ]"
           >
@@ -262,7 +262,7 @@
           <button
             type="button"
             @click="addSlot"
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-500 text-xs font-bold transition-colors cursor-pointer"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/30 text-gold-light text-xs font-bold transition-colors cursor-pointer"
           >
             <i class="bi bi-plus-lg text-[10px]"></i>
             <span>Add Lobby</span>
@@ -288,7 +288,7 @@
                   v-model="slot.label"
                   type="text"
                   maxlength="80"
-                  class="mt-1 w-full h-9 rounded-lg tx-panel px-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+                  class="mt-1 w-full h-9 rounded-lg tx-panel px-2.5 text-xs tx-ink focus:outline-none focus:border-gold"
                 />
               </label>
               <label class="block col-span-1 sm:col-span-2">
@@ -297,7 +297,7 @@
                   v-model="slot.start_time"
                   type="time"
                   required
-                  class="mt-1 w-full h-9 rounded-lg tx-panel px-2 text-xs font-mono tx-ink focus:outline-none focus:border-blue-500"
+                  class="mt-1 w-full h-9 rounded-lg tx-panel px-2 text-xs font-mono tx-ink focus:outline-none focus:border-gold"
                 />
               </label>
               <label class="block col-span-1 sm:col-span-2">
@@ -306,7 +306,7 @@
                   v-model="slot.end_time"
                   type="time"
                   required
-                  class="mt-1 w-full h-9 rounded-lg tx-panel px-2 text-xs font-mono tx-ink focus:outline-none focus:border-blue-500"
+                  class="mt-1 w-full h-9 rounded-lg tx-panel px-2 text-xs font-mono tx-ink focus:outline-none focus:border-gold"
                 />
               </label>
               <label class="block col-span-1 sm:col-span-2">
@@ -317,7 +317,7 @@
                   min="2"
                   max="128"
                   placeholder="Default"
-                  class="mt-1 w-full h-9 rounded-lg tx-panel px-2.5 text-xs font-mono tx-ink focus:outline-none focus:border-blue-500"
+                  class="mt-1 w-full h-9 rounded-lg tx-panel px-2.5 text-xs font-mono tx-ink focus:outline-none focus:border-gold"
                 />
               </label>
               <div class="col-span-1 sm:col-span-2 flex justify-end">
@@ -347,7 +347,7 @@
         <button
           type="submit"
           :disabled="form.processing"
-          class="inline-flex items-center justify-center gap-1.5 h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-50 cursor-pointer w-full sm:w-auto"
+          class="inline-flex items-center justify-center gap-1.5 h-10 px-5 rounded-xl tx-gold-btn-flat text-xs font-bold shadow-sm transition-colors disabled:opacity-50 cursor-pointer w-full sm:w-auto"
         >
           <span v-if="form.processing" class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
           <i v-else class="bi bi-check2-circle"></i>

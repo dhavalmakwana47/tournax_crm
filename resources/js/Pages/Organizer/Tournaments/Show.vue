@@ -109,7 +109,7 @@
 
               <Link
                 :href="`/organizer/tournaments/${tournamentData.id}/edit`"
-                class="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-all"
+                class="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl tx-gold-btn-flat text-xs font-bold shadow-sm transition-all"
               >
                 <i class="bi bi-pencil-square"></i>
                 <span>Edit Settings</span>
@@ -182,7 +182,7 @@
               :class="[
                 'inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer',
                 activeTab === tab.id
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'tx-gold-btn-flat shadow-sm'
                   : 'tx-muted hover:tx-ink hover:bg-[var(--tx-elevated)]',
               ]"
             >
@@ -317,7 +317,7 @@
       <div class="tx-panel rounded-t-3xl sm:rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
         <div class="flex items-center justify-between border-b tx-divider pb-4">
           <h3 class="text-sm font-display font-bold tx-ink flex items-center gap-2">
-            <i class="bi bi-shield-shaded text-blue-500"></i>
+            <i class="bi bi-shield-shaded text-gold-light"></i>
             {{ teamModalMode === 'create' ? 'Register New Squad' : 'Edit Squad Details' }}
           </h3>
           <button type="button" @click="showTeamModal = false" class="tx-muted hover:tx-ink cursor-pointer"><i class="bi bi-x-lg"></i></button>
@@ -326,25 +326,25 @@
         <form @submit.prevent="submitTeamForm" novalidate class="space-y-4 text-xs">
           <div class="space-y-1.5">
             <label class="block font-bold tx-muted">Squad Name <span class="text-rose-500">*</span></label>
-            <input v-model="teamForm.name" type="text" required maxlength="40" placeholder="e.g. Team Soul" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500" />
+            <input v-model="teamForm.name" type="text" required maxlength="40" placeholder="e.g. Team Soul" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold" />
             <p v-if="teamForm.errors.name" class="text-rose-500 text-[11px]">{{ teamForm.errors.name }}</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1.5">
               <label class="block font-bold tx-muted">Short Tag</label>
-              <input v-model="teamForm.short_name" type="text" maxlength="6" placeholder="SOUL" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink uppercase focus:outline-none focus:border-blue-500" />
+              <input v-model="teamForm.short_name" type="text" maxlength="6" placeholder="SOUL" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink uppercase focus:outline-none focus:border-gold" />
               <p v-if="teamForm.errors.short_name" class="text-rose-500 text-[11px]">{{ teamForm.errors.short_name }}</p>
             </div>
             <div class="space-y-1.5">
               <label class="block font-bold tx-muted">Country Code</label>
-              <input v-model="teamForm.country" type="text" maxlength="4" placeholder="IN" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink uppercase focus:outline-none focus:border-blue-500" />
+              <input v-model="teamForm.country" type="text" maxlength="4" placeholder="IN" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink uppercase focus:outline-none focus:border-gold" />
             </div>
           </div>
 
           <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
             <button type="button" @click="showTeamModal = false" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
-            <button type="submit" :disabled="teamForm.processing" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer">
+            <button type="submit" :disabled="teamForm.processing" class="px-4 py-2 rounded-xl tx-gold-btn-flat font-bold cursor-pointer">
               {{ teamModalMode === 'create' ? 'Register Squad' : 'Save Changes' }}
             </button>
           </div>
@@ -461,12 +461,12 @@ const gameTheme = (gameName) => {
   if (key.includes('cod') || key.includes('call of duty')) {
     return { accent: '#10b981', softBadge: 'bg-emerald-500/12 border-emerald-500/30 text-emerald-500' };
   }
-  return { accent: '#2563eb', softBadge: 'bg-blue-500/12 border-blue-500/30 text-blue-500' };
+  return { accent: '#d4a853', softBadge: 'bg-gold/15 border-gold/30 text-gold-light' };
 };
 
 const statusDotClass = (status) => {
   if (status === 'live') return 'bg-emerald-400';
-  if (status === 'published') return 'bg-blue-500';
+  if (status === 'published') return 'bg-gold';
   if (status === 'completed') return 'bg-amber-400';
   return 'bg-zinc-400';
 };

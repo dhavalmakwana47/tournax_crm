@@ -77,22 +77,22 @@
               <!-- Selected Linked Player Pill -->
               <div
                 v-if="selectedUser"
-                class="p-2.5 rounded-xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-between gap-2"
+                class="p-2.5 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-between gap-2"
               >
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-8 h-8 rounded-lg tx-panel border border-blue-500/30 overflow-hidden flex items-center justify-center flex-shrink-0">
+                  <div class="w-8 h-8 rounded-lg tx-panel border border-gold/30 overflow-hidden flex items-center justify-center flex-shrink-0">
                     <img
                       v-if="selectedUser.avatar"
                       :src="selectedUser.avatar"
                       :alt="selectedUser.name"
                       class="w-full h-full object-cover"
                     />
-                    <i v-else class="bi bi-patch-check-fill text-blue-400 text-sm"></i>
+                    <i v-else class="bi bi-patch-check-fill text-gold-light text-sm"></i>
                   </div>
                   <div class="min-w-0">
                     <p class="text-xs font-bold tx-ink truncate">
                       {{ selectedUser.name }}
-                      <span class="font-mono text-blue-500">@{{ selectedUser.username }}</span>
+                      <span class="font-mono text-gold-light">@{{ selectedUser.username }}</span>
                     </p>
                     <p class="text-[10px] tx-muted truncate">{{ selectedUser.email }}</p>
                   </div>
@@ -114,7 +114,7 @@
                     v-model="playerSearchQuery"
                     type="text"
                     placeholder="Type name, @username, or email (min 2 chars)..."
-                    class="w-full tx-panel rounded-xl pl-8 pr-8 py-2 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                    class="w-full tx-panel rounded-xl pl-8 pr-8 py-2 tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
                   />
                   <span
                     v-if="isSearching"
@@ -162,7 +162,7 @@
                       <div class="min-w-0">
                         <p class="text-xs font-semibold tx-ink truncate">
                           {{ user.name }}
-                          <span class="text-blue-500 font-mono text-[11px]">@{{ user.username }}</span>
+                          <span class="text-gold-light font-mono text-[11px]">@{{ user.username }}</span>
                         </p>
                         <p class="text-[10px] tx-subtle truncate">{{ user.email }}</p>
                       </div>
@@ -175,7 +175,7 @@
                     </span>
                     <span
                       v-else
-                      class="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-600/15 border border-blue-500/25 text-blue-500 flex-shrink-0"
+                      class="text-[10px] font-semibold px-2 py-0.5 rounded bg-gold/15 border border-gold/25 text-gold-light flex-shrink-0"
                     >
                       Select
                     </span>
@@ -197,7 +197,7 @@
                   required
                   maxlength="20"
                   placeholder="e.g. JonathanOP"
-                  class="w-full tx-panel rounded-xl px-3 py-2 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                  class="w-full tx-panel rounded-xl px-3 py-2 tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
                 />
                 <p v-if="playerForm.errors.name" class="text-red-400 text-[10px] mt-1">{{ playerForm.errors.name }}</p>
               </div>
@@ -207,7 +207,7 @@
                 <UidInput
                   v-model="playerForm.game_uid"
                   placeholder="e.g. 512349876"
-                  input-class="w-full tx-panel rounded-xl px-3 py-2 tx-ink font-mono placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                  input-class="w-full tx-panel rounded-xl px-3 py-2 tx-ink font-mono placeholder-zinc-500 focus:outline-none focus:border-gold"
                 />
                 <p v-if="playerForm.errors.game_uid" class="text-red-400 text-[10px] mt-1">{{ playerForm.errors.game_uid }}</p>
               </div>
@@ -218,7 +218,7 @@
                 <label class="block text-[10px] font-bold uppercase tx-muted mb-1">Role</label>
                 <select
                   v-model="playerForm.role"
-                  class="w-full tx-panel rounded-xl px-3 py-2 tx-ink focus:outline-none focus:border-blue-500"
+                  class="w-full tx-panel rounded-xl px-3 py-2 tx-ink focus:outline-none focus:border-gold"
                 >
                   <option v-for="r in playerRoleOptions" :key="r.value" :value="r.value">{{ r.label }}</option>
                 </select>
@@ -231,14 +231,14 @@
                   type="text"
                   maxlength="3"
                   placeholder="IN"
-                  class="w-full tx-panel rounded-xl px-3 py-2 tx-ink uppercase focus:outline-none focus:border-blue-500"
+                  class="w-full tx-panel rounded-xl px-3 py-2 tx-ink uppercase focus:outline-none focus:border-gold"
                 />
               </div>
 
               <button
                 type="submit"
                 :disabled="playerForm.processing"
-                class="w-full py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold cursor-pointer flex items-center justify-center gap-1.5"
+                class="w-full py-2 px-4 rounded-xl tx-gold-btn-flat disabled:opacity-50 font-bold cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <span v-if="playerForm.processing" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                 <i v-else class="bi bi-check-lg"></i>
@@ -284,7 +284,7 @@
                     :alt="player.name"
                     class="w-full h-full object-cover"
                   />
-                  <i v-else :class="['bi', player.user_id ? 'bi-person-check-fill text-blue-400' : 'bi-person-fill']"></i>
+                  <i v-else :class="['bi', player.user_id ? 'bi-person-check-fill text-gold-light' : 'bi-person-fill']"></i>
                 </span>
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -300,7 +300,7 @@
                     </span>
                     <span
                       v-if="player.user_id"
-                      class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-blue-600/15 border border-blue-500/25 text-blue-500 flex items-center gap-1"
+                      class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gold/15 border border-gold/25 text-gold-light flex items-center gap-1"
                     >
                       <i class="bi bi-patch-check-fill"></i>
                       <span>{{ player.user?.username ? `@${player.user.username}` : 'Registered' }}</span>

@@ -11,7 +11,7 @@
             </div>
             <span class="text-[10px] sm:text-[11px] tx-muted mt-1.5 block truncate">{{ filters.date || 'Selected day' }}</span>
           </div>
-          <span class="w-8 h-8 rounded-xl bg-blue-600/15 border border-blue-500/25 text-blue-500 flex items-center justify-center shrink-0">
+          <span class="w-8 h-8 rounded-xl bg-gold/15 border border-gold/25 text-gold-light flex items-center justify-center shrink-0">
             <i class="bi bi-grid-3x3-gap text-sm"></i>
           </span>
         </div>
@@ -82,7 +82,7 @@
             <div class="text-sm font-display font-extrabold tx-ink truncate mt-1.5">
               {{ series.point_system?.name || 'Default' }}
             </div>
-            <span class="text-[10px] sm:text-[11px] text-blue-500 font-semibold mt-1.5 block">Configure scoring →</span>
+            <span class="text-[10px] sm:text-[11px] text-gold-light font-semibold mt-1.5 block">Configure scoring →</span>
           </div>
           <span class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/25 text-indigo-500 flex items-center justify-center shrink-0">
             <i class="bi bi-award text-sm"></i>
@@ -97,7 +97,7 @@
       <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-2 pb-2 border-b tx-divider">
           <h3 class="text-sm font-display font-bold tx-ink flex items-center gap-2">
-            <i class="bi bi-list-check text-blue-500"></i>
+            <i class="bi bi-list-check text-gold-light"></i>
             <span>Workspace Checklist</span>
           </h3>
           <span class="text-[11px] font-mono font-bold tx-muted tabular-nums">
@@ -107,7 +107,7 @@
 
         <div class="h-1.5 rounded-full tx-elevated overflow-hidden">
           <div
-            class="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300"
+            class="h-full rounded-full bg-gradient-to-r from-gold to-emerald-400 transition-all duration-300"
             :style="{ width: `${Math.round((completedStepsCount / Math.max(1, steps.length)) * 100)}%` }"
           ></div>
         </div>
@@ -117,7 +117,7 @@
             v-for="step in steps"
             :key="step.id"
             type="button"
-            class="w-full flex items-center justify-between gap-3 p-3 rounded-xl tx-well hover:border-blue-500/40 text-left cursor-pointer transition-colors"
+            class="w-full flex items-center justify-between gap-3 p-3 rounded-xl tx-well hover:border-gold/40 text-left cursor-pointer transition-colors"
             @click="emit('navigate-tab', step.tab)"
           >
             <div class="flex items-center gap-2.5 min-w-0">
@@ -154,7 +154,7 @@
       <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="pb-2 border-b tx-divider">
           <h3 class="text-sm font-display font-bold tx-ink flex items-center gap-2">
-            <i class="bi bi-info-circle text-blue-500"></i>
+            <i class="bi bi-info-circle text-gold-light"></i>
             <span>Series Snapshot</span>
           </h3>
         </div>
@@ -169,7 +169,7 @@
             <p class="tx-muted">Not set — add one in Settings so players see it on the public page.</p>
             <button
               type="button"
-              class="text-[11px] font-bold text-blue-500 hover:underline cursor-pointer"
+              class="text-[11px] font-bold text-gold-light hover:underline cursor-pointer"
               @click="emit('navigate-tab', 'settings')"
             >
               Open Settings →

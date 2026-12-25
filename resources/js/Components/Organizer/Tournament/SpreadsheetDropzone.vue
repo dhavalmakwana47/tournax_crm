@@ -8,13 +8,13 @@
     :class="[
       'flex flex-col items-center justify-center gap-1.5 p-5 rounded-xl border-2 border-dashed cursor-pointer transition-all text-center select-none',
       isDragging
-        ? 'border-blue-500 bg-blue-600/10 ring-2 ring-accent/25'
-        : 'tx-divider hover:border-blue-500/60 tx-well',
+        ? 'border-gold bg-gold/10 ring-2 ring-gold/25'
+        : 'tx-divider hover:border-gold/60 tx-well',
     ]"
   >
-    <i :class="['bi text-2xl transition-transform', isDragging ? 'bi-file-earmark-arrow-down text-blue-500 scale-110' : 'bi-cloud-arrow-up text-blue-500']"></i>
+    <i :class="['bi text-2xl transition-transform', isDragging ? 'bi-file-earmark-arrow-down text-gold-light scale-110' : 'bi-cloud-arrow-up text-gold-light']"></i>
 
-    <span v-if="isDragging" class="text-blue-500 font-bold">
+    <span v-if="isDragging" class="text-gold-light font-bold">
       Drop your .xlsx or .csv file here
     </span>
     <span v-else-if="file" class="font-semibold text-emerald-500 break-all">

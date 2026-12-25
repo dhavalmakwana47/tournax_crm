@@ -20,8 +20,8 @@
             type="button"
             class="shrink-0 lg:shrink lg:w-full text-left rounded-xl border px-3 py-2 lg:py-2.5 transition-all cursor-pointer"
             :class="selectedSessionId === session.id
-              ? 'bg-blue-600/12 border-blue-500/60 shadow-sm'
-              : 'tx-panel hover:border-blue-500/35'"
+              ? 'bg-gold/15 border-gold/60 shadow-sm'
+              : 'tx-panel hover:border-gold/35'"
             @click="selectSession(session.id)"
           >
             <div class="flex items-center justify-between gap-2">
@@ -29,7 +29,7 @@
               <span
                 class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0"
                 :class="selectedSessionId === session.id
-                  ? 'bg-blue-600 text-white'
+                  ? 'tx-gold-btn-flat'
                   : 'tx-well tx-muted'"
               >
                 {{ session.matches?.length || 0 }}
@@ -72,7 +72,7 @@
               </button>
               <button
                 type="button"
-                class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
+                class="px-3 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold cursor-pointer"
                 :disabled="busy"
                 @click="showCreateForm = !showCreateForm"
               >
@@ -84,7 +84,7 @@
 
           <form
             v-if="showCreateForm && canEditMatches"
-            class="tx-panel border border-blue-500/40 rounded-2xl p-4 space-y-3"
+            class="tx-panel border border-gold/40 rounded-2xl p-4 space-y-3"
             @submit.prevent="createMatch"
           >
             <p class="text-[11px] font-bold tx-muted uppercase tracking-wider">Create custom match</p>
@@ -131,7 +131,7 @@
                 type="button"
                 class="px-2.5 py-1 rounded-lg text-[10px] font-bold border cursor-pointer"
                 :class="createForm.map === mapName
-                  ? 'bg-blue-600 border-blue-500 text-white'
+                  ? 'tx-gold-btn-flat border border-gold/60'
                   : 'tx-well tx-divider tx-muted'"
                 @click="createForm.map = mapName"
               >
@@ -149,7 +149,7 @@
               <button
                 type="submit"
                 :disabled="busy"
-                class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                class="px-3.5 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold disabled:opacity-50 cursor-pointer"
               >
                 {{ busy ? 'Creating...' : 'Create Match' }}
               </button>
@@ -174,7 +174,7 @@
               </button>
               <button
                 type="button"
-                class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer"
+                class="px-3 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold cursor-pointer"
                 @click="showCreateForm = true"
               >
                 Add Match
@@ -245,7 +245,7 @@
                 </button>
                 <button
                   type="button"
-                  class="text-[11px] font-bold text-blue-500 px-2.5 py-1.5 rounded-lg border tx-divider tx-well hover:border-blue-500/40 whitespace-nowrap cursor-pointer transition-colors"
+                  class="text-[11px] font-bold text-gold-light px-2.5 py-1.5 rounded-lg border tx-divider tx-well hover:border-gold/40 whitespace-nowrap cursor-pointer transition-colors"
                   @click="toggleMatchEditor(match.id)"
                 >
                   {{ editingMatchId === match.id ? 'Close' : 'Configure' }}
@@ -290,7 +290,7 @@
                     :class="[
                       'px-2.5 py-1 rounded-lg text-[10px] font-bold border cursor-pointer',
                       matchForms[match.id].map === mapName
-                        ? 'bg-blue-600 border-blue-500 text-white'
+                        ? 'tx-gold-btn-flat border border-gold/60'
                         : 'tx-well tx-divider tx-muted',
                     ]"
                     @click="matchForms[match.id].map = mapName"
@@ -341,7 +341,7 @@
                 <button
                   type="submit"
                   :disabled="savingMatchId === match.id"
-                  class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                  class="px-3.5 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold disabled:opacity-50 cursor-pointer"
                 >
                   Save match
                 </button>

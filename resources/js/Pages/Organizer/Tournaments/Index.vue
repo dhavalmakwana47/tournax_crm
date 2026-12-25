@@ -10,7 +10,7 @@
             <h2 class="text-lg sm:text-2xl font-display font-extrabold tracking-tight tx-ink truncate">
               Championships &amp; Events
             </h2>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-600/15 text-blue-500 border border-blue-500/25">
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold/15 text-gold-light border border-gold/25">
               {{ totalTournamentsCount }} Total
             </span>
           </div>
@@ -38,7 +38,7 @@
           <!-- Desktop / Tablet Primary CTA -->
           <Link
             href="/organizer/tournaments/create"
-            class="hidden md:inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-colors whitespace-nowrap"
+            class="hidden md:inline-flex items-center gap-2 h-9 px-4 rounded-xl tx-gold-btn-flat text-xs font-bold shadow-sm transition-colors whitespace-nowrap"
           >
             <i class="bi bi-plus-lg"></i>
             <span>Create Tournament</span>
@@ -55,7 +55,7 @@
           @click="kpi.onClick()"
           :class="[
             'group text-left rounded-2xl p-3 sm:p-4 tx-panel tx-panel-hover transition-all cursor-pointer relative overflow-hidden',
-            kpi.active ? 'ring-2 ring-blue-500/60' : '',
+            kpi.active ? 'ring-2 ring-gold/60' : '',
           ]"
         >
           <div class="flex items-start justify-between gap-2">
@@ -96,7 +96,7 @@
                 :class="[
                   'inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer border whitespace-nowrap shrink-0',
                   localFilters.status === tab.value
-                    ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
+                    ? 'tx-gold-btn-flat border border-gold/60 shadow-sm'
                     : 'tx-well tx-muted hover:tx-ink',
                 ]"
               >
@@ -129,7 +129,7 @@
               :class="[
                 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
                 viewMode === 'table'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'tx-gold-btn-flat shadow-sm'
                   : 'tx-muted hover:tx-ink',
               ]"
               title="Operations Table View"
@@ -143,7 +143,7 @@
               :class="[
                 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer',
                 viewMode === 'cards'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'tx-gold-btn-flat shadow-sm'
                   : 'tx-muted hover:tx-ink',
               ]"
               title="Esports Card Grid View"
@@ -164,7 +164,7 @@
                 v-model="localFilters.search"
                 type="text"
                 placeholder="Search tournament name, slug, or game..."
-                class="w-full h-9 sm:h-10 tx-well rounded-xl pl-9 pr-9 text-xs tx-ink placeholder:text-[var(--tx-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all"
+                class="w-full h-9 sm:h-10 tx-well rounded-xl pl-9 pr-9 text-xs tx-ink placeholder:text-[var(--tx-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition-all"
               />
               <button
                 v-if="localFilters.search"
@@ -184,7 +184,7 @@
               :class="[
                 'md:hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer shrink-0',
                 mobileFiltersOpen || localFilters.game_id || localFilters.sort !== 'latest'
-                  ? 'bg-blue-600/15 border-blue-500/40 text-blue-500'
+                  ? 'bg-gold/15 border-gold/40 text-gold-light'
                   : 'tx-well tx-ink',
               ]"
             >
@@ -192,7 +192,7 @@
               <span>Filter</span>
               <span
                 v-if="activeSecondaryFilterCount > 0"
-                class="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center"
+                class="w-4 h-4 rounded-full tx-gold-btn-flat text-[10px] font-bold flex items-center justify-center"
               >
                 {{ activeSecondaryFilterCount }}
               </span>
@@ -204,7 +204,7 @@
                 v-model="localFilters.game_id"
                 @change="fetchTournaments()"
                 aria-label="Filter by game"
-                class="w-full h-10 tx-well rounded-xl px-3 text-xs font-medium tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 cursor-pointer"
+                class="w-full h-10 tx-well rounded-xl px-3 text-xs font-medium tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold cursor-pointer"
               >
                 <option value="">All Games</option>
                 <option v-for="game in games" :key="game.id" :value="String(game.id)">
@@ -219,7 +219,7 @@
                 v-model="localFilters.sort"
                 @change="fetchTournaments()"
                 aria-label="Sort tournaments"
-                class="w-full h-10 tx-well rounded-xl px-3 text-xs font-medium tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 cursor-pointer"
+                class="w-full h-10 tx-well rounded-xl px-3 text-xs font-medium tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold cursor-pointer"
               >
                 <option value="latest">Sort: Newest First</option>
                 <option value="start_date">Sort: Upcoming Start</option>
@@ -245,7 +245,7 @@
               v-model="localFilters.game_id"
               @change="fetchTournaments()"
               aria-label="Filter by game"
-              class="w-full h-9 tx-well rounded-xl px-2.5 text-xs font-medium tx-ink focus:outline-none focus:border-blue-500 cursor-pointer"
+              class="w-full h-9 tx-well rounded-xl px-2.5 text-xs font-medium tx-ink focus:outline-none focus:border-gold cursor-pointer"
             >
               <option value="">All Games</option>
               <option v-for="game in games" :key="game.id" :value="String(game.id)">
@@ -257,7 +257,7 @@
               v-model="localFilters.sort"
               @change="fetchTournaments()"
               aria-label="Sort tournaments"
-              class="w-full h-9 tx-well rounded-xl px-2.5 text-xs font-medium tx-ink focus:outline-none focus:border-blue-500 cursor-pointer"
+              class="w-full h-9 tx-well rounded-xl px-2.5 text-xs font-medium tx-ink focus:outline-none focus:border-gold cursor-pointer"
             >
               <option value="latest">Newest First</option>
               <option value="start_date">Upcoming Start</option>
@@ -314,7 +314,7 @@
             v-else
             href="/organizer/tournaments/create"
             data-tour="tournaments-empty-create"
-            class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-colors"
+            class="inline-flex items-center gap-2 tx-gold-btn-flat text-xs font-bold px-5 py-2.5 rounded-xl transition-colors"
           >
             <i class="bi bi-plus-lg"></i>
             <span>Create Your First Tournament</span>
@@ -402,7 +402,7 @@
               <div class="absolute inset-x-3 bottom-2.5">
                 <Link
                   :href="`/organizer/tournaments/${t.id}`"
-                  class="block text-sm sm:text-base font-display font-bold text-white hover:text-blue-300 transition-colors truncate drop-shadow-sm"
+                  class="block text-sm sm:text-base font-display font-bold text-white hover:text-gold-light transition-colors truncate drop-shadow-sm"
                 >
                   {{ t.name }}
                 </Link>
@@ -544,7 +544,7 @@
                 <Link
                   :href="`/organizer/tournaments/${t.id}`"
                   :data-tour="idx === 0 ? 'tournaments-first-hub' : undefined"
-                  class="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors whitespace-nowrap"
+                  class="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg tx-gold-btn-flat text-xs font-bold transition-colors whitespace-nowrap"
                 >
                   <span>Open Hub</span>
                   <i class="bi bi-chevron-right text-[10px]"></i>
@@ -595,7 +595,7 @@
                       <div class="min-w-0 space-y-1">
                         <Link
                           :href="`/organizer/tournaments/${t.id}`"
-                          class="block text-sm font-display font-bold tx-ink hover:text-blue-500 transition-colors truncate"
+                          class="block text-sm font-display font-bold tx-ink hover:text-gold-light transition-colors truncate"
                         >
                           {{ t.name }}
                         </Link>
@@ -622,7 +622,7 @@
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full tx-well">
                       <span
                         v-if="updatingId === t.id"
-                        class="w-2.5 h-2.5 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin shrink-0"
+                        class="w-2.5 h-2.5 border-2 border-gold/30 border-t-gold rounded-full animate-spin shrink-0"
                       ></span>
                       <span
                         v-else
@@ -726,7 +726,7 @@
                       <div class="flex items-center gap-2">
                         <div class="flex-1 h-1 rounded-full tx-elevated overflow-hidden">
                           <div
-                            class="h-full rounded-full bg-blue-500"
+                            class="h-full rounded-full bg-gold"
                             :style="{ width: `${stageProgressPercent(t)}%` }"
                           ></div>
                         </div>
@@ -774,7 +774,7 @@
                       <Link
                         :href="`/organizer/tournaments/${t.id}`"
                         :data-tour="idx === 0 ? 'tournaments-first-hub' : undefined"
-                        class="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors"
+                        class="inline-flex items-center gap-1 h-8 px-3 rounded-lg tx-gold-btn-flat text-xs font-bold transition-colors"
                       >
                         <span>Hub</span>
                         <i class="bi bi-chevron-right text-[10px]"></i>
@@ -808,7 +808,7 @@
               :class="[
                 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors',
                 link.active
-                  ? 'bg-blue-600 border-blue-500 text-white'
+                  ? 'tx-gold-btn-flat border border-gold/60'
                   : 'tx-well tx-muted hover:tx-ink',
               ]"
               v-html="link.label"
@@ -837,7 +837,7 @@
         </div>
         <Link
           href="/organizer/tournaments/create"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/25 transition-all shrink-0 whitespace-nowrap"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl tx-gold-btn-flat active:scale-[0.98] text-xs font-bold shadow-lg shadow-gold/20 transition-all shrink-0 whitespace-nowrap"
         >
           <i class="bi bi-plus-lg"></i>
           <span>Create Event</span>
@@ -955,7 +955,7 @@ const totalPendingRequests = computed(() =>
 const statusTabs = computed(() => [
   { label: 'All', value: 'all', count: totalTournamentsCount.value, dot: null },
   { label: 'Live', value: 'live', count: Number(props.statusCounts?.live ?? 0), dot: 'bg-emerald-500' },
-  { label: 'Published', value: 'published', count: Number(props.statusCounts?.published ?? 0), dot: 'bg-blue-500' },
+  { label: 'Published', value: 'published', count: Number(props.statusCounts?.published ?? 0), dot: 'bg-gold' },
   { label: 'Draft', value: 'draft', count: Number(props.statusCounts?.draft ?? 0), dot: 'bg-zinc-400' },
   { label: 'Completed', value: 'completed', count: Number(props.statusCounts?.completed ?? 0), dot: 'bg-amber-500' },
 ]);
@@ -967,7 +967,7 @@ const kpiCards = computed(() => [
     value: totalTournamentsCount.value,
     hint: `${Number(props.statusCounts?.draft ?? 0)} drafts saved`,
     icon: 'bi-trophy',
-    iconClass: 'bg-blue-600/15 border-blue-500/25 text-blue-500',
+    iconClass: 'bg-gold/15 border-gold/25 text-gold-light',
     active: localFilters.status === 'all',
     onClick: () => setStatusFilter('all'),
   },
@@ -1145,9 +1145,9 @@ const gameTheme = (gameName) => {
     };
   }
   return {
-    accent: '#2563eb',
-    bannerBadge: 'bg-blue-500/25 border-blue-400/40 text-blue-200',
-    softBadge: 'bg-blue-500/12 border-blue-500/30 text-blue-500',
+    accent: '#d4a853',
+    bannerBadge: 'bg-gold/25 border-gold-light/40 text-gold-light',
+    softBadge: 'bg-gold/15 border-gold/30 text-gold-light',
   };
 };
 
@@ -1162,7 +1162,7 @@ const fillPercentage = (t) => {
 const fillBarClass = (t) => {
   const pct = fillPercentage(t);
   if (pct >= 100) return 'bg-emerald-500';
-  if (pct >= 65) return 'bg-blue-500';
+  if (pct >= 65) return 'bg-gold';
   return 'bg-slate-400';
 };
 
@@ -1174,7 +1174,7 @@ const stageProgressPercent = (t) => {
 
 const statusDotClass = (status) => {
   if (status === 'live') return 'bg-emerald-400';
-  if (status === 'published') return 'bg-blue-500';
+  if (status === 'published') return 'bg-gold';
   if (status === 'completed') return 'bg-amber-400';
   return 'bg-zinc-400';
 };
@@ -1184,7 +1184,7 @@ const registrationBadgeClass = (state) => {
     case 'open':
       return 'bg-emerald-500/12 border-emerald-500/30 text-emerald-500';
     case 'upcoming':
-      return 'bg-blue-500/12 border-blue-500/30 text-blue-500';
+      return 'bg-gold/15 border-gold/30 text-gold-light';
     case 'full':
       return 'bg-amber-500/12 border-amber-500/30 text-amber-500';
     case 'expired':

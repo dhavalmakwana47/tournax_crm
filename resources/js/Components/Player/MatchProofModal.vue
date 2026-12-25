@@ -5,7 +5,7 @@
       <div class="px-5 py-4 border-b border-slate-800 flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gold/15 border border-gold/30 text-gold-light">
               <i class="bi bi-camera-fill text-sm"></i>
             </span>
             <h3 class="text-sm sm:text-base font-extrabold text-white truncate">
@@ -36,11 +36,11 @@
             :class="[
               'p-3 rounded-xl border text-left transition cursor-pointer flex items-start gap-2.5',
               submissionType === 'proof'
-                ? 'bg-cyan-500/15 border-cyan-500/50 text-white'
+                ? 'bg-gold/15 border-gold/50 text-white'
                 : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700',
             ]"
           >
-            <i class="bi bi-cloud-arrow-up-fill text-cyan-400 text-base shrink-0 mt-0.5"></i>
+            <i class="bi bi-cloud-arrow-up-fill text-gold-light text-base shrink-0 mt-0.5"></i>
             <div>
               <div class="text-xs font-bold text-white">Submit Match Proof</div>
               <div class="text-[10px] text-slate-400 mt-0.5">Send end-match scoreboard screenshots for score verification.</div>
@@ -82,7 +82,7 @@
               min="1"
               max="100"
               placeholder="e.g. 2"
-              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500/60 focus:outline-none text-white"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-gold/60 focus:outline-none text-white"
             />
           </div>
           <div>
@@ -95,7 +95,7 @@
               min="0"
               max="200"
               placeholder="e.g. 11"
-              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500/60 focus:outline-none text-white"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-gold/60 focus:outline-none text-white"
             />
           </div>
         </div>
@@ -113,7 +113,7 @@
             :placeholder="submissionType === 'dispute'
               ? 'Explain which placement, team kills, or player kills are wrong in the recorded scoreboard...'
               : 'Optional note (e.g., Screenshot 1 shows squad total, Screenshot 2 shows player kills)...'"
-            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500/60 focus:outline-none text-white placeholder-slate-500 resize-none"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-gold/60 focus:outline-none text-white placeholder-slate-500 resize-none"
           ></textarea>
         </div>
 
@@ -138,7 +138,7 @@
               files.length >= maxImages
                 ? 'border-slate-800 bg-slate-950/30 opacity-60 cursor-not-allowed'
                 : isDragging
-                  ? 'border-cyan-400 bg-cyan-500/10 cursor-pointer'
+                  ? 'border-gold bg-gold/10 cursor-pointer'
                   : 'border-slate-800 bg-slate-950/60 hover:border-slate-600 cursor-pointer',
             ]"
           >
@@ -150,7 +150,7 @@
               class="hidden"
               @change="handleFileSelect"
             />
-            <i class="bi bi-images text-2xl text-cyan-400 block mb-1.5"></i>
+            <i class="bi bi-images text-2xl text-gold-light block mb-1.5"></i>
             <p class="text-xs font-bold text-white">
               {{ files.length >= maxImages ? `Limit reached (${maxImages} images selected)` : 'Drop match screenshots here or click to browse' }}
             </p>
@@ -204,7 +204,7 @@
               'px-5 py-2 rounded-xl font-bold inline-flex items-center gap-2 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
               submissionType === 'dispute'
                 ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950',
+                : 'tx-gold-btn-flat',
             ]"
           >
             <i v-if="isSubmitting" class="bi bi-arrow-repeat animate-spin"></i>

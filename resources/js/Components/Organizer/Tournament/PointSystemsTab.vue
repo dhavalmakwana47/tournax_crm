@@ -4,7 +4,7 @@
     <div class="tx-panel rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div class="space-y-1">
         <h3 class="text-base font-bold tx-ink flex items-center gap-2">
-          <i class="bi bi-award text-blue-500"></i>
+          <i class="bi bi-award text-gold-light"></i>
           Scoring & Point Systems
         </h3>
         <p class="text-xs tx-muted max-w-2xl leading-relaxed">
@@ -16,7 +16,7 @@
         v-if="allGroups.length > 0"
         type="button"
         @click="emit('create-point-system', { group: null, round: firstRound })"
-        class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
+        class="tx-gold-btn-flat text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
       >
         <i class="bi bi-sliders"></i>
         <span>Apply Preset to Round / Lobby</span>
@@ -77,7 +77,7 @@
       <button
         type="button"
         @click="emit('navigate-tab', 'structure')"
-        class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer"
+        class="tx-gold-btn-flat text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer"
       >
         Go to Structure & Lobbies
       </button>
@@ -93,7 +93,7 @@
 
         <select
           v-model="filterRoundId"
-          class="tx-well rounded-xl px-3.5 py-2 text-xs tx-ink focus:outline-none focus:border-blue-500"
+          class="tx-well rounded-xl px-3.5 py-2 text-xs tx-ink focus:outline-none focus:border-gold"
         >
           <option value="all">All Rounds</option>
           <option v-for="r in allRounds" :key="r.id" :value="r.id">
@@ -136,7 +136,7 @@
               <button
                 type="button"
                 @click="emit('create-point-system', { group: entry.group, round: entry.round })"
-                class="text-blue-500 hover:underline font-semibold cursor-pointer"
+                class="text-gold-light hover:underline font-semibold cursor-pointer"
               >
                 Configure Now →
               </button>

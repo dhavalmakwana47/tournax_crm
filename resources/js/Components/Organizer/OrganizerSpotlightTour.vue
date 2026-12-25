@@ -42,7 +42,7 @@
 
         <!-- Crisp Highlight Border Around Cutout -->
         <div
-          class="fixed rounded-xl pointer-events-none transition-all duration-300 ease-out border-2 border-accent"
+          class="fixed rounded-xl pointer-events-none transition-all duration-300 ease-out border-2 border-gold"
           :style="{
             top: `${spotlightRect.top}px`,
             left: `${spotlightRect.left}px`,
@@ -55,13 +55,13 @@
 
       <!-- Floating Coach-Mark Popover -->
       <div
-        class="fixed pointer-events-auto w-[calc(100vw-1.5rem)] max-w-sm max-h-[75dvh] overflow-y-auto bg-surface border border-accent/40 rounded-2xl shadow-2xl p-4 sm:p-5 space-y-3.5 transition-all duration-300 ease-out"
+        class="fixed pointer-events-auto w-[calc(100vw-1.5rem)] max-w-sm max-h-[75dvh] overflow-y-auto bg-surface border border-gold/40 rounded-2xl shadow-2xl p-4 sm:p-5 space-y-3.5 transition-all duration-300 ease-out"
         :style="popoverStyle"
       >
         <!-- Top Row: Mode badge, Auto-Play, Close -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent/15 border border-accent/30 text-accent">
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-gold-light">
               <i class="bi bi-stars"></i>
               {{ tourLabel }}
             </span>
@@ -147,7 +147,7 @@
             :class="[
               'h-1.5 rounded-full transition-all cursor-pointer',
               idx === stepIndex
-                ? 'w-5 bg-accent'
+                ? 'w-5 bg-gold'
                 : idx < stepIndex
                   ? 'w-2 bg-emerald-400/70'
                   : 'w-2 bg-zinc-700 hover:bg-zinc-500',
@@ -177,7 +177,7 @@
             <button
               type="button"
               @click="nextStep"
-              class="px-3.5 py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
+              class="px-3.5 py-1.5 rounded-xl tx-gold-btn-flat text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
             >
               <span>{{ stepIndex === currentSteps.length - 1 ? 'Finish' : 'Next' }}</span>
               <i :class="['bi', stepIndex === currentSteps.length - 1 ? 'bi-check-lg' : 'bi-arrow-right']"></i>

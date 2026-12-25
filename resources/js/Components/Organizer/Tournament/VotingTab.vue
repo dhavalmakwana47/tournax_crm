@@ -5,7 +5,7 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h3 class="text-base font-bold tx-ink flex items-center gap-2">
-            <i class="bi bi-check2-square text-blue-500"></i>
+            <i class="bi bi-check2-square text-gold-light"></i>
             <span>Community Polls</span>
           </h3>
           <p class="text-xs tx-muted mt-0.5">
@@ -29,7 +29,7 @@
           <button
             type="button"
             @click="showCreateForm ? closeForm() : openCreateForm()"
-            class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+            class="tx-gold-btn-flat text-xs font-bold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <i :class="['bi', showCreateForm ? 'bi-x-lg' : 'bi-plus-lg']"></i>
             <span>{{ showCreateForm ? 'Close Form' : 'Create Poll' }}</span>
@@ -55,7 +55,7 @@
     <form
       v-if="showCreateForm"
       @submit.prevent="submitPollForm"
-      class="tx-panel border border-blue-500/40 rounded-2xl p-4 sm:p-6 space-y-5"
+      class="tx-panel border border-gold/40 rounded-2xl p-4 sm:p-6 space-y-5"
     >
       <div class="flex items-center justify-between border-b tx-divider pb-3">
         <h4 class="text-sm font-bold tx-ink">
@@ -75,7 +75,7 @@
             required
             maxlength="160"
             placeholder="e.g. Which squad will win Match 1 on Erangel?"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
           />
           <p v-if="formErrors.title" class="text-[11px] text-rose-400">{{ formErrors.title[0] }}</p>
         </div>
@@ -86,7 +86,7 @@
           </label>
           <select
             v-model="form.voter_scope"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
           >
             <option value="public">Open Public (Anyone with link · 1 vote per visitor)</option>
             <option value="authenticated">Signed-in Users Only (1 vote per TournaX account)</option>
@@ -101,7 +101,7 @@
           <select
             v-model="form.scope"
             @change="onScopeChange"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
           >
             <option value="tournament">{{ isScrim ? 'Overall Scrim Series' : 'Overall Tournament' }}</option>
             <option v-if="isScrim" value="scrim_session" :disabled="sessions.length === 0">Specific Slot Session</option>
@@ -115,7 +115,7 @@
           <label class="block text-xs font-semibold tx-muted">Select Slot Session <span class="text-rose-400">*</span></label>
           <select
             v-model="form.scrim_session_id"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
           >
             <option value="">Choose slot session...</option>
             <option v-for="s in sessions" :key="s.id" :value="s.id">
@@ -128,7 +128,7 @@
           <label class="block text-xs font-semibold tx-muted">Select Stage <span class="text-rose-400">*</span></label>
           <select
             v-model="form.stage_id"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
           >
             <option value="">Choose stage...</option>
             <option v-for="s in stages" :key="s.id" :value="s.id">{{ s.name }}</option>
@@ -139,7 +139,7 @@
           <label class="block text-xs font-semibold tx-muted">Select Round <span class="text-rose-400">*</span></label>
           <select
             v-model="form.round_id"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
           >
             <option value="">Choose round...</option>
             <option v-for="r in flatRounds" :key="r.id" :value="r.id">{{ r.label }}</option>
@@ -150,7 +150,7 @@
           <label class="block text-xs font-semibold tx-muted">Select Match <span class="text-rose-400">*</span></label>
           <select
             v-model="form.match_id"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
           >
             <option value="">Choose match...</option>
             <option v-for="m in flatMatches" :key="m.id" :value="m.id">{{ m.label }}</option>
@@ -164,7 +164,7 @@
             type="text"
             maxlength="500"
             placeholder="e.g. Fan prediction closes before lobby launch"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm tx-ink"
           />
         </div>
       </div>
@@ -176,7 +176,7 @@
             <input
               v-model="form.allow_multiple"
               type="checkbox"
-              class="rounded tx-divider tx-panel text-blue-500 focus:ring-accent"
+              class="rounded tx-divider tx-panel text-gold-light focus:ring-gold"
             />
             <span>Allow voters to select multiple options</span>
           </label>
@@ -192,7 +192,7 @@
             min="2"
             max="32"
             placeholder="Leave blank for unlimited"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2 text-xs tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2 text-xs tx-ink"
           />
           <p v-if="formErrors.max_selections" class="text-[11px] text-rose-400">{{ formErrors.max_selections[0] }}</p>
         </div>
@@ -204,7 +204,7 @@
           <input
             v-model="form.opens_at"
             type="datetime-local"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2 text-xs tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2 text-xs tx-ink"
           />
         </div>
         <div class="space-y-1.5">
@@ -212,7 +212,7 @@
           <input
             v-model="form.closes_at"
             type="datetime-local"
-            class="w-full tx-well focus:border-blue-500 focus:outline-none rounded-xl px-3.5 py-2 text-xs tx-ink"
+            class="w-full tx-well focus:border-gold focus:outline-none rounded-xl px-3.5 py-2 text-xs tx-ink"
           />
           <p v-if="formErrors.closes_at" class="text-[11px] text-rose-400">{{ formErrors.closes_at[0] }}</p>
         </div>
@@ -250,7 +250,7 @@
               type="button"
               @click="addOptionRow"
               :disabled="form.options.length >= 32"
-              class="px-2.5 py-1 rounded-lg bg-blue-600/15 border border-blue-500 text-[11px] font-semibold text-blue-500 cursor-pointer disabled:opacity-40"
+              class="px-2.5 py-1 rounded-lg bg-gold/15 border border-gold text-[11px] font-semibold text-gold-light cursor-pointer disabled:opacity-40"
             >
               + Add Option
             </button>
@@ -304,7 +304,7 @@
         <button
           type="submit"
           :disabled="saving"
-          class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+          class="px-5 py-2.5 rounded-xl tx-gold-btn-flat text-xs font-bold cursor-pointer disabled:opacity-50"
         >
           {{ saving ? (editingPollId ? 'Saving Changes...' : 'Creating Poll...') : (editingPollId ? 'Save Changes' : 'Publish Poll') }}
         </button>
@@ -337,7 +337,7 @@
           :class="[
             'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5',
             pollStatusTab === 'closed'
-              ? 'bg-blue-600/15 border border-blue-500 tx-ink'
+              ? 'bg-gold/15 border border-gold tx-ink'
               : 'border border-transparent tx-muted hover:tx-ink'
           ]"
         >
@@ -368,7 +368,7 @@
               </span>
               <span
                 v-if="poll.allow_multiple"
-                class="px-2 py-0.5 rounded-md bg-blue-600/15 border border-blue-500/30 text-[10px] font-semibold text-blue-500"
+                class="px-2 py-0.5 rounded-md bg-gold/15 border border-gold/30 text-[10px] font-semibold text-gold-light"
               >
                 {{ poll.max_selections ? `Multi-Select (Max ${poll.max_selections})` : 'Multi-Select' }}
               </span>
@@ -401,7 +401,7 @@
             class="relative overflow-hidden rounded-xl tx-well px-3 py-2"
           >
             <div
-              class="absolute inset-y-0 left-0 bg-blue-600/15 transition-all duration-300"
+              class="absolute inset-y-0 left-0 bg-gold/15 transition-all duration-300"
               :style="{ width: `${option.percentage}%` }"
             ></div>
             <div class="relative flex items-center justify-between gap-2 text-xs">
@@ -421,7 +421,7 @@
             <button
               type="button"
               @click="openEditForm(poll)"
-              class="px-3 py-1.5 rounded-lg bg-blue-600/15 hover:bg-accent/25 border border-blue-500/40 text-blue-500 font-semibold cursor-pointer inline-flex items-center gap-1"
+              class="px-3 py-1.5 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/40 text-gold-light font-semibold cursor-pointer inline-flex items-center gap-1"
             >
               <i class="bi bi-pencil-square"></i>
               <span>Edit</span>
@@ -458,7 +458,7 @@
     </div>
 
     <div v-else-if="!showCreateForm" class="tx-panel rounded-2xl p-8 text-center space-y-3">
-      <div class="w-11 h-11 rounded-xl tx-elevated flex items-center justify-center mx-auto text-blue-500">
+      <div class="w-11 h-11 rounded-xl tx-elevated flex items-center justify-center mx-auto text-gold-light">
         <i class="bi bi-check2-square text-lg"></i>
       </div>
       <h4 class="text-sm font-bold tx-ink">No Polls Yet</h4>
@@ -468,7 +468,7 @@
       <button
         type="button"
         @click="openCreateForm"
-        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold cursor-pointer"
       >
         <i class="bi bi-plus-lg"></i>
         <span>Create First Poll</span>
