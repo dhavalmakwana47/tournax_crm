@@ -150,6 +150,9 @@
         </div>
       </section>
 
+      <!-- Championship Trophy Lift Scroll Showcase -->
+      <ScrollTrophyLift />
+
       <!-- Features Section -->
       <section id="features" class="border-t border-line bg-surface/40 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
@@ -346,6 +349,7 @@ import PublicLayout from '../Layouts/PublicLayout.vue';
 import EsportsSticker from '../Components/Public/EsportsSticker.vue';
 import HomeHighlightSlider from '../Components/Public/HomeHighlightSlider.vue';
 import RegisterRoleModal from '../Components/Public/RegisterRoleModal.vue';
+import ScrollTrophyLift from '../Components/Public/ScrollTrophyLift.vue';
 import { useDashboardDestination } from '@/Composables/useDashboardDestination';
 
 defineProps({
