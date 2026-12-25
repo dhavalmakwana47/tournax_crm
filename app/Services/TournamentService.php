@@ -10,6 +10,7 @@ use App\DTOs\UpdateTournamentDTO;
 use App\Enums\TournamentStatus;
 use App\Models\Tournament;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\Tournament\TournamentCompletionGuardService;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class TournamentService
@@ -17,6 +18,7 @@ class TournamentService
     public function __construct(
         private readonly TournamentRepositoryInterface $repository,
         private readonly PlanQuotaService $planQuotaService,
+        private readonly TournamentCompletionGuardService $completionGuard,
     ) {}
 
     public function create(CreateTournamentDTO $dto): Tournament
@@ -33,10 +35,12 @@ class TournamentService
         }
 
         if ($dto->status !== null) {
+            $nextStatus = TournamentStatus::from($dto->status);
+            $this->completionGuard->assertCanCompleteTournament($tournament, $nextStatus);
             $this->planQuotaService->assertCanActivateTournament(
                 (int) $tournament->created_by,
                 $tournament,
-                TournamentStatus::from($dto->status),
+                $nextStatus,
             );
         }
 
@@ -45,6 +49,7 @@ class TournamentService
 
     public function updateStatus(Tournament $tournament, TournamentStatus $status): Tournament
     {
+        $this->completionGuard->assertCanCompleteTournament($tournament, $status);
         $this->planQuotaService->assertCanActivateTournament((int) $tournament->created_by, $tournament, $status);
 
         return $this->repository->updateStatus($tournament, $status);

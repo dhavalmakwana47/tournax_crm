@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Tournament\CreateRoundAction;
 use App\DTOs\CreateRoundDTO;
+use App\Exceptions\IncompleteChildrenException;
 use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\CreateRoundRequest;
 use App\Http\Requests\Tournament\DeleteRoundRequest;
@@ -13,6 +14,7 @@ use App\Http\Requests\Tournament\UpdateRoundRequest;
 use App\Repositories\Contracts\RoundRepositoryInterface;
 use App\Repositories\Contracts\StageRepositoryInterface;
 use App\Services\LeaderboardService;
+use App\Services\Tournament\TournamentCompletionGuardService;
 use Illuminate\Http\RedirectResponse;
 
 class OrganizerRoundController extends Controller
@@ -22,6 +24,7 @@ class OrganizerRoundController extends Controller
         private readonly RoundRepositoryInterface $roundRepository,
         private readonly StageRepositoryInterface $stageRepository,
         private readonly LeaderboardService $leaderboardService,
+        private readonly TournamentCompletionGuardService $completionGuard,
     ) {}
 
     /**
@@ -58,6 +61,12 @@ class OrganizerRoundController extends Controller
         $round->loadMissing('stage');
 
         unset($data['round_id']);
+
+        try {
+            $this->completionGuard->assertCanCompleteRound($round, $data['status'] ?? null);
+        } catch (IncompleteChildrenException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         $updated = $this->roundRepository->update($round, $data);
 

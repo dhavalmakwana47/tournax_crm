@@ -11,6 +11,7 @@ use App\Exceptions\TournamentException;
 use App\Models\Tournament;
 use App\Repositories\Contracts\GameRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\Tournament\TournamentCompletionGuardService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Log;
@@ -21,6 +22,7 @@ class AdminTournamentService
     public function __construct(
         private readonly TournamentRepositoryInterface $tournamentRepository,
         private readonly GameRepositoryInterface $gameRepository,
+        private readonly TournamentCompletionGuardService $completionGuard,
     ) {}
 
     /**
@@ -57,6 +59,7 @@ class AdminTournamentService
     public function updateStatus(int $tournamentId, AdminUpdateTournamentStatusDTO $dto, int $adminId): Tournament
     {
         $tournament     = $this->findOrFailTournament($tournamentId);
+        $this->completionGuard->assertCanCompleteTournament($tournament, $dto->status);
         $previousStatus = $tournament->status?->value ?? (string) $tournament->status;
 
         $updated = $this->tournamentRepository->updateStatus($tournament, $dto->status);

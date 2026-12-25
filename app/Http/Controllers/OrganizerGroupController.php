@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\Tournament\CreateGroupAction;
 use App\DTOs\CreateGroupDTO;
 use App\Enums\GroupStatus;
+use App\Exceptions\IncompleteChildrenException;
 use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\CreateGroupRequest;
 use App\Http\Requests\Tournament\DeleteGroupRequest;
@@ -16,6 +17,7 @@ use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Repositories\Contracts\RoundRepositoryInterface;
 use App\Services\LeaderboardService;
 use App\Services\PlanQuotaService;
+use App\Services\Tournament\TournamentCompletionGuardService;
 use Illuminate\Http\RedirectResponse;
 
 class OrganizerGroupController extends Controller
@@ -26,6 +28,7 @@ class OrganizerGroupController extends Controller
         private readonly RoundRepositoryInterface $roundRepository,
         private readonly LeaderboardService $leaderboardService,
         private readonly PlanQuotaService $planQuotaService,
+        private readonly TournamentCompletionGuardService $completionGuard,
     ) {}
 
     /**
@@ -121,6 +124,12 @@ class OrganizerGroupController extends Controller
         $group->loadMissing('round.stage.tournament');
 
         unset($data['group_id']);
+
+        try {
+            $this->completionGuard->assertCanCompleteGroup($group, $data['status'] ?? null);
+        } catch (IncompleteChildrenException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         $updated = $this->groupRepository->update($group, $data);
 

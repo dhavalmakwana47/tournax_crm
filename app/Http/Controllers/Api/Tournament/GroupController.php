@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\Tournament;
 
 use App\Actions\Tournament\CreateGroupAction;
 use App\DTOs\CreateGroupDTO;
+use App\Exceptions\IncompleteChildrenException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tournament\CreateGroupRequest;
 use App\Http\Requests\Tournament\DeleteGroupRequest;
@@ -18,15 +19,17 @@ use App\Http\Resources\Tournament\GroupResource;
 use App\Models\Round;
 use App\Repositories\Contracts\GroupRepositoryInterface;
 use App\Services\GroupService;
+use App\Services\Tournament\TournamentCompletionGuardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class GroupController extends Controller
 {
     public function __construct(
-        private readonly CreateGroupAction             $createAction,
-        private readonly GroupRepositoryInterface      $repository,
-        private readonly GroupService                  $service,
+        private readonly CreateGroupAction                  $createAction,
+        private readonly GroupRepositoryInterface           $repository,
+        private readonly GroupService                       $service,
+        private readonly TournamentCompletionGuardService   $completionGuard,
     ) {}
 
     /**
@@ -150,6 +153,21 @@ class GroupController extends Controller
         $group = $this->repository->findById((int) $data['group_id']);
 
         unset($data['group_id']);
+
+        try {
+            $this->completionGuard->assertCanCompleteGroup($group, $data['status'] ?? null);
+        } catch (IncompleteChildrenException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'meta'    => [
+                    'parent_type'      => $e->parentType,
+                    'child_type'       => $e->childType,
+                    'incomplete_count' => $e->incompleteCount,
+                    'incomplete_names' => $e->incompleteNames,
+                ],
+            ], 422);
+        }
 
         $updated = $this->repository->update($group, $data);
 

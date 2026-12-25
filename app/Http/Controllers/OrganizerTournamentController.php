@@ -13,6 +13,7 @@ use App\DTOs\CreateTournamentDTO;
 use App\DTOs\OrganizerTournamentFilterDTO;
 use App\DTOs\UpdateTournamentDTO;
 use App\Enums\TournamentStatus;
+use App\Exceptions\IncompleteChildrenException;
 use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\CreateTournamentRequest;
 use App\Http\Requests\Tournament\ListOrganizerTournamentsRequest;
@@ -207,6 +208,8 @@ class OrganizerTournamentController extends Controller
 
         try {
             $updated = $this->updateAction->handle($item, $dto);
+        } catch (IncompleteChildrenException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
         } catch (PlanQuotaException $e) {
             return back()->withInput()->with('error', $e->getMessage())->with('upgrade_required', true);
         }
@@ -226,6 +229,8 @@ class OrganizerTournamentController extends Controller
 
         try {
             $updated = $this->tournamentService->updateStatus($item, $status);
+        } catch (IncompleteChildrenException $e) {
+            return back()->with('error', $e->getMessage());
         } catch (PlanQuotaException $e) {
             return back()->with('error', $e->getMessage())->with('upgrade_required', true);
         }

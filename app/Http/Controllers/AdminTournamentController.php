@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\DTOs\AdminTournamentFilterDTO;
 use App\DTOs\AdminUpdateTournamentStatusDTO;
+use App\Exceptions\IncompleteChildrenException;
 use App\Exceptions\TournamentException;
 use App\Http\Requests\Admin\AdminTournamentFilterRequest;
 use App\Http\Requests\Admin\AdminUpdateTournamentStatusRequest;
@@ -51,6 +52,8 @@ class AdminTournamentController extends Controller
 
         try {
             $updated = $this->service->updateStatus($tournament, $dto, (int) $request->user()->id);
+        } catch (IncompleteChildrenException $e) {
+            return $this->errorResponse($request, $e->getMessage(), 422);
         } catch (TournamentException $e) {
             return $this->errorResponse($request, $e->getMessage(), $e->getCode() ?: 404);
         }

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\Tournament;
 
 use App\Actions\Tournament\CreateRoundAction;
 use App\DTOs\CreateRoundDTO;
+use App\Exceptions\IncompleteChildrenException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tournament\CreateRoundRequest;
 use App\Http\Requests\Tournament\DeleteRoundRequest;
@@ -15,6 +16,7 @@ use App\Http\Requests\Tournament\UpdateRoundRequest;
 use App\Http\Resources\Tournament\RoundResource;
 use App\Models\Stage;
 use App\Repositories\Contracts\RoundRepositoryInterface;
+use App\Services\Tournament\TournamentCompletionGuardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Log;
@@ -22,8 +24,9 @@ use Illuminate\Support\Facades\Log;
 class RoundController extends Controller
 {
     public function __construct(
-        private readonly CreateRoundAction             $createAction,
-        private readonly RoundRepositoryInterface      $repository,
+        private readonly CreateRoundAction                  $createAction,
+        private readonly RoundRepositoryInterface           $repository,
+        private readonly TournamentCompletionGuardService   $completionGuard,
     ) {}
 
     /**
@@ -162,6 +165,21 @@ class RoundController extends Controller
         $round = $this->repository->findById((int) $data['round_id']);
 
         unset($data['round_id']);
+
+        try {
+            $this->completionGuard->assertCanCompleteRound($round, $data['status'] ?? null);
+        } catch (IncompleteChildrenException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'meta'    => [
+                    'parent_type'      => $e->parentType,
+                    'child_type'       => $e->childType,
+                    'incomplete_count' => $e->incompleteCount,
+                    'incomplete_names' => $e->incompleteNames,
+                ],
+            ], 422);
+        }
 
         $updated = $this->repository->update($round, $data);
 
