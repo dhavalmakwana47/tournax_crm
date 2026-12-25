@@ -214,7 +214,7 @@
             </button>
             <Link
               :href="`/tournaments/${tournament.slug}`"
-              class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
+              class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 rounded-xl tx-gold-btn text-xs font-semibold transition-colors"
             >
               <span>View Tournament Page</span>
               <i class="bi bi-arrow-right"></i>
@@ -239,7 +239,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="min-w-0">
               <h2 class="text-sm font-bold text-zinc-100 flex items-center gap-2">
-                <i class="bi bi-search text-accent"></i>
+                <i class="bi bi-search text-gold-light"></i>
                 <span>Check Team Request Status</span>
               </h2>
               <p class="text-xs text-zinc-400 mt-0.5">
@@ -254,7 +254,7 @@
               type="text"
               maxlength="20"
               placeholder="Enter reference code (e.g. TX-XXXXXX)"
-              class="flex-1 min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs font-mono uppercase text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+              class="flex-1 min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs font-mono uppercase text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-gold"
             />
             <button
               type="submit"
@@ -344,7 +344,7 @@
           v-else-if="!showingReceipt && !authUser"
           class="bg-surface border border-line rounded-2xl p-6 sm:p-8 text-center space-y-4"
         >
-          <div class="w-12 h-12 rounded-2xl bg-elevated border border-line mx-auto flex items-center justify-center text-accent">
+          <div class="w-12 h-12 rounded-2xl bg-elevated border border-line mx-auto flex items-center justify-center text-gold-light">
             <i class="bi bi-person-lock text-xl"></i>
           </div>
 
@@ -358,7 +358,7 @@
           <div class="flex flex-wrap items-center justify-center gap-2.5">
             <Link
               :href="playerLoginHref"
-              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl tx-gold-btn text-xs font-semibold transition-colors"
             >
               <i class="bi bi-box-arrow-in-right"></i>
               <span>Sign in as Player</span>
@@ -398,7 +398,7 @@
             </Link>
             <Link
               href="/organizer/dashboard"
-              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl tx-gold-btn text-xs font-semibold transition-colors"
             >
               <span>Go to Organizer Dashboard</span>
             </Link>
@@ -433,7 +433,7 @@
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
               <select
                 v-model="selectedLineupKey"
-                class="px-3 py-2 bg-canvas border border-line rounded-xl text-xs text-zinc-100 focus:outline-none focus:border-accent"
+                class="px-3 py-2 bg-canvas border border-line rounded-xl text-xs text-zinc-100 focus:outline-none focus:border-gold"
               >
                 <option value="">Choose a saved squad...</option>
                 <option v-for="lineup in savedLineups" :key="lineup.key" :value="lineup.key">
@@ -487,7 +487,7 @@
                   required
                   maxlength="40"
                   placeholder="e.g. Team Phoenix"
-                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold"
                 />
                 <p v-if="form.errors.team_name" class="text-xs text-red-400 mt-1 break-words">{{ form.errors.team_name }}</p>
               </div>
@@ -501,7 +501,7 @@
                   type="text"
                   maxlength="6"
                   placeholder="PHNX"
-                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 uppercase placeholder-zinc-600 focus:outline-none focus:border-accent"
+                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 uppercase placeholder-zinc-600 focus:outline-none focus:border-gold"
                 />
                 <p v-if="form.errors.short_name" class="text-xs text-red-400 mt-1 break-words">{{ form.errors.short_name }}</p>
               </div>
@@ -515,7 +515,7 @@
                   type="text"
                   maxlength="3"
                   placeholder="IN"
-                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 uppercase placeholder-zinc-600 focus:outline-none focus:border-accent"
+                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 uppercase placeholder-zinc-600 focus:outline-none focus:border-gold"
                 />
                 <p v-if="form.errors.country" class="text-xs text-red-400 mt-1 break-words">{{ form.errors.country }}</p>
               </div>
@@ -542,7 +542,7 @@
                   required
                   maxlength="20"
                   placeholder="Full name or IGN"
-                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold"
                 />
                 <p v-if="form.errors.captain_name" class="text-xs text-red-400 mt-1 break-words">{{ form.errors.captain_name }}</p>
               </div>
@@ -557,7 +557,7 @@
                   required
                   maxlength="30"
                   placeholder="captain@team.gg"
-                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                  class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold"
                 />
                 <p v-if="form.errors.captain_email" class="text-xs text-red-400 mt-1 break-words">{{ form.errors.captain_email }}</p>
               </div>
@@ -570,7 +570,7 @@
                   v-model="form.captain_phone"
                   :max-length="20"
                   placeholder="e.g. 9876543210 (numbers only)"
-                  input-class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                  input-class="w-full min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold"
                 />
                 <p v-if="form.errors.captain_phone" class="text-xs text-red-400 mt-1 break-words">{{ form.errors.captain_phone }}</p>
               </div>
@@ -666,7 +666,7 @@
                         placeholder="Type name or username to search..."
                         @input="onPlayerSearchInput(idx)"
                         @blur="closeSearch(idx)"
-                        class="w-full min-w-0 px-3 py-2 bg-surface border border-line rounded-xl text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+                        class="w-full min-w-0 px-3 py-2 bg-surface border border-line rounded-xl text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-gold"
                       />
                       <span v-if="playerSearchLoading[idx]" class="absolute right-3 top-1/2 -translate-y-1/2">
                         <i class="bi bi-arrow-repeat animate-spin text-zinc-400 text-xs"></i>
@@ -712,7 +712,7 @@
                       required
                       maxlength="20"
                       placeholder="e.g. MortalOP"
-                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold"
                     />
                     <p v-if="form.errors[`players.${idx}.name`]" class="text-[11px] text-red-400 mt-1 break-words">
                       {{ form.errors[`players.${idx}.name`] }}
@@ -727,7 +727,7 @@
                       v-model="player.game_uid"
                       required
                       placeholder="e.g. 5123456789"
-                      input-class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                      input-class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold"
                     />
                     <p v-if="form.errors[`players.${idx}.game_uid`]" class="text-[11px] text-red-400 mt-1 break-words">
                       {{ form.errors[`players.${idx}.game_uid`] }}
@@ -741,7 +741,7 @@
                     <select
                       v-model="player.role"
                       required
-                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent"
+                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-gold"
                     >
                       <option v-for="role in playerRoles" :key="role.value" :value="role.value">
                         {{ role.label }}
@@ -765,7 +765,7 @@
             <button
               type="submit"
               :disabled="form.processing"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer flex-shrink-0"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 tx-gold-btn disabled:opacity-50 text-sm font-semibold rounded-xl transition-colors cursor-pointer flex-shrink-0"
             >
               <i v-if="form.processing" class="bi bi-arrow-repeat animate-spin"></i>
               <i v-else class="bi bi-send-check"></i>

@@ -67,7 +67,7 @@
             <button
               type="button"
               @click="showCardModal = true"
-              class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-2 transition shadow-lg shadow-cyan-500/10"
+              class="px-5 py-2.5 rounded-xl tx-gold-btn text-xs font-extrabold cursor-pointer inline-flex items-center justify-center gap-2 transition shadow-lg shadow-cyan-500/10"
             >
               <i class="bi bi-card-image"></i>
               <span>Share My Career Card</span>

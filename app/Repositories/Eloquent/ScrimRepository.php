@@ -6,6 +6,7 @@ namespace App\Repositories\Eloquent;
 
 use App\Enums\ScrimBookingStatus;
 use App\Enums\ScrimSeriesStatus;
+use App\Enums\ScrimSessionStatus;
 use App\Models\Player;
 use App\Models\ScrimBooking;
 use App\Models\ScrimSeries;
@@ -122,6 +123,26 @@ class ScrimRepository implements ScrimRepositoryInterface
             ->whereNotNull('slug')
             ->select(['id', 'slug', 'status', 'updated_at'])
             ->orderByDesc('updated_at')
+            ->get();
+    }
+
+    public function getRecentPublicShowcase(int $limit): Collection
+    {
+        return ScrimSeries::query()
+            ->with([
+                'game:id,name,slug',
+                'creator:id,name',
+                'creator.organization:id,user_id,name,logo_path',
+                'slotTemplates' => static fn ($q) => $q->where('is_active', true)->orderBy('sort_order'),
+            ])
+            ->withCount([
+                'sessions as open_sessions_count' => static fn ($q) => $q
+                    ->where('status', ScrimSessionStatus::Open->value)
+                    ->whereDate('session_date', '>=', now()->toDateString()),
+            ])
+            ->where('status', ScrimSeriesStatus::Active)
+            ->latest('id')
+            ->limit($limit)
             ->get();
     }
 

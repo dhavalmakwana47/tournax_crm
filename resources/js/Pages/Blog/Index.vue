@@ -9,7 +9,7 @@
           <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div class="space-y-3 max-w-2xl">
               <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-zinc-300 text-[11px] font-semibold uppercase tracking-wider rounded-full">
-                <i class="bi bi-newspaper text-accent"></i>
+                <i class="bi bi-newspaper text-gold-light"></i>
                 <span v-if="activeCategory">Category: {{ activeCategory.name }}</span>
                 <span v-else-if="activeTag">Tag: #{{ activeTag.name }}</span>
                 <span v-else>TournaX Esports Editorial</span>
@@ -17,13 +17,13 @@
 
               <h1 class="text-3xl sm:text-4xl font-bold text-zinc-100 tracking-tight">
                 <template v-if="activeCategory">
-                  {{ activeCategory.name }} <span class="text-accent">News &amp; Guides</span>
+                  {{ activeCategory.name }} <span class="text-gold-light">News &amp; Guides</span>
                 </template>
                 <template v-else-if="activeTag">
-                  Articles tagged <span class="text-accent">#{{ activeTag.name }}</span>
+                  Articles tagged <span class="text-gold-light">#{{ activeTag.name }}</span>
                 </template>
                 <template v-else>
-                  Esports News, Patch Notes &amp; <span class="text-accent">Scrim Guides</span>
+                  Esports News, Patch Notes &amp; <span class="text-gold-light">Scrim Guides</span>
                 </template>
               </h1>
 
@@ -37,7 +37,7 @@
               <div v-if="activeCategory || activeTag" class="pt-1">
                 <Link
                   href="/blog"
-                  class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
+                  class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-light hover:underline"
                 >
                   <i class="bi bi-arrow-left"></i>
                   <span>Back to all articles</span>
@@ -55,7 +55,7 @@
               </p>
               <Link
                 href="/portal/register?role=organizer"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl tx-gold-btn text-xs font-semibold transition-colors"
               >
                 <span>Start Hosting Free</span>
                 <i class="bi bi-arrow-right"></i>
@@ -73,7 +73,7 @@
             v-for="item in featuredList"
             :key="`feat-${item.id}`"
             :href="`/blog/${item.slug}`"
-            class="group bg-surface border border-line hover:border-accent/50 rounded-2xl overflow-hidden flex flex-col sm:flex-row transition-colors"
+            class="group bg-surface border border-line hover:border-gold/50 rounded-2xl overflow-hidden flex flex-col sm:flex-row transition-colors"
           >
             <div class="sm:w-52 h-44 sm:h-auto bg-elevated flex-shrink-0 overflow-hidden relative">
               <img
@@ -85,7 +85,7 @@
               <div v-else class="w-full h-full flex items-center justify-center text-zinc-600 text-3xl">
                 <i class="bi bi-controller"></i>
               </div>
-              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-accent text-white text-[10px] font-bold uppercase tracking-wider">
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md tx-gold-btn text-[10px] font-bold uppercase tracking-wider">
                 Featured
               </span>
             </div>
@@ -96,7 +96,7 @@
                   <span class="px-2 py-0.5 rounded bg-elevated border border-line text-zinc-300 font-semibold">
                     {{ item.post_type_label }}
                   </span>
-                  <span v-if="item.category" class="text-accent font-semibold">
+                  <span v-if="item.category" class="text-gold-light font-semibold">
                     {{ item.category.name }}
                   </span>
                   <span v-if="item.game" class="text-zinc-400">
@@ -104,7 +104,7 @@
                   </span>
                 </div>
 
-                <h2 class="text-base sm:text-lg font-bold text-zinc-100 group-hover:text-accent transition-colors line-clamp-2">
+                <h2 class="text-base sm:text-lg font-bold text-zinc-100 group-hover:text-gold-light transition-colors line-clamp-2">
                   {{ item.title }}
                 </h2>
                 <p class="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
@@ -134,7 +134,7 @@
                 :class="[
                   'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
                   !localType
-                    ? 'bg-accent/15 border-accent text-zinc-100'
+                    ? 'bg-gold/15 border-gold text-zinc-100'
                     : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
                 ]"
               >
@@ -148,7 +148,7 @@
                 :class="[
                   'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer',
                   localType === t.value
-                    ? 'bg-accent/15 border-accent text-zinc-100'
+                    ? 'bg-gold/15 border-gold text-zinc-100'
                     : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
                 ]"
               >
@@ -164,12 +164,12 @@
                   v-model="localSearch"
                   type="text"
                   placeholder="Search guides, meta, games..."
-                  class="w-full pl-8 pr-3 py-2 rounded-xl bg-canvas border border-line text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+                  class="w-full pl-8 pr-3 py-2 rounded-xl bg-canvas border border-line text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-gold"
                 />
               </div>
               <button
                 type="submit"
-                class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold cursor-pointer"
+                class="px-3.5 py-2 rounded-xl tx-gold-btn text-xs font-semibold cursor-pointer"
               >
                 Search
               </button>
@@ -186,7 +186,7 @@
               :class="[
                 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors',
                 activeCategory?.slug === cat.slug
-                  ? 'bg-elevated border-accent text-zinc-100'
+                  ? 'bg-elevated border-gold text-zinc-100'
                   : 'bg-canvas border-line text-zinc-300 hover:border-zinc-600',
               ]"
             >
@@ -204,7 +204,7 @@
                 v-for="post in postList"
                 :key="post.id"
                 :href="`/blog/${post.slug}`"
-                class="group bg-surface border border-line hover:border-accent/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors"
+                class="group bg-surface border border-line hover:border-gold/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors"
               >
                 <div>
                   <div class="h-44 bg-elevated overflow-hidden relative">
@@ -224,7 +224,7 @@
 
                   <div class="p-4 sm:p-5 space-y-2">
                     <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                      <span v-if="post.category" class="font-semibold text-accent">
+                      <span v-if="post.category" class="font-semibold text-gold-light">
                         {{ post.category.name }}
                       </span>
                       <span v-if="post.game" class="px-2 py-0.5 rounded bg-canvas border border-line text-zinc-300">
@@ -232,7 +232,7 @@
                       </span>
                     </div>
 
-                    <h2 class="text-sm sm:text-base font-bold text-zinc-100 group-hover:text-accent transition-colors line-clamp-2">
+                    <h2 class="text-sm sm:text-base font-bold text-zinc-100 group-hover:text-gold-light transition-colors line-clamp-2">
                       {{ post.title }}
                     </h2>
 
@@ -264,7 +264,7 @@
               </p>
               <Link
                 href="/blog"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl tx-gold-btn text-xs font-bold"
               >
                 View All Articles
               </Link>
@@ -284,7 +284,7 @@
                   :class="[
                     'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors',
                     link.active
-                      ? 'bg-accent border-accent text-white'
+                      ? 'tx-gold-btn border-gold font-bold'
                       : 'bg-surface border-line text-zinc-300 hover:bg-elevated',
                   ]"
                   v-html="link.label"
@@ -313,7 +313,7 @@
                   :class="[
                     'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors',
                     activeTag?.slug === t.slug
-                      ? 'bg-accent/15 border-accent text-zinc-100'
+                      ? 'bg-gold/15 border-gold text-zinc-100'
                       : 'bg-canvas border-line text-zinc-300 hover:border-zinc-600',
                   ]"
                 >

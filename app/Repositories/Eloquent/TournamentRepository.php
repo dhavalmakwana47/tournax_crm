@@ -211,6 +211,20 @@ class TournamentRepository implements TournamentRepositoryInterface
 
     /**
      * @param  array<string>  $allowedStatuses
+     * @return Collection<int, Tournament>
+     */
+    public function getRecentPublicShowcase(array $allowedStatuses, int $limit): Collection
+    {
+        return Tournament::with(['game', 'settings', 'creator.organization.links'])
+            ->withCount(['tournamentTeams', 'stages'])
+            ->whereIn('status', $allowedStatuses)
+            ->latest('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * @param  array<string>  $allowedStatuses
      * @return array<string, int>
      */
     public function countPublicByStatus(array $allowedStatuses): array

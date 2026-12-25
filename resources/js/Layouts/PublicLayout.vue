@@ -4,7 +4,7 @@
     <nav class="w-full bg-surface/95 border-b border-line sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link href="/" class="font-display text-xl font-bold tracking-tight text-zinc-100 flex-shrink-0">
-          Tourna<span class="text-accent">X</span>
+          Tourna<span class="tx-gold-text">X</span>
         </Link>
 
         <!-- Desktop Navbar Links -->
@@ -15,10 +15,10 @@
               :key="item.href"
               :href="item.href"
               :class="[
-                'text-xs font-semibold px-2.5 py-2 rounded-xl transition-colors flex items-center gap-1.5 border whitespace-nowrap',
+                'text-xs font-semibold px-2.5 py-2 transition-colors flex items-center gap-1.5 border-b-2 whitespace-nowrap',
                 isActive(item.href)
-                  ? 'text-zinc-100 bg-elevated border-line'
-                  : 'text-zinc-400 border-transparent hover:text-zinc-100 hover:bg-elevated/60'
+                  ? 'text-gold-light border-gold'
+                  : 'text-zinc-400 border-transparent hover:text-zinc-100 hover:border-zinc-700'
               ]"
             >
               <i :class="['bi', item.icon]"></i>
@@ -32,7 +32,7 @@
             <component
               :is="isBladeDashboard ? 'a' : Link"
               :href="dashboardUrl"
-              class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs px-4 py-2 rounded-xl transition-colors"
+              class="tx-gold-btn font-bold text-xs px-4 py-2 rounded-xl transition-all"
             >
               Dashboard
             </component>
@@ -40,13 +40,13 @@
           <div v-else class="flex items-center gap-2">
             <Link
               href="/portal/login"
-              class="text-zinc-300 hover:text-zinc-100 border border-line bg-elevated hover:bg-line/70 text-xs font-semibold px-4 py-2 rounded-xl transition-colors"
+              class="tx-btn-cut-sm text-zinc-200 hover:text-gold-light border border-line hover:border-gold/40 bg-elevated hover:bg-line/70 text-xs font-semibold px-4 py-2 transition-colors"
             >
               Login
             </Link>
             <Link
               href="/portal/register"
-              class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs px-4 py-2 rounded-xl transition-colors"
+              class="tx-gold-btn font-bold text-xs px-4 py-2 rounded-xl transition-all"
             >
               Register
             </Link>
@@ -76,9 +76,9 @@
             :href="item.href"
             @click="isMobileMenuOpen = false"
             :class="[
-              'text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors flex items-center gap-2.5 border',
+              'text-xs font-semibold px-3.5 py-2.5 transition-colors flex items-center gap-2.5 border-l-2',
               isActive(item.href)
-                ? 'text-zinc-100 bg-elevated border-line'
+                ? 'text-gold-light bg-gold/10 border-gold'
                 : 'text-zinc-400 border-transparent hover:text-zinc-100 hover:bg-elevated/60'
             ]"
           >
@@ -94,7 +94,7 @@
             :is="isBladeDashboard ? 'a' : Link"
             :href="dashboardUrl"
             @click="isMobileMenuOpen = false"
-            class="w-full text-center bg-accent hover:bg-accent-hover text-white font-semibold text-xs py-3 rounded-xl transition-colors"
+            class="w-full text-center tx-gold-btn font-bold text-xs py-3 rounded-xl transition-all"
           >
             Dashboard
           </component>
@@ -103,14 +103,14 @@
           <Link
             href="/portal/login"
             @click="isMobileMenuOpen = false"
-            class="text-center text-zinc-200 border border-line bg-elevated text-xs font-semibold py-2.5 rounded-xl"
+            class="tx-btn-cut-sm text-center text-zinc-200 border border-line hover:border-gold/40 bg-elevated text-xs font-semibold py-2.5"
           >
             Login
           </Link>
           <Link
             href="/portal/register"
             @click="isMobileMenuOpen = false"
-            class="text-center bg-accent hover:bg-accent-hover text-white font-semibold text-xs py-2.5 rounded-xl"
+            class="text-center tx-gold-btn font-bold text-xs py-2.5 rounded-xl"
           >
             Register
           </Link>
@@ -163,23 +163,23 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
         <div class="flex items-center gap-3">
           <Link href="/" class="font-display text-sm font-bold text-zinc-100">
-            Tourna<span class="text-accent">X</span>
+            Tourna<span class="tx-gold-text">X</span>
           </Link>
           <span class="text-zinc-600">|</span>
           <p class="text-zinc-500">© {{ new Date().getFullYear() }} TournaX. All rights reserved.</p>
         </div>
 
         <div class="flex flex-wrap gap-5 text-zinc-400 justify-center">
-          <Link href="/tournaments" class="hover:text-zinc-100 transition-colors">Tournaments</Link>
-          <Link href="/features" class="hover:text-zinc-100 transition-colors">Features</Link>
-          <Link href="/blog" class="hover:text-zinc-100 transition-colors">News &amp; Guides</Link>
-          <Link href="/#how-it-works" class="hover:text-zinc-100 transition-colors">How It Works</Link>
-          <Link href="/pricing" class="hover:text-zinc-100 transition-colors">Pricing</Link>
-          <Link href="/faq" class="hover:text-zinc-100 transition-colors">FAQ</Link>
-          <Link href="/donate" class="hover:text-zinc-100 transition-colors">Donate Us</Link>
-          <Link href="/privacy-policy" class="hover:text-zinc-100 transition-colors">Privacy Policy</Link>
-          <Link href="/download-beta" class="hover:text-zinc-100 transition-colors">Beta App</Link>
-          <Link href="/contact" class="hover:text-zinc-100 transition-colors">Contact & Support</Link>
+          <Link href="/tournaments" class="hover:text-gold-light transition-colors">Tournaments</Link>
+          <Link href="/features" class="hover:text-gold-light transition-colors">Features</Link>
+          <Link href="/#how-it-works" class="hover:text-gold-light transition-colors">How It Works</Link>
+          <Link href="/pricing" class="hover:text-gold-light transition-colors">Pricing</Link>
+          <Link href="/download-beta" class="hover:text-gold-light transition-colors">Android App</Link>
+          <Link href="/blog" class="hover:text-gold-light transition-colors">News &amp; Guides</Link>
+          <Link href="/faq" class="hover:text-gold-light transition-colors">FAQ</Link>
+          <Link href="/donate" class="hover:text-gold-light transition-colors">Donate</Link>
+          <Link href="/contact" class="hover:text-gold-light transition-colors">Contact</Link>
+          <Link href="/privacy-policy" class="hover:text-gold-light transition-colors">Privacy Policy</Link>
         </div>
 
         <div class="flex gap-4 text-zinc-400 text-sm">
@@ -243,12 +243,11 @@ const dismissToast = () => {
 const navLinks = [
   { href: '/tournaments', label: 'Tournaments', icon: 'bi-trophy' },
   { href: '/features', label: 'Features', icon: 'bi-stars' },
-  { href: '/blog', label: 'News & Guides', icon: 'bi-newspaper' },
   { href: '/pricing', label: 'Pricing', icon: 'bi-tag' },
+  { href: '/download-beta', label: 'Android App', icon: 'bi-google-play' },
+  { href: '/blog', label: 'News & Guides', icon: 'bi-newspaper' },
   { href: '/faq', label: 'FAQ', icon: 'bi-question-circle' },
-  { href: '/donate', label: 'Donate Us', icon: 'bi-heart' },
-  { href: '/privacy-policy', label: 'Privacy', icon: 'bi-shield-check' },
-  { href: '/download-beta', label: 'Beta App', icon: 'bi-android2' },
+  { href: '/donate', label: 'Donate', icon: 'bi-heart' },
   { href: '/contact', label: 'Contact', icon: 'bi-envelope' },
 ];
 

@@ -7,13 +7,13 @@
       <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-8 sm:pt-16 sm:pb-10">
         <div class="max-w-3xl space-y-4">
           <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-zinc-300 text-[11px] font-semibold uppercase tracking-wider rounded-full">
-            <i class="bi bi-stars text-accent"></i>
+            <i class="bi bi-stars text-gold-light"></i>
             <span>Platform Features</span>
           </div>
 
           <h1 class="text-3xl sm:text-5xl font-bold text-zinc-100 leading-tight tracking-tight">
             Built Simple for Every
-            <span class="text-accent block sm:inline">Organizer &amp; Player.</span>
+            <span class="text-gold-light block sm:inline">Organizer &amp; Player.</span>
           </h1>
 
           <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
@@ -30,7 +30,7 @@
               :class="[
                 'px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-2',
                 activeTab === 'organizer'
-                  ? 'bg-accent text-white'
+                  ? 'tx-gold-btn font-bold'
                   : 'text-zinc-300 hover:text-white hover:bg-elevated'
               ]"
             >
@@ -52,7 +52,7 @@
               :class="[
                 'px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-2',
                 activeTab === 'player'
-                  ? 'bg-accent text-white'
+                  ? 'tx-gold-btn font-bold'
                   : 'text-zinc-300 hover:text-white hover:bg-elevated'
               ]"
             >
@@ -76,7 +76,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div class="space-y-1.5 max-w-2xl">
-              <span class="text-xs font-semibold uppercase tracking-wider text-accent">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gold-light">
                 {{ activeTab === 'organizer' ? 'For Tournament Organizers' : 'For Competitive Players & Squads' }}
               </span>
               <h2 class="text-xl sm:text-2xl font-bold text-zinc-100">
@@ -97,7 +97,7 @@
 
             <Link
               :href="activeTab === 'organizer' ? '/portal/register?role=organizer' : '/portal/register?role=player'"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors self-start sm:self-auto shrink-0"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl tx-gold-btn text-xs font-semibold transition-colors self-start sm:self-auto shrink-0"
             >
               <span>{{ activeTab === 'organizer' ? 'Join as Organizer' : 'Join as Player' }}</span>
               <i class="bi bi-arrow-right"></i>
@@ -112,7 +112,7 @@
               class="bg-surface border border-line hover:border-zinc-700 rounded-2xl p-5 sm:p-6 transition-colors flex flex-col justify-between space-y-4 min-w-0"
             >
               <div class="space-y-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-elevated border border-line flex items-center justify-center text-accent text-lg">
+                <div class="w-10 h-10 rounded-xl bg-elevated border border-line flex items-center justify-center text-gold-light text-lg">
                   <i :class="['bi', item.icon]"></i>
                 </div>
 
@@ -145,7 +145,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
           <div class="bg-surface border border-line rounded-2xl p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="space-y-2 max-w-2xl">
-              <span class="text-xs font-semibold uppercase tracking-wider text-accent">Start Now</span>
+              <span class="text-xs font-semibold uppercase tracking-wider text-gold-light">Start Now</span>
               <h2 class="text-2xl sm:text-3xl font-bold text-zinc-100">
                 Pick Your Role and Get Started in Seconds
               </h2>
@@ -157,7 +157,7 @@
             <div class="flex flex-col sm:flex-row flex-wrap gap-3 shrink-0 w-full lg:w-auto">
               <Link
                 href="/tournaments"
-                class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors inline-flex items-center justify-center gap-2 w-full sm:w-auto"
+                class="tx-gold-btn font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors inline-flex items-center justify-center gap-2 w-full sm:w-auto"
               >
                 <i class="bi bi-trophy"></i>
                 <span>Browse Tournaments</span>
@@ -525,7 +525,7 @@ const playerFeatures = [
     icon: 'bi-android2',
     title: 'Easy Sign-In, Profile & Android Companion App',
     description:
-      'Sign in quickly with email or Google, update your gaming avatar and password anytime, read BGMI & Free Fire tournament guides, or download the TournaX Android Beta APK for mobile access.',
+      'Sign in quickly with email or Google, update your gaming avatar and password anytime, read BGMI & Free Fire tournament guides, or get the TournaX Android app on Google Play for mobile access.',
     points: [
       'Fast mobile-friendly interface built for esports players on phones.',
       'Safe account recovery and role switching support.',

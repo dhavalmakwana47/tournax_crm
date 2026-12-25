@@ -77,7 +77,7 @@
                   v-if="hasLongDescription"
                   type="button"
                   @click="isDescriptionExpanded = !isDescriptionExpanded"
-                  class="sm:hidden text-[11px] font-semibold text-accent hover:text-accent-hover cursor-pointer"
+                  class="sm:hidden text-[11px] font-semibold text-gold-light hover:text-gold-light-hover cursor-pointer"
                 >
                   {{ isDescriptionExpanded ? 'Show less' : 'Read full description' }}
                 </button>
@@ -89,7 +89,7 @@
                 <Link
                   v-if="isPlayerUser"
                   :href="tournament.registration.public_register_url"
-                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 sm:px-5 py-2 sm:py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
+                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 sm:px-5 py-2 sm:py-3 tx-gold-btn text-xs sm:text-sm font-semibold rounded-xl transition-colors"
                 >
                   <i class="bi bi-pencil-square"></i>
                   <span>Register Team</span>
@@ -98,7 +98,7 @@
                 <Link
                   v-else-if="!authUser"
                   :href="`/portal/login?role=player&redirect=${encodeURIComponent(tournament.registration.public_register_url)}`"
-                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 sm:px-5 py-2 sm:py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
+                  class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 sm:px-5 py-2 sm:py-3 tx-gold-btn text-xs sm:text-sm font-semibold rounded-xl transition-colors"
                 >
                   <i class="bi bi-box-arrow-in-right"></i>
                   <span>Sign in as Player to Register</span>
@@ -192,7 +192,7 @@
                     :class="[
                       'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                       activeTab === 'format'
-                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        ? 'tx-gold-btn shadow-md shadow-gold/20'
                         : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                     ]"
                   >
@@ -214,7 +214,7 @@
                     :class="[
                       'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                       activeTab === 'standings'
-                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        ? 'tx-gold-btn shadow-md shadow-gold/20'
                         : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                     ]"
                   >
@@ -236,7 +236,7 @@
                     :class="[
                       'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                       activeTab === 'participants'
-                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        ? 'tx-gold-btn shadow-md shadow-gold/20'
                         : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                     ]"
                   >
@@ -258,7 +258,7 @@
                     :class="[
                       'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                       activeTab === 'polls'
-                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        ? 'tx-gold-btn shadow-md shadow-gold/20'
                         : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                     ]"
                   >
@@ -283,7 +283,7 @@
                     :class="[
                       'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                       activeTab === 'rules'
-                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        ? 'tx-gold-btn shadow-md shadow-gold/20'
                         : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                     ]"
                   >
@@ -297,7 +297,7 @@
                     :class="[
                       'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
                       activeTab === 'organiser'
-                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        ? 'tx-gold-btn shadow-md shadow-gold/20'
                         : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
                     ]"
                   >
@@ -317,7 +317,7 @@
               <!-- Live Poll Banner inside Summary -->
               <div
                 v-if="activePollsCount > 0"
-                class="bg-surface border border-accent/40 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2.5"
+                class="bg-surface border border-gold/40 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2.5"
               >
                 <div class="space-y-0.5 min-w-0">
                   <div class="inline-flex items-center gap-1.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
@@ -331,7 +331,7 @@
                 <button
                   type="button"
                   @click="switchPublicTab('polls')"
-                  class="px-3 py-1.5 rounded-lg sm:rounded-xl bg-accent hover:bg-accent-hover text-white text-[11px] sm:text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                  class="px-3 py-1.5 rounded-lg sm:rounded-xl tx-gold-btn text-[11px] sm:text-xs font-semibold transition-colors shrink-0 cursor-pointer"
                 >
                   Vote →
                 </button>
@@ -365,11 +365,11 @@
                       :class="[
                         'flex items-center gap-2 px-2.5 py-1.5 rounded-xl border shrink-0 min-w-0 transition-colors cursor-pointer text-left',
                         isStageExpanded(stage.id)
-                          ? 'bg-blue-600/15 border-blue-500/40'
+                          ? 'bg-gold/15 border-gold/40'
                           : 'bg-[#171a23] border-white/[0.08] hover:border-white/20',
                       ]"
                     >
-                      <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-mono font-bold flex items-center justify-center flex-shrink-0">
+                      <span class="w-5 h-5 rounded-full tx-gold-btn text-[10px] font-mono font-bold flex items-center justify-center flex-shrink-0">
                         S{{ idx + 1 }}
                       </span>
                       <div class="min-w-0">
@@ -400,13 +400,13 @@
                     :class="[
                       'w-full text-left bg-[#171a23] border rounded-2xl p-3.5 sm:p-5 shadow-lg shadow-black/25 space-y-3 transition-colors cursor-pointer',
                       isStageExpanded(stage.id)
-                        ? 'border-blue-500/40'
+                        ? 'border-gold/40'
                         : 'border-white/[0.08] hover:border-white/20',
                     ]"
                   >
                     <div class="flex items-center justify-between gap-2.5">
                       <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-blue-600 text-white text-xs sm:text-sm font-bold flex items-center justify-center flex-shrink-0 shadow-md shadow-blue-600/30">
+                        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full tx-gold-btn text-xs sm:text-sm font-bold flex items-center justify-center flex-shrink-0 shadow-md shadow-gold/20">
                           S{{ stageIndex + 1 }}
                         </span>
                         <div class="min-w-0">
@@ -428,7 +428,7 @@
                         </span>
                         <span
                           class="w-6 h-6 rounded-full bg-[#12151e] border border-white/[0.08] flex items-center justify-center text-zinc-400 transition-transform duration-200"
-                          :class="isStageExpanded(stage.id) ? 'rotate-180 text-blue-400 border-blue-500/30' : ''"
+                          :class="isStageExpanded(stage.id) ? 'rotate-180 text-blue-400 border-gold/30' : ''"
                         >
                           <i class="bi bi-chevron-down text-[11px]"></i>
                         </span>
@@ -439,7 +439,7 @@
                     <div class="flex items-center gap-3">
                       <div class="flex-1 h-1.5 rounded-full bg-[#262b38] overflow-hidden">
                         <div
-                          class="h-full rounded-full bg-blue-500 transition-all duration-300"
+                          class="h-full rounded-full bg-gold transition-all duration-300"
                           :style="{ width: `${getProgressPercent(getStageMatchStats(stage))}%` }"
                         ></div>
                       </div>
@@ -455,7 +455,7 @@
                       v-if="loadingStageIds.includes(String(stage.id))"
                       class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-5 flex items-center justify-center gap-2.5 text-xs text-zinc-400"
                     >
-                      <span class="w-4 h-4 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin"></span>
+                      <span class="w-4 h-4 border-2 border-gold/30 border-t-blue-500 rounded-full animate-spin"></span>
                       <span>Loading stage rounds &amp; matches...</span>
                     </div>
 
@@ -463,14 +463,14 @@
                     <!-- Qualification Rules Banner -->
                     <div
                       v-if="getDisplayStage(stage).qualification_rules?.length"
-                      class="p-2.5 sm:p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 flex flex-wrap items-center gap-1.5 text-[11px] text-blue-200"
+                      class="p-2.5 sm:p-3 rounded-xl bg-gold/10 border border-gold/25 flex flex-wrap items-center gap-1.5 text-[11px] text-gold-light"
                     >
                       <i class="bi bi-arrow-up-right-circle text-blue-400"></i>
                       <span class="font-semibold">Advancement:</span>
                       <span
                         v-for="rule in getDisplayStage(stage).qualification_rules"
                         :key="rule.id"
-                        class="px-2 py-0.5 rounded-md bg-[#0f1117]/80 border border-blue-500/20 text-[10px]"
+                        class="px-2 py-0.5 rounded-md bg-[#0f1117]/80 border border-gold/20 text-[10px]"
                       >
                         {{ formatQualificationRule(rule) }}
                       </span>
@@ -527,7 +527,7 @@
                           >
                             <div class="flex-1 h-1.5 rounded-full bg-[#262b38] overflow-hidden">
                               <div
-                                class="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300"
+                                class="h-full rounded-full bg-gradient-to-r from-gold to-emerald-400 transition-all duration-300"
                                 :style="{ width: `${getProgressPercent(getGroupMatchStats(group))}%` }"
                               ></div>
                             </div>
@@ -543,7 +543,7 @@
                               :key="match.id"
                               type="button"
                               @click="jumpToMatchStandings(stage.id, round.id, group.id, match.id)"
-                              class="group/match w-full text-left relative flex items-center justify-between gap-2 pl-3.5 pr-2.5 py-2 rounded-lg bg-[#12151e] hover:bg-white/[0.04] border border-white/[0.06] hover:border-blue-500/35 overflow-hidden transition-colors cursor-pointer"
+                              class="group/match w-full text-left relative flex items-center justify-between gap-2 pl-3.5 pr-2.5 py-2 rounded-lg bg-[#12151e] hover:bg-white/[0.04] border border-white/[0.06] hover:border-gold/35 overflow-hidden transition-colors cursor-pointer"
                               :title="`View ${match.name || `Match ${match.match_number}`} standings`"
                             >
                               <span
@@ -631,7 +631,7 @@
                     v-model="standingsSearch"
                     type="text"
                     placeholder="Filter teams in standings..."
-                    class="w-full pl-9 pr-3 py-2 bg-[#12151e] border border-white/[0.06] rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-blue-500/60 transition-colors"
+                    class="w-full pl-9 pr-3 py-2 bg-[#12151e] border border-white/[0.06] rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-gold/60 transition-colors"
                   />
                 </div>
 
@@ -649,7 +649,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsStageId === 'all'
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -664,7 +664,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsStageId === String(stage.id)
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -688,7 +688,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsRoundId === 'all'
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -703,7 +703,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsRoundId === round.id
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -727,7 +727,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsGroupId === 'all'
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -742,7 +742,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsGroupId === grp.id
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -766,7 +766,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsMatchId === 'all'
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -781,7 +781,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           standingsMatchId === m.id
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -984,7 +984,7 @@
                       v-model="participantSearch"
                       type="text"
                       placeholder="Search team or player..."
-                      class="w-full pl-9 pr-3 py-2 bg-[#12151e] border border-white/[0.06] rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-blue-500/60 transition-colors"
+                      class="w-full pl-9 pr-3 py-2 bg-[#12151e] border border-white/[0.06] rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-gold/60 transition-colors"
                     />
                   </div>
 
@@ -995,7 +995,7 @@
                     :class="[
                       'px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-1.5 flex-shrink-0',
                       groupWiseParticipants
-                        ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                        ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                         : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                     ]"
                     title="Organize squads into separate sections per group"
@@ -1019,7 +1019,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedStageId === 'all'
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -1034,7 +1034,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedStageId === stage.id
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -1059,7 +1059,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedRoundId === 'all'
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -1074,7 +1074,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedRoundId === round.id
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -1099,7 +1099,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedGroupId === 'all'
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -1114,7 +1114,7 @@
                         :class="[
                           'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                           selectedGroupId === grp.id
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                            ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                             : 'bg-[#12151e] border-white/[0.07] text-zinc-400 hover:text-zinc-200 hover:border-white/20',
                         ]"
                       >
@@ -1157,7 +1157,7 @@
                     >
                       <div class="flex items-start justify-between gap-2.5">
                         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-[11px] font-mono font-bold text-blue-300 flex-shrink-0">
+                          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gold/15 border border-gold/30 flex items-center justify-center text-[11px] font-mono font-bold text-blue-300 flex-shrink-0">
                             <span>#{{ team.display_seed || team.seed || index + 1 }}</span>
                           </div>
                           <div class="min-w-0 flex-1">
@@ -1180,7 +1180,7 @@
                               <span
                                 v-for="(badge, bIdx) in team.group_badges"
                                 :key="bIdx"
-                                class="px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-[9px] sm:text-[10px] font-medium text-blue-300"
+                                class="px-2 py-0.5 rounded-full bg-gold/10 border border-gold/30 text-[9px] sm:text-[10px] font-medium text-gold-light"
                               >
                                 {{ badge }}
                               </span>
@@ -1294,7 +1294,7 @@
                         :class="[
                           'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border',
                           tournament.settings?.auto_qualify
-                            ? 'bg-blue-500/15 border-blue-500/30 text-blue-300'
+                            ? 'bg-gold/15 border-gold/35 text-gold-light'
                             : 'bg-[#1c202c] border-white/[0.08] text-zinc-400',
                         ]"
                       >
@@ -1347,7 +1347,7 @@
               <div class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-3.5 sm:p-6 shadow-lg shadow-black/20 space-y-4 sm:space-y-5 min-w-0">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 pb-4 border-b border-white/[0.06] min-w-0">
                   <div class="flex items-center gap-3 min-w-0 flex-1">
-                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center overflow-hidden flex-shrink-0">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gold/15 border border-gold/30 flex items-center justify-center overflow-hidden flex-shrink-0">
                       <img
                         v-if="tournament.organizer?.organization?.logo_url"
                         :src="tournament.organizer.organization.logo_url"
@@ -1438,7 +1438,7 @@
                     :class="[
                       'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5',
                       pollStatusTab === 'closed'
-                        ? 'bg-blue-600 text-white border border-blue-500 shadow-sm shadow-blue-600/25'
+                        ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                         : 'border border-transparent text-zinc-400 hover:text-zinc-200'
                     ]"
                   >
@@ -1464,7 +1464,7 @@
                   :class="[
                     'px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap',
                     pollScopeFilter === filter.id
-                      ? 'bg-blue-600 border-blue-500 text-white shadow-sm shadow-blue-600/30'
+                      ? 'tx-gold-btn border border-gold/60 shadow-sm shadow-gold/20'
                       : 'bg-[#171a23] border-white/[0.08] text-zinc-400 hover:text-zinc-200 hover:border-white/20'
                   ]"
                 >
@@ -1495,7 +1495,7 @@
                         <span class="px-2 py-0.5 rounded-full bg-[#12151e] border border-white/[0.08] text-[10px] text-zinc-400">
                           {{ poll.voter_scope_label }}
                         </span>
-                        <span class="px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-[10px] font-medium text-blue-300">
+                        <span class="px-2 py-0.5 rounded-full bg-gold/10 border border-gold/30 text-[10px] font-medium text-gold-light">
                           {{
                             poll.allow_multiple
                               ? (poll.max_selections ? `Multi · Max ${poll.max_selections}` : 'Multi-Select')
@@ -1540,9 +1540,9 @@
                         hasUserVotedForOption(poll, option.id)
                           ? 'bg-[#12151e] border-emerald-500/50 text-white'
                           : isOptionSelected(poll.id, option.id)
-                            ? 'bg-blue-600/15 border-blue-500/60 text-white'
+                            ? 'bg-gold/15 border-gold/60 text-white'
                             : poll.can_vote
-                              ? 'bg-[#12151e] border-white/[0.07] hover:border-blue-500/40 text-zinc-200 cursor-pointer'
+                              ? 'bg-[#12151e] border-white/[0.07] hover:border-gold/40 text-zinc-200 cursor-pointer'
                               : 'bg-[#12151e] border-white/[0.06] text-zinc-300 cursor-default'
                       ]"
                     >
@@ -1551,7 +1551,7 @@
                           'absolute inset-y-0 left-0 transition-all duration-500',
                           hasUserVotedForOption(poll, option.id)
                             ? 'bg-emerald-500/15'
-                            : 'bg-blue-500/15',
+                            : 'bg-gold/15',
                         ]"
                         :style="{ width: `${option.percentage}%` }"
                       ></div>
@@ -1613,7 +1613,7 @@
                       type="button"
                       :disabled="getSelectedOptions(poll.id).length === 0 || votingPollId === poll.id"
                       @click="submitVote(poll)"
-                      class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-md shadow-blue-600/25 transition-all cursor-pointer"
+                      class="inline-flex items-center gap-2 px-4 py-2 rounded-xl tx-gold-btn disabled:cursor-not-allowed text-xs font-semibold shadow-md shadow-gold/20 transition-all cursor-pointer"
                     >
                       <span
                         v-if="votingPollId === poll.id"
@@ -1673,7 +1673,7 @@
                     v-if="pollStatusTab === 'live' && closedPollsCount > 0"
                     type="button"
                     @click="pollStatusTab = 'closed'"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md shadow-blue-600/25 transition-all cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl tx-gold-btn text-xs font-semibold shadow-md shadow-gold/20 transition-all cursor-pointer"
                   >
                     <span>View Closed Polls ({{ closedPollsCount }})</span>
                   </button>
@@ -1704,7 +1704,7 @@
               </div>
 
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center overflow-hidden flex-shrink-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gold/15 border border-gold/30 flex items-center justify-center overflow-hidden flex-shrink-0">
                   <img
                     v-if="tournament.organizer?.organization?.logo_url"
                     :src="tournament.organizer.organization.logo_url"
@@ -1837,7 +1837,7 @@
         <Link
           v-if="isPlayerUser"
           :href="tournament.registration.public_register_url"
-          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 whitespace-nowrap"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl tx-gold-btn active:scale-[0.98] text-xs font-bold shadow-lg shadow-gold/20 transition-all shrink-0 whitespace-nowrap"
         >
           <i class="bi bi-pencil-square"></i>
           <span>Register Team</span>
@@ -1846,7 +1846,7 @@
         <Link
           v-else
           :href="`/portal/login?role=player&redirect=${encodeURIComponent(tournament.registration.public_register_url)}`"
-          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 whitespace-nowrap"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl tx-gold-btn active:scale-[0.98] text-xs font-bold shadow-lg shadow-gold/20 transition-all shrink-0 whitespace-nowrap"
         >
           <i class="bi bi-box-arrow-in-right"></i>
           <span>Sign in to Register</span>
@@ -1911,7 +1911,7 @@
               :href="`mailto:${tournament.organizer.organization.contact_email}`"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-elevated hover:bg-canvas border border-line text-xs text-zinc-200 transition-colors"
             >
-              <i class="bi bi-envelope text-accent"></i>
+              <i class="bi bi-envelope text-gold-light"></i>
               <span>{{ tournament.organizer.organization.contact_email }}</span>
             </a>
 
@@ -2502,13 +2502,13 @@ const statusBadgeClass = (status) => {
   const base = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border flex-shrink-0';
   if (status === 'live') return `${base} bg-emerald-500/15 border-emerald-500/30 text-emerald-300`;
   if (status === 'completed') return `${base} bg-elevated border-line text-zinc-400`;
-  return `${base} bg-accent/15 border-blue-500/25 text-blue-300`;
+  return `${base} bg-gold/15 border-gold/25 text-blue-300`;
 };
 
 const statusDotClass = (status) => {
   if (status === 'live') return 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
   if (status === 'completed') return 'w-1.5 h-1.5 rounded-full bg-zinc-400';
-  return 'w-1.5 h-1.5 rounded-full bg-accent';
+  return 'w-1.5 h-1.5 rounded-full bg-gold';
 };
 
 const participantStatusClass = (status) => {

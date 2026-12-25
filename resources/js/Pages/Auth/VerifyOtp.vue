@@ -5,7 +5,7 @@
     <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 sm:p-8">
       <div class="text-center mb-6">
         <Link href="/" class="text-2xl font-bold tracking-tight text-white">
-          Tourna<span class="text-accent">X</span>
+          Tourna<span class="text-gold-light">X</span>
         </Link>
         <h1 class="mt-3 text-lg font-semibold text-white">Verify Your Email</h1>
         <p class="mt-1 text-xs text-zinc-400">
@@ -38,7 +38,7 @@
             type="email"
             required
             placeholder="you@example.com"
-            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
           />
           <p v-if="emailError" class="mt-1 text-xs text-rose-400">{{ emailError }}</p>
         </div>
@@ -53,7 +53,7 @@
             :max-length="6"
             required
             placeholder="000000"
-            input-class="w-full rounded-xl border border-line bg-elevated px-3.5 py-3 text-center font-mono text-lg tracking-[0.35em] text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+            input-class="w-full rounded-xl border border-line bg-elevated px-3.5 py-3 text-center font-mono text-lg tracking-[0.35em] text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
           />
           <p v-if="otpError" class="mt-1 text-xs text-rose-400">{{ otpError }}</p>
         </div>
@@ -61,7 +61,7 @@
         <button
           type="submit"
           :disabled="form.processing"
-          class="w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          class="w-full rounded-xl tx-gold-btn px-4 py-3 text-sm font-bold transition-all disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         >
           <span v-if="form.processing">Verifying OTP...</span>
           <span v-else>Verify Email &amp; Continue</span>
@@ -73,7 +73,7 @@
           type="button"
           @click="resend"
           :disabled="resendForm.processing || !form.email || cooldownRemaining > 0"
-          class="font-semibold text-accent hover:text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          class="font-semibold text-gold-light hover:text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           <span v-if="resendForm.processing">Sending...</span>
           <span v-else-if="cooldownRemaining > 0">Resend OTP ({{ cooldownRemaining }}s)</span>

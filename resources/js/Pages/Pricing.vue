@@ -196,7 +196,7 @@ const billingLabel = (cycle) => {
                 <div class="flex justify-center mb-3">
                     <EsportsSticker variant="bracket" size-class="w-12 h-12" />
                 </div>
-                <span class="inline-flex items-center rounded-md border border-line bg-elevated px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
+                <span class="inline-flex items-center rounded-md border border-line bg-elevated px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-gold-light">
                     Organizer Plans
                 </span>
                 <h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -229,7 +229,7 @@ const billingLabel = (cycle) => {
                     :key="plan.id"
                     :class="[
                         'relative flex min-w-0 flex-col rounded-2xl border p-6 transition-colors sm:p-7',
-                        plan.popular ? 'border-accent bg-surface shadow-lg shadow-accent/5' : 'border-line bg-surface',
+                        plan.popular ? 'border-gold bg-surface shadow-lg shadow-gold/10' : 'border-line bg-surface',
                         currentPlanSlug === plan.slug ? 'ring-2 ring-emerald-500/50' : '',
                     ]"
                 >
@@ -243,7 +243,7 @@ const billingLabel = (cycle) => {
                     <!-- Plan header -->
                     <div class="flex min-h-[1.75rem] items-center justify-between gap-2">
                         <h2 class="truncate text-lg font-semibold text-white">{{ plan.name }}</h2>
-                        <span v-if="plan.popular && currentPlanSlug !== plan.slug" class="shrink-0 rounded-md bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent">
+                        <span v-if="plan.popular && currentPlanSlug !== plan.slug" class="shrink-0 rounded-md bg-gold/15 px-2.5 py-0.5 text-xs font-semibold text-gold-light">
                             Popular
                         </span>
                     </div>
@@ -289,7 +289,7 @@ const billingLabel = (cycle) => {
                                     :class="[
                                         'flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
                                         getPaymentType(plan) === 'subscription'
-                                            ? 'bg-accent text-white shadow-sm'
+                                            ? 'tx-gold-btn font-bold shadow-sm'
                                             : 'text-zinc-400 hover:text-zinc-200',
                                     ]"
                                 >
@@ -310,7 +310,7 @@ const billingLabel = (cycle) => {
                             </div>
                             <p class="mt-1.5 text-[11px] text-zinc-500">
                                 <template v-if="getPaymentType(plan) === 'subscription'">
-                                    <i class="bi bi-arrow-repeat mr-1 text-accent"></i>Auto-renews every 30 days. Cancel anytime.
+                                    <i class="bi bi-arrow-repeat mr-1 text-gold-light"></i>Auto-renews every 30 days. Cancel anytime.
                                 </template>
                                 <template v-else>
                                     <i class="bi bi-calendar-check mr-1"></i>One-time access for 30 days. No auto-renewal.
@@ -328,7 +328,7 @@ const billingLabel = (cycle) => {
                         </template>
                         <template v-else>
                             <div class="flex items-center justify-center gap-2 rounded-xl border border-line/70 bg-canvas/60 px-3 py-2 text-xs font-medium text-zinc-400">
-                                <i class="bi bi-arrow-repeat text-accent"></i>
+                                <i class="bi bi-arrow-repeat text-gold-light"></i>
                                 <span>Standard {{ plan.billing_cycle }} billing</span>
                             </div>
                             <p class="mt-1.5 text-[11px] text-zinc-500">
@@ -354,7 +354,7 @@ const billingLabel = (cycle) => {
 
                     <ul class="mt-5 flex-1 space-y-2.5 border-t border-line pt-5 text-sm">
                         <li v-for="(feat, idx) in plan.normalizedFeatures" :key="idx" class="flex items-center gap-2.5">
-                            <svg v-if="feat.enabled" class="h-4 w-4 shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg v-if="feat.enabled" class="h-4 w-4 shrink-0 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
                             <svg v-else class="h-4 w-4 shrink-0 text-zinc-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -375,7 +375,7 @@ const billingLabel = (cycle) => {
                                         :title="feat.description"
                                     ></i>
                                 </span>
-                                <span v-if="feat.value" :class="['shrink-0 text-xs font-semibold', feat.enabled ? 'text-accent' : 'text-zinc-500']">
+                                <span v-if="feat.value" :class="['shrink-0 text-xs font-semibold', feat.enabled ? 'text-gold-light' : 'text-zinc-500']">
                                     {{ feat.value }}
                                 </span>
                             </div>
@@ -402,7 +402,7 @@ const billingLabel = (cycle) => {
                                 plan.cta.action === 'dashboard'
                                     ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
                                     : plan.popular
-                                        ? 'bg-accent text-white hover:bg-accent-hover'
+                                        ? 'tx-gold-btn font-bold'
                                         : 'border border-line bg-elevated text-zinc-200 hover:text-white',
                             ]"
                         >
@@ -418,7 +418,7 @@ const billingLabel = (cycle) => {
                             :class="[
                                 'block w-full rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed',
                                 plan.popular
-                                    ? 'bg-accent text-white hover:bg-accent-hover'
+                                    ? 'tx-gold-btn font-bold'
                                     : 'border border-line bg-elevated text-zinc-200 hover:text-white',
                             ]"
                         >

@@ -61,6 +61,17 @@ class PublicTournamentService
         ];
     }
 
+    /**
+     * @return Collection<int, Tournament>
+     */
+    public function getRecentShowcase(int $limit = 5): Collection
+    {
+        return $this->tournamentRepository->getRecentPublicShowcase(
+            allowedStatuses: $this->allowedStatuses(),
+            limit: max(1, $limit),
+        );
+    }
+
     public function getPublicDetailsBySlug(string $slug): Tournament
     {
         return $this->tournamentRepository->findPublicShowcaseBySlug(

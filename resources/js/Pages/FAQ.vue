@@ -34,7 +34,7 @@ const faqData = [
             {
                 id: 'gs-4',
                 q: 'How do I download the mobile app?',
-                a: 'You can grab the latest Android Beta release on our Download Beta page. Simply download the build from Google Play and sign in with your TournaX account.',
+                a: 'You can install the official TournaX Android app directly from Google Play via our Android App page and sign in with your TournaX account.',
             },
         ],
     },
@@ -149,14 +149,14 @@ const filteredCategories = computed(() => {
             <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <span class="inline-flex items-center rounded-md border border-line bg-elevated px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
+                        <span class="inline-flex items-center rounded-md border border-line bg-elevated px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-gold-light">
                             Knowledge Base
                         </span>
                         <h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                             Frequently Asked Questions
                         </h1>
                         <p class="mt-2 text-base text-zinc-400">
-                            Quick answers on squads, point systems, match lobbies, billing, and the Android Beta app.
+                            Quick answers on squads, point systems, match lobbies, billing, and the Android app.
                         </p>
                     </div>
                     <EsportsSticker variant="crosshair" size-class="hidden sm:block w-16 h-16 shrink-0" />
@@ -170,8 +170,8 @@ const filteredCategories = computed(() => {
                     <input
                         v-model="searchQuery"
                         type="search"
-                        placeholder="Search topics like Room ID, point system, squad, beta..."
-                        class="w-full rounded-lg border border-line bg-elevated py-2.5 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+                        placeholder="Search topics like Room ID, point system, squad, app..."
+                        class="w-full rounded-lg border border-line bg-elevated py-2.5 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
                     />
                 </div>
 
@@ -185,7 +185,7 @@ const filteredCategories = computed(() => {
                         :class="[
                             'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
                             selectedCategory === catName
-                                ? 'border-accent bg-accent/15 text-white'
+                                ? 'border-gold bg-gold/15 text-white'
                                 : 'border-line bg-surface text-zinc-400 hover:bg-elevated hover:text-zinc-200',
                         ]"
                     >
@@ -226,7 +226,7 @@ const filteredCategories = computed(() => {
                                 <svg
                                     :class="[
                                         'h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-150',
-                                        activeFaqId === item.id ? 'rotate-180 text-accent' : '',
+                                        activeFaqId === item.id ? 'rotate-180 text-gold-light' : '',
                                     ]"
                                     fill="none"
                                     stroke="currentColor"
@@ -264,7 +264,7 @@ const filteredCategories = computed(() => {
                     </a>
                     <Link
                         href="/contact"
-                        class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+                        class="rounded-lg tx-gold-btn px-4 py-2 text-sm font-bold transition-all"
                     >
                         Contact Us
                     </Link>

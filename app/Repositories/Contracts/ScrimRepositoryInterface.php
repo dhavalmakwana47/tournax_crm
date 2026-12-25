@@ -49,6 +49,11 @@ interface ScrimRepositoryInterface
     public function getPublicForSitemap(): Collection;
 
     /**
+     * @return Collection<int, ScrimSeries>
+     */
+    public function getRecentPublicShowcase(int $limit): Collection;
+
+    /**
      * @return SupportCollection<int, object>
      */
     public function getCumulativeStandings(int $seriesId, ?string $fromDate = null, ?string $toDate = null): SupportCollection;

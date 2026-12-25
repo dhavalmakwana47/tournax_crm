@@ -26,7 +26,7 @@
 
               <h1 class="text-2xl sm:text-4xl font-bold text-zinc-100 tracking-tight break-words">
                 {{ activeGame ? `${activeGame.name} ` : 'Active & Upcoming ' }}
-                <span class="text-accent">{{ activeType === 'scrims' ? 'Scrims' : 'Tournaments' }}</span>
+                <span class="text-gold-light">{{ activeType === 'scrims' ? 'Scrims' : 'Tournaments' }}</span>
               </h1>
 
               <p class="text-zinc-400 text-xs sm:text-base leading-relaxed">
@@ -49,12 +49,12 @@
                 :class="[
                   'p-2.5 sm:p-3 rounded-xl border text-left transition-colors cursor-pointer min-w-0',
                   activeStatus === 'published'
-                    ? 'bg-accent/15 border-accent/60 text-zinc-100'
+                    ? 'bg-gold/15 border-gold/60 text-zinc-100'
                     : 'bg-surface border-line hover:border-zinc-600 text-zinc-300',
                 ]"
               >
                 <div class="flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-blue-300 min-w-0">
-                  <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-gold shrink-0"></span>
                   <span class="truncate">Published</span>
                 </div>
                 <div class="text-lg sm:text-2xl font-bold font-mono mt-1 tabular-nums">
@@ -137,7 +137,7 @@
             :class="[
               'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer min-h-[40px]',
               activeType === tab.value
-                ? 'bg-accent/15 border-accent text-zinc-100'
+                ? 'bg-gold/15 border-gold text-zinc-100'
                 : 'border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-elevated/60',
             ]"
           >
@@ -161,7 +161,7 @@
                 :class="[
                   'inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer shrink-0 whitespace-nowrap min-h-[38px]',
                   activeStatus === tab.value
-                    ? 'bg-accent/15 border-accent text-zinc-100'
+                    ? 'bg-gold/15 border-gold text-zinc-100'
                     : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200 hover:border-zinc-600',
                 ]"
               >
@@ -198,7 +198,7 @@
                   type="text"
                   maxlength="100"
                   placeholder="e.g. BGMI Pro Series or TournaX..."
-                  class="w-full pl-9 pr-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors min-h-[42px]"
+                  class="w-full pl-9 pr-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold transition-colors min-h-[42px]"
                 />
               </div>
             </div>
@@ -207,7 +207,7 @@
               <button
                 type="submit"
                 :disabled="isLoading"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer min-h-[42px]"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 tx-gold-btn disabled:opacity-50 text-xs font-semibold rounded-xl transition-colors cursor-pointer min-h-[42px]"
               >
                 <i v-if="isLoading" class="bi bi-arrow-repeat animate-spin"></i>
                 <i v-else class="bi bi-search"></i>
@@ -236,7 +236,7 @@
                 :class="[
                   'px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-semibold border transition-colors shrink-0 whitespace-nowrap',
                   !activeGame && !filters.game_id
-                    ? 'bg-accent/15 border-accent/50 text-zinc-100'
+                    ? 'bg-gold/15 border-gold/50 text-zinc-100'
                     : 'bg-canvas border-line text-zinc-400 hover:text-zinc-100 hover:border-zinc-600',
                 ]"
               >
@@ -250,7 +250,7 @@
                 :class="[
                   'px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] font-semibold border transition-colors shrink-0 whitespace-nowrap',
                   Number(activeGame?.id ?? filters.game_id) === Number(game.id)
-                    ? 'bg-accent/15 border-accent/50 text-zinc-100'
+                    ? 'bg-gold/15 border-gold/50 text-zinc-100'
                     : 'bg-canvas border-line text-zinc-400 hover:text-zinc-100 hover:border-zinc-600',
                 ]"
               >
@@ -268,7 +268,7 @@
           <article
             v-for="scrim in scrims"
             :key="scrim.id"
-            class="group bg-surface border border-line hover:border-accent/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors min-w-0"
+            class="group bg-surface border border-line hover:border-gold/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors min-w-0"
           >
             <div class="min-w-0">
               <div class="relative h-28 sm:h-36 overflow-hidden bg-elevated border-b border-line/80">
@@ -321,7 +321,7 @@
               <div class="space-y-1.5 min-w-0">
                 <Link
                   :href="scrim.detail_url"
-                  class="block text-base font-bold text-zinc-100 hover:text-accent leading-snug line-clamp-2 break-words transition-colors"
+                  class="block text-base font-bold text-zinc-100 hover:text-gold-light leading-snug line-clamp-2 break-words transition-colors"
                 >
                   {{ scrim.name }}
                 </Link>
@@ -360,7 +360,7 @@
               <Link
                 v-if="isPlayerUser"
                 :href="scrim.register_url"
-                class="flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
+                class="flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 px-3 py-2 tx-gold-btn text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
               >
                 <span>Register</span>
                 <i class="bi bi-arrow-right"></i>
@@ -368,7 +368,7 @@
               <Link
                 v-else-if="!authUser"
                 :href="`/portal/login?role=player&redirect=${encodeURIComponent(scrim.register_url)}`"
-                class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
+                class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3 py-2 tx-gold-btn text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
               >
                 <span>Login to Register</span>
               </Link>
@@ -391,7 +391,7 @@
           <article
             v-for="tournament in tournamentItems"
             :key="tournament.id"
-            class="group bg-surface border border-line hover:border-accent/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors min-w-0"
+            class="group bg-surface border border-line hover:border-gold/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors min-w-0"
           >
             <div class="min-w-0">
               <!-- Card Backdrop Artwork & Status Strip -->
@@ -453,7 +453,7 @@
               <div class="space-y-1.5 min-w-0">
                 <Link
                   :href="`/tournaments/${tournament.slug}`"
-                  class="block text-base font-bold text-zinc-100 hover:text-accent leading-snug line-clamp-2 break-words transition-colors"
+                  class="block text-base font-bold text-zinc-100 hover:text-gold-light leading-snug line-clamp-2 break-words transition-colors"
                 >
                   {{ tournament.name }}
                 </Link>
@@ -487,7 +487,7 @@
 
                 <div v-if="tournament.max_teams > 0" class="w-full h-1 bg-elevated rounded-full overflow-hidden">
                   <div
-                    class="h-full bg-accent rounded-full transition-all"
+                    class="h-full bg-gold rounded-full transition-all"
                     :style="{ width: `${slotFillPercent(tournament)}%` }"
                   ></div>
                 </div>
@@ -509,7 +509,7 @@
                 <Link
                   v-if="isPlayerUser"
                   :href="tournament.registration.public_register_url"
-                  class="flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
+                  class="flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 px-3 py-2 tx-gold-btn text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
                 >
                   <span>Register</span>
                   <i class="bi bi-arrow-right"></i>
@@ -517,7 +517,7 @@
                 <Link
                   v-else-if="!authUser"
                   :href="`/portal/login?role=player&redirect=${encodeURIComponent(tournament.registration.public_register_url)}`"
-                  class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
+                  class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3 py-2 tx-gold-btn text-xs font-semibold rounded-xl transition-colors whitespace-nowrap min-h-[38px]"
                 >
                   <span>Login to Register</span>
                 </Link>
@@ -559,7 +559,7 @@
           v-else
           class="bg-surface border border-line rounded-2xl p-10 sm:p-14 text-center space-y-4"
         >
-          <div class="w-14 h-14 rounded-2xl bg-elevated border border-line flex items-center justify-center text-accent text-2xl mx-auto">
+          <div class="w-14 h-14 rounded-2xl bg-elevated border border-line flex items-center justify-center text-gold-light text-2xl mx-auto">
             <i :class="['bi', activeType === 'scrims' ? 'bi-joystick' : 'bi-trophy']"></i>
           </div>
 
@@ -581,7 +581,7 @@
               v-if="activeType === 'tournaments' && activeStatus !== 'all'"
               type="button"
               @click="selectStatusAndApply('all')"
-              class="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+              class="px-4 py-2 tx-gold-btn text-xs font-semibold rounded-xl transition-colors cursor-pointer"
             >
               Show All Public Tournaments
             </button>
@@ -589,7 +589,7 @@
               v-if="activeType === 'scrims'"
               type="button"
               @click="selectTypeAndApply('tournaments')"
-              class="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+              class="px-4 py-2 tx-gold-btn text-xs font-semibold rounded-xl transition-colors cursor-pointer"
             >
               Browse Tournaments
             </button>
@@ -618,7 +618,7 @@
               :class="[
                 'px-3 py-2 rounded-xl text-xs font-semibold border transition-colors',
                 link.active
-                  ? 'bg-accent border-accent text-white'
+                  ? 'tx-gold-btn border-gold font-bold'
                   : 'bg-surface border-line text-zinc-300 hover:bg-elevated',
               ]"
               v-html="link.label"
@@ -703,7 +703,7 @@ const typeTabs = [
 ];
 
 const statusTabs = [
-  { value: 'published', label: 'Published', dotClass: 'bg-accent' },
+  { value: 'published', label: 'Published', dotClass: 'bg-gold' },
   { value: 'live', label: 'Live', dotClass: 'bg-emerald-400 animate-pulse' },
   { value: 'completed', label: 'Completed', dotClass: 'bg-zinc-400' },
   { value: 'all', label: 'All Events', dotClass: 'bg-zinc-200' },
@@ -849,13 +849,13 @@ const statusBadgeClass = (status) => {
   if (status === 'completed') {
     return `${base} bg-elevated border-line text-zinc-400`;
   }
-  return `${base} bg-accent/15 border-blue-500/25 text-blue-300`;
+  return `${base} bg-gold/15 border-gold/25 text-blue-300`;
 };
 
 const statusDotClass = (status) => {
   if (status === 'live') return 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
   if (status === 'completed') return 'w-1.5 h-1.5 rounded-full bg-zinc-400';
-  return 'w-1.5 h-1.5 rounded-full bg-accent';
+  return 'w-1.5 h-1.5 rounded-full bg-gold';
 };
 
 const organizerDisplayName = (tournament) =>

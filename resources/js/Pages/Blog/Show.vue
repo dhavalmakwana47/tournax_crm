@@ -20,7 +20,7 @@
         <!-- Article Header -->
         <header class="space-y-4">
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="px-2.5 py-1 rounded-lg bg-accent/15 border border-blue-500/25 text-blue-300 font-bold uppercase tracking-wider text-[10px]">
+            <span class="px-2.5 py-1 rounded-lg bg-gold/15 border border-gold/25 text-blue-300 font-bold uppercase tracking-wider text-[10px]">
               {{ post.post_type_label }}
             </span>
             <Link
@@ -34,7 +34,7 @@
               v-if="post.game"
               class="px-2.5 py-1 rounded-lg bg-surface border border-line text-zinc-300 font-medium"
             >
-              <i class="bi bi-controller mr-1 text-accent"></i>{{ post.game.name }}
+              <i class="bi bi-controller mr-1 text-gold-light"></i>{{ post.game.name }}
             </span>
           </div>
 
@@ -82,7 +82,7 @@
               v-for="tag in post.tags"
               :key="tag.id"
               :href="`/blog/tag/${tag.slug}`"
-              class="px-2.5 py-1 rounded-lg bg-canvas border border-line text-xs text-zinc-300 hover:border-accent hover:text-zinc-100 transition-colors"
+              class="px-2.5 py-1 rounded-lg bg-canvas border border-line text-xs text-zinc-300 hover:border-gold hover:text-zinc-100 transition-colors"
             >
               #{{ tag.name }}
             </Link>
@@ -92,11 +92,11 @@
         <!-- Embedded Conversion CTA Widget -->
         <section
           v-if="ctaWidget && ctaWidget.type !== 'none'"
-          class="bg-surface border border-accent/40 rounded-2xl p-5 sm:p-7 space-y-5"
+          class="bg-surface border border-gold/40 rounded-2xl p-5 sm:p-7 space-y-5"
         >
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1.5 max-w-xl">
-              <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-accent/15 text-blue-300 border border-blue-500/25">
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/15 text-blue-300 border border-gold/25">
                 <i class="bi bi-lightning-charge-fill"></i>
                 {{ ctaWidget.badge }}
               </span>
@@ -110,7 +110,7 @@
 
             <Link
               :href="ctaWidget.buttonUrl"
-              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors flex-shrink-0"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl tx-gold-btn text-xs font-bold transition-colors flex-shrink-0"
             >
               <span>{{ ctaWidget.buttonLabel }}</span>
               <i class="bi bi-arrow-right"></i>
@@ -134,7 +134,7 @@
                 </div>
                 <Link
                   :href="`/tournaments/${t.slug}`"
-                  class="text-xs font-bold text-zinc-100 hover:text-accent line-clamp-2"
+                  class="text-xs font-bold text-zinc-100 hover:text-gold-light line-clamp-2"
                 >
                   {{ t.name }}
                 </Link>
@@ -146,7 +146,7 @@
                 </span>
                 <Link
                   :href="tournamentCtaHref(t)"
-                  class="font-semibold text-accent hover:underline"
+                  class="font-semibold text-gold-light hover:underline"
                 >
                   {{ tournamentCtaLabel(t) }}
                 </Link>
@@ -159,7 +159,7 @@
         <section v-if="relatedPosts?.length" class="space-y-4 pt-2">
           <div class="flex items-center justify-between">
             <h2 class="text-base sm:text-lg font-bold text-zinc-100">Related Articles</h2>
-            <Link href="/blog" class="text-xs font-semibold text-accent hover:underline">
+            <Link href="/blog" class="text-xs font-semibold text-gold-light hover:underline">
               All Articles →
             </Link>
           </div>
@@ -172,10 +172,10 @@
               class="group bg-surface border border-line hover:border-zinc-600 rounded-2xl p-4 space-y-2 transition-colors"
             >
               <div class="flex items-center justify-between text-[10px] text-zinc-400">
-                <span class="font-semibold text-accent">{{ rel.category?.name || rel.post_type_label }}</span>
+                <span class="font-semibold text-gold-light">{{ rel.category?.name || rel.post_type_label }}</span>
                 <span><i class="bi bi-eye mr-1"></i>{{ rel.views_count }}</span>
               </div>
-              <h3 class="text-sm font-bold text-zinc-100 group-hover:text-accent transition-colors line-clamp-2">
+              <h3 class="text-sm font-bold text-zinc-100 group-hover:text-gold-light transition-colors line-clamp-2">
                 {{ rel.title }}
               </h3>
               <p class="text-xs text-zinc-400 line-clamp-2">{{ rel.excerpt }}</p>
