@@ -346,15 +346,25 @@ class TournamentRepository implements TournamentRepositoryInterface
 
             $tournament->settings()->update($settingsData);
 
+            if (TournamentHierarchyCompletion::matchesStatus($tournamentData['status'] ?? null, TournamentStatus::Completed)) {
+                app(TournamentHierarchyCompletion::class)->completeTournamentChildren((int) $tournament->id);
+            }
+
             return $tournament->refresh()->load('settings', 'game');
         });
     }
 
     public function updateStatus(Tournament $tournament, TournamentStatus $status): Tournament
     {
-        $tournament->update(['status' => $status->value]);
+        return \DB::transaction(function () use ($tournament, $status): Tournament {
+            $tournament->update(['status' => $status->value]);
 
-        return $tournament->refresh()->load('settings', 'game');
+            if ($status === TournamentStatus::Completed) {
+                app(TournamentHierarchyCompletion::class)->completeTournamentChildren((int) $tournament->id);
+            }
+
+            return $tournament->refresh()->load('settings', 'game');
+        });
     }
 
     public function countByUser(int $userId, ?array $statuses = null): int

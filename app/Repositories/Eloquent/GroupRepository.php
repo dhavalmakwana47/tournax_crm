@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories\Eloquent;
 
 use App\DTOs\CreateGroupDTO;
+use App\Enums\GroupStatus;
 use App\Models\GameMatch;
 use App\Models\Group;
 use App\Models\LiveMatchScore;
@@ -44,9 +45,15 @@ class GroupRepository implements GroupRepositoryInterface
 
     public function update(Group $group, array $data): Group
     {
-        $group->update($data);
+        return DB::transaction(function () use ($group, $data): Group {
+            $group->update($data);
 
-        return $group->fresh()->load('teams');
+            if (TournamentHierarchyCompletion::matchesStatus($data['status'] ?? null, GroupStatus::Completed)) {
+                app(TournamentHierarchyCompletion::class)->completeGroupChildren((int) $group->id);
+            }
+
+            return $group->fresh()->load('teams');
+        });
     }
 
     public function delete(Group $group): void
