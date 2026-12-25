@@ -6,7 +6,7 @@
       class="px-4 py-3 flex flex-wrap items-center justify-between gap-3"
     >
       <div class="flex items-center gap-2.5 min-w-0">
-        <span class="w-8 h-8 rounded-xl bg-accent/15 border border-accent/30 text-accent flex items-center justify-center flex-shrink-0">
+        <span class="w-8 h-8 rounded-xl bg-gold/15 border border-gold/30 text-gold-light flex items-center justify-center flex-shrink-0">
           <i class="bi bi-compass"></i>
         </span>
         <div class="min-w-0">
@@ -27,14 +27,14 @@
         @click="launchTour"
         class="px-3.5 py-1.5 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
       >
-        <i class="bi bi-stars text-accent"></i>
+        <i class="bi bi-stars text-gold-light"></i>
         <span>Spotlight Tour</span>
       </button>
 
       <button
         type="button"
         @click="setCollapsed(false)"
-        class="px-3.5 py-1.5 rounded-xl bg-accent/15 hover:bg-accent/25 border border-accent/35 text-accent text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+        class="px-3.5 py-1.5 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/35 text-gold-light text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
       >
         <i class="bi bi-play-circle"></i>
         <span>Open Walkthrough</span>
@@ -47,7 +47,7 @@
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/30">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-light border border-gold/30">
               <i class="bi bi-signpost-split"></i>
               Step-by-Step Guide
             </span>
@@ -91,7 +91,7 @@
           <button
             type="button"
             @click="launchTour"
-            class="px-3 py-1.5 rounded-xl bg-accent/15 hover:bg-accent/25 border border-accent/35 text-[11px] font-semibold text-accent cursor-pointer inline-flex items-center gap-1.5"
+            class="px-3 py-1.5 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/35 text-[11px] font-semibold text-gold-light cursor-pointer inline-flex items-center gap-1.5"
           >
             <i class="bi bi-stars"></i>
             <span>Spotlight Tour</span>
@@ -111,7 +111,7 @@
       <!-- Progress Bar -->
       <div class="w-full h-1.5 rounded-full bg-canvas border border-line overflow-hidden">
         <div
-          class="h-full bg-accent transition-all duration-300"
+          class="h-full bg-gold transition-all duration-300"
           :style="{ width: `${progressPercent}%` }"
         ></div>
       </div>
@@ -128,7 +128,7 @@
             :class="[
               'flex-shrink-0 lg:flex-shrink text-left px-3 py-2 rounded-xl border transition-all cursor-pointer flex items-center lg:flex-col lg:items-start gap-2 lg:gap-1 min-w-[138px] lg:min-w-0',
               activeIndex === idx
-                ? 'bg-accent/15 border-accent text-white'
+                ? 'bg-gold/15 border-gold text-white'
                 : step.done
                   ? 'bg-canvas border-emerald-500/30 text-zinc-200 hover:border-emerald-500/50'
                   : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200 hover:border-zinc-700',
@@ -141,7 +141,7 @@
                   step.done
                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                     : activeIndex === idx
-                      ? 'bg-accent text-white'
+                      ? 'tx-gold-btn-flat'
                       : 'bg-elevated text-zinc-400',
                 ]"
               >
@@ -191,7 +191,7 @@
               </div>
 
               <h4 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                <i :class="['bi text-accent', activeStep.icon]"></i>
+                <i :class="['bi text-gold-light', activeStep.icon]"></i>
                 <span>{{ activeStep.title }}</span>
               </h4>
               <p class="text-xs text-zinc-300 leading-relaxed max-w-3xl">
@@ -212,7 +212,7 @@
                   :key="bulletIdx"
                   class="flex items-start gap-2"
                 >
-                  <i class="bi bi-check2 text-accent mt-0.5 flex-shrink-0"></i>
+                  <i class="bi bi-check2 text-gold-light mt-0.5 flex-shrink-0"></i>
                   <span>{{ item }}</span>
                 </li>
               </ul>
@@ -265,7 +265,7 @@
                 v-if="context === 'workspace' && activeStep.targetTab"
                 type="button"
                 @click="emit('navigate-tab', activeStep.targetTab)"
-                class="w-full sm:w-auto justify-center px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                class="w-full sm:w-auto justify-center px-4 py-2 rounded-xl tx-gold-btn-flat text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
               >
                 <span>{{ activeStep.cta }}</span>
                 <i class="bi bi-arrow-right"></i>
@@ -273,7 +273,7 @@
               <Link
                 v-else
                 :href="activeStep.href"
-                class="w-full sm:w-auto justify-center px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                class="w-full sm:w-auto justify-center px-4 py-2 rounded-xl tx-gold-btn-flat text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <span>{{ activeStep.cta }}</span>
                 <i class="bi bi-arrow-right"></i>
@@ -327,7 +327,7 @@
               v-if="context === 'workspace' && step.targetTab"
               type="button"
               @click="emit('navigate-tab', step.targetTab)"
-              class="text-[11px] font-semibold text-accent hover:underline cursor-pointer inline-flex items-center gap-1"
+              class="text-[11px] font-semibold text-gold-light hover:underline cursor-pointer inline-flex items-center gap-1"
             >
               <span>Go</span>
               <i class="bi bi-arrow-right text-[10px]"></i>
@@ -335,7 +335,7 @@
             <Link
               v-else
               :href="step.href"
-              class="text-[11px] font-semibold text-accent hover:underline inline-flex items-center gap-1"
+              class="text-[11px] font-semibold text-gold-light hover:underline inline-flex items-center gap-1"
             >
               <span>Open</span>
               <i class="bi bi-arrow-right text-[10px]"></i>

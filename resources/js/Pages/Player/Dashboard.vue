@@ -8,7 +8,7 @@
     <template #actions>
       <Link
         href="/tournaments"
-        class="bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-cyan-500/10 inline-flex items-center gap-1.5"
+        class="tx-gold-btn-flat active:scale-95 text-xs font-bold px-4 py-2.5 rounded-xl transition-all  inline-flex items-center gap-1.5"
       >
         <i class="bi bi-search text-xs"></i>Find Tournaments
       </Link>
@@ -22,7 +22,7 @@
           :key="card.label"
           class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 hover:border-slate-700/60 transition-all group relative overflow-hidden"
         >
-          <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-cyan-500/5 rounded-full blur-xl transition-all group-hover:bg-cyan-500/10"></div>
+          <div class="absolute -right-6 -bottom-6 w-20 h-20 bg-gold/5 rounded-full blur-xl transition-all group-hover:bg-gold/10"></div>
 
           <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ card.label }}</span>
@@ -47,7 +47,7 @@
                 <span
                   :class="[
                     'w-2.5 h-2.5 rounded-full animate-pulse',
-                    nextMatch?.status === 'live' ? 'bg-emerald-400' : 'bg-cyan-500'
+                    nextMatch?.status === 'live' ? 'bg-emerald-400' : 'bg-gold'
                   ]"
                 ></span>
                 {{ nextMatch?.status === 'live' ? 'Live Match Active' : 'Next Scheduled Match' }}
@@ -59,7 +59,7 @@
                   'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border',
                   nextMatch.status === 'live'
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                    : 'bg-cyan-950/60 border-cyan-500/20 text-cyan-400'
+                    : 'bg-gold/15 border-gold/20 text-gold-light'
                 ]"
               >
                 <i :class="nextMatch.status === 'live' ? 'bi bi-broadcast' : 'bi bi-clock-fill'"></i>
@@ -71,7 +71,7 @@
               <!-- Context Header -->
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                  <div class="text-[11px] text-cyan-400 font-bold uppercase tracking-wider">
+                  <div class="text-[11px] text-gold-light font-bold uppercase tracking-wider">
                     {{ nextMatch.tournament?.name || (nextMatch.isScrim ? 'Scrim Match' : 'Tournament Match') }}
                     <span v-if="nextMatch.tournament?.game" class="text-slate-500"> &middot; {{ nextMatch.tournament.game }}</span>
                     <span v-if="nextMatch.isScrim || nextMatch.tournament?.type === 'scrim'" class="ml-1 text-[9px] text-amber-300">SCRIM</span>
@@ -85,7 +85,7 @@
                 </div>
 
                 <div class="inline-flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 self-start">
-                  <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-xs font-black text-cyan-400 uppercase">
+                  <div class="w-8 h-8 rounded-lg bg-gold/10 border border-gold/20 flex items-center justify-center text-xs font-black text-gold-light uppercase">
                     {{ (nextMatch.teamShortName || nextMatch.teamName || 'TM').slice(0, 3) }}
                   </div>
                   <div>
@@ -106,7 +106,7 @@
 
                 <div class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
                   <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Assigned Slot</p>
-                  <p class="text-xs sm:text-sm font-bold text-cyan-400 mt-1">
+                  <p class="text-xs sm:text-sm font-bold text-gold-light mt-1">
                     {{ nextMatch.assignedSlot !== null ? `Slot #${nextMatch.assignedSlot}` : 'TBD' }}
                     <span v-if="nextMatch.assignedLane" class="text-slate-400 font-medium text-[11px]"> ({{ nextMatch.assignedLane }})</span>
                   </p>
@@ -130,14 +130,14 @@
               <!-- Footer Action -->
               <div class="pt-4 border-t border-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <span class="text-slate-400">
-                  <i class="bi bi-people-fill mr-1.5 text-cyan-500"></i>
+                  <i class="bi bi-people-fill mr-1.5 text-gold"></i>
                   {{ nextMatch.teamsCount }} Squads Assigned in Lobby
                 </span>
 
                 <Link
                   v-if="nextMatch.tournament?.url"
                   :href="nextMatch.tournament.url"
-                  class="bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 font-bold px-4 py-2 rounded-lg transition-all inline-flex items-center justify-center gap-1.5"
+                  class="tx-gold-btn-flat active:scale-95 font-bold px-4 py-2 rounded-lg transition-all inline-flex items-center justify-center gap-1.5"
                 >
                   Open Tournament Page <i class="bi bi-arrow-right"></i>
                 </Link>
@@ -163,7 +163,7 @@
               </p>
               <Link
                 href="/tournaments"
-                class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-400 transition-colors"
+                class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-gold-light transition-colors"
               >
                 <i class="bi bi-compass"></i> Explore Open Tournaments
               </Link>
@@ -179,7 +179,7 @@
                   v-if="focusedTid"
                   type="button"
                   @click="clearFocusedTournament"
-                  class="px-2.5 py-1 rounded-lg bg-cyan-950/50 hover:bg-cyan-950/80 border border-cyan-500/35 text-[11px] font-bold text-cyan-300 cursor-pointer"
+                  class="px-2.5 py-1 rounded-lg bg-gold/15 hover:bg-gold/20 border border-gold/35 text-[11px] font-bold text-gold-light cursor-pointer"
                 >
                   Showing Filtered · Show All
                 </button>
@@ -207,7 +207,7 @@
                     <span v-if="item.mode" class="text-[10px] text-slate-500 uppercase">&middot; {{ item.mode }}</span>
                   </div>
 
-                  <Link :href="item.url" class="text-sm font-bold text-white hover:text-cyan-400 transition-colors block truncate">
+                  <Link :href="item.url" class="text-sm font-bold text-white hover:text-gold-light transition-colors block truncate">
                     {{ item.name }}
                   </Link>
                   <p class="text-xs text-slate-400 mt-0.5">
@@ -219,7 +219,7 @@
                 <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-900">
                   <div class="text-left sm:text-right">
                     <template v-if="item.standing">
-                      <p class="text-sm font-black text-cyan-400 tabular-nums">#{{ item.standing.rank }} Standing</p>
+                      <p class="text-sm font-black text-gold-light tabular-nums">#{{ item.standing.rank }} Standing</p>
                       <p class="text-[11px] text-slate-400 tabular-nums">
                         {{ item.standing.points }} pts &middot; {{ item.standing.kills }} kills
                       </p>
@@ -275,7 +275,7 @@
               <h3 class="text-md font-bold text-white truncate">
                 {{ activeSquad ? `${activeSquad.name} Roster` : 'My Squad Roster' }}
               </h3>
-              <Link href="/player/squads" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1 shrink-0">
+              <Link href="/player/squads" class="text-[11px] font-bold text-gold-light hover:text-gold-light inline-flex items-center gap-1 shrink-0">
                 Manage <i class="bi bi-arrow-right text-[10px]"></i>
               </Link>
             </div>
@@ -290,7 +290,7 @@
                 :class="[
                   'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer',
                   selectedSquadIdx === idx
-                    ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+                    ? 'bg-gold/15 border-gold/40 text-gold-light'
                     : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white'
                 ]"
               >
@@ -311,7 +311,7 @@
                   <div class="min-w-0">
                     <p class="text-xs font-bold text-slate-200 truncate">
                       {{ member.name }}
-                      <span v-if="member.isCurrentUser" class="ml-1 text-[10px] text-cyan-400 font-semibold">(You)</span>
+                      <span v-if="member.isCurrentUser" class="ml-1 text-[10px] text-gold-light font-semibold">(You)</span>
                     </p>
                     <p class="text-[10px] text-slate-500 truncate">
                       {{ member.gameUid ? `UID: ${member.gameUid}` : 'UID not set' }}
@@ -344,7 +344,7 @@
           <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 mb-4">
               <h3 class="text-sm font-bold text-white">Participation Applications</h3>
-              <Link href="/player/requests" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
+              <Link href="/player/requests" class="text-[11px] font-bold text-gold-light hover:text-gold-light inline-flex items-center gap-1">
                 View All <i class="bi bi-arrow-right text-[10px]"></i>
               </Link>
             </div>
@@ -356,7 +356,7 @@
                 class="p-3 bg-slate-950/50 border border-slate-800/70 rounded-xl space-y-2"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] font-mono text-cyan-300 bg-cyan-950/40 border border-cyan-500/20 px-1.5 py-0.5 rounded">{{ app.referenceCode }}</span>
+                  <span class="text-[10px] font-mono text-gold-light bg-gold/10 border border-gold/20 px-1.5 py-0.5 rounded">{{ app.referenceCode }}</span>
                   <span :class="['text-[10px] font-extrabold uppercase px-2 py-0.5 rounded border', applicationStatusClass(app.status)]">
                     {{ app.statusLabel || app.status }}
                   </span>
@@ -365,7 +365,7 @@
                 <Link
                   v-if="app.tournament?.url"
                   :href="app.tournament.url"
-                  class="text-xs font-bold text-white hover:text-cyan-400 block truncate"
+                  class="text-xs font-bold text-white hover:text-gold-light block truncate"
                 >
                   {{ app.tournament.name }}
                 </Link>
@@ -396,7 +396,7 @@
           <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2 mb-4">
               <h3 class="text-sm font-bold text-white">Scrim Bookings</h3>
-              <Link href="/player/requests?type=scrims" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
+              <Link href="/player/requests?type=scrims" class="text-[11px] font-bold text-gold-light hover:text-gold-light inline-flex items-center gap-1">
                 View All <i class="bi bi-arrow-right text-[10px]"></i>
               </Link>
             </div>
@@ -409,7 +409,7 @@
                 class="block p-3 bg-slate-950/50 border border-slate-800/70 hover:border-slate-700 rounded-xl space-y-2 transition-colors"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] font-mono text-cyan-300 bg-cyan-950/40 border border-cyan-500/20 px-1.5 py-0.5 rounded">
+                  <span class="text-[10px] font-mono text-gold-light bg-gold/10 border border-gold/20 px-1.5 py-0.5 rounded">
                     {{ row.referenceCode || 'SX' }}
                   </span>
                   <span :class="['text-[10px] font-extrabold uppercase px-2 py-0.5 rounded border', applicationStatusClass(row.status)]">
@@ -434,10 +434,10 @@
           <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <h4 class="font-extrabold text-white text-xs uppercase tracking-wider flex items-center gap-1.5">
-                <i class="bi bi-controller text-cyan-400"></i>
+                <i class="bi bi-controller text-gold-light"></i>
                 <span>My Gaming Identity</span>
               </h4>
-              <Link href="/player/profile#game-profiles" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300">
+              <Link href="/player/profile#game-profiles" class="text-[11px] font-bold text-gold-light hover:text-gold-light">
                 {{ gameProfiles.length > 0 ? 'Edit' : 'Add' }} <i class="bi bi-arrow-right text-[10px]"></i>
               </Link>
             </div>
@@ -450,7 +450,7 @@
               >
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-gold/15 text-gold-light border border-gold/30">
                       {{ gp.game_name }}
                     </span>
                     <span v-if="gp.preferred_role" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
@@ -472,7 +472,7 @@
               </p>
               <Link
                 href="/player/profile#game-profiles"
-                class="w-full py-2.5 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-xs font-bold text-cyan-300 inline-flex items-center justify-center gap-1.5 transition-colors"
+                class="w-full py-2.5 px-3 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/35 text-xs font-bold text-gold-light inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <i class="bi bi-person-badge"></i>
                 <span>Set Up IGN, UID &amp; Role</span>
@@ -570,10 +570,10 @@ const kpiCards = computed(() => [
     label: 'Active Tournaments',
     value: String(kpis.value.activeTournaments ?? 0),
     tag: 'Published & Live Events',
-    tagColor: 'text-cyan-400',
+    tagColor: 'text-gold-light',
     icon: 'bi bi-trophy',
-    iconBg: 'bg-cyan-950/50',
-    iconColor: 'text-cyan-400',
+    iconBg: 'bg-gold/15',
+    iconColor: 'text-gold-light',
   },
   {
     label: 'Matches Played',
@@ -611,7 +611,7 @@ function tournamentStatusClass(status) {
     return 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400';
   }
   if (status === 'published') {
-    return 'bg-cyan-500/10 border-cyan-500/30 text-cyan-400';
+    return 'bg-gold/10 border-gold/30 text-gold-light';
   }
   return 'bg-slate-800/80 border-slate-700 text-slate-400';
 }

@@ -21,7 +21,7 @@
         class="fixed inset-0 z-50 bg-canvas/75 flex items-center justify-center p-4"
       >
         <div class="bg-surface border border-line rounded-2xl px-6 py-5 max-w-sm w-full text-center space-y-3 shadow-2xl">
-          <div class="w-9 h-9 border-2 border-accent/30 border-t-accent rounded-full animate-spin mx-auto"></div>
+          <div class="w-9 h-9 border-2 border-gold/30 border-t-gold rounded-full animate-spin mx-auto"></div>
           <h4 class="text-sm font-bold text-white">Finalizing Match Results</h4>
           <p class="text-xs text-zinc-400">
             Saving official scoreboard, recalculating 5-level leaderboards, and syncing OBS... Please wait.
@@ -61,7 +61,7 @@
               type="button"
               @click="startLive"
               :disabled="busyAction || finalizeForm.processing"
-              class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+              class="px-3.5 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               <span v-if="busyAction === 'start'" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
               <i v-else class="bi bi-broadcast"></i>
@@ -107,9 +107,9 @@
         <!-- Global Operation Loader Strip -->
         <div
           v-if="busyAction || finalizeForm.processing || isAnyTeamPending"
-          class="rounded-xl border border-accent/40 bg-accent/10 px-3.5 py-2.5 text-xs text-zinc-100 flex items-center gap-2.5"
+          class="rounded-xl border border-gold/40 bg-gold/10 px-3.5 py-2.5 text-xs text-zinc-100 flex items-center gap-2.5"
         >
-          <span class="w-3.5 h-3.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin shrink-0"></span>
+          <span class="w-3.5 h-3.5 border-2 border-gold/30 border-t-gold rounded-full animate-spin shrink-0"></span>
           <span>
             {{
               finalizeForm.processing
@@ -161,7 +161,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i class="bi bi-display text-accent"></i>
+              <i class="bi bi-display text-gold-light"></i>
               OBS Browser Source Overlay Link
             </h3>
             <p class="text-[11px] text-zinc-400">
@@ -173,7 +173,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
           <select
             v-model="obsScope"
-            class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-gold"
           >
             <option value="match">Match Live</option>
             <option value="group">{{ isScrim ? 'Slot Standings' : 'Group Standings' }}</option>
@@ -185,7 +185,7 @@
           <select
             v-if="obsScope !== 'tournament'"
             v-model="obsTargetId"
-            class="lg:col-span-3 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="lg:col-span-3 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-gold"
           >
             <option v-for="opt in obsTargetOptions" :key="opt.id" :value="opt.id">
               {{ opt.label }}
@@ -194,7 +194,7 @@
 
           <select
             v-model="obsLayout"
-            class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-gold"
           >
             <option value="side">Side HUD · Classic</option>
             <option value="side_pro">Side HUD · LAN Pro</option>
@@ -205,7 +205,7 @@
           <select
             v-if="obsLayout === 'side' || obsLayout === 'side_pro'"
             v-model="obsSide"
-            class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-accent"
+            class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-gold"
           >
             <option value="right">Dock Right</option>
             <option value="left">Dock Left</option>
@@ -216,7 +216,7 @@
               type="button"
               @click="copyObsUrl"
               :disabled="!isSelectedObsMatchLive"
-              class="flex-1 px-3 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+              class="flex-1 px-3 py-2 rounded-xl tx-gold-btn-flat text-xs font-semibold transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
             >
               <i :class="['bi', copied ? 'bi-check2' : 'bi-clipboard']"></i>
               <span>{{ copied ? 'Copied OBS URL' : 'Copy OBS URL' }}</span>
@@ -269,7 +269,7 @@
         <p class="text-sm font-semibold text-white">{{ setupError }}</p>
         <Link
           :href="`/organizer/tournaments/${tournament.id}?tab=matches`"
-          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold"
         >
           Assign Squads in Lineup &amp; Slots
         </Link>
@@ -288,7 +288,7 @@
               v-model="searchTeam"
               type="search"
               placeholder="Search team name..."
-              class="w-full sm:w-56 bg-surface border border-line rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-accent"
+              class="w-full sm:w-56 bg-surface border border-line rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-gold"
             />
           </div>
 
@@ -314,20 +314,20 @@
                           ? 'bg-zinc-800 text-zinc-400'
                           : row.rank === 1
                             ? 'bg-amber-500/20 text-amber-300'
-                            : 'bg-accent/20 text-zinc-100'
+                            : 'bg-gold/20 text-zinc-100'
                       ]"
                     >
                       {{ row.is_eliminated ? `OUT #${row.eliminated_rank}` : `RANK #${row.rank}` }}
                     </span>
                     <span
                       v-if="row.slot"
-                      class="px-1.5 py-0.5 rounded bg-elevated border border-line text-[10px] font-mono text-blue-300"
+                      class="px-1.5 py-0.5 rounded bg-elevated border border-line text-[10px] font-mono text-gold-light"
                     >
                       Slot #{{ row.slot }}
                     </span>
                     <span class="text-xs font-mono text-zinc-400">{{ row.team_short_name }}</span>
-                    <span v-if="isTeamPending(row.team_id)" class="inline-flex items-center gap-1 text-[10px] text-accent font-semibold">
-                      <span class="w-2.5 h-2.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin"></span>
+                    <span v-if="isTeamPending(row.team_id)" class="inline-flex items-center gap-1 text-[10px] text-gold-light font-semibold">
+                      <span class="w-2.5 h-2.5 border-2 border-gold/30 border-t-gold rounded-full animate-spin"></span>
                       Saving...
                     </span>
                   </div>
@@ -362,7 +362,7 @@
                     type="button"
                     @click="sendAction(row.team_id, 'kill_plus')"
                     :disabled="isTeamPending(row.team_id) || finalizeForm.processing"
-                    class="w-7 h-7 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold disabled:opacity-40 cursor-pointer"
+                    class="w-7 h-7 rounded-lg tx-gold-btn-flat text-xs font-bold disabled:opacity-40 cursor-pointer"
                   >
                     +1
                   </button>
@@ -461,8 +461,8 @@
             <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">
               OBS Live Mirror
             </h3>
-            <span class="text-[11px] text-accent font-semibold flex items-center gap-1.5">
-              <span v-if="mirrorLoading" class="w-2.5 h-2.5 border-2 border-accent/30 border-t-accent rounded-full animate-spin"></span>
+            <span class="text-[11px] text-gold-light font-semibold flex items-center gap-1.5">
+              <span v-if="mirrorLoading" class="w-2.5 h-2.5 border-2 border-gold/30 border-t-gold rounded-full animate-spin"></span>
               <span>{{ obsScopeLabel }} &middot; {{ obsLayoutLabel }}</span>
             </span>
           </div>

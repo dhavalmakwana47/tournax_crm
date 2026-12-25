@@ -113,7 +113,7 @@
               <button
                 type="button"
                 @click="switchTab('settings')"
-                class="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+                class="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl tx-gold-btn-flat text-xs font-bold shadow-sm transition-all cursor-pointer"
               >
                 <i class="bi bi-pencil-square"></i>
                 <span>Edit Settings</span>
@@ -186,7 +186,7 @@
               :class="[
                 'inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer',
                 activeTab === tab.id
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'tx-gold-btn-flat shadow-sm'
                   : 'tx-muted hover:tx-ink hover:bg-[var(--tx-elevated)]',
               ]"
             >
@@ -545,8 +545,8 @@ function gameTheme(gameName) {
     };
   }
   return {
-    accent: '#2563eb',
-    softBadge: 'bg-blue-500/12 border-blue-500/30 text-blue-500',
+    accent: '#d4a853',
+    softBadge: 'bg-gold/15 border-gold/30 text-gold-light',
   };
 }
 

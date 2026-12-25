@@ -7,9 +7,9 @@
     <aside class="hidden lg:flex w-64 bg-slate-900/90 backdrop-blur-xl border-r border-slate-800/80 flex-col flex-shrink-0 z-20">
       <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800/80">
         <a href="/" class="font-display text-xl font-black tracking-widest text-white">
-          Tourna<span class="text-cyan-400">X</span>
+          Tourna<span class="text-gold-light">X</span>
         </a>
-        <span class="text-[9px] font-black uppercase tracking-widest text-cyan-400 bg-cyan-950/60 border border-cyan-500/25 px-2 py-0.5 rounded-md">
+        <span class="text-[9px] font-black uppercase tracking-widest text-gold-light bg-gold/15 border border-gold/25 px-2 py-0.5 rounded-md">
           Player Zone
         </span>
       </div>
@@ -17,7 +17,7 @@
       <div class="px-4 pt-4">
         <Link
           href="/tournaments"
-          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-colors cursor-pointer shadow-lg shadow-cyan-500/10"
+          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold tx-gold-btn-flat transition-colors cursor-pointer "
         >
           <i class="bi bi-compass text-sm"></i>
           <span>Find Tournaments</span>
@@ -32,12 +32,12 @@
           :class="[
             'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer border',
             isActive(item)
-              ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+              ? 'bg-gold/15 text-gold-light border-gold/30'
               : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border-transparent'
           ]"
         >
           <span class="flex items-center gap-3 min-w-0">
-            <i :class="['bi text-base', item.icon, isActive(item) ? 'text-cyan-400' : 'text-slate-400']"></i>
+            <i :class="['bi text-base', item.icon, isActive(item) ? 'text-gold-light' : 'text-slate-400']"></i>
             <span class="truncate">{{ item.label }}</span>
           </span>
           <span
@@ -65,7 +65,7 @@
           ]"
           title="Edit Profile & Game UIDs"
         >
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 overflow-hidden flex items-center justify-center font-bold text-cyan-300 uppercase text-xs flex-shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/30 overflow-hidden flex items-center justify-center font-bold text-gold-light uppercase text-xs flex-shrink-0">
             <img v-if="userAvatar" :src="userAvatar" :alt="userName" class="w-full h-full object-cover" />
             <span v-else>{{ userInitials }}</span>
           </div>
@@ -94,7 +94,7 @@
       <aside class="relative w-72 max-w-[82vw] bg-slate-900 border-r border-slate-800 flex flex-col h-full z-10 shadow-xl">
         <div class="h-16 flex items-center justify-between px-5 border-b border-slate-800">
           <a href="/" class="font-display text-lg font-black tracking-widest text-white">
-            Tourna<span class="text-cyan-400">X</span>
+            Tourna<span class="text-gold-light">X</span>
           </a>
           <button
             type="button"
@@ -110,7 +110,7 @@
           <Link
             href="/tournaments"
             @click="mobileMenuOpen = false"
-            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-colors"
+            class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold tx-gold-btn-flat transition-colors"
           >
             <i class="bi bi-compass text-sm"></i>
             <span>Find Tournaments</span>
@@ -126,12 +126,12 @@
             :class="[
               'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors border',
               isActive(item)
-                ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+                ? 'bg-gold/15 text-gold-light border-gold/30'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border-transparent'
             ]"
           >
             <span class="flex items-center gap-3 min-w-0">
-              <i :class="['bi text-base', item.icon, isActive(item) ? 'text-cyan-400' : 'text-slate-400']"></i>
+              <i :class="['bi text-base', item.icon, isActive(item) ? 'text-gold-light' : 'text-slate-400']"></i>
               <span class="truncate">{{ item.label }}</span>
             </span>
             <span
@@ -159,7 +159,7 @@
             ]"
             title="Edit Profile & Game UIDs"
           >
-            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 overflow-hidden flex items-center justify-center font-bold text-cyan-300 uppercase text-xs flex-shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/30 overflow-hidden flex items-center justify-center font-bold text-gold-light uppercase text-xs flex-shrink-0">
               <img v-if="userAvatar" :src="userAvatar" :alt="userName" class="w-full h-full object-cover" />
               <span v-else>{{ userInitials }}</span>
             </div>
@@ -211,7 +211,7 @@
 
           <Link
             href="/player/profile"
-            class="lg:hidden w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 overflow-hidden flex items-center justify-center font-bold text-cyan-300 uppercase text-xs"
+            class="lg:hidden w-9 h-9 rounded-xl bg-gold/15 border border-gold/30 overflow-hidden flex items-center justify-center font-bold text-gold-light uppercase text-xs"
             title="Profile & Game UIDs"
           >
             <img v-if="userAvatar" :src="userAvatar" :alt="userName" class="w-full h-full object-cover" />
@@ -262,10 +262,10 @@
               <a href="/privacy-policy" class="hover:text-slate-400 transition-colors">Privacy Policy</a>
               <span class="text-slate-800 hidden sm:inline">|</span>
               <div class="flex gap-3 text-sm">
-                <a href="https://linkedin.com" target="_blank" class="hover:text-cyan-400 transition-all hover:-translate-y-0.5" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
-                <a href="https://instagram.com" target="_blank" class="hover:text-cyan-400 transition-all hover:-translate-y-0.5" title="Instagram"><i class="bi bi-instagram"></i></a>
-                <a href="https://youtube.com" target="_blank" class="hover:text-cyan-400 transition-all hover:-translate-y-0.5" title="YouTube"><i class="bi bi-youtube"></i></a>
-                <a href="https://facebook.com" target="_blank" class="hover:text-cyan-400 transition-all hover:-translate-y-0.5" title="Facebook"><i class="bi bi-facebook"></i></a>
+                <a href="https://linkedin.com" target="_blank" class="hover:text-gold-light transition-all hover:-translate-y-0.5" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                <a href="https://instagram.com" target="_blank" class="hover:text-gold-light transition-all hover:-translate-y-0.5" title="Instagram"><i class="bi bi-instagram"></i></a>
+                <a href="https://youtube.com" target="_blank" class="hover:text-gold-light transition-all hover:-translate-y-0.5" title="YouTube"><i class="bi bi-youtube"></i></a>
+                <a href="https://facebook.com" target="_blank" class="hover:text-gold-light transition-all hover:-translate-y-0.5" title="Facebook"><i class="bi bi-facebook"></i></a>
               </div>
             </div>
           </div>

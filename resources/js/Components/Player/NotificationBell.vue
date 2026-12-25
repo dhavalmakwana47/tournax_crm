@@ -7,7 +7,7 @@
       :class="[
         'relative inline-flex items-center justify-center w-10 h-10 rounded-xl border transition-colors',
         page.url.startsWith('/player/notifications')
-          ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+          ? 'bg-gold/15 border-gold/40 text-gold-light'
           : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800 text-slate-200'
       ]"
       title="Notifications"
@@ -16,7 +16,7 @@
 
       <span
         v-if="unreadCount > 0"
-        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-cyan-500 text-slate-950 text-[10px] font-black flex items-center justify-center shadow"
+        class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-gold text-slate-950 text-[10px] font-black flex items-center justify-center shadow"
       >
         {{ unreadCount > 99 ? '99+' : unreadCount }}
       </span>
@@ -26,9 +26,9 @@
     <Teleport to="body">
       <div
         v-if="liveToast"
-        class="fixed bottom-4 inset-x-3 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-96 bg-slate-900/95 backdrop-blur-md border border-cyan-500/40 rounded-2xl p-4 shadow-2xl shadow-black/75 z-[9999] flex items-start gap-3"
+        class="fixed bottom-4 inset-x-3 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-96 bg-slate-900/95 backdrop-blur-md border border-gold/40 rounded-2xl p-4 shadow-2xl shadow-black/75 z-[9999] flex items-start gap-3"
       >
-        <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/30 text-gold-light flex items-center justify-center shrink-0">
           <i :class="['bi text-sm', liveToast.icon || 'bi-bell-fill']"></i>
         </div>
         <div class="min-w-0 flex-1">
@@ -37,7 +37,7 @@
           <button
             type="button"
             @click="openToastTarget"
-            class="mt-2 text-[11px] font-bold text-cyan-400 hover:text-cyan-300 cursor-pointer inline-flex items-center gap-1"
+            class="mt-2 text-[11px] font-bold text-gold-light hover:text-gold-light cursor-pointer inline-flex items-center gap-1"
           >
             View Details <i class="bi bi-arrow-right text-[10px]"></i>
           </button>

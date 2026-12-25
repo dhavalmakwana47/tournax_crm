@@ -26,8 +26,8 @@
             type="button"
             class="shrink-0 lg:shrink lg:w-full text-left rounded-xl border px-3 py-2 lg:py-2.5 transition-all cursor-pointer"
             :class="selectedSessionId === session.id
-              ? 'bg-blue-600/12 border-blue-500/60 shadow-sm'
-              : 'tx-panel hover:border-blue-500/35'"
+              ? 'bg-gold/15 border-gold/60 shadow-sm'
+              : 'tx-panel hover:border-gold/35'"
             @click="selectSession(session.id)"
           >
             <div class="flex items-center justify-between gap-2">
@@ -35,7 +35,7 @@
               <span
                 class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0"
                 :class="selectedSessionId === session.id
-                  ? 'bg-blue-600 text-white'
+                  ? 'tx-gold-btn-flat'
                   : 'tx-well tx-muted'"
               >
                 {{ session.confirmed_count }}/{{ session.slot?.capacity || '—' }}
@@ -83,7 +83,7 @@
               <button
                 v-if="!['completed', 'cancelled'].includes(selectedSession.status)"
                 type="button"
-                class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer"
+                class="px-3 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold cursor-pointer"
                 @click="toggleRegisterForm(selectedSession.id)"
               >
                 {{ registerOpen[selectedSession.id] ? 'Close form' : '+ Register squad' }}
@@ -111,7 +111,7 @@
               <button
                 type="submit"
                 :disabled="registeringSessionId === selectedSession.id"
-                class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                class="px-3.5 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold disabled:opacity-50 cursor-pointer"
               >
                 Register squad
               </button>
@@ -130,7 +130,7 @@
                   <p class="text-xs font-semibold tx-ink">
                     <span
                       v-if="booking.slot"
-                      class="inline-flex items-center justify-center min-w-[1.5rem] px-1 mr-1.5 rounded tx-elevated text-[10px] font-black text-blue-500 tabular-nums"
+                      class="inline-flex items-center justify-center min-w-[1.5rem] px-1 mr-1.5 rounded tx-elevated text-[10px] font-black text-gold-light tabular-nums"
                     >#{{ booking.slot }}</span>
                     {{ booking.team?.name }}
                   </p>
@@ -141,7 +141,7 @@
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
-                    class="text-[10px] font-bold text-blue-500 cursor-pointer px-2 py-1"
+                    class="text-[10px] font-bold text-gold-light cursor-pointer px-2 py-1"
                     @click="toggleRoster(booking.id)"
                   >
                     {{ rosterOpen[booking.id] ? 'Hide roster' : 'Roster' }}
@@ -218,7 +218,7 @@
                     <button
                       type="submit"
                       :disabled="addingPlayerTeamId === booking.team.id"
-                      class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer"
+                      class="px-3 py-1.5 rounded-lg tx-gold-btn-flat text-[11px] font-bold disabled:opacity-50 cursor-pointer"
                     >
                       Add
                     </button>

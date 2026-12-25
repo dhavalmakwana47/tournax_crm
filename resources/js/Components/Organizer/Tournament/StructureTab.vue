@@ -17,7 +17,7 @@
       <button
         type="button"
         @click="emit('create-stage')"
-        class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all  cursor-pointer"
+        class="inline-flex items-center gap-2 tx-gold-btn-flat text-xs font-bold px-5 py-2.5 rounded-xl transition-all  cursor-pointer"
       >
         <i class="bi bi-plus-lg"></i>
         <span>Create First Stage</span>
@@ -102,7 +102,7 @@
                 <button
                   type="button"
                   @click="emit('create-round', stage)"
-                  class="text-[11px] font-bold text-blue-500 hover:underline cursor-pointer"
+                  class="text-[11px] font-bold text-gold-light hover:underline cursor-pointer"
                 >
                   + Add Round 1
                 </button>
@@ -116,7 +116,7 @@
                 :class="[
                   'w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer border',
                   selectedRound?.id === round.id
-                    ? 'tx-elevated border-blue-500 tx-ink'
+                    ? 'tx-elevated border-gold tx-ink'
                     : 'bg-transparent border-transparent hover:tx-panel tx-muted'
                 ]"
               >
@@ -125,7 +125,7 @@
                     :class="[
                       'px-1.5 py-0.5 rounded font-mono text-[10px] font-black',
                       selectedRound?.id === round.id
-                        ? 'bg-blue-600 text-white'
+                        ? 'tx-gold-btn-flat'
                         : 'tx-elevated tx-muted'
                     ]"
                   >
@@ -178,7 +178,7 @@
                 v-if="getGroups(selectedRound).length < selectedRound.number_of_groups"
                 type="button"
                 @click="emit('auto-generate-groups', selectedRound)"
-                class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer "
+                class="tx-gold-btn-flat text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer "
               >
                 <i class="bi bi-magic"></i>
                 <span>Auto-Generate {{ selectedRound.number_of_groups - getGroups(selectedRound).length }} Lobbies</span>
@@ -232,7 +232,7 @@
               <button
                 type="button"
                 @click="emit('auto-generate-groups', selectedRound)"
-                class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                class="tx-gold-btn-flat text-xs font-bold px-4 py-2 rounded-xl transition-all inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <i class="bi bi-magic"></i>
                 <span>Auto-Generate {{ selectedRound.number_of_groups }} Lobbies</span>
@@ -309,7 +309,7 @@
                     <button
                       type="button"
                       @click="emit('open-seeding', selectedRound.id)"
-                      class="text-[10px] font-bold text-blue-500 hover:underline cursor-pointer"
+                      class="text-[10px] font-bold text-gold-light hover:underline cursor-pointer"
                     >
                       Manage in Seeding Board →
                     </button>
@@ -341,7 +341,7 @@
                       <button
                         type="button"
                         @click="emit('bulk-matches', { round: selectedRound, group })"
-                        class="text-[10px] font-bold text-blue-500 hover:underline cursor-pointer"
+                        class="text-[10px] font-bold text-gold-light hover:underline cursor-pointer"
                       >
                         + Quick Generate
                       </button>

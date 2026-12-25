@@ -6,7 +6,7 @@
         <button
           type="button"
           class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
-          :class="viewMode === 'series' ? 'bg-blue-600 text-white shadow-sm' : 'tx-muted hover:tx-ink'"
+          :class="viewMode === 'series' ? 'tx-gold-btn-flat shadow-sm' : 'tx-muted hover:tx-ink'"
           @click="viewMode = 'series'"
         >
           <i class="bi bi-trophy"></i>
@@ -15,7 +15,7 @@
         <button
           type="button"
           class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
-          :class="viewMode === 'slots' ? 'bg-blue-600 text-white shadow-sm' : 'tx-muted hover:tx-ink'"
+          :class="viewMode === 'slots' ? 'tx-gold-btn-flat shadow-sm' : 'tx-muted hover:tx-ink'"
           @click="viewMode = 'slots'"
         >
           <i class="bi bi-grid-3x3-gap"></i>
@@ -35,7 +35,7 @@
           type="button"
           class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all cursor-pointer whitespace-nowrap shrink-0"
           :class="activePeriod === opt.id
-            ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
+            ? 'tx-gold-btn-flat border border-gold/60 shadow-sm'
             : 'tx-well tx-muted hover:tx-ink'"
           @click="selectPeriod(opt.id)"
         >
@@ -87,7 +87,7 @@
         <div class="p-4 sm:px-5 border-b tx-divider flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <h3 class="text-sm font-display font-bold tx-ink flex items-center gap-2">
-              <i class="bi bi-bar-chart-line text-blue-500"></i>
+              <i class="bi bi-bar-chart-line text-gold-light"></i>
               <span>Cumulative Series Standings</span>
             </h3>
             <p class="text-[11px] tx-muted mt-0.5">
@@ -105,7 +105,7 @@
             <input v-model="customTo" type="date" class="rounded-lg tx-well px-2.5 py-1.5 text-xs font-mono tx-ink" />
             <button
               type="button"
-              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
+              class="px-3 py-1.5 rounded-lg tx-gold-btn-flat text-xs font-bold cursor-pointer"
               @click="applyCustomRange"
             >
               Apply
@@ -221,8 +221,8 @@
               type="button"
               class="shrink-0 lg:shrink lg:w-full text-left rounded-xl border px-3 py-2 lg:py-2.5 transition-all cursor-pointer"
               :class="selectedSessionId === session.id
-                ? 'bg-blue-600/12 border-blue-500/60 shadow-sm'
-                : 'tx-panel hover:border-blue-500/35'"
+                ? 'bg-gold/15 border-gold/60 shadow-sm'
+                : 'tx-panel hover:border-gold/35'"
               @click="selectedSessionId = session.id"
             >
               <div class="flex items-center justify-between gap-2">
@@ -230,7 +230,7 @@
                 <span
                   class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shrink-0"
                   :class="selectedSessionId === session.id
-                    ? 'bg-blue-600 text-white'
+                    ? 'tx-gold-btn-flat'
                     : 'tx-well tx-muted'"
                 >
                   {{ session.standings?.length || 0 }}

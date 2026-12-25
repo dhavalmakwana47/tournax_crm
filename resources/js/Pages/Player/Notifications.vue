@@ -12,7 +12,7 @@
           type="button"
           @click="enableBrowserNotifications"
           :disabled="subscribingPush"
-          class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+          class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-gold-light text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
         >
           <i class="bi bi-bell-plus"></i>{{ webPushEnabled ? 'Enable Desktop & Background Alerts' : 'Enable Desktop Alerts' }}
         </button>
@@ -26,7 +26,7 @@
             type="button"
             @click="activateBackgroundPush"
             :disabled="subscribingPush"
-            class="bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
+            class="bg-gold/15 hover:bg-gold/25 border border-gold/35 text-gold-light text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
           >
             <i class="bi bi-broadcast"></i>{{ subscribingPush ? 'Enabling...' : 'Enable Closed-Tab Push' }}
           </button>
@@ -69,7 +69,7 @@
           type="button"
           @click="markAllAsRead"
           :disabled="markingAll"
-          class="bg-cyan-500 hover:bg-cyan-400 active:scale-95 disabled:opacity-50 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-lg shadow-cyan-500/10 inline-flex items-center gap-1.5"
+          class="tx-gold-btn-flat active:scale-95 disabled:opacity-50 text-xs font-extrabold px-4 py-2.5 rounded-xl transition-all cursor-pointer  inline-flex items-center gap-1.5"
         >
           <i class="bi bi-check2-all"></i>
           <span>{{ markingAll ? 'Marking...' : 'Mark All as Read' }}</span>
@@ -81,7 +81,7 @@
       <!-- Summary & Legend Bar -->
       <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
-          <span class="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-xs font-extrabold text-cyan-300 tabular-nums">
+          <span class="px-3 py-1.5 rounded-xl bg-gold/15 border border-gold/35 text-xs font-extrabold text-gold-light tabular-nums">
             {{ unreadCount }} Unread
           </span>
           <span
@@ -106,8 +106,8 @@
 
         <!-- Color Legend -->
         <div class="flex flex-wrap items-center gap-4 text-[11px] font-semibold">
-          <span class="inline-flex items-center gap-1.5 text-cyan-300">
-            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Unread (Highlighted)
+          <span class="inline-flex items-center gap-1.5 text-gold-light">
+            <span class="w-2.5 h-2.5 rounded-full bg-gold"></span> Unread (Highlighted)
           </span>
           <span class="inline-flex items-center gap-1.5 text-slate-400">
             <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span> Read
@@ -125,7 +125,7 @@
           :class="[
             'w-full text-left rounded-2xl p-4 sm:p-5 transition-all cursor-pointer flex items-start gap-3.5 sm:gap-4 border',
             !item.isRead
-              ? 'bg-cyan-950/35 hover:bg-cyan-950/50 border-cyan-500/45 border-l-4 border-l-cyan-400 shadow-lg shadow-cyan-500/5'
+              ? 'bg-gold/10 hover:bg-gold/15 border-gold/45 border-l-4 border-l-gold shadow-lg '
               : 'bg-slate-900/45 hover:bg-slate-900/80 border-slate-800/80 border-l-4 border-l-slate-700 opacity-80 hover:opacity-100'
           ]"
         >
@@ -134,7 +134,7 @@
             :class="[
               'w-10 h-10 sm:w-11 sm:h-11 rounded-xl border flex items-center justify-center shrink-0 mt-0.5',
               !item.isRead
-                ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-300'
+                ? 'bg-gold/20 border-gold-light/40 text-gold-light'
                 : 'bg-slate-950 border-slate-800 text-slate-500'
             ]"
           >
@@ -149,7 +149,7 @@
                   :class="[
                     'text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md',
                     !item.isRead
-                      ? 'bg-cyan-400 text-slate-950'
+                      ? 'bg-gold text-[#0b0c10]'
                       : 'bg-slate-800 text-slate-400 border border-slate-700'
                   ]"
                 >
@@ -159,7 +159,7 @@
                 <span
                   :class="[
                     'text-[10px] font-bold uppercase tracking-wider',
-                    !item.isRead ? 'text-cyan-300' : 'text-slate-500'
+                    !item.isRead ? 'text-gold-light' : 'text-slate-500'
                   ]"
                 >
                   {{ item.typeLabel }}
@@ -193,7 +193,7 @@
               <span
                 :class="[
                   'inline-flex items-center gap-1 font-bold',
-                  !item.isRead ? 'text-cyan-300' : 'text-slate-400'
+                  !item.isRead ? 'text-gold-light' : 'text-slate-400'
                 ]"
               >
                 Open <i class="bi bi-arrow-right text-[10px]"></i>
@@ -239,7 +239,7 @@
               :class="[
                 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer tabular-nums',
                 p === pagination.current_page
-                  ? 'bg-cyan-500 border-cyan-400 text-slate-950'
+                  ? 'bg-gold border-gold text-slate-950'
                   : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800',
               ]"
             >
@@ -260,7 +260,7 @@
 
       <!-- Empty State -->
       <div v-if="items.length === 0" class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 text-center space-y-2">
-        <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-800 text-cyan-400 flex items-center justify-center mx-auto text-xl">
+        <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-800 text-gold-light flex items-center justify-center mx-auto text-xl">
           <i class="bi bi-bell"></i>
         </div>
         <h3 class="text-base font-extrabold text-white">No Notifications Yet</h3>
@@ -269,7 +269,7 @@
         </p>
         <Link
           href="/player/dashboard"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-400 transition-colors"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-gold-light transition-colors"
         >
           Back to Dashboard <i class="bi bi-arrow-right text-[10px]"></i>
         </Link>

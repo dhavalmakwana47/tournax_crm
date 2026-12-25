@@ -8,7 +8,7 @@
       <div class="p-4 sm:p-5 border-b tx-divider flex items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-bold tx-ink flex items-center gap-2">
-            <i class="bi bi-award text-blue-500"></i>
+            <i class="bi bi-award text-gold-light"></i>
             {{ mode === 'edit' ? 'Edit Point System' : 'Configure Point System' }}
           </h3>
           <p class="text-[11px] tx-muted mt-0.5">
@@ -47,7 +47,7 @@
               :key="`def-${def.id}`"
               type="button"
               @click="applyPreset(def)"
-              class="px-3 py-1.5 rounded-lg tx-elevated hover:opacity-90 border border-blue-500/40 tx-ink text-[11px] font-semibold cursor-pointer transition-colors"
+              class="px-3 py-1.5 rounded-lg tx-elevated hover:opacity-90 border border-gold/40 tx-ink text-[11px] font-semibold cursor-pointer transition-colors"
             >
               Default: {{ def.name }}
             </button>
@@ -63,7 +63,7 @@
               :class="[
                 'p-3 rounded-xl border text-left cursor-pointer transition-colors',
                 scope === 'group'
-                  ? 'border-blue-500 bg-blue-600/10 tx-ink'
+                  ? 'border-gold bg-gold/10 tx-ink'
                   : 'tx-divider tx-well tx-muted hover:tx-ink'
               ]"
             >
@@ -77,7 +77,7 @@
               :class="[
                 'p-3 rounded-xl border text-left cursor-pointer transition-colors',
                 scope === 'round'
-                  ? 'border-blue-500 bg-blue-600/10 tx-ink'
+                  ? 'border-gold bg-gold/10 tx-ink'
                   : 'tx-divider tx-well tx-muted hover:tx-ink'
               ]"
             >
@@ -91,7 +91,7 @@
             <select
               v-model="form.group_id"
               required
-              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold"
             >
               <option v-for="g in groupsList" :key="g.id" :value="g.id">{{ g.label }}</option>
             </select>
@@ -103,7 +103,7 @@
             <select
               v-model="form.round_id"
               required
-              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold"
             >
               <option v-for="r in roundsList" :key="r.id" :value="r.id">{{ r.label }}</option>
             </select>
@@ -120,7 +120,7 @@
               type="text"
               required
               placeholder="e.g. BGMI 10-Point System"
-              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
             />
             <p v-if="form.errors.name" class="text-red-400 text-[11px]">{{ form.errors.name }}</p>
           </div>
@@ -135,7 +135,7 @@
               max="100"
               required
               @input="form.kill_point = toWholeNumber($event.target.value)"
-              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-blue-500"
+              class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold"
             />
             <p v-if="form.errors.kill_point" class="text-red-400 text-[11px]">{{ form.errors.kill_point }}</p>
           </div>
@@ -148,7 +148,7 @@
             v-model="form.description"
             type="text"
             placeholder="e.g. Standard qualifier scoring with 1 pt per elimination"
-            class="w-full tx-well rounded-xl px-3.5 py-2 tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl px-3.5 py-2 tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
           />
         </div>
 
@@ -198,7 +198,7 @@
                   max="1000"
                   required
                   @input="rule.placement_points = toWholeNumber($event.target.value)"
-                  class="w-full tx-well rounded-lg px-2 py-1 text-xs font-semibold tx-ink focus:outline-none focus:border-blue-500"
+                  class="w-full tx-well rounded-lg px-2 py-1 text-xs font-semibold tx-ink focus:outline-none focus:border-gold"
                   aria-label="Placement points"
                 />
               </div>
@@ -240,7 +240,7 @@
           <button
             type="submit"
             :disabled="form.processing"
-            class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer flex items-center gap-1.5"
+            class="px-5 py-2 rounded-xl tx-gold-btn-flat disabled:opacity-50 font-semibold cursor-pointer flex items-center gap-1.5"
           >
             <span v-if="form.processing" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             <span>{{ mode === 'edit' ? 'Save Changes' : 'Save Point System' }}</span>

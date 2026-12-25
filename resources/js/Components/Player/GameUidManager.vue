@@ -3,7 +3,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div>
         <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-          <i class="bi bi-controller text-cyan-400"></i>
+          <i class="bi bi-controller text-gold-light"></i>
           <span>Default In-Game UIDs &amp; Profiles</span>
         </h3>
         <p class="text-xs text-slate-400 mt-0.5">
@@ -13,7 +13,7 @@
       <Link
         v-if="showProfileLink"
         href="/player/profile"
-        class="text-xs font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1 shrink-0"
+        class="text-xs font-bold text-gold-light hover:text-gold-light inline-flex items-center gap-1 shrink-0"
       >
         Account Settings <i class="bi bi-arrow-right text-[10px]"></i>
       </Link>
@@ -28,7 +28,7 @@
       >
         <div class="min-w-0 space-y-1">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-gold/15 border border-gold/30 text-gold-light">
               {{ item.game_name }}
             </span>
             <span v-if="item.preferred_role" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
@@ -74,7 +74,7 @@
           <select
             v-model="form.game_id"
             required
-            class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+            class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-gold/50 focus:outline-none"
           >
             <option value="">Select Game</option>
             <option v-for="game in games" :key="game.id" :value="game.id">
@@ -94,7 +94,7 @@
             required
             maxlength="20"
             placeholder="e.g. AaravIGL"
-            class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none"
+            class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:border-gold/50 focus:outline-none"
           />
           <p v-if="form.errors.in_game_name" class="text-[11px] text-rose-400 mt-1">{{ form.errors.in_game_name }}</p>
         </div>
@@ -115,7 +115,7 @@
           <label class="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1">In-Game Role</label>
           <select
             v-model="form.preferred_role"
-            class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+            class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:border-gold/50 focus:outline-none"
           >
             <option value="">Any Role</option>
             <option v-for="role in playerRoles" :key="role.value" :value="role.value">
@@ -129,7 +129,7 @@
         <button
           type="submit"
           :disabled="form.processing || games.length === 0"
-          class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5"
+          class="px-4 py-2.5 rounded-xl tx-gold-btn-flat disabled:opacity-50 text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5"
         >
           <i class="bi bi-check2-circle"></i>
           <span>{{ form.processing ? 'Saving...' : 'Save Default Game UID' }}</span>

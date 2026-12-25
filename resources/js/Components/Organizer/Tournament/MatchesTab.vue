@@ -4,7 +4,7 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b tx-divider pb-3.5 sm:pb-4">
       <div>
         <h3 class="text-sm sm:text-base font-display font-bold tx-ink flex items-center gap-2">
-          <i class="bi bi-calendar2-week text-blue-500"></i>
+          <i class="bi bi-calendar2-week text-gold-light"></i>
           Match Schedule
         </h3>
         <p class="hidden sm:block text-xs tx-muted mt-0.5">
@@ -17,7 +17,7 @@
           v-if="allGroups.length > 0"
           type="button"
           @click="emit('bulk-matches', { round: selectedRoundObject, group: selectedGroupObject })"
-          class="flex-1 sm:flex-initial justify-center bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          class="flex-1 sm:flex-initial justify-center tx-gold-btn-flat text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
         >
           <i class="bi bi-lightning-charge-fill"></i>
           <span>Quick Generate</span>
@@ -39,7 +39,7 @@
     <div v-if="allGroups.length > 0" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
       <select
         v-model="filterStageId"
-        class="tx-well rounded-xl px-2.5 sm:px-3 py-2 text-xs tx-ink focus:outline-none focus:border-blue-500"
+        class="tx-well rounded-xl px-2.5 sm:px-3 py-2 text-xs tx-ink focus:outline-none focus:border-gold"
       >
         <option value="all">All Stages</option>
         <option v-for="s in stages" :key="s.id" :value="s.id">{{ s.name }}</option>
@@ -47,7 +47,7 @@
 
       <select
         v-model="filterRoundId"
-        class="tx-well rounded-xl px-2.5 sm:px-3 py-2 text-xs tx-ink focus:outline-none focus:border-blue-500"
+        class="tx-well rounded-xl px-2.5 sm:px-3 py-2 text-xs tx-ink focus:outline-none focus:border-gold"
       >
         <option value="all">All Rounds</option>
         <option v-for="r in availableRounds" :key="r.id" :value="r.id">{{ r.stageName }} → {{ r.name }}</option>
@@ -55,7 +55,7 @@
 
       <select
         v-model="filterGroupId"
-        class="tx-well rounded-xl px-2.5 sm:px-3 py-2 text-xs tx-ink focus:outline-none focus:border-blue-500"
+        class="tx-well rounded-xl px-2.5 sm:px-3 py-2 text-xs tx-ink focus:outline-none focus:border-gold"
       >
         <option value="all">All Groups</option>
         <option v-for="g in availableGroups" :key="g.id" :value="g.id">{{ g.label }}</option>
@@ -63,7 +63,7 @@
 
       <select
         v-model="filterStatus"
-        class="tx-well rounded-xl px-2.5 sm:px-3 py-2 text-xs tx-ink focus:outline-none focus:border-blue-500"
+        class="tx-well rounded-xl px-2.5 sm:px-3 py-2 text-xs tx-ink focus:outline-none focus:border-gold"
       >
         <option value="all">All Statuses</option>
         <option value="scheduled">Scheduled</option>
@@ -82,7 +82,7 @@
       <button
         type="button"
         @click="emit('navigate-tab', 'structure')"
-        class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
+        class="tx-gold-btn-flat text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
       >
         Go to Structure & Lobbies
       </button>
@@ -102,7 +102,7 @@
       <div
         v-for="item in filteredMatches"
         :key="item.match.id"
-        class="p-3 sm:p-4 rounded-xl tx-well hover:border-blue-500/35 transition-all flex flex-col xl:flex-row xl:items-center justify-between gap-3 overflow-hidden"
+        class="p-3 sm:p-4 rounded-xl tx-well hover:border-gold/35 transition-all flex flex-col xl:flex-row xl:items-center justify-between gap-3 overflow-hidden"
       >
         <div class="flex items-start gap-3.5 min-w-0 flex-1">
           <div class="w-10 h-10 rounded-xl tx-panel flex items-center justify-center font-mono font-black text-xs tx-ink flex-shrink-0">
@@ -221,7 +221,7 @@
           <button
             type="button"
             @click="emit('manage-lineup', { group: item.group, match: item.match })"
-            class="px-3 py-1.5 rounded-lg bg-blue-600/15 hover:bg-accent/25 border border-blue-500/40 tx-ink text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+            class="px-3 py-1.5 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/40 tx-ink text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
           >
             <i class="bi bi-list-ol text-[11px]"></i>
             <span>Lineup & Slots ({{ unwrapList(item.match.teams).length }})</span>

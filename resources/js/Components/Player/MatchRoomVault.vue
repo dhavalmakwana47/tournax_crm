@@ -39,7 +39,7 @@
           <p class="font-bold uppercase tracking-wider text-slate-500" :class="compact ? 'text-[8px]' : 'text-[10px]'">
             {{ compact ? 'Room ID' : 'Custom Room ID' }}
           </p>
-          <p class="font-mono font-black text-cyan-300 truncate" :class="compact ? 'text-xs' : 'text-sm'">
+          <p class="font-mono font-black text-gold-light truncate" :class="compact ? 'text-xs' : 'text-sm'">
             {{ roomAccess.roomId }}
           </p>
         </div>
@@ -128,7 +128,7 @@ const checkingIn = ref(false);
 
 const containerClass = computed(() => {
   if (props.roomAccess?.canViewRoom) {
-    return 'bg-cyan-950/25 border-cyan-500/35';
+    return 'bg-gold/10 border-gold/35';
   }
   if (props.roomAccess?.canCheckIn) {
     return 'bg-amber-950/25 border-amber-500/30';
@@ -137,7 +137,7 @@ const containerClass = computed(() => {
 });
 
 const headerIcon = computed(() => {
-  if (props.roomAccess?.canViewRoom) return 'bi-key-fill text-cyan-400';
+  if (props.roomAccess?.canViewRoom) return 'bi-key-fill text-gold-light';
   if (props.roomAccess?.canCheckIn) return 'bi-shield-check text-amber-400';
   return 'bi-lock-fill text-slate-400';
 });

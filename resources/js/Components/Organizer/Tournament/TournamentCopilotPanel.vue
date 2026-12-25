@@ -6,7 +6,7 @@
       @click="open = !open"
     >
       <span class="flex items-center gap-2 min-w-0">
-        <i class="bi bi-stars text-blue-500 text-base"></i>
+        <i class="bi bi-stars text-gold-light text-base"></i>
         <span>
           <span class="block text-sm font-extrabold tx-ink">AI Setup &amp; Rules Copilot</span>
           <span class="block text-[11px] tx-muted mt-0.5">Describe the event in plain English and fill the form, schedule, rules, and stage blueprint.</span>
@@ -21,7 +21,7 @@
           v-for="preset in presets"
           :key="preset.label"
           type="button"
-          class="px-3 py-1.5 rounded-full border tx-divider tx-well text-[11px] font-semibold tx-muted hover:tx-ink hover:border-blue-500/60 transition cursor-pointer"
+          class="px-3 py-1.5 rounded-full border tx-divider tx-well text-[11px] font-semibold tx-muted hover:tx-ink hover:border-gold/60 transition cursor-pointer"
           @click="prompt = preset.prompt"
         >
           {{ preset.label }}
@@ -37,7 +37,7 @@
           v-model="prompt"
           rows="4"
           maxlength="8000"
-          class="w-full tx-well rounded-xl px-4 py-3 text-sm tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-accent/40 transition-colors resize-none"
+          class="w-full tx-well rounded-xl px-4 py-3 text-sm tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/40 transition-colors resize-none"
           placeholder="64 BGMI squads, 4 groups of 16. Seed Team Soul (RaZaOP IGL, iSPY), GodLike (...). Distribute evenly into Group A-D. PMGC points, no emulators"
         ></textarea>
         <p class="text-[10px] tx-subtle mt-1">{{ prompt.trim().length }} / 8000 · Include team + player names to seed and distribute</p>
@@ -49,7 +49,7 @@
           <select
             id="copilot-game"
             v-model="gameId"
-            class="w-full tx-well rounded-xl px-3 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl px-3 py-2.5 text-xs tx-ink focus:outline-none focus:border-gold"
           >
             <option :value="null">Let copilot match</option>
             <option v-for="game in games" :key="game.id" :value="game.id">{{ game.name }}</option>
@@ -60,7 +60,7 @@
           <select
             id="copilot-tone"
             v-model="tone"
-            class="w-full tx-well rounded-xl px-3 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl px-3 py-2.5 text-xs tx-ink focus:outline-none focus:border-gold"
           >
             <option value="">Auto</option>
             <option value="competitive">Competitive</option>
@@ -75,7 +75,7 @@
             id="copilot-start"
             v-model="startDate"
             type="datetime-local"
-            class="w-full tx-well rounded-xl px-3 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl px-3 py-2.5 text-xs tx-ink focus:outline-none focus:border-gold"
           />
         </div>
       </div>
@@ -127,7 +127,7 @@
           <ol class="list-decimal list-inside space-y-0.5 tx-muted">
             <li>
               Open
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:underline">Google AI Studio (aistudio.google.com/apikey)</a>.
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-gold-light hover:underline">Google AI Studio (aistudio.google.com/apikey)</a>.
             </li>
             <li>Sign in and click <strong class="tx-ink">Create API key</strong>.</li>
             <li>Copy the key (it starts with <code class="tx-ink">AIza...</code>).</li>
@@ -142,7 +142,7 @@
               :type="showKeyPlain ? 'text' : 'password'"
               autocomplete="off"
               placeholder="Paste your Gemini API key (AIza...)"
-              class="flex-1 tx-well rounded-lg px-3 py-1.5 text-xs tx-ink font-mono focus:outline-none focus:border-blue-500"
+              class="flex-1 tx-well rounded-lg px-3 py-1.5 text-xs tx-ink font-mono focus:outline-none focus:border-gold"
               @keyup.enter="saveGeminiKey"
             />
             <button
@@ -154,7 +154,7 @@
             </button>
             <button
               type="button"
-              class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+              class="px-3 py-1.5 rounded-lg tx-gold-btn-flat disabled:opacity-50 text-xs font-semibold cursor-pointer"
               :disabled="isSavingKey || !geminiKeyInput.trim()"
               @click="saveGeminiKey"
             >
@@ -169,7 +169,7 @@
       <div class="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          class="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold px-5 py-2.5 rounded-xl inline-flex items-center gap-2 cursor-pointer"
+          class="tx-gold-btn-flat disabled:opacity-50 text-xs font-bold px-5 py-2.5 rounded-xl inline-flex items-center gap-2 cursor-pointer"
           :disabled="isGenerating || prompt.trim().length < 10"
           @click="generate"
         >
@@ -188,7 +188,7 @@
         <p v-if="errorMessage" class="text-xs text-red-400">{{ errorMessage }}</p>
       </div>
 
-      <div v-if="result" class="rounded-2xl border border-blue-500/30 bg-accent/5 p-4 space-y-4">
+      <div v-if="result" class="rounded-2xl border border-gold/30 bg-gold/5 p-4 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p class="text-xs font-extrabold tx-ink">{{ result.tournament.name }}</p>
@@ -216,7 +216,7 @@
                 v-model="stage.name"
                 type="text"
                 maxlength="100"
-                class="flex-1 min-w-[10rem] tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+                class="flex-1 min-w-[10rem] tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink focus:outline-none focus:border-gold"
                 @input="publishBlueprint"
               />
               <span class="text-[10px] uppercase tracking-wider tx-muted">{{ formatLabel(stage.stage_type) }}</span>
@@ -227,7 +227,7 @@
                   v-model="round.name"
                   type="text"
                   maxlength="100"
-                  class="sm:col-span-2 tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+                  class="sm:col-span-2 tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink focus:outline-none focus:border-gold"
                   @input="publishBlueprint"
                 />
                 <label class="text-[10px] tx-subtle">
@@ -255,7 +255,7 @@
               v-model="result.point_system.name"
               type="text"
               maxlength="100"
-              class="tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+              class="tx-panel rounded-lg px-2.5 py-1.5 text-xs tx-ink focus:outline-none focus:border-gold"
               @input="publishBlueprint"
             />
             <label class="text-[10px] tx-muted">
@@ -306,7 +306,7 @@
                 <span v-if="team.short_name" class="text-[10px] font-mono tx-muted">{{ team.short_name }}</span>
                 <span
                   v-if="team.group_name"
-                  class="text-[10px] px-1.5 py-0.5 rounded-md bg-blue-600/15 border border-blue-500/30 text-blue-500"
+                  class="text-[10px] px-1.5 py-0.5 rounded-md bg-gold/15 border border-gold/30 text-gold-light"
                 >
                   {{ team.group_name }}
                 </span>

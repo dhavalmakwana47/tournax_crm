@@ -2,7 +2,7 @@
   <div class="space-y-2 rounded-xl bg-slate-950/70 border border-slate-800/90 p-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <label class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-        <i class="bi bi-search text-cyan-400"></i>
+        <i class="bi bi-search text-gold-light"></i>
         Search &amp; Add Registered Player
       </label>
       <span class="text-[10px] text-slate-500">
@@ -17,11 +17,11 @@
         type="text"
         :disabled="isLineupFull"
         placeholder="Type player name, @username, IGN, or UID (min 2 chars)..."
-        class="w-full pl-8 pr-8 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:border-cyan-500/50 focus:outline-none disabled:opacity-50"
+        class="w-full pl-8 pr-8 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:border-gold/50 focus:outline-none disabled:opacity-50"
       />
       <span
         v-if="isSearching"
-        class="w-3.5 h-3.5 border-2 border-slate-600 border-t-cyan-400 rounded-full animate-spin absolute right-3 top-1/2 -translate-y-1/2"
+        class="w-3.5 h-3.5 border-2 border-slate-600 border-t-gold rounded-full animate-spin absolute right-3 top-1/2 -translate-y-1/2"
       ></span>
       <button
         v-else-if="query"
@@ -53,7 +53,7 @@
         <div class="min-w-0 space-y-0.5">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-xs font-bold text-white truncate">{{ user.name }}</span>
-            <span class="text-[11px] font-mono text-cyan-300">@{{ user.username }}</span>
+            <span class="text-[11px] font-mono text-gold-light">@{{ user.username }}</span>
           </div>
 
           <p
@@ -61,7 +61,7 @@
             class="text-[10px] text-slate-400 font-mono truncate"
           >
             IGN: <span class="text-slate-200">{{ resolveProfile(user).in_game_name }}</span>
-            &middot; UID: <span class="text-cyan-300">{{ resolveProfile(user).game_uid }}</span>
+            &middot; UID: <span class="text-gold-light">{{ resolveProfile(user).game_uid }}</span>
             <span v-if="resolveProfile(user).game_name" class="text-slate-500">
               ({{ resolveProfile(user).game_name }})
             </span>
@@ -78,7 +78,7 @@
           class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           :class="isAdded(user)
             ? 'bg-slate-800 text-slate-400 border border-slate-700'
-            : 'bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30'"
+            : 'bg-gold/15 hover:bg-gold/25 text-gold-light border border-gold/30'"
         >
           <template v-if="isAdded(user)">In Lineup</template>
           <template v-else-if="isLineupFull">Full (8/8)</template>

@@ -27,7 +27,7 @@
     </div>
     <button
       type="button"
-      class="h-8 px-2.5 rounded-lg bg-blue-600/12 border border-blue-500/25 text-[11px] font-bold text-blue-500 hover:bg-blue-600/20 cursor-pointer shrink-0 transition-colors"
+      class="h-8 px-2.5 rounded-lg bg-gold/15 border border-gold/25 text-[11px] font-bold text-gold-light hover:bg-gold/20 cursor-pointer shrink-0 transition-colors"
       @click="emit('change', today())"
     >
       Today

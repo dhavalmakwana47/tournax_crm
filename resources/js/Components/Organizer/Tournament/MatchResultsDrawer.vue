@@ -50,7 +50,7 @@
             class="px-3 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink text-xs font-semibold flex items-center gap-1.5"
             title="Export Team & Player results to 2-sheet Excel"
           >
-            <i class="bi bi-download text-blue-500"></i>
+            <i class="bi bi-download text-gold-light"></i>
             <span>Export Excel</span>
           </a>
 
@@ -99,9 +99,9 @@
       <div class="relative flex-1 overflow-y-auto p-3 sm:p-5 space-y-3 sm:space-y-4 text-xs">
         <div
           v-if="isSubmitting"
-          class="sticky top-0 z-20 rounded-xl border border-blue-500/40 tx-panel px-4 py-3 text-xs tx-ink flex items-center gap-2.5 shadow-lg"
+          class="sticky top-0 z-20 rounded-xl border border-gold/40 tx-panel px-4 py-3 text-xs tx-ink flex items-center gap-2.5 shadow-lg"
         >
-          <span class="w-4 h-4 border-2 border-blue-500/30 border-t-accent rounded-full animate-spin shrink-0"></span>
+          <span class="w-4 h-4 border-2 border-gold/30 border-t-gold rounded-full animate-spin shrink-0"></span>
           <span>Saving official match results &amp; recalculating all leaderboards... Please wait.</span>
         </div>
 
@@ -122,7 +122,7 @@
             <button
               type="button"
               @click="emit('open-lineup')"
-              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer"
+              class="px-4 py-2 rounded-xl tx-gold-btn-flat font-semibold cursor-pointer"
             >
               Open Match Lineup
             </button>
@@ -150,7 +150,7 @@
                 @click="toggleAllPlayers"
                 class="col-span-2 sm:col-span-1 justify-center px-2.5 py-1.5 rounded-lg tx-elevated hover:opacity-90 border tx-divider text-[11px] font-semibold tx-ink cursor-pointer inline-flex items-center gap-1.5"
               >
-                <i class="bi bi-person-lines-fill text-blue-500"></i>
+                <i class="bi bi-person-lines-fill text-gold-light"></i>
                 <span>{{ allPlayersExpanded ? 'Collapse All Players' : 'Expand All Players' }}</span>
               </button>
               <button
@@ -251,7 +251,7 @@
                 <div class="col-span-7 sm:col-span-3 sm:order-2 min-w-0">
                   <div class="font-bold tx-ink truncate text-[13px] sm:text-xs">{{ row.name }}</div>
                   <div class="text-[10px] tx-subtle flex flex-wrap items-center gap-1.5 mt-0.5">
-                    <span v-if="row.slot" class="font-mono text-blue-500">Slot #{{ row.slot }}</span>
+                    <span v-if="row.slot" class="font-mono text-gold-light">Slot #{{ row.slot }}</span>
                     <span v-if="row.short_name" class="font-mono">[{{ row.short_name }}]</span>
                   </div>
                 </div>
@@ -278,7 +278,7 @@
                     min="1"
                     max="100"
                     required
-                    class="w-full h-9 tx-panel rounded-lg px-2 sm:px-2.5 text-center sm:text-left font-mono font-bold tx-ink focus:outline-none focus:border-blue-500"
+                    class="w-full h-9 tx-panel rounded-lg px-2 sm:px-2.5 text-center sm:text-left font-mono font-bold tx-ink focus:outline-none focus:border-gold"
                   />
                 </div>
 
@@ -290,7 +290,7 @@
                     type="number"
                     inputmode="numeric"
                     min="0"
-                    class="w-full h-9 tx-panel rounded-lg px-2 sm:px-2.5 text-center sm:text-left font-mono tx-ink focus:outline-none focus:border-blue-500"
+                    class="w-full h-9 tx-panel rounded-lg px-2 sm:px-2.5 text-center sm:text-left font-mono tx-ink focus:outline-none focus:border-gold"
                   />
                 </div>
 
@@ -302,7 +302,7 @@
                     type="number"
                     inputmode="numeric"
                     min="0"
-                    class="w-full h-9 tx-panel rounded-lg px-2 text-center sm:text-left font-mono tx-ink focus:outline-none focus:border-blue-500"
+                    class="w-full h-9 tx-panel rounded-lg px-2 text-center sm:text-left font-mono tx-ink focus:outline-none focus:border-gold"
                   />
                 </div>
 
@@ -314,7 +314,7 @@
                     type="number"
                     inputmode="numeric"
                     min="0"
-                    class="w-full h-9 tx-panel rounded-lg px-2 text-center sm:text-left font-mono tx-ink focus:outline-none focus:border-blue-500"
+                    class="w-full h-9 tx-panel rounded-lg px-2 text-center sm:text-left font-mono tx-ink focus:outline-none focus:border-gold"
                   />
                 </div>
               </div>
@@ -328,10 +328,10 @@
                   :class="[
                     'w-full sm:w-auto inline-flex items-center justify-between sm:justify-start gap-2 px-3 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors',
                     row.expanded
-                      ? 'bg-blue-600/15 border-blue-500/40 text-blue-500'
+                      ? 'bg-gold/15 border-gold/40 text-gold-light'
                       : hasEnteredPlayerStats(row)
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/20'
-                        : 'tx-elevated tx-divider tx-ink hover:border-blue-500/50 hover:tx-ink',
+                        : 'tx-elevated tx-divider tx-ink hover:border-gold/50 hover:tx-ink',
                   ]"
                 >
                   <span class="inline-flex items-center gap-1.5">
@@ -388,7 +388,7 @@
                   <button
                     type="button"
                     @click="syncKillsFromPlayers(row)"
-                    class="px-2.5 py-1 rounded-lg bg-blue-600/15 hover:bg-accent/25 border border-blue-500/30 text-[11px] font-semibold text-blue-500 cursor-pointer inline-flex items-center gap-1"
+                    class="px-2.5 py-1 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/30 text-[11px] font-semibold text-gold-light cursor-pointer inline-flex items-center gap-1"
                   >
                     <i class="bi bi-arrow-up-circle"></i>
                     <span>Use Player Sum as Squad Kills ({{ sumPlayerKills(row) }})</span>
@@ -412,23 +412,23 @@
                     <div class="sm:col-span-8 grid grid-cols-3 sm:grid-cols-5 gap-2">
                       <div>
                         <label class="block text-[9px] font-semibold uppercase tx-subtle mb-0.5">Kills</label>
-                        <input v-model.number="p.kills" type="number" inputmode="numeric" min="0" class="w-full h-8 tx-panel rounded px-2 text-center sm:text-left text-xs font-mono tx-ink focus:outline-none focus:border-blue-500" />
+                        <input v-model.number="p.kills" type="number" inputmode="numeric" min="0" class="w-full h-8 tx-panel rounded px-2 text-center sm:text-left text-xs font-mono tx-ink focus:outline-none focus:border-gold" />
                       </div>
                       <div>
                         <label class="block text-[9px] font-semibold uppercase tx-subtle mb-0.5">Damage</label>
-                        <input v-model.number="p.damage" type="number" inputmode="numeric" min="0" class="w-full h-8 tx-panel rounded px-2 text-center sm:text-left text-xs font-mono tx-ink focus:outline-none focus:border-blue-500" />
+                        <input v-model.number="p.damage" type="number" inputmode="numeric" min="0" class="w-full h-8 tx-panel rounded px-2 text-center sm:text-left text-xs font-mono tx-ink focus:outline-none focus:border-gold" />
                       </div>
                       <div>
                         <label class="block text-[9px] font-semibold uppercase tx-subtle mb-0.5">Assists</label>
-                        <input v-model.number="p.assists" type="number" inputmode="numeric" min="0" class="w-full h-8 tx-panel rounded px-2 text-center sm:text-left text-xs font-mono tx-ink focus:outline-none focus:border-blue-500" />
+                        <input v-model.number="p.assists" type="number" inputmode="numeric" min="0" class="w-full h-8 tx-panel rounded px-2 text-center sm:text-left text-xs font-mono tx-ink focus:outline-none focus:border-gold" />
                       </div>
                       <div>
                         <label class="block text-[9px] font-semibold uppercase tx-subtle mb-0.5">Headshots</label>
-                        <input v-model.number="p.headshots" type="number" inputmode="numeric" min="0" class="w-full h-8 tx-panel rounded px-2 text-center sm:text-left text-xs font-mono tx-ink focus:outline-none focus:border-blue-500" />
+                        <input v-model.number="p.headshots" type="number" inputmode="numeric" min="0" class="w-full h-8 tx-panel rounded px-2 text-center sm:text-left text-xs font-mono tx-ink focus:outline-none focus:border-gold" />
                       </div>
                       <div>
                         <label class="block text-[9px] font-semibold uppercase tx-subtle mb-0.5">Revives</label>
-                        <input v-model.number="p.revives" type="number" inputmode="numeric" min="0" class="w-full h-8 tx-panel rounded px-2 text-center sm:text-left text-xs font-mono tx-ink focus:outline-none focus:border-blue-500" />
+                        <input v-model.number="p.revives" type="number" inputmode="numeric" min="0" class="w-full h-8 tx-panel rounded px-2 text-center sm:text-left text-xs font-mono tx-ink focus:outline-none focus:border-gold" />
                       </div>
                     </div>
                   </div>
@@ -448,7 +448,7 @@
           type="button"
           @click="submitResults"
           :disabled="isSubmitting"
-          class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+          class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl tx-gold-btn-flat disabled:opacity-50 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
         >
           <span v-if="isSubmitting" class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
           <span>{{ isSubmitting ? 'Saving & Recalculating...' : (hasSubmittedResults ? 'Update Results' : 'Submit Results') }}</span>

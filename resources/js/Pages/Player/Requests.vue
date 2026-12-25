@@ -19,7 +19,7 @@
         </Link>
         <Link
           :href="activeType === 'scrims' ? '/tournaments?type=scrims' : '/tournaments'"
-          class="bg-cyan-500 hover:bg-cyan-400 active:scale-95 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-cyan-500/10 inline-flex items-center gap-1.5"
+          class="tx-gold-btn-flat active:scale-95 text-xs font-bold px-4 py-2.5 rounded-xl transition-all  inline-flex items-center gap-1.5"
         >
           <i class="bi bi-search text-xs"></i>
           {{ activeType === 'scrims' ? 'Find Scrims' : 'Find Tournaments' }}
@@ -36,7 +36,7 @@
           type="button"
           class="flex-1 min-w-[10rem] px-4 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer inline-flex items-center justify-center gap-2"
           :class="activeType === tab.key
-            ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+            ? 'bg-gold/15 border-gold/40 text-gold-light'
             : 'bg-slate-950/60 border-transparent text-slate-400 hover:text-white hover:border-slate-700'"
           @click="setType(tab.key)"
         >
@@ -44,7 +44,7 @@
           <span>{{ tab.label }}</span>
           <span
             class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tabular-nums"
-            :class="activeType === tab.key ? 'bg-cyan-500/20 text-cyan-200' : 'bg-slate-800 text-slate-400'"
+            :class="activeType === tab.key ? 'bg-gold/20 text-gold-light' : 'bg-slate-800 text-slate-400'"
           >
             {{ tab.count }}
           </span>
@@ -60,14 +60,14 @@
             type="button"
             class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer inline-flex items-center gap-2"
             :class="activeStatus === tab.key
-              ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+              ? 'bg-gold/15 border-gold/40 text-gold-light'
               : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'"
             @click="setStatus(tab.key)"
           >
             <span>{{ tab.label }}</span>
             <span
               class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tabular-nums"
-              :class="activeStatus === tab.key ? 'bg-cyan-500/20 text-cyan-200' : 'bg-slate-800 text-slate-400'"
+              :class="activeStatus === tab.key ? 'bg-gold/20 text-gold-light' : 'bg-slate-800 text-slate-400'"
             >
               {{ tab.count }}
             </span>
@@ -80,7 +80,7 @@
             v-model="searchQuery"
             type="search"
             :placeholder="activeType === 'scrims' ? 'Search SX code, team, series…' : 'Search TX code, team, tournament…'"
-            class="w-full bg-slate-950/80 border border-slate-800 focus:border-cyan-500/50 focus:outline-none rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-500"
+            class="w-full bg-slate-950/80 border border-slate-800 focus:border-gold/50 focus:outline-none rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-500"
             @keyup.enter="applySearch"
           />
         </div>
@@ -100,7 +100,7 @@
                   <div class="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-[11px] font-mono font-bold text-cyan-300 cursor-pointer transition-colors"
+                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-gold/40 text-[11px] font-mono font-bold text-gold-light cursor-pointer transition-colors"
                       title="Copy reference code"
                       @click="copyCode(req.referenceCode)"
                     >
@@ -113,7 +113,7 @@
                   <Link
                     v-if="req.tournament?.url"
                     :href="req.tournament.url"
-                    class="text-base font-extrabold text-white hover:text-cyan-400 transition-colors leading-snug block"
+                    class="text-base font-extrabold text-white hover:text-gold-light transition-colors leading-snug block"
                   >
                     {{ req.tournament.name }}
                   </Link>
@@ -184,7 +184,7 @@
         </div>
 
         <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 text-center space-y-2">
-          <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-800 text-cyan-400 flex items-center justify-center mx-auto text-xl">
+          <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-800 text-gold-light flex items-center justify-center mx-auto text-xl">
             <i class="bi bi-trophy"></i>
           </div>
           <h3 class="text-base font-extrabold text-white">
@@ -196,7 +196,7 @@
           <Link
             v-if="(tournamentCounts.all ?? 0) === 0"
             href="/tournaments"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold mt-2"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl tx-gold-btn-flat text-xs font-bold mt-2"
           >
             Browse Tournaments
           </Link>
@@ -256,7 +256,7 @@
                   <button
                     v-if="booking.reference_code"
                     type="button"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-[11px] font-mono font-bold text-cyan-300 cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-gold/40 text-[11px] font-mono font-bold text-gold-light cursor-pointer"
                     title="Copy reference code"
                     @click="copyCode(booking.reference_code)"
                   >
@@ -271,7 +271,7 @@
                 <a
                   v-if="booking.series_url"
                   :href="booking.series_url"
-                  class="text-base font-extrabold text-white hover:text-cyan-400 block leading-snug"
+                  class="text-base font-extrabold text-white hover:text-gold-light block leading-snug"
                 >
                   {{ booking.series_name }}
                 </a>
@@ -333,14 +333,14 @@
                 <a
                   v-if="booking.leaderboard_url"
                   :href="booking.leaderboard_url"
-                  class="text-[11px] font-bold text-cyan-300 hover:text-cyan-200"
+                  class="text-[11px] font-bold text-gold-light hover:text-gold-light"
                 >
                   Full board
                 </a>
                 <button
                   v-if="booking.has_published_room || booking.rooms?.length"
                   type="button"
-                  class="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                  class="text-[11px] font-bold text-gold-light hover:text-gold-light cursor-pointer"
                   @click="togglePanel(booking.id, 'rooms')"
                 >
                   Room IDs
@@ -369,7 +369,7 @@
                   <tr
                     v-for="row in booking.standings"
                     :key="`${booking.id}-s-${row.team_id}`"
-                    :class="row.is_mine ? 'bg-cyan-500/10 text-cyan-100' : 'text-slate-300'"
+                    :class="row.is_mine ? 'bg-gold/10 text-gold-light' : 'text-slate-300'"
                   >
                     <td class="px-3 py-1.5 font-bold">{{ row.rank }}</td>
                     <td class="px-3 py-1.5 font-semibold truncate max-w-[10rem]">{{ row.team_name }}</td>
@@ -391,7 +391,7 @@
                   <p class="text-[10px] text-slate-500 uppercase">{{ room.status }}</p>
                 </div>
                 <div v-if="room.room_published" class="flex flex-wrap gap-2 text-xs">
-                  <span class="font-mono bg-slate-900 border border-slate-700 px-2 py-1 rounded-lg text-cyan-300">ID: {{ room.room_id || '—' }}</span>
+                  <span class="font-mono bg-slate-900 border border-slate-700 px-2 py-1 rounded-lg text-gold-light">ID: {{ room.room_id || '—' }}</span>
                   <span class="font-mono bg-slate-900 border border-slate-700 px-2 py-1 rounded-lg text-amber-300">PW: {{ room.room_password || '—' }}</span>
                 </div>
                 <span v-else class="text-[11px] text-slate-500">Room not published yet</span>
@@ -432,7 +432,7 @@
         </div>
 
         <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 text-center space-y-2">
-          <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-800 text-cyan-400 flex items-center justify-center mx-auto text-xl">
+          <div class="w-12 h-12 rounded-2xl bg-slate-950 border border-slate-800 text-gold-light flex items-center justify-center mx-auto text-xl">
             <i class="bi bi-joystick"></i>
           </div>
           <h3 class="text-base font-extrabold text-white">
@@ -444,7 +444,7 @@
           <Link
             v-if="(scrimCounts.all ?? 0) === 0"
             href="/player/scrims"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold mt-2"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl tx-gold-btn-flat text-xs font-bold mt-2"
           >
             Book a Slot
           </Link>

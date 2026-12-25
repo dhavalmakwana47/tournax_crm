@@ -185,7 +185,7 @@
               :class="[
                 'aspect-square rounded-xl overflow-hidden border-2 transition cursor-pointer relative',
                 profileForm.avatar === optionUrl
-                  ? (isPlayer ? 'border-cyan-400 ring-2 ring-cyan-400/35 scale-105' : 'border-accent ring-2 ring-accent/35 scale-105')
+                  ? (isPlayer ? 'border-gold ring-2 ring-gold/35 scale-105' : 'border-gold ring-2 ring-gold/35 scale-105')
                   : 'border-transparent opacity-75 hover:opacity-100 hover:border-slate-600',
               ]"
               :title="`Character Avatar #${idx + 1}`"
@@ -631,15 +631,15 @@ const headingTextClass = computed(() => (isPlayer.value ? 'text-white' : 'text-z
 const labelTextClass = computed(() => (isPlayer.value ? 'text-slate-200' : 'text-zinc-200'));
 const mutedTextClass = computed(() => (isPlayer.value ? 'text-slate-400' : 'text-zinc-400'));
 const subtleTextClass = computed(() => (isPlayer.value ? 'text-slate-500' : 'text-zinc-500'));
-const accentIconClass = computed(() => (isPlayer.value ? 'text-cyan-400' : 'text-accent'));
+const accentIconClass = computed(() => (isPlayer.value ? 'text-gold-light' : 'text-gold-light'));
 const avatarClass = computed(() =>
   isPlayer.value
-    ? 'bg-cyan-500/15 border-cyan-500/30 text-cyan-300'
+    ? 'bg-gold/15 border-gold/30 text-gold-light'
     : 'bg-elevated border-line text-zinc-100',
 );
 const pillClass = computed(() =>
   isPlayer.value
-    ? 'bg-slate-950/60 border-slate-700 text-cyan-300'
+    ? 'bg-slate-950/60 border-slate-700 text-gold-light'
     : 'bg-elevated border-line text-zinc-300',
 );
 const lockedBadgeClass = computed(() =>
@@ -654,13 +654,13 @@ const lockedInputClass = computed(() =>
 );
 const inputClass = computed(() =>
   isPlayer.value
-    ? 'bg-slate-950/80 border-slate-800 text-white placeholder-slate-500 focus:border-cyan-500'
-    : 'bg-canvas border-line text-zinc-100 placeholder-zinc-500 focus:border-accent',
+    ? 'bg-slate-950/80 border-slate-800 text-white placeholder-slate-500 focus:border-gold'
+    : 'bg-canvas border-line text-zinc-100 placeholder-zinc-500 focus:border-gold',
 );
 const primaryBtnClass = computed(() =>
   isPlayer.value
-    ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold'
-    : 'bg-accent hover:bg-accent-hover text-white',
+    ? 'tx-gold-btn-flat'
+    : 'tx-gold-btn-flat',
 );
 const secondaryBtnClass = computed(() =>
   isPlayer.value

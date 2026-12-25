@@ -287,7 +287,7 @@ const paidTransactions = computed(() =>
                     :class="[
                         'flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 -mb-px transition-colors',
                         activeTab === tab.key
-                            ? 'border-accent text-accent'
+                            ? 'border-gold text-gold-light'
                             : 'border-transparent text-zinc-400 hover:text-zinc-200',
                     ]"
                 >
@@ -310,10 +310,10 @@ const paidTransactions = computed(() =>
                                 <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
                                     <i class="bi bi-check-circle-fill"></i> Active Plan
                                 </span>
-                                <span v-if="summary.is_paid" class="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[11px] font-bold text-accent">
+                                <span v-if="summary.is_paid" class="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-[11px] font-bold text-gold-light">
                                     <i class="bi bi-star-fill"></i> Paid
                                 </span>
-                                <span v-if="summary.payment_type === 'subscription'" class="inline-flex items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-[11px] font-bold text-blue-300">
+                                <span v-if="summary.payment_type === 'subscription'" class="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-0.5 text-[11px] font-bold text-gold-light">
                                     <i class="bi bi-arrow-repeat"></i> Auto-renews
                                 </span>
                                 <span v-else-if="summary.payment_type === 'one_time'" class="inline-flex items-center gap-1 rounded-full border border-zinc-500/30 bg-zinc-500/10 px-2.5 py-0.5 text-[11px] font-bold text-zinc-300">
@@ -349,7 +349,7 @@ const paidTransactions = computed(() =>
                                 v-if="summary.plan_slug !== 'esports-suite'"
                                 href="#"
                                 @click.prevent="activeTab = 'plans'"
-                                class="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
+                                class="inline-flex items-center gap-2 rounded-xl tx-gold-btn-flat px-4 py-2.5 text-sm font-semibold hover:brightness-105 transition-colors"
                             >
                                 <i class="bi bi-arrow-up-circle"></i>
                                 Upgrade
@@ -447,7 +447,7 @@ const paidTransactions = computed(() =>
                             <div class="h-2 w-full rounded-full bg-canvas border border-line overflow-hidden">
                                 <div
                                     class="h-full rounded-full transition-all duration-500"
-                                    :class="usagePercent >= 90 ? 'bg-red-500' : usagePercent >= 70 ? 'bg-amber-500' : 'bg-accent'"
+                                    :class="usagePercent >= 90 ? 'bg-red-500' : usagePercent >= 70 ? 'bg-amber-500' : 'bg-gold'"
                                     :style="{ width: `${usagePercent}%` }"
                                 ></div>
                             </div>
@@ -467,7 +467,7 @@ const paidTransactions = computed(() =>
                             <div class="h-2 w-full rounded-full bg-canvas border border-line overflow-hidden">
                                 <div
                                     class="h-full rounded-full transition-all duration-500"
-                                    :class="scrimUsagePercent >= 90 ? 'bg-red-500' : scrimUsagePercent >= 70 ? 'bg-amber-500' : 'bg-accent'"
+                                    :class="scrimUsagePercent >= 90 ? 'bg-red-500' : scrimUsagePercent >= 70 ? 'bg-amber-500' : 'bg-gold'"
                                     :style="{ width: `${scrimUsagePercent}%` }"
                                 ></div>
                             </div>
@@ -522,7 +522,7 @@ const paidTransactions = computed(() =>
                             <!-- Plan & Type -->
                             <div class="lg:col-span-3 flex items-center gap-2.5 min-w-0">
                                 <div class="w-8 h-8 rounded-lg bg-elevated border border-line flex items-center justify-center flex-shrink-0">
-                                    <i class="bi bi-gem text-xs text-accent"></i>
+                                    <i class="bi bi-gem text-xs text-gold-light"></i>
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-xs font-semibold text-zinc-200 truncate">{{ tx.plan_name }}</p>
@@ -652,7 +652,7 @@ const paidTransactions = computed(() =>
 
                         <div class="flex items-start justify-between gap-2 mb-3">
                             <h4 class="text-sm font-bold text-white">{{ plan.name }}</h4>
-                            <span v-if="plan.slug === 'pro-organizer' && !isCurrent(plan)" class="rounded-md bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">Popular</span>
+                            <span v-if="plan.slug === 'pro-organizer' && !isCurrent(plan)" class="rounded-md bg-gold/15 px-2 py-0.5 text-[10px] font-bold text-gold-light">Popular</span>
                         </div>
 
                         <div class="flex flex-wrap items-baseline gap-2 mb-4">
@@ -680,7 +680,7 @@ const paidTransactions = computed(() =>
                                 :class="[
                                     'flex-1 rounded-lg px-2 py-2 text-[11px] font-semibold transition-all',
                                     getPaymentType(plan) === 'subscription'
-                                        ? 'bg-accent text-white shadow-sm'
+                                        ? 'tx-gold-btn-flat shadow-sm'
                                         : 'text-zinc-400 hover:text-zinc-200',
                                 ]"
                             >
@@ -701,7 +701,7 @@ const paidTransactions = computed(() =>
                         </div>
                         <p v-if="planPrice(plan) > 0 && planOneTimePrice(plan)" class="text-[10px] text-zinc-500 mb-3 -mt-2">
                             <template v-if="getPaymentType(plan) === 'subscription'">
-                                <i class="bi bi-arrow-repeat mr-1 text-accent"></i>Auto-renews every 30 days. Cancel anytime.
+                                <i class="bi bi-arrow-repeat mr-1 text-gold-light"></i>Auto-renews every 30 days. Cancel anytime.
                             </template>
                             <template v-else>
                                 <i class="bi bi-calendar-check mr-1 text-zinc-400"></i>Access for 30 days. No auto-renewal.
@@ -710,9 +710,9 @@ const paidTransactions = computed(() =>
 
                         <ul class="flex-1 space-y-2 mb-5">
                             <li v-for="(feat, idx) in (plan.features || []).map(normalizeFeature)" :key="idx" class="flex items-start gap-2 text-xs">
-                                <i :class="['bi mt-0.5 flex-shrink-0', feat.enabled ? 'bi-check-lg text-accent' : 'bi-x-lg text-zinc-600']"></i>
+                                <i :class="['bi mt-0.5 flex-shrink-0', feat.enabled ? 'bi-check-lg text-gold-light' : 'bi-x-lg text-zinc-600']"></i>
                                 <span :class="feat.enabled ? 'text-zinc-300' : 'text-zinc-600 line-through'">{{ feat.label }}</span>
-                                <span v-if="feat.value" class="ml-auto text-[10px] font-semibold text-accent flex-shrink-0">{{ feat.value }}</span>
+                                <span v-if="feat.value" class="ml-auto text-[10px] font-semibold text-gold-light flex-shrink-0">{{ feat.value }}</span>
                             </li>
                         </ul>
 
@@ -727,7 +727,7 @@ const paidTransactions = computed(() =>
                             <button v-else type="button" :disabled="loadingPlanId !== null" @click="openRazorpay(plan)"
                                 :class="[
                                     'w-full rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed',
-                                    plan.slug === 'pro-organizer' ? 'bg-accent text-white hover:bg-accent-hover' : 'border border-line bg-elevated text-zinc-200 hover:text-white',
+                                    plan.slug === 'pro-organizer' ? 'tx-gold-btn-flat hover:brightness-105' : 'border border-line bg-elevated text-zinc-200 hover:',
                                 ]"
                             >
                                 <span v-if="loadingPlanId === plan.id" class="inline-flex items-center gap-2 justify-center">

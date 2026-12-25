@@ -9,7 +9,7 @@
       class="tx-panel rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
     >
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl tx-well flex items-center justify-center text-blue-500 flex-shrink-0">
+        <div class="w-9 h-9 rounded-xl tx-well flex items-center justify-center text-gold-light flex-shrink-0">
           <i class="bi bi-inbox-fill"></i>
         </div>
         <div>
@@ -63,7 +63,7 @@
           :href="`/organizer/tournaments/${tournament.id}/teams/export`"
           class="tx-elevated hover:opacity-90 tx-ink border tx-divider text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5"
         >
-          <i class="bi bi-download text-blue-500"></i>
+          <i class="bi bi-download text-gold-light"></i>
           <span>Export Excel</span>
         </a>
 
@@ -89,7 +89,7 @@
         <button
           type="button"
           @click="emit('create-team')"
-          class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all  flex items-center gap-1.5 cursor-pointer"
+          class="tx-gold-btn-flat text-xs font-bold px-4 py-2.5 rounded-xl transition-all  flex items-center gap-1.5 cursor-pointer"
         >
           <i class="bi bi-plus-circle-fill"></i>
           <span>Register Squad</span>
@@ -109,7 +109,7 @@
         </div>
         <div class="w-full h-2 rounded-full tx-elevated overflow-hidden">
           <div
-            class="h-full bg-blue-600 transition-all duration-500"
+            class="h-full bg-gold transition-all duration-500"
             :style="{ width: `${Math.min(100, (teams.length / (maxTeams || 1)) * 100)}%` }"
           ></div>
         </div>
@@ -124,7 +124,7 @@
           :class="[
             'px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border',
             statusFilter === f.value
-              ? 'tx-elevated border-blue-500 tx-ink'
+              ? 'tx-elevated border-gold tx-ink'
               : 'tx-well tx-divider tx-muted hover:tx-ink'
           ]"
         >
@@ -138,7 +138,7 @@
           v-model="searchQuery"
           type="text"
           placeholder="Search squad, tag, or player..."
-          class="w-full tx-well focus:border-blue-500 rounded-xl pl-9 pr-4 py-2.5 text-xs tx-ink placeholder-zinc-500 outline-none"
+          class="w-full tx-well focus:border-gold rounded-xl pl-9 pr-4 py-2.5 text-xs tx-ink placeholder-zinc-500 outline-none"
         />
       </div>
     </div>
@@ -156,7 +156,7 @@
         v-if="!searchQuery && statusFilter === 'all'"
         type="button"
         @click="emit('create-team')"
-        class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer"
+        class="inline-flex items-center gap-1.5 tx-gold-btn-flat text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer"
       >
         <i class="bi bi-plus-lg"></i> Register First Squad
       </button>
@@ -238,7 +238,7 @@
           <button
             type="button"
             @click="emit('open-roster', team)"
-            class="text-xs font-bold text-blue-500 hover:underline flex items-center gap-1.5 cursor-pointer"
+            class="text-xs font-bold text-gold-light hover:underline flex items-center gap-1.5 cursor-pointer"
           >
             <i class="bi bi-people"></i>
             <span>Manage Roster ({{ getTeamPlayers(team).length }})</span>

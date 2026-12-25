@@ -3,7 +3,7 @@
     <div class="tx-panel rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div class="space-y-1">
         <h3 class="text-base font-bold tx-ink flex items-center gap-2">
-          <i class="bi bi-award text-blue-500"></i>
+          <i class="bi bi-award text-gold-light"></i>
           Scoring & Point Systems
         </h3>
         <p class="text-xs tx-muted max-w-2xl leading-relaxed">
@@ -14,7 +14,7 @@
       <button
         type="button"
         @click="emit('create-point-system', { assignTo: 'series' })"
-        class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
+        class="tx-gold-btn-flat text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
       >
         <i class="bi bi-plus-lg"></i>
         <span>Create Custom System</span>
@@ -53,7 +53,7 @@
                 </span>
                 <span
                   v-if="isSeriesDefault(ps)"
-                  class="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-600/15 border border-blue-500/40 text-blue-500"
+                  class="text-[10px] font-semibold px-2 py-0.5 rounded bg-gold/15 border border-gold/40 text-gold-light"
                 >
                   Series default
                 </span>
@@ -113,7 +113,7 @@
               <span class="text-sm font-bold tx-ink">{{ seriesDefault.name }}</span>
               <span
                 v-if="seriesDefault.is_custom"
-                class="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-600/15 border border-blue-500/40 text-blue-500"
+                class="text-[10px] font-semibold px-2 py-0.5 rounded bg-gold/15 border border-gold/40 text-gold-light"
               >
                 Custom
               </span>
@@ -165,7 +165,7 @@
         <span>No series default — lobbies use the global default template.</span>
         <button
           type="button"
-          class="text-blue-500 hover:underline font-semibold cursor-pointer"
+          class="text-gold-light hover:underline font-semibold cursor-pointer"
           @click="emit('create-point-system', { assignTo: 'series' })"
         >
           Configure now →
@@ -259,7 +259,7 @@
         </div>
         <button
           type="button"
-          class="text-xs text-blue-500 font-semibold cursor-pointer"
+          class="text-xs text-gold-light font-semibold cursor-pointer"
           @click="emit('navigate-tab', 'sessions')"
         >
           Manage lobbies →

@@ -139,7 +139,7 @@
             :key="img.index"
             type="button"
             @click="previewImageUrl = img.url"
-            class="w-20 h-14 rounded-lg overflow-hidden border tx-divider hover:border-blue-500 transition cursor-pointer"
+            class="w-20 h-14 rounded-lg overflow-hidden border tx-divider hover:border-gold transition cursor-pointer"
           >
             <img :src="img.url" alt="Player proof screenshot" class="w-full h-full object-cover" />
           </button>
@@ -152,7 +152,7 @@
             type="text"
             maxlength="1000"
             :placeholder="sub.organizer_note || 'Optional organizer note for squad...'"
-            class="flex-1 px-2.5 py-1.5 rounded-lg tx-well text-[11px] tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+            class="flex-1 px-2.5 py-1.5 rounded-lg tx-well text-[11px] tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
           />
           <div class="flex items-center gap-1.5 shrink-0">
             <button

@@ -225,7 +225,7 @@
               type="number"
               min="1"
               max="100"
-              class="w-full h-10 tx-well rounded-xl px-3 font-mono font-bold tx-ink focus:outline-none focus:border-blue-500"
+              class="w-full h-10 tx-well rounded-xl px-3 font-mono font-bold tx-ink focus:outline-none focus:border-gold"
             />
             <p class="text-[10px] tx-subtle">
               Use <span class="font-mono tx-muted">1</span> if your first screenshot begins at #1.
@@ -390,7 +390,7 @@
                           'w-12 h-7 rounded px-1.5 font-mono font-bold text-xs text-center border focus:outline-none',
                           duplicateRanks.has(Number(team.rank))
                             ? 'bg-amber-950/40 border-amber-500/60 text-amber-200'
-                            : 'bg-blue-600/15 border-blue-500/30 text-blue-500',
+                            : 'bg-gold/15 border-gold/30 text-gold-light',
                         ]"
                       />
                     </label>
@@ -418,7 +418,7 @@
                       min="0"
                       max="99"
                       @input="updatePlayerKills(team, player, $event.target.value)"
-                      class="w-9 tx-well rounded px-1 py-0.5 text-center font-mono text-sky-500 font-bold focus:outline-none focus:border-blue-500"
+                      class="w-9 tx-well rounded px-1 py-0.5 text-center font-mono text-sky-500 font-bold focus:outline-none focus:border-gold"
                     />
                     <span class="tx-subtle">{{ player.confidence }}%</span>
                   </span>
@@ -453,7 +453,7 @@
                   <select
                     v-if="unassignedPlayers.length > 0"
                     @change="assignUnmatchedLine(idx, $event.target.value); $event.target.value = ''"
-                    class="h-7 max-w-[190px] tx-panel rounded px-2 text-[11px] tx-ink focus:outline-none focus:border-blue-500"
+                    class="h-7 max-w-[190px] tx-panel rounded px-2 text-[11px] tx-ink focus:outline-none focus:border-gold"
                   >
                     <option value="">Assign player...</option>
                     <option
@@ -514,7 +514,7 @@
             v-if="scanResult?.matched_teams?.length"
             type="button"
             @click="applyToScoreboard"
-            class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"
+            class="px-4 py-2 rounded-lg tx-gold-btn-flat text-xs font-bold cursor-pointer flex items-center gap-1.5"
           >
             <i class="bi bi-check2-circle"></i>
             <span>Apply to Scoreboard</span>

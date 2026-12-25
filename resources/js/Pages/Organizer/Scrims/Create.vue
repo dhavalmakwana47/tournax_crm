@@ -14,7 +14,7 @@
               <i class="bi bi-arrow-left"></i>
               <span>Back to Scrims</span>
             </Link>
-            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-600/15 text-blue-500 border border-blue-500/25">
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold/15 text-gold-light border border-gold/25">
               Series Setup
             </span>
           </div>
@@ -37,7 +37,7 @@
             type="submit"
             form="create-scrim-form"
             :disabled="form.processing"
-            class="hidden lg:inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+            class="hidden lg:inline-flex items-center gap-2 h-9 px-4 rounded-xl tx-gold-btn-flat text-xs font-bold shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
           >
             <span v-if="form.processing" class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             <i v-else class="bi bi-check2-circle"></i>
@@ -70,7 +70,7 @@
           <!-- SECTION 1: BASICS & GAME -->
           <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex items-center gap-2.5 pb-3 border-b tx-divider">
-              <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+              <span class="w-7 h-7 rounded-full tx-gold-btn-flat text-xs font-bold flex items-center justify-center shrink-0">
                 1
               </span>
               <div class="min-w-0">
@@ -90,7 +90,7 @@
                   @input="form.clearErrors('name')"
                   :class="[
                     'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm tx-ink placeholder:text-[var(--tx-ink-subtle)] focus:outline-none focus:ring-2 transition-all',
-                    form.errors.name ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                    form.errors.name ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-gold/40 focus:border-gold',
                   ]"
                 />
                 <p v-if="form.errors.name" class="text-[11px] text-rose-500 mt-1">{{ form.errors.name }}</p>
@@ -103,7 +103,7 @@
                   @change="form.clearErrors('game_id')"
                   :class="[
                     'mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 cursor-pointer',
-                    form.errors.game_id ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                    form.errors.game_id ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-gold/40 focus:border-gold',
                   ]"
                 >
                   <option value="" disabled>Select game</option>
@@ -123,7 +123,7 @@
                     :class="[
                       'rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1',
                       form.mode === modeOption.value
-                        ? 'bg-blue-600 text-white shadow-sm'
+                        ? 'tx-gold-btn-flat shadow-sm'
                         : 'tx-muted hover:tx-ink',
                     ]"
                   >
@@ -146,7 +146,7 @@
                   @input="form.clearErrors('description')"
                   :class="[
                     'mt-1.5 w-full rounded-xl tx-well px-3.5 py-2.5 text-sm tx-ink placeholder:text-[var(--tx-ink-subtle)] resize-y min-h-[100px] focus:outline-none focus:ring-2 transition-all',
-                    form.errors.description ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                    form.errors.description ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-gold/40 focus:border-gold',
                   ]"
                 />
                 <span class="mt-1 block text-[10px] tx-subtle">
@@ -170,7 +170,7 @@
           <!-- SECTION 2: LOBBY CAPACITY & SCORING -->
           <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex items-center gap-2.5 pb-3 border-b tx-divider">
-              <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+              <span class="w-7 h-7 rounded-full tx-gold-btn-flat text-xs font-bold flex items-center justify-center shrink-0">
                 2
               </span>
               <div class="min-w-0">
@@ -190,7 +190,7 @@
                   @input="form.clearErrors('matches_per_session')"
                   :class="[
                     'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2',
-                    form.errors.matches_per_session ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                    form.errors.matches_per_session ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-gold/40 focus:border-gold',
                   ]"
                 />
                 <span class="mt-1 block text-[10px] tx-subtle">Match rows created when a lobby locks (usually 3–4).</span>
@@ -201,7 +201,7 @@
                 <span class="text-[11px] font-bold tx-subtle uppercase tracking-wider">Point System</span>
                 <select
                   v-model="form.points_system_id"
-                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 cursor-pointer"
+                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold cursor-pointer"
                 >
                   <option value="">Default global system</option>
                   <option v-for="ps in pointSystems" :key="ps.id" :value="ps.id">
@@ -222,7 +222,7 @@
                   @input="form.clearErrors('max_teams_per_slot')"
                   :class="[
                     'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2',
-                    form.errors.max_teams_per_slot ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                    form.errors.max_teams_per_slot ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-gold/40 focus:border-gold',
                   ]"
                 />
                 <p v-if="form.errors.max_teams_per_slot" class="text-[11px] text-rose-500 mt-1">{{ form.errors.max_teams_per_slot }}</p>
@@ -238,7 +238,7 @@
                   @input="form.clearErrors('max_players_per_team')"
                   :class="[
                     'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2',
-                    form.errors.max_players_per_team ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                    form.errors.max_players_per_team ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-gold/40 focus:border-gold',
                   ]"
                 />
                 <p v-if="form.errors.max_players_per_team" class="text-[11px] text-rose-500 mt-1">{{ form.errors.max_players_per_team }}</p>
@@ -249,7 +249,7 @@
           <!-- SECTION 3: WEEKLY SCHEDULE & LOBBIES -->
           <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex items-center gap-2.5 pb-3 border-b tx-divider">
-              <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+              <span class="w-7 h-7 rounded-full tx-gold-btn-flat text-xs font-bold flex items-center justify-center shrink-0">
                 3
               </span>
               <div class="min-w-0">
@@ -264,7 +264,7 @@
                 <input
                   v-model="form.start_date"
                   type="date"
-                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+                  class="mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold"
                 />
                 <p v-if="form.errors.start_date" class="text-[11px] text-rose-500 mt-1">{{ form.errors.start_date }}</p>
               </label>
@@ -278,7 +278,7 @@
                   @change="form.clearErrors('end_date')"
                   :class="[
                     'mt-1.5 w-full h-10 rounded-xl tx-well px-3 text-sm tx-ink focus:outline-none focus:ring-2',
-                    form.errors.end_date ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                    form.errors.end_date ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-gold/40 focus:border-gold',
                   ]"
                 />
                 <p v-if="form.errors.end_date" class="text-[11px] text-rose-500 mt-1">{{ form.errors.end_date }}</p>
@@ -305,7 +305,7 @@
                   :class="[
                     'h-9 sm:h-10 rounded-xl text-[11px] sm:text-xs font-bold border transition-all cursor-pointer uppercase',
                     form.days_of_week.includes(day.value)
-                      ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
+                      ? 'tx-gold-btn-flat border border-gold/60 shadow-sm'
                       : 'tx-well tx-muted hover:tx-ink',
                   ]"
                 >
@@ -324,7 +324,7 @@
                 <button
                   type="button"
                   @click="addSlot"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-500 text-xs font-bold transition-colors cursor-pointer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/30 text-gold-light text-xs font-bold transition-colors cursor-pointer"
                 >
                   <i class="bi bi-plus-lg text-[10px]"></i>
                   <span>Add Lobby</span>
@@ -349,7 +349,7 @@
                         maxlength="80"
                         placeholder="e.g. Evening Lobby"
                         @input="form.clearErrors(`slots.${idx}.label`)"
-                        class="mt-1 w-full h-9 rounded-lg tx-panel px-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+                        class="mt-1 w-full h-9 rounded-lg tx-panel px-2.5 text-xs tx-ink focus:outline-none focus:border-gold"
                       />
                     </label>
 
@@ -359,7 +359,7 @@
                         v-model="slot.start_time"
                         type="time"
                         @change="form.clearErrors(`slots.${idx}.start_time`, `slots.${idx}.end_time`)"
-                        class="mt-1 w-full h-9 rounded-lg tx-panel px-2 text-xs font-mono tx-ink focus:outline-none focus:border-blue-500"
+                        class="mt-1 w-full h-9 rounded-lg tx-panel px-2 text-xs font-mono tx-ink focus:outline-none focus:border-gold"
                       />
                     </label>
 
@@ -369,7 +369,7 @@
                         v-model="slot.end_time"
                         type="time"
                         @change="form.clearErrors(`slots.${idx}.end_time`)"
-                        class="mt-1 w-full h-9 rounded-lg tx-panel px-2 text-xs font-mono tx-ink focus:outline-none focus:border-blue-500"
+                        class="mt-1 w-full h-9 rounded-lg tx-panel px-2 text-xs font-mono tx-ink focus:outline-none focus:border-gold"
                       />
                     </label>
 
@@ -399,7 +399,7 @@
           <!-- SECTION 4: BOOKING WINDOW & AUTOMATION -->
           <section class="tx-panel rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex items-center gap-2.5 pb-3 border-b tx-divider">
-              <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+              <span class="w-7 h-7 rounded-full tx-gold-btn-flat text-xs font-bold flex items-center justify-center shrink-0">
                 4
               </span>
               <div class="min-w-0">
@@ -419,7 +419,7 @@
                   @input="form.clearErrors('booking_opens_hours_before', 'booking_closes_minutes_before')"
                   :class="[
                     'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2',
-                    form.errors.booking_opens_hours_before ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                    form.errors.booking_opens_hours_before ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-gold/40 focus:border-gold',
                   ]"
                 />
                 <p v-if="form.errors.booking_opens_hours_before" class="text-[11px] text-rose-500 mt-1">{{ form.errors.booking_opens_hours_before }}</p>
@@ -435,7 +435,7 @@
                   @input="form.clearErrors('booking_closes_minutes_before')"
                   :class="[
                     'mt-1.5 w-full h-10 rounded-xl tx-well px-3.5 text-sm font-mono tx-ink focus:outline-none focus:ring-2',
-                    form.errors.booking_closes_minutes_before ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-blue-500/40 focus:border-blue-500',
+                    form.errors.booking_closes_minutes_before ? '!border-rose-500/70 focus:ring-rose-500/30 focus:border-rose-500' : 'focus:ring-gold/40 focus:border-gold',
                   ]"
                 />
                 <p v-if="form.errors.booking_closes_minutes_before" class="text-[11px] text-rose-500 mt-1">{{ form.errors.booking_closes_minutes_before }}</p>
@@ -454,7 +454,7 @@
                 <input
                   v-model="form.auto_confirm_bookings"
                   type="checkbox"
-                  class="mt-0.5 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0"
+                  class="mt-0.5 w-4 h-4 rounded accent-gold cursor-pointer shrink-0"
                 />
                 <div class="min-w-0">
                   <p class="text-xs font-bold tx-ink">Auto-confirm bookings</p>
@@ -466,14 +466,14 @@
                 :class="[
                   'flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer',
                   form.activate
-                    ? 'bg-blue-600/10 border-blue-500/35'
+                    ? 'bg-gold/10 border-gold/35'
                     : 'tx-well',
                 ]"
               >
                 <input
                   v-model="form.activate"
                   type="checkbox"
-                  class="mt-0.5 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0"
+                  class="mt-0.5 w-4 h-4 rounded accent-gold cursor-pointer shrink-0"
                 />
                 <div class="min-w-0">
                   <p class="text-xs font-bold tx-ink">Activate immediately</p>
@@ -595,7 +595,7 @@
               type="submit"
               form="create-scrim-form"
               :disabled="form.processing"
-              class="flex-[2] h-10 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-50 cursor-pointer inline-flex items-center justify-center gap-1.5"
+              class="flex-[2] h-10 rounded-xl tx-gold-btn-flat text-xs font-bold shadow-sm transition-colors disabled:opacity-50 cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
               <span v-if="form.processing" class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
               <i v-else class="bi bi-check2-circle"></i>
@@ -625,7 +625,7 @@
           type="submit"
           form="create-scrim-form"
           :disabled="form.processing"
-          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/25 disabled:opacity-50 cursor-pointer shrink-0 whitespace-nowrap"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl tx-gold-btn-flat active:scale-[0.98] text-xs font-bold shadow-lg shadow-gold/20 disabled:opacity-50 cursor-pointer shrink-0 whitespace-nowrap"
         >
           <span v-if="form.processing" class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
           <i v-else class="bi bi-check2-circle"></i>

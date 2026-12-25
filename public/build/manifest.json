@@ -4,7 +4,7 @@
     "name": "index"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DP4lHfQH.css",
+    "file": "assets/app-Cx3Zmtfu.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -22,7 +22,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CL8wzinc.js",
+    "file": "assets/app-Boporyix.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -30,7 +30,7 @@
       "_index-CxrlAAn8.js"
     ],
     "css": [
-      "assets/app-qhHIt2Hr.css"
+      "assets/app-CrQ76vAU.css"
     ]
   }
 }

@@ -41,7 +41,7 @@
               :href="`/organizer/rounds/${roundId}/seeding/import-template`"
               class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg tx-elevated hover:opacity-90 border tx-divider tx-ink font-semibold whitespace-nowrap"
             >
-              <i class="bi bi-download text-blue-500"></i>
+              <i class="bi bi-download text-gold-light"></i>
               <span>Sample .xlsx</span>
             </a>
           </div>
@@ -77,7 +77,7 @@
           <input
             v-model="form.replace_existing"
             type="checkbox"
-            class="h-4 w-4 rounded tx-panel tx-divider text-blue-500 focus:ring-0 cursor-pointer"
+            class="h-4 w-4 rounded tx-panel tx-divider text-gold-light focus:ring-0 cursor-pointer"
           />
           <div>
             <span class="font-semibold tx-ink block">Move/update squads already seeded in this round</span>
@@ -112,7 +112,7 @@
           <button
             type="submit"
             :disabled="form.processing || !form.file || !roundId"
-            class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold cursor-pointer inline-flex items-center gap-2"
+            class="px-5 py-2 rounded-xl tx-gold-btn-flat disabled:opacity-50 font-semibold cursor-pointer inline-flex items-center gap-2"
           >
             <span v-if="form.processing" class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             <span>{{ form.processing ? 'Importing...' : 'Import Seeding' }}</span>

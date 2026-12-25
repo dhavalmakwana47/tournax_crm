@@ -4,7 +4,7 @@
       <!-- Header -->
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/30 text-gold-light flex items-center justify-center shrink-0">
             <i class="bi bi-card-image"></i>
           </div>
           <div class="min-w-0">
@@ -70,7 +70,7 @@
           v-if="canWebShare"
           type="button"
           @click="shareCard"
-          class="px-4 py-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+          class="px-4 py-2 rounded-xl border border-gold/40 bg-gold/15 hover:bg-gold/25 text-gold-light text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
         >
           <i class="bi bi-share-fill"></i>
           <span>Share</span>
@@ -79,7 +79,7 @@
         <button
           type="button"
           @click="downloadPng"
-          class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5"
+          class="px-5 py-2 rounded-xl tx-gold-btn-flat text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5"
         >
           <i class="bi bi-download"></i>
           <span>Download Career Card (PNG)</span>
@@ -130,14 +130,14 @@ function renderCareerCard() {
 
   // Background gradient
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, '#020617');
-  bgGrad.addColorStop(0.55, '#0f172a');
-  bgGrad.addColorStop(1, '#082f49');
+  bgGrad.addColorStop(0, '#0b0c10');
+  bgGrad.addColorStop(0.55, '#14151c');
+  bgGrad.addColorStop(1, '#1f1709');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
   // Subtle tactical grid
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+  ctx.strokeStyle = 'rgba(212, 168, 83, 0.06)';
   ctx.lineWidth = 1;
   for (let gx = 40; gx < W; gx += 48) {
     ctx.beginPath();
@@ -154,14 +154,14 @@ function renderCareerCard() {
 
   // Glow accent circle
   const glow = ctx.createRadialGradient(980, 120, 20, 980, 120, 340);
-  glow.addColorStop(0, 'rgba(6, 182, 212, 0.22)');
-  glow.addColorStop(1, 'rgba(6, 182, 212, 0)');
+  glow.addColorStop(0, 'rgba(212, 168, 83, 0.22)');
+  glow.addColorStop(1, 'rgba(212, 168, 83, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
   // Outer card frame
   drawRoundRect(ctx, 28, 28, W - 56, H - 56, 26);
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+  ctx.strokeStyle = 'rgba(212, 168, 83, 0.35)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -175,18 +175,18 @@ function renderCareerCard() {
   ctx.fillStyle = '#ffffff';
   ctx.fillText('TOURNA', 64, 88);
   const tw = ctx.measureText('TOURNA').width;
-  ctx.fillStyle = '#22d3ee';
+  ctx.fillStyle = '#d4a853';
   ctx.fillText('X', 64 + tw, 88);
 
   // Badge on right
   drawRoundRect(ctx, W - 320, 56, 256, 40, 20);
-  ctx.fillStyle = 'rgba(6, 182, 212, 0.14)';
+  ctx.fillStyle = 'rgba(212, 168, 83, 0.14)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+  ctx.strokeStyle = 'rgba(212, 168, 83, 0.45)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.font = '800 13px system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#67e8f9';
+  ctx.fillStyle = '#f5d487';
   ctx.textAlign = 'center';
   ctx.fillText('VERIFIED ESPORTS RESUME', W - 192, 81);
   ctx.textAlign = 'left';
@@ -195,14 +195,14 @@ function renderCareerCard() {
   const ign = String(player.primaryIgn || player.name || 'PLAYER');
   const initials = ign.slice(0, 2).toUpperCase();
   drawRoundRect(ctx, 64, 128, 98, 98, 22);
-  ctx.fillStyle = 'rgba(6, 182, 212, 0.16)';
+  ctx.fillStyle = 'rgba(212, 168, 83, 0.16)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(34, 211, 238, 0.5)';
+  ctx.strokeStyle = 'rgba(212, 168, 83, 0.5)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.font = '900 36px system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#67e8f9';
+  ctx.fillStyle = '#f5d487';
   ctx.textAlign = 'center';
   ctx.fillText(initials, 113, 190);
   ctx.textAlign = 'left';
@@ -217,7 +217,7 @@ function renderCareerCard() {
       ctx.drawImage(avatarImg, 64, 128, 98, 98);
       ctx.restore();
       drawRoundRect(ctx, 64, 128, 98, 98, 22);
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.7)';
+      ctx.strokeStyle = 'rgba(212, 168, 83, 0.7)';
       ctx.lineWidth = 2;
       ctx.stroke();
     };
@@ -242,7 +242,7 @@ function renderCareerCard() {
   const tiles = [
     { label: 'MATCHES', value: String(telemetry.totalMatches ?? 0), accent: '#f8fafc' },
     { label: 'CAREER KILLS', value: String(telemetry.totalKills ?? 0), accent: '#34d399' },
-    { label: 'KILLS / MATCH', value: String(telemetry.killsPerMatch ?? 0), accent: '#22d3ee' },
+    { label: 'KILLS / MATCH', value: String(telemetry.killsPerMatch ?? 0), accent: '#d4a853' },
     { label: 'MATCH WINS', value: String(telemetry.chickenDinners ?? 0), accent: '#fbbf24' },
     { label: 'BEST FINISH', value: telemetry.bestTournamentFinish ? `#${telemetry.bestTournamentFinish}` : '—', accent: '#c084fc' },
     { label: 'AWARDS & MVPS', value: String(awards.length || telemetry.mvpCount || 0), accent: '#fb7185' },
@@ -279,7 +279,7 @@ function renderCareerCard() {
   ctx.stroke();
 
   ctx.font = '800 13px system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#38bdf8';
+  ctx.fillStyle = '#f5d487';
   ctx.fillText('VERIFIED GAME PROFILES', 86, 436);
 
   if (games.length > 0) {
@@ -335,7 +335,7 @@ function renderCareerCard() {
   ctx.fillText(props.resumeUrl || `TournaX Player Profile · @${player.username || 'player'}`, 64, 616);
 
   ctx.font = '700 13px system-ui, -apple-system, sans-serif';
-  ctx.fillStyle = '#22d3ee';
+  ctx.fillStyle = '#d4a853';
   ctx.textAlign = 'right';
   ctx.fillText(`TOTAL DAMAGE: ${(telemetry.totalDamage ?? 0).toLocaleString()}`, W - 64, 616);
   ctx.textAlign = 'left';

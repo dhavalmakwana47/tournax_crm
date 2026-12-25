@@ -10,7 +10,7 @@
         href="/player/squads"
         class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition-colors"
       >
-        <i class="bi bi-people text-cyan-400"></i>
+        <i class="bi bi-people text-gold-light"></i>
         <span>Saved Squad Presets</span>
       </Link>
     </template>
@@ -47,16 +47,16 @@
                   v-for="t in team.tournaments"
                   :key="t.slug"
                   :href="t.url"
-                  class="w-full sm:w-auto flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 text-xs font-semibold text-cyan-200 hover:text-white bg-cyan-950/40 hover:bg-cyan-500/20 border border-cyan-500/30 px-3.5 py-2.5 sm:py-2 rounded-xl transition-colors min-w-0"
+                  class="w-full sm:w-auto flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 text-xs font-semibold text-gold-light hover:text-white bg-gold/10 hover:bg-gold/20 border border-gold/30 px-3.5 py-2.5 sm:py-2 rounded-xl transition-colors min-w-0"
                 >
                   <span class="flex items-start sm:items-center gap-2 min-w-0">
-                    <i class="bi bi-trophy text-cyan-400 mt-0.5 sm:mt-0 shrink-0"></i>
+                    <i class="bi bi-trophy text-gold-light mt-0.5 sm:mt-0 shrink-0"></i>
                     <span class="break-words leading-snug">
                       {{ t.name }}
                       <span v-if="t.game" class="text-[11px] text-slate-400 font-normal">&middot; {{ t.game }}</span>
                     </span>
                   </span>
-                  <span class="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-400 shrink-0 pl-6 sm:pl-0">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-bold text-gold-light shrink-0 pl-6 sm:pl-0">
                     <span>Visit Tournament</span>
                     <i class="bi bi-box-arrow-up-right text-[10px]"></i>
                   </span>
@@ -72,7 +72,7 @@
                 :href="`/player/squads?clone_team=${team.id}`"
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition-colors"
               >
-                <i class="bi bi-bookmark-plus text-cyan-400"></i>
+                <i class="bi bi-bookmark-plus text-gold-light"></i>
                 <span>Save Roster as Preset</span>
               </Link>
             </div>
@@ -88,7 +88,7 @@
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <span class="text-xs font-bold text-white break-words">{{ member.name }}</span>
-                  <span v-if="member.isCurrentUser" class="text-[10px] font-bold text-cyan-400 shrink-0">(You)</span>
+                  <span v-if="member.isCurrentUser" class="text-[10px] font-bold text-gold-light shrink-0">(You)</span>
                   <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
                     {{ member.role }}
                   </span>
@@ -111,7 +111,7 @@
                     v-if="member.claimToken"
                     type="button"
                     @click="copyClaimLink(member.claimToken)"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:px-2.5 sm:py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-[11px] sm:text-[10px] font-mono font-bold text-cyan-300 cursor-pointer"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:px-2.5 sm:py-1 rounded-lg bg-gold/10 hover:bg-gold/20 border border-gold/30 text-[11px] sm:text-[10px] font-mono font-bold text-gold-light cursor-pointer"
                     title="Copy invite link & claim code"
                   >
                     <span class="truncate">{{ copiedToken === member.claimToken ? 'Invite Link Copied!' : `${member.claimToken} · Copy Link` }}</span>
@@ -141,7 +141,7 @@
       </div>
 
       <div v-else class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-6 text-center space-y-2">
-        <div class="w-12 h-12 rounded-2xl bg-slate-800/80 text-cyan-400 flex items-center justify-center mx-auto text-xl">
+        <div class="w-12 h-12 rounded-2xl bg-slate-800/80 text-gold-light flex items-center justify-center mx-auto text-xl">
           <i class="bi bi-trophy"></i>
         </div>
         <div class="space-y-1">
@@ -153,7 +153,7 @@
         <div class="pt-2 flex flex-col sm:flex-row justify-center gap-2.5">
           <Link
             href="/tournaments"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl tx-gold-btn-flat text-xs font-bold"
           >
             <i class="bi bi-compass"></i> Browse Tournaments
           </Link>

@@ -5,7 +5,7 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h3 class="text-base font-bold tx-ink flex items-center gap-2">
-            <i class="bi bi-bar-chart-line text-blue-500"></i>
+            <i class="bi bi-bar-chart-line text-gold-light"></i>
             Leaderboards & Standings
           </h3>
           <p class="text-xs tx-muted mt-0.5">
@@ -52,7 +52,7 @@
             :class="[
               'px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border flex items-center gap-1.5',
               activeScope === s.id
-                ? 'bg-blue-600 border-blue-500 text-white'
+                ? 'tx-gold-btn-flat border border-gold/60'
                 : 'tx-well tx-divider tx-muted hover:tx-ink'
             ]"
           >
@@ -98,7 +98,7 @@
           <select
             v-if="activeScope === 'stage'"
             v-model="selectedStageId"
-            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-gold"
           >
             <option v-if="stages.length === 0" :value="null" disabled>No stages created yet</option>
             <option v-for="st in stages" :key="st.id" :value="String(st.id)">
@@ -109,7 +109,7 @@
           <select
             v-else-if="activeScope === 'round'"
             v-model="selectedRoundId"
-            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-gold"
           >
             <option v-if="allRounds.length === 0" :value="null" disabled>No rounds created yet</option>
             <option v-for="r in allRounds" :key="r.id" :value="String(r.id)">
@@ -120,7 +120,7 @@
           <select
             v-else-if="activeScope === 'group'"
             v-model="selectedGroupId"
-            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-gold"
           >
             <option v-if="allGroups.length === 0" :value="null" disabled>No lobby groups created yet</option>
             <option v-for="g in allGroups" :key="g.id" :value="String(g.id)">
@@ -131,7 +131,7 @@
           <select
             v-else-if="activeScope === 'match'"
             v-model="selectedMatchId"
-            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 text-xs tx-ink focus:outline-none focus:border-gold"
           >
             <option v-if="allMatches.length === 0" :value="null" disabled>No matches scheduled yet</option>
             <option v-for="m in allMatches" :key="m.id" :value="String(m.id)">
@@ -146,7 +146,7 @@
             v-model="searchQuery"
             type="text"
             placeholder="Filter squad in standings..."
-            class="w-full tx-well rounded-xl pl-9 pr-4 py-2.5 text-xs tx-ink placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+            class="w-full tx-well rounded-xl pl-9 pr-4 py-2.5 text-xs tx-ink placeholder-zinc-500 focus:outline-none focus:border-gold"
           />
         </div>
       </div>
@@ -157,14 +157,14 @@
         class="pt-3 border-t tx-divider flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
       >
         <div class="flex items-center gap-2 tx-muted min-w-0">
-          <i class="bi bi-display text-blue-500 shrink-0"></i>
+          <i class="bi bi-display text-gold-light shrink-0"></i>
           <span class="font-semibold tx-ink shrink-0">OBS Overlay ({{ activeScope }}):</span>
           <span class="truncate font-mono text-[11px] tx-muted">{{ obsOverlayUrl }}</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <select
             v-model="obsLayout"
-            class="tx-well rounded-lg px-2.5 py-1.5 text-[11px] tx-ink focus:outline-none focus:border-blue-500"
+            class="tx-well rounded-lg px-2.5 py-1.5 text-[11px] tx-ink focus:outline-none focus:border-gold"
           >
             <option value="side">OBS: Side Classic</option>
             <option value="side_pro">OBS: Side LAN Pro</option>
@@ -174,7 +174,7 @@
           <button
             type="button"
             @click="copyObsUrl"
-            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
+            class="px-3 py-1.5 rounded-lg tx-gold-btn-flat text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
           >
             <i :class="['bi', copiedObs ? 'bi-check2' : 'bi-clipboard']"></i>
             <span>{{ copiedObs ? 'Copied' : 'Copy OBS URL' }}</span>
@@ -236,7 +236,7 @@
         <button
           type="button"
           @click="emit('navigate-tab', 'matches')"
-          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer"
+          class="px-4 py-2 rounded-xl tx-gold-btn-flat text-xs font-semibold cursor-pointer"
         >
           Go to Match Schedule
         </button>
@@ -273,7 +273,7 @@
                   :class="[
                     'inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-xs border',
                     row.rank === 1
-                      ? 'bg-blue-600/15 border-blue-500 tx-ink'
+                      ? 'bg-gold/15 border-gold tx-ink'
                       : row.rank <= 3
                         ? 'tx-elevated border-zinc-600 tx-ink'
                         : 'tx-well tx-divider tx-muted'
@@ -313,7 +313,7 @@
                 :class="[
                   'inline-flex items-center justify-center w-8 h-8 rounded-lg font-mono font-bold text-xs border flex-shrink-0',
                   row.rank === 1
-                    ? 'bg-blue-600/15 border-blue-500 tx-ink'
+                    ? 'bg-gold/15 border-gold tx-ink'
                     : 'tx-well tx-divider tx-muted'
                 ]"
               >
