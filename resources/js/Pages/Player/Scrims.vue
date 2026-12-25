@@ -134,6 +134,14 @@
                 >
                   Full register
                 </a>
+                <WhatsAppChatButton
+                  v-if="session.whatsapp_number"
+                  :whatsapp-number="session.whatsapp_number"
+                  event-type="scrim"
+                  :event-name="session.series_name"
+                  :page-path="session.series_url"
+                  variant="compact"
+                />
               </div>
             </div>
           </div>
@@ -175,6 +183,7 @@
 import { computed, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import PlayerLayout from '@/Layouts/PlayerLayout.vue';
+import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
 
 const props = defineProps({
   series: { type: Array, default: () => [] },

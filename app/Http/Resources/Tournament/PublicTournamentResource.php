@@ -24,6 +24,7 @@ class PublicTournamentResource extends JsonResource
             'name'                   => $this->name,
             'slug'                   => $this->slug,
             'description'            => $this->description,
+            'whatsapp_number'        => $this->whatsappDigits(),
             'mode'                   => $this->mode?->value ?? $this->mode,
             'tournament_type'        => $this->tournament_type?->value ?? $this->tournament_type,
             'status'                 => $this->status?->value ?? $this->status,

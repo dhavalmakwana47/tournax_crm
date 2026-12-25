@@ -42,6 +42,16 @@
                 {{ tournament.name }} — Team Participation Form
               </h1>
             </div>
+
+            <WhatsAppChatButton
+              v-if="tournament.whatsapp_number"
+              :whatsapp-number="tournament.whatsapp_number"
+              event-type="tournament"
+              :event-name="tournament.name"
+              :page-path="`/tournaments/${tournament.slug}`"
+              variant="default"
+              class="self-start shrink-0"
+            />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-3 border-t border-line text-xs">
@@ -803,6 +813,7 @@ import {
   buildWhatsAppShareUrl,
 } from '../../Utils/whatsapp';
 import WhatsAppInformModal from '../../Components/Public/WhatsAppInformModal.vue';
+import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
 
 const props = defineProps({
   tournament: { type: Object, required: true },
