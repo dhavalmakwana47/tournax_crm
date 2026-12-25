@@ -15,7 +15,7 @@
         >
           <img
             :src="trophyPhoto"
-            alt="Esports championship squad lifting the trophy in front of a packed stadium crowd"
+            alt="Indian esports championship squad lifting a gold trophy on stage amidst falling confetti"
             draggable="false"
             class="w-full h-full object-cover object-[center_18%]"
           />
@@ -128,7 +128,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 
-const trophyPhoto = '/images/tournaments/champions-trophy-lift.jpg';
+const trophyPhoto = '/images/tournaments/champions-trophy-lift.jpg?v=2';
 
 const sectionRef = ref(null);
 const canvasRef = ref(null);
@@ -225,8 +225,8 @@ const renderConfetti = (p) => {
 
   if (p > 0.72) {
     const flare = clamp((p - 0.72) / 0.28);
-    const tx = w * 0.37;
-    const ty = h * 0.20;
+    const tx = w * 0.47;
+    const ty = h * 0.22;
     const r = 20 + flare * 95;
     const grad = ctx.createRadialGradient(tx, ty, 0, tx, ty, r);
     grad.addColorStop(0, `rgba(245, 212, 135, ${(0.45 * flare).toFixed(2)})`);
