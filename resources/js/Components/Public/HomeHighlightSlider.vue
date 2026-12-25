@@ -54,7 +54,7 @@
                 :class="[
                   'tx-tag-cut inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider px-3 py-1.5 border backdrop-blur-sm',
                   slide.type === 'scrim'
-                    ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300'
+                    ? 'bg-canvas/85 border-zinc-400/45 text-zinc-100'
                     : 'bg-gold/15 border-gold/45 text-gold-light',
                 ]"
               >
@@ -190,7 +190,7 @@
               :class="[
                 'h-1.5 transition-all cursor-pointer',
                 idx === activeIndex
-                  ? (slide.type === 'scrim' ? 'w-8 bg-emerald-400' : 'w-8 bg-gold')
+                  ? 'w-8 bg-gold'
                   : 'w-2.5 bg-zinc-400/45 hover:bg-zinc-200',
               ]"
             ></button>
@@ -293,20 +293,20 @@ const tournamentStatusMeta = (status) => {
     case 'live':
       return {
         label: 'Live Now',
-        tone: 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300',
+        tone: 'bg-canvas/85 border-gold/40 text-zinc-100',
         dot: 'bg-emerald-400 animate-pulse',
       };
     case 'completed':
       return {
         label: 'Completed',
-        tone: 'bg-zinc-900/85 border-zinc-600/60 text-zinc-300',
+        tone: 'bg-canvas/85 border-zinc-600/60 text-zinc-300',
         dot: 'bg-zinc-400',
       };
     default:
       return {
         label: 'Published',
-        tone: 'bg-blue-950/80 border-blue-500/40 text-blue-300',
-        dot: 'bg-blue-400',
+        tone: 'bg-canvas/85 border-gold/35 text-gold-light',
+        dot: 'bg-gold',
       };
   }
 };
@@ -354,7 +354,7 @@ const slides = computed(() => {
       organizerName: org?.name || s.organizer?.name || '',
       organizerLogo: org?.logo_url || '',
       statusLabel: openCount > 0 ? `${openCount} Open ${openCount === 1 ? 'Lobby' : 'Lobbies'}` : 'Active Series',
-      statusTone: 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300',
+      statusTone: 'bg-canvas/85 border-gold/35 text-gold-light',
       statusDot: 'bg-emerald-400 animate-pulse',
       image: resolvePhoto(mappedTournaments.length + idx),
       detailUrl: s.detail_url || `/scrims/${s.slug}`,

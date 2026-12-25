@@ -85,12 +85,12 @@
                   class="w-full h-full object-cover"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-transparent"></div>
-                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                  <span class="tx-tag-cut text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 bg-canvas/85 backdrop-blur-sm border border-gold/35 text-gold-light inline-flex items-center gap-1.5">
+                <div class="absolute top-3 left-3 right-6 flex items-center justify-between gap-2">
+                  <span class="tx-tag-cut text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 bg-canvas/85 backdrop-blur-sm border border-gold/35 text-gold-light inline-flex items-center gap-1.5">
                     <i class="bi bi-broadcast text-gold"></i>
                     <span>Lobby A · Match 3</span>
                   </span>
-                  <span class="tx-tag-cut inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-emerald-300 font-semibold px-2.5 py-1 bg-emerald-950/80 backdrop-blur-sm border border-emerald-500/35">
+                  <span class="tx-tag-cut inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-100 font-bold px-2.5 py-1 bg-canvas/85 backdrop-blur-sm border border-gold/30">
                     <span class="w-1.5 h-1.5 bg-emerald-400 animate-pulse"></span>
                     Live Arena
                   </span>
