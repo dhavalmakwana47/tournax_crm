@@ -56,6 +56,12 @@ interface TournamentRepositoryInterface
 
     /**
      * @param  array<string>  $allowedStatuses
+     * @return Collection<int, Tournament>
+     */
+    public function getRecentPublicShowcase(array $allowedStatuses, int $limit): Collection;
+
+    /**
+     * @param  array<string>  $allowedStatuses
      */
     public function findPublicStageDetails(string $slug, int $stageId, array $allowedStatuses): Stage;
 

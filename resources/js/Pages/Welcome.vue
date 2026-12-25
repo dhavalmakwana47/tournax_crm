@@ -3,6 +3,12 @@
 
   <PublicLayout>
     <div class="bg-canvas text-zinc-100">
+      <!-- Top Highlights Slider: 5 Recent Tournaments + 2 Recent Scrims -->
+      <HomeHighlightSlider
+        :tournaments="recentTournaments"
+        :scrims="recentScrims"
+      />
+
       <!-- Hero Section (Clean, Fast, Esports Tactical Look) -->
       <section class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -69,7 +75,7 @@
               <div class="relative aspect-video overflow-hidden bg-elevated">
                 <img
                   :src="heroArenaImage"
-                  alt="BGMI Pro Series live mobile esports LAN tournament squad"
+                  alt="Live mobile battle royale esports championship arena with Miramar map on the overhead screen"
                   class="w-full h-full object-cover"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-transparent"></div>
@@ -130,80 +136,6 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Live & Featured BGMI / Free Fire Arena Showcase -->
-      <section class="border-t border-line py-14 sm:py-18">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div class="space-y-2 max-w-2xl">
-              <span class="text-xs font-semibold uppercase tracking-wider text-accent">Live Esports Arenas</span>
-              <h2 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">BGMI &amp; Free Fire Live Tournaments</h2>
-              <p class="text-zinc-400 text-sm leading-relaxed">
-                From daily custom scrims to packed LAN Grand Finals—experience pro-grade brackets, room credential security, and live broadcast overlays.
-              </p>
-            </div>
-            <Link
-              href="/tournaments"
-              class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-accent hover:text-white transition-colors shrink-0"
-            >
-              <span>Explore Live Events</span>
-              <i class="bi bi-arrow-right"></i>
-            </Link>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Link
-              v-for="arena in arenaShowcase"
-              :key="arena.title"
-              :href="arena.href"
-              class="group bg-surface border border-line hover:border-zinc-600 rounded-2xl overflow-hidden transition-colors flex flex-col"
-            >
-              <div class="relative aspect-video overflow-hidden bg-elevated">
-                <img
-                  :src="arena.image"
-                  :alt="arena.alt"
-                  loading="lazy"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/20 to-transparent"></div>
-                <div class="absolute top-3 left-3 flex items-center gap-2">
-                  <span
-                    :class="[
-                      'inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full backdrop-blur-sm border',
-                      arena.badgeTone
-                    ]"
-                  >
-                    <span :class="['w-1.5 h-1.5 rounded-full', arena.dotClass]"></span>
-                    {{ arena.statusLabel }}
-                  </span>
-                  <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-canvas/80 backdrop-blur-sm border border-line text-zinc-200">
-                    {{ arena.game }}
-                  </span>
-                </div>
-              </div>
-
-              <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                <div class="space-y-1.5">
-                  <h3 class="text-sm font-bold text-zinc-100 group-hover:text-white transition-colors">
-                    {{ arena.title }}
-                  </h3>
-                  <p class="text-xs text-zinc-400 leading-relaxed">
-                    {{ arena.desc }}
-                  </p>
-                </div>
-
-                <div class="pt-3 border-t border-line flex items-center justify-between text-[11px]">
-                  <span class="text-zinc-400 font-medium">{{ arena.meta }}</span>
-                  <span class="text-accent font-semibold inline-flex items-center gap-1">
-                    <span>{{ arena.cta }}</span>
-                    <i class="bi bi-arrow-right text-[10px]"></i>
-                  </span>
-                </div>
-              </div>
-            </Link>
           </div>
         </div>
       </section>
@@ -381,6 +313,8 @@
         </div>
       </section>
     </div>
+
+    <RegisterRoleModal :enabled="!user" :delay-ms="6000" />
   </PublicLayout>
 </template>
 
@@ -388,7 +322,20 @@
 import { Head, Link } from '@inertiajs/vue3';
 import PublicLayout from '../Layouts/PublicLayout.vue';
 import EsportsSticker from '../Components/Public/EsportsSticker.vue';
+import HomeHighlightSlider from '../Components/Public/HomeHighlightSlider.vue';
+import RegisterRoleModal from '../Components/Public/RegisterRoleModal.vue';
 import { useDashboardDestination } from '@/Composables/useDashboardDestination';
+
+defineProps({
+  recentTournaments: {
+    type: Array,
+    default: () => [],
+  },
+  recentScrims: {
+    type: Array,
+    default: () => [],
+  },
+});
 
 const { user, dashboardUrl, isBladeDashboard } = useDashboardDestination();
 
@@ -398,49 +345,7 @@ const heroStats = [
   { label: 'Game Titles', value: '2+' },
 ];
 
-const heroArenaImage = '/images/tournaments/bgmi-live-arena.jpg';
-
-const arenaShowcase = [
-  {
-    title: 'BGMI Champions Series · Erangel LAN',
-    game: 'BGMI',
-    statusLabel: 'Live Now',
-    badgeTone: 'bg-emerald-950/80 border-emerald-500/35 text-emerald-300',
-    dotClass: 'bg-emerald-400 animate-pulse',
-    image: '/images/tournaments/bgmi-live-arena.jpg',
-    alt: 'BGMI pro esports squad competing live in a packed LAN stadium arena',
-    desc: '16 elite squads battling across Erangel and Miramar lobbies with live point multipliers and instant slot check-in.',
-    meta: 'Squads · 4v64 Lobby',
-    cta: 'View Lobby',
-    href: '/tournaments',
-  },
-  {
-    title: 'Free Fire Max Pro Clash · Bermuda Cup',
-    game: 'Free Fire',
-    statusLabel: 'Featured',
-    badgeTone: 'bg-orange-950/80 border-orange-500/35 text-orange-300',
-    dotClass: 'bg-orange-400',
-    image: '/images/tournaments/freefire-live-stage.jpg',
-    alt: 'Free Fire Max esports squad playing on smartphones under bright orange and cyan stage lights',
-    desc: 'High-tempo Battle Royale and Clash Squad qualifiers built with secure Room ID vaults and automated team seeding.',
-    meta: 'BR & Clash Squad',
-    cta: 'Browse Cups',
-    href: '/tournaments',
-  },
-  {
-    title: 'Grand Finals Arena & OBS Broadcast Sync',
-    game: 'Multi-Title',
-    statusLabel: 'Pro Stage',
-    badgeTone: 'bg-cyan-950/80 border-cyan-500/35 text-cyan-300',
-    dotClass: 'bg-cyan-400',
-    image: '/images/tournaments/esports-curved-finals.jpg',
-    alt: 'Esports finals stage with curved stadium display showing live tactical map and standings',
-    desc: 'Real-time match telemetry, kill-feed overlays, and live stage leaderboards synced directly from organizer scoring.',
-    meta: 'Live Overlays Included',
-    cta: 'Host Event',
-    href: '/portal/register?role=organizer',
-  },
-];
+const heroArenaImage = '/images/tournaments/bgmi-live-arena.jpg?v=2';
 
 const leaderboard = [
   { name: 'GodLike Esports', tag: 'GODL', points: '320', kills: '48', crest: 'M8 10L12 7L16 10L14.5 15H9.5L8 10Z' },

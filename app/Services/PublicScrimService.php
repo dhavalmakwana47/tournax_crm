@@ -9,9 +9,26 @@ use App\Enums\ScrimSeriesStatus;
 use App\Enums\ScrimSessionStatus;
 use App\Models\ScrimSeries;
 use App\Models\ScrimSession;
+use App\Repositories\Contracts\ScrimRepositoryInterface;
 
 final class PublicScrimService
 {
+    public function __construct(
+        private readonly ScrimRepositoryInterface $scrimRepository,
+    ) {}
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function getRecentShowcase(int $limit = 2): array
+    {
+        return $this->scrimRepository
+            ->getRecentPublicShowcase(max(1, $limit))
+            ->map(fn (ScrimSeries $series): array => $this->serializeSeriesCard($series))
+            ->values()
+            ->all();
+    }
+
     /**
      * @return array{series: list<array<string, mixed>>, counts: array{active: int, all: int}}
      */

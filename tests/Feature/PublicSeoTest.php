@@ -36,6 +36,18 @@ class PublicSeoTest extends TestCase
         $planRepo->shouldReceive('all')->once()->andReturn(new EloquentCollection());
         $this->app->instance(SubscriptionPlanRepositoryInterface::class, $planRepo);
 
+        $tournamentRepo = Mockery::mock(TournamentRepositoryInterface::class);
+        $tournamentRepo->shouldReceive('getRecentPublicShowcase')
+            ->once()
+            ->andReturn(new EloquentCollection());
+        $this->app->instance(TournamentRepositoryInterface::class, $tournamentRepo);
+
+        $scrimRepo = Mockery::mock(ScrimRepositoryInterface::class);
+        $scrimRepo->shouldReceive('getRecentPublicShowcase')
+            ->once()
+            ->andReturn(new EloquentCollection());
+        $this->app->instance(ScrimRepositoryInterface::class, $scrimRepo);
+
         $this->get('/')
             ->assertOk()
             ->assertSee('https://www.googletagmanager.com/gtm.js?id=GTM-T2375C5W', false)
