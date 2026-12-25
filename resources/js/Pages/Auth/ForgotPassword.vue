@@ -5,7 +5,7 @@
     <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 sm:p-8">
       <div class="text-center mb-6">
         <Link href="/" class="text-2xl font-bold tracking-tight text-white">
-          Tourna<span class="text-accent">X</span>
+          Tourna<span class="text-gold-light">X</span>
         </Link>
         <h1 class="mt-3 text-lg font-semibold text-white">
           {{ stepHeading }}
@@ -23,7 +23,7 @@
           :class="[
             'rounded-lg border px-2 py-1.5 text-center text-[11px] font-semibold transition-colors',
             currentStep === item.key
-              ? 'border-accent bg-accent/15 text-white'
+              ? 'border-gold bg-gold/15 text-white'
               : item.completed
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
                 : 'border-line bg-elevated text-zinc-500',
@@ -60,7 +60,7 @@
               :class="[
                 'flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-colors cursor-pointer',
                 selectedRole === 'player'
-                  ? 'border-accent bg-accent/15 text-white'
+                  ? 'border-gold bg-gold/15 text-white'
                   : 'border-line bg-elevated text-zinc-400 hover:text-zinc-200',
               ]"
             >
@@ -74,7 +74,7 @@
               :class="[
                 'flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-colors cursor-pointer',
                 selectedRole === 'organizer'
-                  ? 'border-accent bg-accent/15 text-white'
+                  ? 'border-gold bg-gold/15 text-white'
                   : 'border-line bg-elevated text-zinc-400 hover:text-zinc-200',
               ]"
             >
@@ -95,14 +95,14 @@
             required
             autocomplete="email"
             placeholder="you@example.com"
-            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
           :disabled="requestForm.processing"
-          class="w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+          class="w-full rounded-xl tx-gold-btn px-4 py-3 text-sm font-bold transition-all disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
         >
           <span v-if="requestForm.processing">Sending Reset OTP...</span>
           <span v-else>Send 6-Digit Reset OTP</span>
@@ -119,7 +119,7 @@
           </div>
           <Link
             :href="`/portal/forgot-password?role=${selectedRole}&reset_flow=1`"
-            class="shrink-0 text-accent hover:text-white font-semibold"
+            class="shrink-0 text-gold-light hover:text-white font-semibold"
           >
             Change
           </Link>
@@ -135,14 +135,14 @@
             :max-length="6"
             required
             placeholder="000000"
-            input-class="w-full rounded-xl border border-line bg-elevated px-3.5 py-3 text-center font-mono text-lg tracking-[0.35em] text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+            input-class="w-full rounded-xl border border-line bg-elevated px-3.5 py-3 text-center font-mono text-lg tracking-[0.35em] text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
           :disabled="verifyForm.processing"
-          class="w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          class="w-full rounded-xl tx-gold-btn px-4 py-3 text-sm font-bold transition-all disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         >
           <span v-if="verifyForm.processing">Verifying OTP...</span>
           <span v-else>Verify Reset OTP</span>
@@ -153,7 +153,7 @@
             type="button"
             @click="submitResendOtp"
             :disabled="resendForm.processing || !verifyForm.email || cooldownRemaining > 0"
-            class="font-semibold text-accent hover:text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            class="font-semibold text-gold-light hover:text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             <span v-if="resendForm.processing">Sending...</span>
             <span v-else-if="cooldownRemaining > 0">Resend OTP ({{ cooldownRemaining }}s)</span>
@@ -201,7 +201,7 @@
         <button
           type="submit"
           :disabled="resetForm.processing"
-          class="w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          class="w-full rounded-xl tx-gold-btn px-4 py-3 text-sm font-bold transition-all disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         >
           <span v-if="resetForm.processing">Updating Password...</span>
           <span v-else>Save New Password</span>
@@ -213,7 +213,7 @@
           :href="`/portal/login?role=${selectedRole}`"
           class="text-xs font-medium text-zinc-400 hover:text-white transition-colors"
         >
-          Return to <span class="font-semibold text-accent">{{ selectedRole }}</span> login
+          Return to <span class="font-semibold text-gold-light">{{ selectedRole }}</span> login
         </Link>
       </div>
     </div>

@@ -5,7 +5,7 @@
     <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 sm:p-8">
       <div class="text-center mb-6">
         <Link href="/" class="text-2xl font-bold tracking-tight text-white">
-          Tourna<span class="text-accent">X</span>
+          Tourna<span class="text-gold-light">X</span>
         </Link>
         <p class="mt-1.5 text-sm text-zinc-400">Create your portal account</p>
       </div>
@@ -22,7 +22,7 @@
               :class="[
                 'flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-colors cursor-pointer',
                 form.role === 'player'
-                  ? 'border-accent bg-accent/15 text-white'
+                  ? 'border-gold bg-gold/15 text-white'
                   : 'border-line bg-elevated text-zinc-400 hover:text-zinc-200',
               ]"
             >
@@ -36,7 +36,7 @@
               :class="[
                 'flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-colors cursor-pointer',
                 form.role === 'organizer'
-                  ? 'border-accent bg-accent/15 text-white'
+                  ? 'border-gold bg-gold/15 text-white'
                   : 'border-line bg-elevated text-zinc-400 hover:text-zinc-200',
               ]"
             >
@@ -57,7 +57,7 @@
             type="text"
             required
             placeholder="Alex Mercer"
-            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
           />
           <p v-if="form.errors.name" class="mt-1 text-xs text-rose-400">{{ form.errors.name }}</p>
         </div>
@@ -72,7 +72,7 @@
             type="text"
             required
             placeholder="alex_esports"
-            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
           />
           <p class="mt-1 text-[11px] text-zinc-500">Letters, numbers, dashes, or underscores only.</p>
           <p v-if="form.errors.username" class="mt-1 text-xs text-rose-400">{{ form.errors.username }}</p>
@@ -88,7 +88,7 @@
             type="email"
             required
             placeholder="you@example.com"
-            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+            class="w-full rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
           />
           <p class="mt-1 text-[11px] text-zinc-500">We will send a 6-digit OTP to verify this address.</p>
           <p v-if="form.errors.email" class="mt-1 text-xs text-rose-400">{{ form.errors.email }}</p>
@@ -124,7 +124,7 @@
         <button
           type="submit"
           :disabled="form.processing"
-          class="w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+          class="w-full rounded-xl tx-gold-btn px-4 py-3 text-sm font-bold transition-all disabled:cursor-not-allowed disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
         >
           <span v-if="form.processing">Sending Verification OTP...</span>
           <span v-else>Register &amp; Send OTP</span>
@@ -145,7 +145,7 @@
         </Link>
         <Link
           href="/portal/verify-otp"
-          class="font-medium text-accent hover:text-white transition-colors"
+          class="font-medium text-gold-light hover:text-white transition-colors"
         >
           Have an OTP code already? Verify email
         </Link>

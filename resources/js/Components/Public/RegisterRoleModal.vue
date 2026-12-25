@@ -9,16 +9,14 @@
         aria-labelledby="register-role-modal-title"
         @click.self="dismiss"
       >
-        <div class="relative w-full max-w-2xl bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden">
-          <!-- Subtle top accent bar -->
-          <div class="h-1 w-full bg-gradient-to-r from-accent via-blue-400 to-emerald-400"></div>
+        <div class="relative w-full max-w-2xl tx-card-ticket tx-card-ticket-gold shadow-2xl overflow-hidden">
 
           <!-- Close button -->
           <button
             type="button"
             @click="dismiss"
             aria-label="Close registration popup"
-            class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            class="tx-btn-cut-sm absolute top-5 right-6 w-8 h-8 bg-elevated hover:bg-line border border-line text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <i class="bi bi-x-lg text-xs"></i>
           </button>
@@ -26,8 +24,8 @@
           <div class="p-6 sm:p-8 space-y-6">
             <!-- Header -->
             <div class="space-y-2 pr-8">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-elevated border border-line text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <div class="tx-tag-cut inline-flex items-center gap-2 px-3 py-1 bg-gold/10 border border-gold/30 text-[11px] font-mono font-bold uppercase tracking-wider text-gold-light">
+                <span class="w-1.5 h-1.5 bg-emerald-400 animate-pulse"></span>
                 Join TournaX Free
               </div>
               <h2
@@ -47,10 +45,11 @@
               <Link
                 href="/portal/register?role=player"
                 @click="markDismissed"
-                class="group bg-canvas border border-line hover:border-emerald-500/60 rounded-2xl p-5 flex flex-col justify-between gap-5 transition-colors"
+                class="group tx-card-ticket-sm tx-card-ticket-hover p-5 flex flex-col justify-between gap-5"
+                style="background-color: var(--color-canvas);"
               >
                 <div class="space-y-3">
-                  <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">
+                  <div class="tx-tag-cut w-11 h-11 bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">
                     <i class="bi bi-controller"></i>
                   </div>
                   <div class="space-y-1">
@@ -77,7 +76,7 @@
                   </ul>
                 </div>
 
-                <span class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <span class="tx-btn-cut w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
                   <span>Continue as Player</span>
                   <i class="bi bi-arrow-right"></i>
                 </span>
@@ -87,14 +86,15 @@
               <Link
                 href="/portal/register?role=organizer"
                 @click="markDismissed"
-                class="group bg-canvas border border-line hover:border-accent/70 rounded-2xl p-5 flex flex-col justify-between gap-5 transition-colors"
+                class="group tx-card-ticket-sm tx-card-ticket-gold tx-card-ticket-hover p-5 flex flex-col justify-between gap-5"
+                style="background-color: var(--color-canvas);"
               >
                 <div class="space-y-3">
-                  <div class="w-11 h-11 rounded-xl bg-accent/15 border border-accent/35 flex items-center justify-center text-accent text-xl">
+                  <div class="tx-tag-cut w-11 h-11 bg-gold/15 border border-gold/35 flex items-center justify-center text-gold-light text-xl">
                     <i class="bi bi-trophy-fill"></i>
                   </div>
                   <div class="space-y-1">
-                    <h3 class="text-base font-bold text-white group-hover:text-blue-300 transition-colors">
+                    <h3 class="text-base font-bold text-white group-hover:text-gold-light transition-colors">
                       Register as Organizer
                     </h3>
                     <p class="text-xs text-zinc-400 leading-relaxed">
@@ -103,21 +103,21 @@
                   </div>
                   <ul class="space-y-1.5 text-[11px] text-zinc-300">
                     <li class="flex items-center gap-2">
-                      <i class="bi bi-check2 text-accent"></i>
+                      <i class="bi bi-check2 text-gold"></i>
                       <span>Run tournaments &amp; custom rooms</span>
                     </li>
                     <li class="flex items-center gap-2">
-                      <i class="bi bi-check2 text-accent"></i>
+                      <i class="bi bi-check2 text-gold"></i>
                       <span>Excel / OCR scoreboard imports</span>
                     </li>
                     <li class="flex items-center gap-2">
-                      <i class="bi bi-check2 text-accent"></i>
+                      <i class="bi bi-check2 text-gold"></i>
                       <span>Live OBS overlays &amp; points tables</span>
                     </li>
                   </ul>
                 </div>
 
-                <span class="w-full py-2.5 px-4 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <span class="tx-gold-btn tx-btn-cut w-full py-2.5 px-4 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all">
                   <span>Continue as Organizer</span>
                   <i class="bi bi-arrow-right"></i>
                 </span>
@@ -131,7 +131,7 @@
                 <Link
                   href="/portal/login"
                   @click="markDismissed"
-                  class="text-accent hover:text-white font-semibold ml-1 transition-colors"
+                  class="text-gold-light hover:text-white font-semibold ml-1 transition-colors"
                 >
                   Sign in
                 </Link>

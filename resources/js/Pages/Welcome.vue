@@ -10,18 +10,24 @@
       />
 
       <!-- Hero Section (Clean, Fast, Esports Tactical Look) -->
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
+      <section class="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0"
+          style="background: radial-gradient(ellipse 65% 55% at 22% 10%, rgba(212,168,83,0.11), transparent 68%), radial-gradient(ellipse 55% 45% at 85% 25%, rgba(59,111,216,0.12), transparent 70%);"
+        ></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <!-- Left Column: Copy & Actions -->
           <div class="lg:col-span-7 space-y-6">
-            <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-zinc-300 text-[11px] font-semibold uppercase tracking-wider rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <div class="tx-tag-cut inline-flex items-center gap-2 px-3 py-1.5 bg-gold/10 border border-gold/35 text-gold-light text-[11px] font-mono font-bold uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 bg-gold"></span>
               BGMI &amp; Free Fire Esports Platform
             </div>
 
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-zinc-100 leading-tight tracking-tight">
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-zinc-100 leading-tight tracking-tight">
               Host Scrims. Track Standings.
-              <span class="text-accent block sm:inline">Win Together.</span>
+              <span class="tx-gold-text block sm:inline">Win Together.</span>
             </h1>
 
             <p class="text-zinc-400 text-sm sm:text-base max-w-xl leading-relaxed">
@@ -32,28 +38,28 @@
               <component
                 :is="user && isBladeDashboard ? 'a' : Link"
                 :href="user ? dashboardUrl : '/portal/register?role=organizer'"
-                class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors flex items-center gap-2"
+                class="tx-gold-btn font-bold text-xs sm:text-sm px-6 py-3 rounded-xl transition-all flex items-center gap-2"
               >
                 <span>{{ user ? 'Go to Dashboard' : 'Start Hosting Free' }}</span>
                 <i class="bi bi-arrow-right"></i>
               </component>
               <Link
                 href="/tournaments"
-                class="bg-elevated hover:bg-line border border-line text-zinc-100 font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors flex items-center gap-2"
+                class="tx-btn-cut bg-elevated hover:bg-line border border-gold/35 hover:border-gold/60 text-gold-light font-semibold text-xs sm:text-sm px-6 py-3 transition-colors flex items-center gap-2"
               >
-                <i class="bi bi-trophy text-accent"></i>
+                <i class="bi bi-trophy text-gold"></i>
                 <span>Browse Tournaments</span>
               </Link>
               <Link
                 href="/download-beta"
-                class="bg-elevated hover:bg-line border border-line text-zinc-200 font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors flex items-center gap-2"
+                class="tx-btn-cut bg-elevated hover:bg-line border border-line text-zinc-200 font-semibold text-xs sm:text-sm px-6 py-3 transition-colors flex items-center gap-2"
               >
-                <i class="bi bi-android2"></i>
-                <span>Android Beta</span>
+                <i class="bi bi-google-play"></i>
+                <span>Android App</span>
               </Link>
               <a
                 href="#how-it-works"
-                class="border border-line hover:border-zinc-600 text-zinc-300 hover:text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-xl transition-colors flex items-center gap-2"
+                class="tx-btn-cut border border-line hover:border-gold/40 text-zinc-300 hover:text-gold-light font-semibold text-xs sm:text-sm px-5 py-3 transition-colors flex items-center gap-2"
               >
                 <i class="bi bi-play-circle"></i>
                 <span>How It Works</span>
@@ -63,15 +69,15 @@
             <!-- Stats Ribbon -->
             <div class="grid grid-cols-3 gap-6 pt-8 border-t border-line max-w-md">
               <div v-for="stat in heroStats" :key="stat.label">
-                <div class="text-2xl sm:text-3xl font-bold text-zinc-100">{{ stat.value }}</div>
-                <div class="text-[11px] font-medium text-zinc-500 mt-0.5">{{ stat.label }}</div>
+                <div class="font-display text-2xl sm:text-3xl font-bold text-zinc-100">{{ stat.value }}</div>
+                <div class="text-[11px] font-medium text-zinc-400 mt-0.5">{{ stat.label }}</div>
               </div>
             </div>
           </div>
 
           <!-- Right Column: Live Arena Feed + Tactical Match Standings Card -->
           <div class="lg:col-span-5">
-            <div class="bg-surface border border-line rounded-2xl overflow-hidden">
+            <div class="tx-card-ticket tx-card-ticket-gold overflow-hidden">
               <div class="relative aspect-video overflow-hidden bg-elevated">
                 <img
                   :src="heroArenaImage"
@@ -80,18 +86,18 @@
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-transparent"></div>
                 <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-canvas/80 backdrop-blur-sm border border-line text-zinc-200 inline-flex items-center gap-1.5">
-                    <i class="bi bi-broadcast text-accent"></i>
+                  <span class="tx-tag-cut text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 bg-canvas/85 backdrop-blur-sm border border-gold/35 text-gold-light inline-flex items-center gap-1.5">
+                    <i class="bi bi-broadcast text-gold"></i>
                     <span>Lobby A · Match 3</span>
                   </span>
-                  <span class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-emerald-300 font-semibold px-2.5 py-1 rounded-full bg-emerald-950/75 backdrop-blur-sm border border-emerald-500/30">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span class="tx-tag-cut inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-emerald-300 font-semibold px-2.5 py-1 bg-emerald-950/80 backdrop-blur-sm border border-emerald-500/35">
+                    <span class="w-1.5 h-1.5 bg-emerald-400 animate-pulse"></span>
                     Live Arena
                   </span>
                 </div>
                 <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-3">
                   <div>
-                    <h2 class="text-base font-bold text-white leading-snug">TournaX BGMI Pro Series</h2>
+                    <h2 class="font-display text-base font-bold text-white leading-snug">TournaX BGMI Pro Series</h2>
                     <p class="text-[11px] text-zinc-300 mt-0.5">Erangel &middot; Squad &middot; 10-Point Scoring</p>
                   </div>
                   <EsportsSticker variant="trophy" size-class="w-9 h-9 shrink-0" />
@@ -99,7 +105,7 @@
               </div>
 
               <div class="p-5 sm:p-6 pt-3 space-y-2">
-                <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-500 pb-1">
+                <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-400 pb-1">
                   <span>BGMI Squad</span>
                   <span>Points</span>
                 </div>
@@ -107,20 +113,23 @@
                 <div
                   v-for="(team, index) in leaderboard"
                   :key="team.name"
-                  class="flex items-center justify-between p-2.5 rounded-xl bg-canvas border border-line"
+                  :class="[
+                    'flex items-center justify-between p-2.5 bg-canvas border-b border-line/70 border-l-2 transition-colors',
+                    index === 0 ? 'border-l-gold bg-gold/[0.06]' : 'border-l-transparent hover:border-l-zinc-600'
+                  ]"
                 >
                   <div class="flex items-center gap-2.5 min-w-0">
                     <span
                       :class="[
-                        'w-6 h-6 rounded-md text-[11px] font-mono font-bold flex items-center justify-center border shrink-0',
-                        index === 0 ? 'bg-accent/15 border-accent text-zinc-100' : 'bg-elevated border-line text-zinc-400'
+                        'tx-rank-skew w-7 h-6 text-[11px] font-mono font-bold flex items-center justify-center shrink-0',
+                        index === 0 ? 'bg-gold text-[#0b0c10]' : 'bg-elevated border border-line text-zinc-400'
                       ]"
                     >
-                      #{{ index + 1 }}
+                      <span>#{{ index + 1 }}</span>
                     </span>
                     <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M12 2L20 5.5V11.5C20 16.5 16.5 20.3 12 22C7.5 20.3 4 16.5 4 11.5V5.5L12 2Z" fill="#1F232A" :stroke="index === 0 ? '#3B6FD8' : '#2A2F38'" stroke-width="1.6" />
-                      <path :d="team.crest" :stroke="index === 0 ? '#7AA2F7' : '#9CA3AF'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M12 2L20 5.5V11.5C20 16.5 16.5 20.3 12 22C7.5 20.3 4 16.5 4 11.5V5.5L12 2Z" fill="#1F232A" :stroke="index === 0 ? '#D4A853' : '#2A2F38'" stroke-width="1.6" />
+                      <path :d="team.crest" :stroke="index === 0 ? '#F5D487' : '#9CA3AF'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                     <div class="min-w-0">
                       <div class="flex items-center gap-1.5">
@@ -130,13 +139,14 @@
                     </div>
                   </div>
                   <div class="text-right shrink-0 ml-2">
-                    <span class="text-xs font-mono font-bold text-zinc-100">{{ team.points }} pts</span>
-                    <span class="text-[10px] text-zinc-500 ml-1.5">({{ team.kills }}K)</span>
+                    <span :class="['text-xs font-mono font-bold', index === 0 ? 'text-gold-light' : 'text-zinc-100']">{{ team.points }} pts</span>
+                    <span class="text-[10px] text-zinc-400 ml-1.5">({{ team.kills }}K)</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+        </div>
         </div>
       </section>
 
@@ -144,19 +154,20 @@
       <section id="features" class="border-t border-line bg-surface/40 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
-            <div class="max-w-xl space-y-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-accent">Platform Features</span>
-              <h2 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">Built for Fast Esports Operations</h2>
+            <div class="max-w-xl space-y-2.5">
+              <span class="tx-eyebrow-bar">Platform Features</span>
+              <div class="tx-gold-rule max-w-[180px]"></div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">Built for Fast Esports Operations</h2>
               <p class="text-zinc-400 text-sm leading-relaxed">
                 Everything organizers and players need from registration to final match leaderboards.
               </p>
             </div>
             <Link
               href="/features"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-elevated border border-line text-xs font-semibold text-zinc-200 transition-colors shrink-0 self-start sm:self-auto"
+              class="tx-btn-cut inline-flex items-center gap-2 px-4 py-2.5 bg-surface hover:bg-elevated border border-line hover:border-gold/40 text-xs font-semibold text-zinc-200 transition-colors shrink-0 self-start sm:self-auto"
             >
               <span>Explore All Features</span>
-              <i class="bi bi-arrow-right text-accent"></i>
+              <i class="bi bi-arrow-right text-gold"></i>
             </Link>
           </div>
 
@@ -164,9 +175,9 @@
             <div
               v-for="feat in features"
               :key="feat.title"
-              class="bg-surface border border-line hover:border-zinc-700 rounded-2xl p-6 transition-colors"
+              class="tx-card-ticket tx-card-ticket-hover p-6"
             >
-              <div class="w-10 h-10 rounded-xl bg-elevated border border-line flex items-center justify-center text-accent text-lg mb-4">
+              <div class="tx-tag-cut w-10 h-10 bg-gold/12 border border-gold/30 flex items-center justify-center text-gold-light text-lg mb-4">
                 <i :class="feat.icon"></i>
               </div>
               <h3 class="text-sm font-bold text-zinc-100 mb-2">{{ feat.title }}</h3>
@@ -182,8 +193,9 @@
           <div class="lg:col-span-4 space-y-4">
             <EsportsSticker variant="helmet" size-class="w-14 h-14" />
             <div class="space-y-3">
-              <span class="text-xs font-semibold uppercase tracking-wider text-accent">Workflow</span>
-              <h2 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">Up and Running in 4 Steps</h2>
+              <span class="tx-eyebrow-bar">Workflow</span>
+              <div class="tx-gold-rule max-w-[140px]"></div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">Up and Running in 4 Steps</h2>
               <p class="text-zinc-400 text-sm leading-relaxed">
                 Launch an event in minutes with auto-generated lobbies, seeding boards, and live point calculations.
               </p>
@@ -194,13 +206,13 @@
             <div
               v-for="(step, idx) in steps"
               :key="step.title"
-              class="bg-surface border border-line rounded-2xl p-5 space-y-3"
+              class="tx-card-ticket-sm tx-card-ticket-hover p-5 space-y-3"
             >
               <div class="flex items-center justify-between">
-                <span class="w-8 h-8 rounded-lg bg-elevated border border-line flex items-center justify-center text-xs font-mono font-bold text-zinc-100">
-                  0{{ idx + 1 }}
+                <span class="tx-rank-skew w-9 h-7 bg-gold/15 border border-gold/40 flex items-center justify-center text-xs font-mono font-bold text-gold-light">
+                  <span>0{{ idx + 1 }}</span>
                 </span>
-                <span class="text-[11px] font-medium text-zinc-500">Step {{ idx + 1 }}</span>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Step {{ idx + 1 }}</span>
               </div>
               <h3 class="text-sm font-bold text-zinc-100">{{ step.title }}</h3>
               <p class="text-xs text-zinc-400 leading-relaxed">{{ step.desc }}</p>
@@ -209,13 +221,14 @@
         </div>
       </section>
 
-      <!-- Quick Links Hub (Easy Access to Beta, Pricing, FAQ, Contact, Privacy) -->
+      <!-- Quick Links Hub (Easy Access to Android App, Pricing, FAQ, Contact, Privacy) -->
       <section class="border-t border-line bg-surface/40 py-14 sm:py-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span class="text-xs font-semibold uppercase tracking-wider text-accent">Explore TournaX</span>
-              <h2 class="text-xl sm:text-2xl font-bold text-zinc-100 mt-1">Resources & Quick Links</h2>
+            <div class="space-y-2">
+              <span class="tx-eyebrow-bar">Explore TournaX</span>
+              <div class="tx-gold-rule max-w-[180px]"></div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-zinc-100 mt-1">Resources & Quick Links</h2>
             </div>
           </div>
 
@@ -225,18 +238,18 @@
               :key="card.href"
               :href="card.href"
               :class="[
-                'bg-surface border border-line hover:border-zinc-600 rounded-2xl p-5 transition-colors flex flex-col justify-between gap-4 min-w-0',
+                'tx-card-ticket-sm tx-card-ticket-hover p-5 flex flex-col justify-between gap-4 min-w-0',
                 idx === quickLinks.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''
               ]"
             >
               <div class="space-y-2">
-                <div class="w-9 h-9 rounded-lg bg-elevated border border-line flex items-center justify-center text-zinc-200">
+                <div class="tx-tag-cut w-9 h-9 bg-elevated border border-line flex items-center justify-center text-gold-light">
                   <i :class="['bi', card.icon]"></i>
                 </div>
                 <h3 class="text-sm font-bold text-zinc-100">{{ card.title }}</h3>
                 <p class="text-xs text-zinc-400 leading-relaxed">{{ card.desc }}</p>
               </div>
-              <span class="text-xs font-semibold text-accent flex items-center gap-1">
+              <span class="text-xs font-semibold text-gold-light flex items-center gap-1">
                 <span>Open</span>
                 <i class="bi bi-arrow-right text-[11px]"></i>
               </span>
@@ -247,13 +260,16 @@
 
       <!-- Support Us / Donate Banner Section -->
       <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
-        <div class="bg-surface border border-line rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div
+          class="tx-card-ticket tx-card-ticket-gold p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+          style="background-color: #181b20; background-image: linear-gradient(225deg, rgba(245,212,135,0.85) 0, rgba(245,212,135,0.85) 15.8px, transparent 16.2px), linear-gradient(135deg, rgba(212,168,83,0.12) 0%, #181b20 55%);"
+        >
           <div class="space-y-3 max-w-2xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 bg-elevated border border-line text-rose-300 text-[11px] font-semibold uppercase tracking-wider rounded-full">
+            <div class="tx-tag-cut inline-flex items-center gap-2 px-3 py-1 bg-gold/10 border border-gold/30 text-gold-light text-[11px] font-mono font-bold uppercase tracking-wider">
               <i class="bi bi-heart-fill text-rose-400"></i>
               <span>Community Supported</span>
             </div>
-            <h2 class="text-2xl sm:text-3xl font-bold text-zinc-100">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-100">
               Back Grassroots BGMI &amp; Free Fire Esports
             </h2>
             <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
@@ -263,9 +279,9 @@
           <div class="shrink-0 flex flex-wrap gap-3 w-full lg:w-auto">
             <Link
               href="/donate"
-              class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors inline-flex items-center justify-center gap-2 w-full sm:w-auto"
+              class="tx-gold-btn font-bold text-xs sm:text-sm px-6 py-3 rounded-xl transition-all inline-flex items-center justify-center gap-2 w-full sm:w-auto"
             >
-              <i class="bi bi-heart-fill text-rose-200"></i>
+              <i class="bi bi-heart-fill"></i>
               <span>Donate Us</span>
             </Link>
           </div>
@@ -274,12 +290,18 @@
 
       <!-- CTA Section -->
       <section class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-        <div class="bg-surface border border-line rounded-2xl p-8 sm:p-12 text-center space-y-5">
+        <div
+          class="tx-card-ticket tx-card-ticket-gold p-8 sm:p-12 text-center space-y-5"
+          style="background-color: #181b20; background-image: linear-gradient(225deg, rgba(245,212,135,0.85) 0, rgba(245,212,135,0.85) 15.8px, transparent 16.2px), radial-gradient(ellipse 75% 65% at 50% 0%, rgba(212,168,83,0.14), transparent 72%);"
+        >
           <div class="flex justify-center">
             <EsportsSticker variant="crate" size-class="w-14 h-14" />
           </div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-accent block">Ready to Host?</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">Launch your next tournament today</h2>
+          <div class="flex flex-col items-center gap-2">
+            <span class="tx-eyebrow-bar">Ready to Host?</span>
+            <div class="tx-gold-rule max-w-[160px]" style="background: linear-gradient(90deg, transparent, rgba(212,168,83,0.55), transparent);"></div>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">Launch your next tournament today</h2>
           <p class="text-zinc-400 text-xs sm:text-sm max-w-lg mx-auto leading-relaxed">
             Manage Battle Royale, Knockout, League, or Swiss events with built-in roster management and real-time standings.
           </p>
@@ -288,7 +310,7 @@
             <component
               :is="isBladeDashboard ? 'a' : Link"
               :href="dashboardUrl"
-              class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs px-5 py-3 rounded-xl transition-colors flex items-center gap-2"
+              class="tx-gold-btn font-bold text-xs px-5 py-3 rounded-xl transition-all flex items-center gap-2"
             >
               <i class="bi bi-speedometer2"></i>
               <span>Open Your Dashboard</span>
@@ -297,14 +319,14 @@
           <div v-else class="flex flex-wrap gap-3 justify-center pt-1">
             <Link
               href="/portal/register?role=player"
-              class="bg-elevated hover:bg-line border border-line text-zinc-100 font-semibold text-xs px-5 py-3 rounded-xl transition-colors flex items-center gap-2"
+              class="tx-btn-cut bg-elevated hover:bg-line border border-line text-zinc-100 font-semibold text-xs px-5 py-3 transition-colors flex items-center gap-2"
             >
               <i class="bi bi-controller"></i>
               <span>Join as Player</span>
             </Link>
             <Link
               href="/portal/register?role=organizer"
-              class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs px-5 py-3 rounded-xl transition-colors flex items-center gap-2"
+              class="tx-gold-btn font-bold text-xs px-5 py-3 rounded-xl transition-all flex items-center gap-2"
             >
               <i class="bi bi-trophy"></i>
               <span>Become an Organizer</span>
@@ -371,7 +393,7 @@ const steps = [
 ];
 
 const quickLinks = [
-  { href: '/download-beta', icon: 'bi-android2', title: 'Android Beta App', desc: 'Download the APK and check installation steps for mobile.' },
+  { href: '/download-beta', icon: 'bi-google-play', title: 'Android App', desc: 'Get TournaX on Google Play for live lobbies and match alerts.' },
   { href: '/pricing', icon: 'bi-tag', title: 'Plans & Pricing', desc: 'Compare starter, pro organizer, and esports suite tiers.' },
   { href: '/faq', icon: 'bi-question-circle', title: 'FAQ & Guides', desc: 'Quick answers on brackets, teams, and scoring.' },
   { href: '/donate', icon: 'bi-heart-fill', title: 'Donate Us', desc: 'Support grassroots scrims and community match infrastructure.' },

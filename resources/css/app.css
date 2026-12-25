@@ -13,29 +13,37 @@
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
         'Courier New', monospace;
 
-    /* Calm Matte Charcoal & Muted Steel Blue Theme (Default Dark) */
-    --color-canvas: #111317;
+    /* Calm Obsidian Charcoal, Steel Blue & Championship Gold Theme (Default Dark) */
+    --color-canvas: #0b0c10;
     --color-surface: #181b20;
     --color-elevated: #1f232a;
     --color-line: #2a2f38;
     --color-accent: #3b6fd8;
     --color-accent-hover: #3260be;
+    --color-gold: #d4a853;
+    --color-gold-light: #f5d487;
+    --color-gold-dark: #b88a32;
 }
 
 /* Centralized Esports Design Tokens (Dark & Light) */
 :root {
-    --tx-canvas: #0f1117;
+    --tx-canvas: #0b0c10;
     --tx-surface: #171a23;
     --tx-elevated: #1f2430;
-    --tx-recessed: #12151e;
+    --tx-recessed: #11131a;
     --tx-border: rgba(255, 255, 255, 0.08);
     --tx-border-strong: rgba(255, 255, 255, 0.16);
     --tx-ink: #f4f6fb;
     --tx-ink-muted: #9aa3b2;
     --tx-ink-subtle: #697386;
-    --tx-accent: #2563eb;
-    --tx-accent-hover: #1d4ed8;
-    --tx-accent-soft: rgba(37, 99, 235, 0.15);
+    --tx-accent: #3b6fd8;
+    --tx-accent-hover: #3260be;
+    --tx-accent-soft: rgba(59, 111, 216, 0.15);
+    --tx-gold: #d4a853;
+    --tx-gold-light: #f5d487;
+    --tx-gold-dark: #b88a32;
+    --tx-gold-soft: rgba(212, 168, 83, 0.14);
+    --tx-gold-border: rgba(212, 168, 83, 0.34);
     --tx-shadow-card: 0 8px 24px -12px rgba(0, 0, 0, 0.45);
     --tx-shadow-hover: 0 14px 32px -12px rgba(0, 0, 0, 0.6);
 }
@@ -47,6 +55,9 @@ html.theme-light {
     --color-line: #d9e0ea;
     --color-accent: #2563eb;
     --color-accent-hover: #1d4ed8;
+    --color-gold: #a1731b;
+    --color-gold-light: #b88a32;
+    --color-gold-dark: #825c12;
 
     --tx-canvas: #f4f6fa;
     --tx-surface: #ffffff;
@@ -60,8 +71,173 @@ html.theme-light {
     --tx-accent: #2563eb;
     --tx-accent-hover: #1d4ed8;
     --tx-accent-soft: rgba(37, 99, 235, 0.1);
+    --tx-gold: #a1731b;
+    --tx-gold-light: #b88a32;
+    --tx-gold-dark: #825c12;
+    --tx-gold-soft: rgba(161, 115, 27, 0.1);
+    --tx-gold-border: rgba(161, 115, 27, 0.3);
     --tx-shadow-card: 0 6px 20px -12px rgba(15, 23, 42, 0.12);
     --tx-shadow-hover: 0 12px 28px -12px rgba(15, 23, 42, 0.18);
+}
+
+/* Championship Gold Reusable Accents */
+.tx-gold-btn {
+    background: linear-gradient(135deg, var(--tx-gold-light) 0%, var(--tx-gold) 52%, var(--tx-gold-dark) 100%);
+    color: #0b0c10;
+    box-shadow: 0 8px 24px -10px rgba(212, 168, 83, 0.55);
+}
+
+.tx-gold-btn:hover {
+    filter: brightness(1.06);
+}
+
+.tx-gold-text {
+    background: linear-gradient(135deg, var(--tx-gold-light) 0%, var(--tx-gold) 65%, var(--tx-gold-dark) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.tx-gold-surface {
+    border-color: var(--tx-gold-border);
+    box-shadow: 0 0 0 1px rgba(212, 168, 83, 0.06), 0 20px 50px -28px rgba(212, 168, 83, 0.25);
+}
+
+/* Shape B: Notched Ticket Card (Top-right diagonal bevel + Championship Gold hairline) */
+.tx-card-ticket {
+    position: relative;
+    background-color: var(--color-surface);
+    background-image: linear-gradient(
+        225deg,
+        rgba(212, 168, 83, 0.62) 0,
+        rgba(212, 168, 83, 0.62) 15.6px,
+        transparent 16px
+    );
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+    border-radius: 0;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.tx-card-ticket::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 68px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--tx-gold-light), var(--tx-gold), transparent);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.tx-card-ticket-sm {
+    position: relative;
+    background-color: var(--color-surface);
+    background-image: linear-gradient(
+        225deg,
+        rgba(212, 168, 83, 0.52) 0,
+        rgba(212, 168, 83, 0.52) 11.4px,
+        transparent 11.8px
+    );
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+    border-radius: 0;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.tx-card-ticket-sm::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 48px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--tx-gold-light), var(--tx-gold), transparent);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.tx-card-ticket-gold {
+    border-color: var(--tx-gold-border);
+    background-image: linear-gradient(
+        225deg,
+        rgba(245, 212, 135, 0.85) 0,
+        rgba(245, 212, 135, 0.85) 15.8px,
+        transparent 16.2px
+    );
+}
+
+.tx-card-ticket-hover:hover {
+    border-color: rgba(212, 168, 83, 0.45);
+    transform: translateY(-2px);
+}
+
+/* Unified Esports Element Shapes (Matched to Shape B Notched Ticket) */
+.tx-btn-cut {
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    border-radius: 0 !important;
+}
+
+.tx-btn-cut-sm {
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    border-radius: 0 !important;
+}
+
+.tx-tag-cut {
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+    border-radius: 0 !important;
+}
+
+.tx-rank-skew {
+    transform: skewX(-10deg);
+    border-radius: 0 !important;
+}
+
+.tx-rank-skew > * {
+    display: inline-block;
+    transform: skewX(10deg);
+}
+
+.tx-eyebrow-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tx-gold);
+}
+
+.tx-eyebrow-bar::before {
+    content: '';
+    width: 18px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--tx-gold-light), var(--tx-gold));
+    flex-shrink: 0;
+}
+
+.tx-gold-rule {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(90deg, rgba(212, 168, 83, 0.55), rgba(212, 168, 83, 0.12), transparent);
+}
+
+.tx-input-cut {
+    border-radius: 2px !important;
+    border-bottom-width: 2px !important;
+}
+
+.tx-input-cut:focus {
+    border-bottom-color: var(--tx-gold) !important;
+}
+
+/* Match existing primary button globally on public pages */
+.tx-gold-btn {
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
 }
 
 /* Scoped Theme Utility Classes (100% token-driven for Light & Dark) */

@@ -52,10 +52,10 @@
             <div class="flex flex-wrap items-center gap-2">
               <span
                 :class="[
-                  'inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border backdrop-blur-sm',
+                  'tx-tag-cut inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider px-3 py-1.5 border backdrop-blur-sm',
                   slide.type === 'scrim'
                     ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300'
-                    : 'bg-accent/25 border-accent/60 text-blue-100',
+                    : 'bg-gold/15 border-gold/45 text-gold-light',
                 ]"
               >
                 <i :class="['bi', slide.type === 'scrim' ? 'bi-calendar2-week' : 'bi-trophy-fill']"></i>
@@ -64,30 +64,30 @@
 
               <span
                 :class="[
-                  'inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border backdrop-blur-sm',
+                  'tx-tag-cut inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider px-3 py-1.5 border backdrop-blur-sm',
                   slide.statusTone,
                 ]"
               >
-                <span :class="['w-1.5 h-1.5 rounded-full', slide.statusDot]"></span>
+                <span :class="['w-1.5 h-1.5', slide.statusDot]"></span>
                 {{ slide.statusLabel }}
               </span>
 
               <span
                 v-if="slide.gameName"
-                class="text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full bg-canvas/80 border border-line text-zinc-200 backdrop-blur-sm"
+                class="tx-tag-cut text-[11px] font-mono font-semibold uppercase tracking-wider px-3 py-1.5 bg-canvas/80 border border-line text-zinc-200 backdrop-blur-sm"
               >
                 {{ slide.gameName }}
               </span>
             </div>
 
-            <span class="text-xs font-mono text-zinc-200 px-3 py-1 rounded-full bg-canvas/75 border border-line backdrop-blur-sm tabular-nums shrink-0">
+            <span class="tx-tag-cut text-xs font-mono text-zinc-200 px-3 py-1 bg-canvas/75 border border-line backdrop-blur-sm tabular-nums shrink-0">
               {{ String(idx + 1).padStart(2, '0') }} / {{ String(slides.length).padStart(2, '0') }}
             </span>
           </div>
 
           <!-- Center Content -->
           <div class="space-y-5 max-w-3xl">
-            <h2 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.08] tracking-tight line-clamp-2">
+            <h2 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.08] tracking-tight line-clamp-2">
               {{ slide.title }}
             </h2>
 
@@ -103,7 +103,7 @@
                 draggable="false"
                 class="w-6 h-6 rounded-md object-cover border border-line bg-elevated shrink-0 pointer-events-none"
               />
-              <i v-else class="bi bi-shield-check text-accent"></i>
+              <i v-else class="bi bi-shield-check text-gold"></i>
               <span class="truncate">Hosted by <strong class="text-white font-semibold">{{ slide.organizerName }}</strong></span>
             </div>
 
@@ -112,9 +112,9 @@
               <span
                 v-for="item in slide.meta"
                 :key="item.label"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-canvas/75 border border-line/90 text-zinc-200 backdrop-blur-sm"
+                class="tx-tag-cut inline-flex items-center gap-1.5 px-3 py-1.5 bg-canvas/75 border border-line/90 text-zinc-200 backdrop-blur-sm"
               >
-                <i :class="['bi text-accent text-xs', item.icon]"></i>
+                <i :class="['bi text-gold text-xs', item.icon]"></i>
                 <span class="text-zinc-400">{{ item.label }}:</span>
                 <span class="font-semibold text-white">{{ item.value }}</span>
               </span>
@@ -125,7 +125,7 @@
               <Link
                 :href="slide.detailUrl"
                 draggable="false"
-                class="bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors inline-flex items-center gap-2"
+                class="tx-gold-btn font-bold text-xs sm:text-sm px-6 py-3 rounded-xl transition-all inline-flex items-center gap-2"
               >
                 <span>{{ slide.type === 'scrim' ? 'View Scrim' : 'View Tournament' }}</span>
                 <i class="bi bi-arrow-right"></i>
@@ -135,7 +135,7 @@
                 v-if="slide.registerUrl"
                 :href="slide.registerUrl"
                 draggable="false"
-                class="bg-elevated/90 hover:bg-line border border-line text-zinc-100 font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl transition-colors inline-flex items-center gap-2 backdrop-blur-sm"
+                class="tx-btn-cut bg-elevated/90 hover:bg-line border border-gold/35 hover:border-gold/60 text-gold-light font-semibold text-xs sm:text-sm px-6 py-3 transition-colors inline-flex items-center gap-2 backdrop-blur-sm"
               >
                 <i :class="['bi', slide.type === 'scrim' ? 'bi-calendar-plus' : 'bi-person-plus']"></i>
                 <span>{{ slide.type === 'scrim' ? 'Book Lobby' : 'Register Squad' }}</span>
@@ -188,10 +188,10 @@
               :aria-label="`Go to slide ${idx + 1}: ${slide.title}`"
               :title="`${slide.type === 'scrim' ? 'Scrim' : 'Tournament'}: ${slide.title}`"
               :class="[
-                'h-2 rounded-full transition-all cursor-pointer',
+                'h-1.5 transition-all cursor-pointer',
                 idx === activeIndex
-                  ? (slide.type === 'scrim' ? 'w-8 bg-emerald-400' : 'w-8 bg-accent')
-                  : 'w-2 bg-zinc-400/50 hover:bg-zinc-200',
+                  ? (slide.type === 'scrim' ? 'w-8 bg-emerald-400' : 'w-8 bg-gold')
+                  : 'w-2.5 bg-zinc-400/45 hover:bg-zinc-200',
               ]"
             ></button>
           </div>

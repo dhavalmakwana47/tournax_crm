@@ -60,7 +60,7 @@
               <Link
                 v-if="isPlayerUser"
                 :href="series.register_url"
-                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
+                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 tx-gold-btn text-xs sm:text-sm font-semibold rounded-xl transition-colors"
               >
                 <i class="bi bi-calendar2-check"></i>
                 <span>Register / Book Lobby</span>
@@ -69,7 +69,7 @@
               <Link
                 v-else-if="!authUser"
                 :href="`/portal/login?role=player&redirect=${encodeURIComponent(series.register_url)}`"
-                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors"
+                class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 tx-gold-btn text-xs sm:text-sm font-semibold rounded-xl transition-colors"
               >
                 <i class="bi bi-box-arrow-in-right"></i>
                 <span>Sign in as Player to Book</span>
@@ -233,10 +233,10 @@
             <!-- Live Poll Spotlight Banner -->
             <div
               v-if="activePollsCount > 0 && activeTab !== 'polls'"
-              class="bg-surface border border-accent/40 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              class="bg-surface border border-gold/40 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div class="flex items-start sm:items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-accent/15 border border-accent/35 text-accent flex items-center justify-center shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/35 text-gold-light flex items-center justify-center shrink-0">
                   <i class="bi bi-check2-square text-base"></i>
                 </div>
                 <div class="min-w-0">
@@ -252,7 +252,7 @@
               <button
                 type="button"
                 @click="switchPublicTab('polls')"
-                class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold whitespace-nowrap cursor-pointer self-start sm:self-auto"
+                class="px-3.5 py-2 rounded-xl tx-gold-btn text-xs font-bold whitespace-nowrap cursor-pointer self-start sm:self-auto"
               >
                 Open Polls &rarr;
               </button>
@@ -265,7 +265,7 @@
                 class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-2"
               >
                 <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
-                  <i class="bi bi-info-circle text-accent"></i>
+                  <i class="bi bi-info-circle text-gold-light"></i>
                   <span>About This Scrim Series</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed whitespace-pre-wrap break-words">
@@ -328,14 +328,14 @@
                         <Link
                           v-if="session.bookable && isPlayerUser"
                           :href="`${series.register_url}?date=${filters.date}&session_id=${session.id}`"
-                          class="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-bold"
+                          class="px-3 py-1.5 rounded-lg tx-gold-btn text-[11px] font-bold"
                         >
                           Book
                         </Link>
                         <Link
                           v-else-if="session.bookable && !authUser"
                           :href="`/portal/login?role=player&redirect=${encodeURIComponent(`${series.register_url}?date=${filters.date}&session_id=${session.id}`)}`"
-                          class="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-bold"
+                          class="px-3 py-1.5 rounded-lg tx-gold-btn text-[11px] font-bold"
                         >
                           Sign in to Book
                         </Link>
@@ -367,7 +367,7 @@
                     @click="standingsMode = 'series'"
                     :class="[
                       'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer',
-                      standingsMode === 'series' ? 'bg-accent text-white' : 'text-zinc-400 hover:text-zinc-200',
+                      standingsMode === 'series' ? 'tx-gold-btn font-bold' : 'text-zinc-400 hover:text-zinc-200',
                     ]"
                   >
                     <i class="bi bi-trophy mr-1"></i>
@@ -378,7 +378,7 @@
                     @click="standingsMode = 'slots'"
                     :class="[
                       'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer',
-                      standingsMode === 'slots' ? 'bg-accent text-white' : 'text-zinc-400 hover:text-zinc-200',
+                      standingsMode === 'slots' ? 'tx-gold-btn font-bold' : 'text-zinc-400 hover:text-zinc-200',
                     ]"
                   >
                     <i class="bi bi-grid-3x3-gap mr-1"></i>
@@ -395,7 +395,7 @@
                     :class="[
                       'px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer',
                       activePeriod === opt.id
-                        ? 'bg-accent/15 border-accent text-zinc-100'
+                        ? 'bg-gold/15 border-gold text-zinc-100'
                         : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
                     ]"
                   >
@@ -528,7 +528,7 @@
                     v-model="participantSearch"
                     type="search"
                     placeholder="Search squad or player..."
-                    class="w-full sm:w-64 bg-canvas border border-line focus:border-accent focus:outline-none rounded-xl px-3 py-2 text-xs text-zinc-100"
+                    class="w-full sm:w-64 bg-canvas border border-line focus:border-gold focus:outline-none rounded-xl px-3 py-2 text-xs text-zinc-100"
                   />
                 </div>
 
@@ -539,7 +539,7 @@
                     :class="[
                       'px-3 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer',
                       selectedParticipantSlot === 'all'
-                        ? 'bg-accent/15 border-accent text-zinc-100'
+                        ? 'bg-gold/15 border-gold text-zinc-100'
                         : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
                     ]"
                   >
@@ -553,7 +553,7 @@
                     :class="[
                       'px-3 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer',
                       selectedParticipantSlot === String(s.id)
-                        ? 'bg-accent/15 border-accent text-zinc-100'
+                        ? 'bg-gold/15 border-gold text-zinc-100'
                         : 'bg-canvas border-line text-zinc-400 hover:text-zinc-200',
                     ]"
                   >
@@ -575,7 +575,7 @@
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                       <div class="flex items-center gap-2">
-                        <span v-if="team.slot_number" class="px-1.5 py-0.5 rounded bg-elevated border border-line text-[10px] font-mono text-accent">
+                        <span v-if="team.slot_number" class="px-1.5 py-0.5 rounded bg-elevated border border-line text-[10px] font-mono text-gold-light">
                           #{{ team.slot_number }}
                         </span>
                         <h3 class="text-sm font-bold text-zinc-100 truncate">{{ team.name }}</h3>
@@ -607,7 +607,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h2 class="text-sm sm:text-base font-bold text-zinc-100 flex items-center gap-2">
-                      <i class="bi bi-check2-square text-accent"></i>
+                      <i class="bi bi-check2-square text-gold-light"></i>
                       <span>Community Polls</span>
                     </h2>
                     <p class="text-xs text-zinc-400 mt-0.5">
@@ -636,7 +636,7 @@
                       :class="[
                         'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5',
                         pollStatusTab === 'closed'
-                          ? 'bg-accent/15 border border-accent text-zinc-100'
+                          ? 'bg-gold/15 border border-gold text-zinc-100'
                           : 'border border-transparent text-zinc-400 hover:text-zinc-200'
                       ]"
                     >
@@ -704,14 +704,14 @@
                       :class="[
                         'w-full text-left relative overflow-hidden rounded-xl border px-4 py-3 transition-all',
                         hasUserVotedForOption(poll, option.id) || isOptionSelected(poll.id, option.id)
-                          ? 'bg-accent/15 border-accent text-white'
+                          ? 'bg-gold/15 border-gold text-white'
                           : poll.can_vote
-                            ? 'bg-canvas border-line hover:border-accent text-zinc-200 cursor-pointer'
+                            ? 'bg-canvas border-line hover:border-gold text-zinc-200 cursor-pointer'
                             : 'bg-canvas border-line text-zinc-300 cursor-default'
                       ]"
                     >
                       <div
-                        class="absolute inset-y-0 left-0 bg-accent/15 transition-all duration-300"
+                        class="absolute inset-y-0 left-0 bg-gold/15 transition-all duration-300"
                         :style="{ width: `${option.percentage}%` }"
                       ></div>
                       <div class="relative flex items-center justify-between gap-3 text-xs sm:text-sm">
@@ -725,14 +725,14 @@
                               v-if="poll.allow_multiple"
                               :class="[
                                 'bi shrink-0',
-                                isOptionSelected(poll.id, option.id) ? 'bi-check-square-fill text-accent' : 'bi-square text-zinc-500'
+                                isOptionSelected(poll.id, option.id) ? 'bi-check-square-fill text-gold-light' : 'bi-square text-zinc-500'
                               ]"
                             ></i>
                             <i
                               v-else
                               :class="[
                                 'bi shrink-0',
-                                isOptionSelected(poll.id, option.id) ? 'bi-record-circle-fill text-accent' : 'bi-circle text-zinc-500'
+                                isOptionSelected(poll.id, option.id) ? 'bi-record-circle-fill text-gold-light' : 'bi-circle text-zinc-500'
                               ]"
                             ></i>
                           </template>
@@ -757,7 +757,7 @@
                       type="button"
                       :disabled="getSelectedOptions(poll.id).length === 0 || votingPollId === poll.id"
                       @click="submitVote(poll)"
-                      class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
+                      class="inline-flex items-center gap-2 px-4 py-2 rounded-xl tx-gold-btn disabled:cursor-not-allowed text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <span
                         v-if="votingPollId === poll.id"
@@ -810,7 +810,7 @@
                     <h3 class="text-xs font-bold text-zinc-100">
                       Scoring System: {{ series.point_system.name }}
                     </h3>
-                    <span class="px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/35 text-[11px] font-mono text-zinc-100">
+                    <span class="px-2.5 py-1 rounded-lg bg-gold/15 border border-gold/35 text-[11px] font-mono text-zinc-100">
                       {{ series.point_system.kill_point }} pt / Finish
                     </span>
                   </div>
@@ -853,7 +853,7 @@
                 :href="`mailto:${series.organizer.organization.contact_email}`"
                 class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-canvas border border-line text-xs text-zinc-200 hover:bg-elevated"
               >
-                <i class="bi bi-envelope text-accent"></i>
+                <i class="bi bi-envelope text-gold-light"></i>
                 <span>{{ series.organizer.organization.contact_email }}</span>
               </a>
 
@@ -871,7 +871,7 @@
                   rel="noopener noreferrer"
                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-canvas hover:bg-elevated border border-line text-xs font-semibold text-zinc-200"
                 >
-                  <i class="bi bi-link-45deg text-accent"></i>
+                  <i class="bi bi-link-45deg text-gold-light"></i>
                   <span>{{ link.title || link.url }}</span>
                 </a>
               </div>
@@ -892,7 +892,7 @@
               </div>
 
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center overflow-hidden flex-shrink-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gold/15 border border-gold/30 flex items-center justify-center overflow-hidden flex-shrink-0">
                   <img
                     v-if="series.organizer?.organization?.logo_url"
                     :src="series.organizer.organization.logo_url"
@@ -975,7 +975,7 @@
         <Link
           v-if="isPlayerUser"
           :href="series.register_url"
-          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 whitespace-nowrap"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl tx-gold-btn active:scale-[0.98] text-xs font-bold shadow-lg shadow-gold/20 transition-all shrink-0 whitespace-nowrap"
         >
           <i class="bi bi-calendar2-check"></i>
           <span>Book Lobby</span>
@@ -984,7 +984,7 @@
         <Link
           v-else
           :href="`/portal/login?role=player&redirect=${encodeURIComponent(series.register_url)}`"
-          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 whitespace-nowrap"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl tx-gold-btn active:scale-[0.98] text-xs font-bold shadow-lg shadow-gold/20 transition-all shrink-0 whitespace-nowrap"
         >
           <i class="bi bi-box-arrow-in-right"></i>
           <span>Sign in to Book</span>
@@ -1062,7 +1062,7 @@ function tabButtonClass(tabId) {
   return [
     'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
     activeTab.value === tabId
-      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+      ? 'tx-gold-btn shadow-md shadow-gold/20'
       : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
   ];
 }

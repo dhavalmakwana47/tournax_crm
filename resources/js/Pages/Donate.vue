@@ -14,7 +14,7 @@
 
             <h1 class="text-3xl sm:text-5xl font-bold text-zinc-100 leading-tight tracking-tight">
               Help Keep Grassroots Esports
-              <span class="text-accent block sm:inline">Accessible for Every Squad.</span>
+              <span class="text-gold-light block sm:inline">Accessible for Every Squad.</span>
             </h1>
 
             <p class="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-2xl">
@@ -54,7 +54,7 @@
                 :key="pillar.title"
                 class="bg-surface border border-line rounded-xl p-4 space-y-2"
               >
-                <div class="w-8 h-8 rounded-lg bg-elevated border border-line flex items-center justify-center text-accent">
+                <div class="w-8 h-8 rounded-lg bg-elevated border border-line flex items-center justify-center text-gold-light">
                   <i :class="['bi', pillar.icon]"></i>
                 </div>
                 <h2 class="text-xs font-bold text-zinc-100">{{ pillar.title }}</h2>
@@ -158,7 +158,7 @@
                     :class="[
                       'text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition-colors cursor-pointer',
                       isCustomAmount
-                        ? 'bg-accent/15 border-accent text-accent'
+                        ? 'bg-gold/15 border-gold text-gold-light'
                         : 'bg-elevated border-line text-zinc-300 hover:text-white'
                     ]"
                   >
@@ -176,7 +176,7 @@
                     :class="[
                       'p-3 rounded-xl border text-left transition-all cursor-pointer',
                       !isCustomAmount && selectedAmount === preset.amount
-                        ? 'bg-accent/15 border-accent text-white ring-1 ring-accent/50'
+                        ? 'bg-gold/15 border-gold text-white ring-1 ring-gold/50'
                         : 'bg-canvas border-line text-zinc-300 hover:border-zinc-600'
                     ]"
                   >
@@ -193,7 +193,7 @@
                   v-if="!isCustomAmount && activePreset"
                   class="text-[11px] text-zinc-400 bg-canvas border border-line rounded-lg px-3 py-2 flex items-center gap-2"
                 >
-                  <i class="bi bi-sparkles text-accent"></i>
+                  <i class="bi bi-sparkles text-gold-light"></i>
                   <span>{{ activePreset.tagline }}</span>
                 </p>
 
@@ -216,7 +216,7 @@
                       placeholder="Enter custom amount (1 - 1000)"
                       @focus="isCustomAmount = true"
                       @input="onCustomAmountInput"
-                      class="w-full bg-canvas border border-line focus:border-accent focus:outline-none rounded-xl pl-8 pr-4 py-2.5 text-sm font-mono text-zinc-100 placeholder:text-zinc-600"
+                      class="w-full bg-canvas border border-line focus:border-gold focus:outline-none rounded-xl pl-8 pr-4 py-2.5 text-sm font-mono text-zinc-100 placeholder:text-zinc-600"
                     />
                   </div>
                   <p v-if="fieldErrors.amount" class="text-[11px] text-rose-400">
@@ -243,7 +243,7 @@
                       required
                       maxlength="120"
                       placeholder="e.g. Aarav / SoulMortal"
-                      class="w-full bg-canvas border border-line focus:border-accent focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-600"
+                      class="w-full bg-canvas border border-line focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-600"
                     />
                     <p v-if="fieldErrors.donor_name" class="text-[11px] text-rose-400 mt-1">
                       {{ fieldErrors.donor_name[0] }}
@@ -260,7 +260,7 @@
                       type="tel"
                       maxlength="20"
                       placeholder="+91 98765 43210"
-                      class="w-full bg-canvas border border-line focus:border-accent focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-600"
+                      class="w-full bg-canvas border border-line focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-600"
                     />
                     <p v-if="fieldErrors.donor_phone" class="text-[11px] text-rose-400 mt-1">
                       {{ fieldErrors.donor_phone[0] }}
@@ -280,7 +280,7 @@
                     required
                     maxlength="160"
                     placeholder="you@example.com"
-                    class="w-full bg-canvas border border-line focus:border-accent focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-600"
+                    class="w-full bg-canvas border border-line focus:border-gold focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-600"
                   />
                   <p v-if="fieldErrors.donor_email" class="text-[11px] text-rose-400 mt-1">
                     {{ fieldErrors.donor_email[0] }}
@@ -297,7 +297,7 @@
                     rows="2"
                     maxlength="500"
                     placeholder="Share a note for the TournaX team or shout out your squad..."
-                    class="w-full bg-canvas border border-line focus:border-accent focus:outline-none rounded-xl px-3.5 py-2 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-600 resize-none"
+                    class="w-full bg-canvas border border-line focus:border-gold focus:outline-none rounded-xl px-3.5 py-2 text-xs sm:text-sm text-zinc-100 placeholder:text-zinc-600 resize-none"
                   ></textarea>
                   <p v-if="fieldErrors.message" class="text-[11px] text-rose-400 mt-1">
                     {{ fieldErrors.message[0] }}
@@ -310,7 +310,7 @@
                     <input
                       v-model="form.is_anonymous"
                       type="checkbox"
-                      class="mt-0.5 rounded border-line bg-canvas text-accent focus:ring-accent"
+                      class="mt-0.5 rounded border-line bg-canvas text-gold-light focus:ring-gold"
                     />
                     <span>Show my name as <strong>Anonymous Supporter</strong> on the public Supporters Wall.</span>
                   </label>
@@ -320,7 +320,7 @@
                       v-model="form.accepted_terms"
                       type="checkbox"
                       required
-                      class="mt-0.5 rounded border-line bg-canvas text-accent focus:ring-accent"
+                      class="mt-0.5 rounded border-line bg-canvas text-gold-light focus:ring-gold"
                     />
                     <span>
                       I confirm this is a voluntary community contribution in INR to support TournaX platform operations. Contributions are non-refundable, do not qualify for 80G tax-exemption, and do not grant competitive or tournament seeding advantages. <span class="text-rose-400">*</span>
@@ -337,7 +337,7 @@
                 <button
                   type="submit"
                   :disabled="processing || !canSubmit"
-                  class="w-full py-3.5 px-5 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  class="w-full py-3.5 px-5 rounded-xl tx-gold-btn disabled:cursor-not-allowed font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span
                     v-if="processing"
@@ -370,7 +370,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-accent">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-gold-light">
                 Community Backing
               </span>
               <h2 class="text-xl sm:text-2xl font-bold text-zinc-100 mt-1">
@@ -393,7 +393,7 @@
             >
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-9 h-9 rounded-xl bg-accent/15 border border-accent/30 text-accent flex items-center justify-center shrink-0">
+                  <div class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/30 text-gold-light flex items-center justify-center shrink-0">
                     <i :class="['bi', supporter.is_anonymous ? 'bi-incognito' : 'bi-heart-fill']"></i>
                   </div>
                   <div class="min-w-0">
@@ -420,7 +420,7 @@
             v-else
             class="bg-surface border border-line rounded-2xl p-8 text-center space-y-2"
           >
-            <i class="bi bi-stars text-2xl text-accent"></i>
+            <i class="bi bi-stars text-2xl text-gold-light"></i>
             <h3 class="text-sm font-semibold text-zinc-100">Be the First Founding Supporter</h3>
             <p class="text-xs text-zinc-400 max-w-md mx-auto">
               Use the contribution form above to back TournaX and leave a shoutout for your squad.
@@ -612,7 +612,7 @@ async function startDonationCheckout() {
       order_id: checkout.order_id,
       prefill: checkout.prefill || {},
       theme: {
-        color: '#3B6FD8',
+        color: '#D4A853',
       },
       handler: async (response) => {
         await verifyDonationPayment(response);

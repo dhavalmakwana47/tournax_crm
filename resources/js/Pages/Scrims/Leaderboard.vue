@@ -15,7 +15,7 @@
 
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/40 text-[10px] font-bold uppercase tracking-wider text-zinc-100">
+              <span class="px-2.5 py-1 rounded-lg bg-gold/15 border border-gold/40 text-[10px] font-bold uppercase tracking-wider text-zinc-100">
                 Leaderboard
               </span>
               <span v-if="series.game?.name" class="px-2 py-0.5 rounded-md bg-elevated border border-line text-[10px] font-semibold text-zinc-300">

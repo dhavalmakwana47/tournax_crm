@@ -12,7 +12,7 @@
             <i class="bi bi-arrow-left"></i>
             <span>Back to Scrim Details</span>
           </Link>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/40 text-[10px] font-bold uppercase tracking-wider text-zinc-100">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gold/15 border border-gold/40 text-[10px] font-bold uppercase tracking-wider text-zinc-100">
             Scrim Participation
           </span>
         </div>
@@ -126,7 +126,7 @@
             </button>
             <Link
               :href="`/scrims/${series.slug}`"
-              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl tx-gold-btn text-xs font-semibold transition-colors"
             >
               Back to Scrim
             </Link>
@@ -148,7 +148,7 @@
         <section class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
           <div class="min-w-0">
             <h2 class="text-sm font-bold text-zinc-100 flex items-center gap-2">
-              <i class="bi bi-search text-accent"></i>
+              <i class="bi bi-search text-gold-light"></i>
               <span>Check Booking Status</span>
             </h2>
             <p class="text-xs text-zinc-400 mt-0.5">
@@ -162,7 +162,7 @@
               type="text"
               maxlength="20"
               placeholder="Enter reference code (e.g. SX-XXXXXX)"
-              class="flex-1 min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs font-mono uppercase text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+              class="flex-1 min-w-0 px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-base sm:text-xs font-mono uppercase text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-gold"
             />
             <button
               type="submit"
@@ -225,7 +225,7 @@
           <div class="flex flex-wrap items-center justify-center gap-2.5">
             <Link
               :href="portalLoginHref"
-              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl tx-gold-btn text-xs font-semibold"
             >
               Sign in as Player
             </Link>
@@ -258,7 +258,7 @@
             </Link>
             <Link
               href="/organizer/dashboard"
-              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl tx-gold-btn text-xs font-semibold"
             >
               Go to Organizer Dashboard
             </Link>
@@ -297,7 +297,7 @@
                   session.bookable === false
                     ? 'bg-canvas/60 border-line opacity-70 cursor-not-allowed'
                     : Number(form.session_id) === Number(session.id)
-                      ? 'bg-accent/10 border-accent cursor-pointer'
+                      ? 'bg-gold/10 border-gold cursor-pointer'
                       : 'bg-canvas border-line hover:border-zinc-600 cursor-pointer',
                 ]"
               >
@@ -306,7 +306,7 @@
                     v-model="form.session_id"
                     type="radio"
                     :value="String(session.id)"
-                    class="accent-accent"
+                    class="accent-gold"
                     :disabled="session.bookable === false"
                   />
                   <div class="min-w-0">
@@ -502,7 +502,7 @@
                         type="text"
                         autocomplete="off"
                         placeholder="Type name or username to search..."
-                        class="w-full min-w-0 px-3 py-2 bg-surface border border-line rounded-xl text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-accent"
+                        class="w-full min-w-0 px-3 py-2 bg-surface border border-line rounded-xl text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-gold"
                         @input="onPlayerSearchInput(idx)"
                         @blur="closeSearch(idx)"
                       />
@@ -550,7 +550,7 @@
                       required
                       maxlength="20"
                       placeholder="e.g. MortalOP"
-                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold"
                       @input="onPlayerFieldEdit(idx, 'name', $event.target.value)"
                     />
                     <p v-if="form.errors[`players.${idx}.name`]" class="text-[11px] text-red-400 mt-1 break-words">
@@ -566,7 +566,7 @@
                       :model-value="player.game_uid"
                       required
                       placeholder="e.g. 5123456789"
-                      input-class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-accent"
+                      input-class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-gold"
                       @update:model-value="onPlayerFieldEdit(idx, 'game_uid', $event)"
                     />
                     <p v-if="form.errors[`players.${idx}.game_uid`]" class="text-[11px] text-red-400 mt-1 break-words">
@@ -581,7 +581,7 @@
                     <select
                       v-model="player.role"
                       required
-                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-accent"
+                      class="w-full min-w-0 px-3 py-2.5 sm:py-2 bg-surface border border-line rounded-xl text-base sm:text-xs text-zinc-100 focus:outline-none focus:border-gold"
                     >
                       <option v-for="role in playerRoles" :key="role.value" :value="role.value">
                         {{ role.label }}
@@ -612,7 +612,7 @@
               <button
                 type="submit"
                 :disabled="submitting || !form.session_id || sessions.length === 0"
-                class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                class="px-5 py-2.5 rounded-xl tx-gold-btn disabled:opacity-50 text-xs font-bold cursor-pointer"
               >
                 <i v-if="submitting" class="bi bi-arrow-repeat animate-spin mr-1"></i>
                 {{ submitting ? 'Submitting...' : 'Submit Participation' }}

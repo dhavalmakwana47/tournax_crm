@@ -41,7 +41,7 @@ const submit = () => {
             <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
                 <div class="flex items-start justify-between gap-6">
                     <div class="max-w-2xl">
-                        <span class="inline-flex items-center gap-2 rounded-md border border-line bg-elevated px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
+                        <span class="inline-flex items-center gap-2 rounded-md border border-line bg-elevated px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-gold-light">
                             Support & Inquiries
                         </span>
                         <h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -62,7 +62,7 @@ const submit = () => {
                 <div class="space-y-4 lg:col-span-5">
                     <div class="rounded-xl border border-line bg-surface p-5 sm:p-6">
                         <div class="flex items-start gap-4">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-accent">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-gold-light">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                 </svg>
@@ -72,7 +72,7 @@ const submit = () => {
                                 <p class="mt-1 text-sm text-zinc-400">For billing, tournament ops, and technical issues.</p>
                                 <a
                                     href="mailto:tournaxsupport@gmail.com"
-                                    class="mt-2 inline-block break-all text-sm font-medium text-accent transition-colors hover:text-white"
+                                    class="mt-2 inline-block break-all text-sm font-medium text-gold-light transition-colors hover:text-white"
                                 >
                                     tournaxsupport@gmail.com
                                 </a>
@@ -82,7 +82,7 @@ const submit = () => {
 
                     <div class="rounded-xl border border-line bg-surface p-5 sm:p-6">
                         <div class="flex items-start gap-4">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-accent">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-gold-light">
                                 <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
                                 </svg>
@@ -90,7 +90,7 @@ const submit = () => {
                             <div>
                                 <h2 class="text-base font-semibold text-white">Esports Community</h2>
                                 <p class="mt-1 text-sm text-zinc-400">Connect with fellow players and tournament admins.</p>
-                                <a href="#" class="mt-2 inline-block text-sm font-medium text-accent transition-colors hover:text-white">
+                                <a href="#" class="mt-2 inline-block text-sm font-medium text-gold-light transition-colors hover:text-white">
                                     Join Official Discord
                                 </a>
                             </div>
@@ -116,9 +116,9 @@ const submit = () => {
                     <div class="rounded-xl border border-line bg-elevated/60 p-5">
                         <p class="text-sm font-medium text-zinc-200">Looking for quick answers?</p>
                         <p class="mt-1 text-sm text-zinc-400">
-                            Check our FAQ for common questions on lobbies, point systems, and beta downloads.
+                            Check our FAQ for common questions on lobbies, point systems, and app downloads.
                         </p>
-                        <Link href="/faq" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-white">
+                        <Link href="/faq" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-light hover:text-white">
                             Browse FAQ
                             <span aria-hidden="true">&rarr;</span>
                         </Link>
@@ -149,7 +149,7 @@ const submit = () => {
                                         type="text"
                                         required
                                         placeholder="Alex Mercer"
-                                        class="mt-1.5 w-full rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+                                        class="mt-1.5 w-full rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
                                     />
                                     <p v-if="form.errors.name" class="mt-1 text-xs text-rose-400">{{ form.errors.name }}</p>
                                 </div>
@@ -162,7 +162,7 @@ const submit = () => {
                                         type="email"
                                         required
                                         placeholder="alex@esports.com"
-                                        class="mt-1.5 w-full rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+                                        class="mt-1.5 w-full rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
                                     />
                                     <p v-if="form.errors.email" class="mt-1 text-xs text-rose-400">{{ form.errors.email }}</p>
                                 </div>
@@ -176,7 +176,7 @@ const submit = () => {
                                     type="text"
                                     required
                                     placeholder="Organizer onboarding, tournament sponsorship, or bug report"
-                                    class="mt-1.5 w-full rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+                                    class="mt-1.5 w-full rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
                                 />
                                 <p v-if="form.errors.subject" class="mt-1 text-xs text-rose-400">{{ form.errors.subject }}</p>
                             </div>
@@ -189,7 +189,7 @@ const submit = () => {
                                     rows="5"
                                     required
                                     placeholder="Tell us how we can help..."
-                                    class="mt-1.5 w-full resize-none rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-accent focus:outline-none"
+                                    class="mt-1.5 w-full resize-none rounded-lg border border-line bg-elevated px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-gold focus:outline-none"
                                 ></textarea>
                                 <p v-if="form.errors.message" class="mt-1 text-xs text-rose-400">{{ form.errors.message }}</p>
                             </div>
@@ -197,7 +197,7 @@ const submit = () => {
                             <button
                                 type="submit"
                                 :disabled="form.processing"
-                                class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-lg tx-gold-btn px-5 py-3 text-sm font-bold transition-all disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <span v-if="!form.processing">Send Message</span>
                                 <span v-else>Sending...</span>

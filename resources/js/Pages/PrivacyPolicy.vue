@@ -24,7 +24,7 @@ const sections = [
             <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
                 <div class="flex items-start justify-between gap-6">
                     <div>
-                        <span class="inline-flex items-center rounded-md border border-line bg-elevated px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
+                        <span class="inline-flex items-center rounded-md border border-line bg-elevated px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-gold-light">
                             Legal & Privacy
                         </span>
                         <h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -152,7 +152,7 @@ const sections = [
                             If you have questions or concerns regarding this policy, please contact us:
                         </p>
                         <div class="mt-3 flex flex-wrap items-center gap-4 text-sm">
-                            <a href="mailto:tournaxsupport@gmail.com" class="font-medium text-accent hover:text-white">
+                            <a href="mailto:tournaxsupport@gmail.com" class="font-medium text-gold-light hover:text-white">
                                 tournaxsupport@gmail.com
                             </a>
                             <span class="text-zinc-600">&middot;</span>
