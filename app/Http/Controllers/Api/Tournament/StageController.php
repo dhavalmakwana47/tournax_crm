@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\Tournament;
 
 use App\Actions\Tournament\CreateStageAction;
 use App\DTOs\CreateStageDTO;
+use App\Exceptions\IncompleteChildrenException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tournament\CreateStageRequest;
 use App\Http\Requests\Tournament\DeleteStageRequest;
@@ -15,6 +16,7 @@ use App\Http\Requests\Tournament\UpdateStageRequest;
 use App\Http\Resources\Tournament\StageResource;
 use App\Models\Tournament;
 use App\Repositories\Contracts\StageRepositoryInterface;
+use App\Services\Tournament\TournamentCompletionGuardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Log;
@@ -22,8 +24,9 @@ use Illuminate\Support\Facades\Log;
 class StageController extends Controller
 {
     public function __construct(
-        private readonly CreateStageAction        $createAction,
-        private readonly StageRepositoryInterface $repository,
+        private readonly CreateStageAction                  $createAction,
+        private readonly StageRepositoryInterface           $repository,
+        private readonly TournamentCompletionGuardService   $completionGuard,
     ) {}
 
     /**
@@ -160,6 +163,21 @@ class StageController extends Controller
         $stage = $this->repository->findById((int) $data['stage_id']);
 
         unset($data['stage_id']);
+
+        try {
+            $this->completionGuard->assertCanCompleteStage($stage, $data['status'] ?? null);
+        } catch (IncompleteChildrenException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'meta'    => [
+                    'parent_type'      => $e->parentType,
+                    'child_type'       => $e->childType,
+                    'incomplete_count' => $e->incompleteCount,
+                    'incomplete_names' => $e->incompleteNames,
+                ],
+            ], 422);
+        }
 
         $updated = $this->repository->update($stage, $data);
 

@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Tournament\CreateStageAction;
 use App\DTOs\CreateStageDTO;
+use App\Exceptions\IncompleteChildrenException;
 use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\CreateStageRequest;
 use App\Http\Requests\Tournament\DeleteStageRequest;
@@ -13,6 +14,7 @@ use App\Http\Requests\Tournament\UpdateStageRequest;
 use App\Repositories\Contracts\StageRepositoryInterface;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use App\Services\LeaderboardService;
+use App\Services\Tournament\TournamentCompletionGuardService;
 use Illuminate\Http\RedirectResponse;
 
 class OrganizerStageController extends Controller
@@ -22,6 +24,7 @@ class OrganizerStageController extends Controller
         private readonly StageRepositoryInterface $stageRepository,
         private readonly TournamentRepositoryInterface $tournamentRepository,
         private readonly LeaderboardService $leaderboardService,
+        private readonly TournamentCompletionGuardService $completionGuard,
     ) {}
 
     /**
@@ -56,6 +59,12 @@ class OrganizerStageController extends Controller
         $stage = $this->stageRepository->findById((int) $data['stage_id']);
 
         unset($data['stage_id']);
+
+        try {
+            $this->completionGuard->assertCanCompleteStage($stage, $data['status'] ?? null);
+        } catch (IncompleteChildrenException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         $updated = $this->stageRepository->update($stage, $data);
 

@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace App\Repositories\Eloquent;
 
 use App\DTOs\CreateRoundDTO;
-use App\Enums\RoundStatus;
 use App\Models\Round;
 use App\Repositories\Contracts\RoundRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
 class RoundRepository implements RoundRepositoryInterface
 {
@@ -49,15 +47,9 @@ class RoundRepository implements RoundRepositoryInterface
 
     public function update(Round $round, array $data): Round
     {
-        return DB::transaction(function () use ($round, $data): Round {
-            $round->update($data);
+        $round->update($data);
 
-            if (TournamentHierarchyCompletion::matchesStatus($data['status'] ?? null, RoundStatus::Completed)) {
-                app(TournamentHierarchyCompletion::class)->completeRoundChildren((int) $round->id);
-            }
-
-            return $round->fresh();
-        });
+        return $round->fresh();
     }
 
     public function delete(Round $round): void

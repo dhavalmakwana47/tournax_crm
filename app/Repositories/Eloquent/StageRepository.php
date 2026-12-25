@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Repositories\Eloquent;
 
 use App\DTOs\CreateStageDTO;
-use App\Enums\StageStatus;
 use App\Models\Stage;
 use App\Repositories\Contracts\StageRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -57,15 +56,9 @@ class StageRepository implements StageRepositoryInterface
 
     public function update(Stage $stage, array $data): Stage
     {
-        return DB::transaction(function () use ($stage, $data): Stage {
-            $stage->update($data);
+        $stage->update($data);
 
-            if (TournamentHierarchyCompletion::matchesStatus($data['status'] ?? null, StageStatus::Completed)) {
-                app(TournamentHierarchyCompletion::class)->completeStageChildren((int) $stage->id);
-            }
-
-            return $stage->fresh();
-        });
+        return $stage->fresh();
     }
 
     public function delete(Stage $stage): void

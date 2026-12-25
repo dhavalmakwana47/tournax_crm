@@ -8,12 +8,14 @@ use App\Actions\Tournament\CreateTournamentAction;
 use App\Actions\Tournament\ListMyTournamentsAction;
 use App\DTOs\CreateTournamentDTO;
 use App\DTOs\UpdateTournamentDTO;
+use App\Exceptions\IncompleteChildrenException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tournament\CreateTournamentRequest;
 use App\Http\Requests\Tournament\ShowTournamentRequest;
 use App\Http\Requests\Tournament\UpdateTournamentRequest;
 use App\Http\Resources\Tournament\TournamentResource;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
+use App\Services\Tournament\TournamentCompletionGuardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -22,9 +24,10 @@ use Illuminate\Support\Facades\Log;
 class TournamentController extends Controller
 {
     public function __construct(
-        private readonly CreateTournamentAction       $createAction,
-        private readonly ListMyTournamentsAction      $listAction,
-        private readonly TournamentRepositoryInterface $repository,
+        private readonly CreateTournamentAction             $createAction,
+        private readonly ListMyTournamentsAction            $listAction,
+        private readonly TournamentRepositoryInterface      $repository,
+        private readonly TournamentCompletionGuardService   $completionGuard,
     ) {}
 
     /**
@@ -191,7 +194,23 @@ class TournamentController extends Controller
 
         unset($data['tournament_id']);
 
-        $dto     = UpdateTournamentDTO::fromArray($data);
+        $dto = UpdateTournamentDTO::fromArray($data);
+
+        try {
+            $this->completionGuard->assertCanCompleteTournament($tournament, $dto->status);
+        } catch (IncompleteChildrenException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'meta'    => [
+                    'parent_type'      => $e->parentType,
+                    'child_type'       => $e->childType,
+                    'incomplete_count' => $e->incompleteCount,
+                    'incomplete_names' => $e->incompleteNames,
+                ],
+            ], 422);
+        }
+
         $updated = $this->repository->update($tournament, $dto);
 
         return (new TournamentResource($updated))->response();
