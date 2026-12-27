@@ -13,6 +13,7 @@ use App\Enums\TournamentStatus;
 use App\Enums\TournamentType;
 use App\Enums\StageStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Game;
 use Illuminate\Http\JsonResponse;
 
 class TournamentMetaController extends Controller
@@ -49,6 +50,7 @@ class TournamentMetaController extends Controller
                 'status'            => array_map(fn(TournamentStatus $e) => ['value' => $e->value, 'label' => ucfirst($e->value)], TournamentStatus::cases()),
                 'stage_status'      => array_map(fn(StageStatus $e) => ['value' => $e->value, 'label' => ucfirst($e->value)], StageStatus::cases()),
                 'round_status'      => array_map(fn(RoundStatus $e) => ['value' => $e->value, 'label' => ucfirst($e->value)], RoundStatus::cases()),
+                'games'             => Game::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug']),
             ],
         ]);
     }

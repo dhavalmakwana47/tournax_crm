@@ -15,8 +15,10 @@ use App\Http\Controllers\Api\Tournament\TournamentController;
 use App\Http\Controllers\Api\Tournament\TournamentMetaController;
 use App\Http\Controllers\Api\Tournament\TournamentTeamController;
 use App\Http\Controllers\Api\Organizer\OrganizerDashboardController;
+use App\Http\Controllers\Api\Organizer\OrganizerOrganizationApiController;
 use App\Http\Controllers\Api\Organizer\OrganizerParticipationRequestController;
 use App\Http\Controllers\Api\Organizer\OrganizerScrimController;
+use App\Http\Controllers\Api\Organizer\OrganizerTournamentToolsController;
 use App\Http\Controllers\OrganizerSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +54,10 @@ Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(funct
 
         // Dashboard
         Route::post('/dashboard', OrganizerDashboardController::class);
+
+        // Organization profile
+        Route::post('/organization', [OrganizerOrganizationApiController::class, 'show']);
+        Route::post('/organization/update', [OrganizerOrganizationApiController::class, 'update']);
 
         // Participation requests
         Route::post('/participation-requests', [OrganizerParticipationRequestController::class, 'index']);
@@ -108,6 +114,7 @@ Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(funct
         Route::get('/subscription/current', [OrganizerSubscriptionController::class, 'current']);
         Route::post('/subscription/initiate', [OrganizerSubscriptionController::class, 'initiate']);
         Route::post('/subscription/verify',   [OrganizerSubscriptionController::class, 'verify']);
+        Route::post('/subscription/cancel',   [OrganizerSubscriptionController::class, 'cancel']);
 
         // Player search
         Route::get('/players/search', PlayerSearchController::class);
@@ -116,6 +123,15 @@ Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(funct
         Route::get('/tournaments',          [TournamentController::class, 'index']);
         Route::post('/tournaments',         [TournamentController::class, 'store']);
         Route::post('/tournaments/update',  [TournamentController::class, 'update']);
+        Route::post('/tournaments/status',  [TournamentController::class, 'updateStatus']);
+        Route::post('/tournaments/registration-toggle', [TournamentController::class, 'toggleRegistration']);
+
+        // Tournament Polls
+        Route::post('/tournaments/polls',        [OrganizerTournamentToolsController::class, 'polls']);
+        Route::post('/tournaments/polls/store',  [OrganizerTournamentToolsController::class, 'storePoll']);
+        Route::post('/tournaments/polls/update', [OrganizerTournamentToolsController::class, 'updatePoll']);
+        Route::post('/tournaments/polls/status', [OrganizerTournamentToolsController::class, 'togglePollStatus']);
+        Route::post('/tournaments/polls/delete', [OrganizerTournamentToolsController::class, 'destroyPoll']);
 
         // Stages
         Route::post('/stages',        [StageController::class, 'store']);
@@ -129,6 +145,9 @@ Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(funct
 
         // Groups
         Route::post('/groups',             [GroupController::class, 'store']);
+        Route::post('/groups/generate',    [OrganizerTournamentToolsController::class, 'generateGroups']);
+        Route::post('/groups/auto-distribute', [OrganizerTournamentToolsController::class, 'autoDistribute']);
+        Route::post('/groups/reset-seeding', [OrganizerTournamentToolsController::class, 'resetGroupSeeding']);
         Route::post('/groups/update',      [GroupController::class, 'update']);
         Route::post('/groups/delete',      [GroupController::class, 'destroy']);
         Route::post('/groups/add-team',    [GroupController::class, 'addTeam']);
@@ -136,7 +155,12 @@ Route::middleware(['auth:sanctum', 'update_activity', 'organizer'])->group(funct
 
         // Matches
         Route::post('/matches',             [MatchController::class, 'store']);
+        Route::post('/matches/generate',    [OrganizerTournamentToolsController::class, 'generateMatches']);
+        Route::post('/matches/round-robin', [OrganizerTournamentToolsController::class, 'generateRoundRobin']);
         Route::post('/matches/update',      [MatchController::class, 'update']);
+        Route::post('/matches/room',        [MatchController::class, 'updateRoom']);
+        Route::post('/matches/proofs',      [OrganizerTournamentToolsController::class, 'proofs']);
+        Route::post('/matches/proofs/review', [OrganizerTournamentToolsController::class, 'reviewProof']);
         Route::post('/matches/delete',      [MatchController::class, 'destroy']);
         Route::post('/matches/add-team',    [MatchController::class, 'addTeam']);
         Route::post('/matches/remove-team', [MatchController::class, 'removeTeam']);

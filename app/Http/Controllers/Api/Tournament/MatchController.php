@@ -13,6 +13,7 @@ use App\Http\Requests\Tournament\DeleteMatchRequest;
 use App\Http\Requests\Tournament\ListMatchesRequest;
 use App\Http\Requests\Tournament\ShowMatchRequest;
 use App\Http\Requests\Tournament\UpdateMatchRequest;
+use App\Http\Requests\Tournament\UpdateMatchRoomRequest;
 use App\Http\Requests\Tournament\AddMatchTeamRequest;
 use App\Http\Requests\Tournament\RemoveMatchTeamRequest;
 use App\Http\Requests\Tournament\UpdateMatchSlotsRequest;
@@ -20,6 +21,7 @@ use App\Http\Resources\Tournament\MatchResource;
 use App\Models\Group;
 use App\Repositories\Contracts\MatchRepositoryInterface;
 use App\Services\MatchService;
+use App\Services\Player\PlayerNotificationService;
 use Illuminate\Http\JsonResponse;
 
 class MatchController extends Controller
@@ -325,6 +327,43 @@ class MatchController extends Controller
             'success' => true,
             'message' => 'Match team slots updated successfully.',
             'data'    => new MatchResource($match->fresh()->load('teams')),
+        ]);
+    }
+
+    public function updateRoom(UpdateMatchRoomRequest $request, PlayerNotificationService $notificationService): JsonResponse
+    {
+        $data = $request->validated();
+        $match = $this->repository->findById((int) $data['match_id']);
+        $match->loadMissing('group.round.stage.tournament');
+
+        $wasRoomPublished = $match->hasPublishedRoom();
+        $roomId = array_key_exists('room_id', $data) ? $data['room_id'] : $match->room_id;
+        $roomPassword = array_key_exists('room_password', $data) ? $data['room_password'] : $match->room_password;
+        $publishRoom = (bool) $data['publish_room'];
+
+        if ($publishRoom && empty($roomId)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Enter a Room ID before publishing lobby credentials to players.',
+            ], 422);
+        }
+
+        $updated = $this->repository->update($match, [
+            'room_id'           => $roomId,
+            'room_password'     => $roomPassword,
+            'room_published_at' => $publishRoom ? ($match->room_published_at ?? now()) : null,
+        ]);
+
+        if (! $wasRoomPublished && $updated->hasPublishedRoom() && $updated->isTournamentMatch()) {
+            $notificationService->notifyRoomPublished($updated);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $publishRoom
+                ? 'Room ID & password published to eligible squads.'
+                : 'Room credentials updated and hidden from players.',
+            'data'    => new MatchResource($updated->fresh()->load(['teams', 'groups'])),
         ]);
     }
 }

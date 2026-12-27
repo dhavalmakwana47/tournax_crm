@@ -16,10 +16,12 @@ use App\Http\Requests\Tournament\UpdateTournamentRequest;
 use App\Http\Resources\Tournament\TournamentResource;
 use App\Repositories\Contracts\TournamentRepositoryInterface;
 use App\Services\Tournament\TournamentCompletionGuardService;
+use App\Services\TournamentRegistrationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rules\Enum;
 
 class TournamentController extends Controller
 {
@@ -74,7 +76,7 @@ class TournamentController extends Controller
             abort_if(! in_array($status, $valid, true), 422, 'Invalid status value. Allowed: ' . implode(', ', $valid));
         }
 
-        $tournaments = $this->listAction->handle($request->user()->id, $perPage, $status, ['stages']);
+        $tournaments = $this->listAction->handle($request->user()->id, $perPage, $status, ['stages', 'game', 'settings']);
 
         return TournamentResource::collection($tournaments);
     }
@@ -214,5 +216,64 @@ class TournamentController extends Controller
         $updated = $this->repository->update($tournament, $dto);
 
         return (new TournamentResource($updated))->response();
+    }
+
+    public function updateStatus(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'tournament_id' => ['required', 'integer', 'exists:tournaments,id'],
+            'status'        => ['required', new Enum(\App\Enums\TournamentStatus::class)],
+        ]);
+
+        $tournament = $this->repository->findById((int) $data['tournament_id']);
+        abort_if((int) $tournament->created_by !== (int) $request->user()->id, 403, 'Unauthorized access to this tournament.');
+
+        try {
+            $this->completionGuard->assertCanCompleteTournament($tournament, (string) $data['status']);
+        } catch (IncompleteChildrenException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'meta'    => [
+                    'parent_type'      => $e->parentType,
+                    'child_type'       => $e->childType,
+                    'incomplete_count' => $e->incompleteCount,
+                    'incomplete_names' => $e->incompleteNames,
+                ],
+            ], 422);
+        }
+
+        $dto = UpdateTournamentDTO::fromArray(['status' => $data['status']]);
+        $updated = $this->repository->update($tournament, $dto);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Tournament status updated to ' . ucfirst((string) $data['status']) . '.',
+            'data'    => (new TournamentResource($updated))->resolve(),
+        ]);
+    }
+
+    public function toggleRegistration(Request $request, TournamentRegistrationService $registrationService): JsonResponse
+    {
+        $data = $request->validate([
+            'tournament_id' => ['required', 'integer', 'exists:tournaments,id'],
+            'enabled'       => ['required', 'boolean'],
+        ]);
+
+        $tournament = $this->repository->findById((int) $data['tournament_id']);
+        abort_if((int) $tournament->created_by !== (int) $request->user()->id, 403, 'Unauthorized access to this tournament.');
+
+        $enabled = (bool) $data['enabled'];
+        $registrationService->toggleRegistration($tournament, $enabled);
+
+        $fresh = $this->repository->findById((int) $tournament->id);
+
+        return response()->json([
+            'success' => true,
+            'message' => $enabled
+                ? 'Open registration link is now active for teams!'
+                : 'Open registration link has been disabled.',
+            'data'    => (new TournamentResource($fresh))->resolve(),
+        ]);
     }
 }

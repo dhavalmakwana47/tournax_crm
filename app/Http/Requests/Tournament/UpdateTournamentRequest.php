@@ -25,6 +25,7 @@ class UpdateTournamentRequest extends FormRequest
     {
         return [
             'tournament_id'        => ['required', 'integer', 'exists:tournaments,id'],
+            'game_id'              => ['sometimes', 'integer', 'exists:games,id'],
             'name'                 => ['sometimes', 'string', 'max:100'],
             'description'          => ['sometimes', 'nullable', 'string', 'max:2000'],
             'whatsapp_number'      => ['sometimes', 'nullable', 'string', 'max:20', 'regex:/^\+?[\d\s\-]{7,20}$/'],

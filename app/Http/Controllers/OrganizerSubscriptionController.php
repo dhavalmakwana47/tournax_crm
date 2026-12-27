@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\DTOs\InitiateSubscriptionDTO;
 use App\DTOs\VerifyPaymentDTO;
+use App\Exceptions\SubscriptionPlanException;
 use App\Http\Requests\Organizer\InitiateSubscriptionRequest;
 use App\Http\Requests\Organizer\VerifyPaymentRequest;
 use App\Http\Resources\SubscriptionPlanResource;
@@ -54,6 +55,23 @@ class OrganizerSubscriptionController extends Controller
         return response()->json([
             'message' => 'Subscription activated successfully.',
             'data'    => new UserSubscriptionResource($subscription),
+        ]);
+    }
+
+    public function cancel(Request $request): JsonResponse
+    {
+        try {
+            $this->service->cancelActiveSubscription((int) $request->user()->id);
+        } catch (SubscriptionPlanException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Subscription cancelled. You have been moved to the Free plan.',
         ]);
     }
 }

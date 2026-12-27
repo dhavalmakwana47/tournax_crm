@@ -36,7 +36,7 @@ class OrganizerDashboardController extends Controller
                 )->resolve(),
                 'actionable_matches' => $overview['actionableMatches'] ?? [],
                 'open_registration_tournaments' => $overview['openRegistrationTournaments'] ?? [],
-                'organization_summary' => $this->organizationToApi($overview['organizationSummary'] ?? []),
+                'organization_summary' => $this->organizationToApi($request, $overview['organizationSummary'] ?? []),
             ],
         ]);
     }
@@ -67,12 +67,21 @@ class OrganizerDashboardController extends Controller
      * @param  array<string, mixed>  $summary
      * @return array<string, mixed>
      */
-    private function organizationToApi(array $summary): array
+    private function organizationToApi(Request $request, array $summary): array
     {
+        $rawLogo = isset($summary['logoUrl']) && is_string($summary['logoUrl'])
+            ? trim($summary['logoUrl'])
+            : '';
+        $logoUrl = $rawLogo !== ''
+            ? (str_starts_with($rawLogo, 'http://') || str_starts_with($rawLogo, 'https://')
+                ? $rawLogo
+                : rtrim($request->getSchemeAndHttpHost(), '/') . '/' . ltrim($rawLogo, '/'))
+            : null;
+
         return [
             'configured' => (bool) ($summary['configured'] ?? false),
             'name' => $summary['name'] ?? null,
-            'logo_url' => $summary['logoUrl'] ?? null,
+            'logo_url' => $logoUrl,
             'has_logo' => (bool) ($summary['hasLogo'] ?? false),
             'has_contact_email' => (bool) ($summary['hasContactEmail'] ?? false),
             'has_bio' => (bool) ($summary['hasBio'] ?? false),
