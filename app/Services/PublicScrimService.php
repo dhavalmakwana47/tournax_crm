@@ -101,6 +101,7 @@ final class PublicScrimService
                 ])->orderBy('slot')->orderBy('id'),
                 'bookings.team:id,name,short_name,country',
                 'bookings.team.players:id,team_id,name,role',
+                'matches' => fn ($q) => $q->orderBy('match_number')->orderBy('id'),
                 'standings.team:id,name,short_name',
             ])
             ->withCount('standings')
@@ -170,6 +171,17 @@ final class PublicScrimService
                     'booking_opens_label' => \App\Support\TimeDisplay::dateTimeShort($session->booking_opens_at),
                     'booking_closes_label' => \App\Support\TimeDisplay::dateTimeShort($session->booking_closes_at),
                     'has_standings' => (int) ($session->standings_count ?? 0) > 0,
+                    'matches_count' => $session->matches->count(),
+                    'matches' => $session->matches->map(static fn ($m): array => [
+                        'id' => $m->id,
+                        'match_number' => $m->match_number,
+                        'name' => $m->name,
+                        'map' => $m->map,
+                        'scheduled_at' => $m->scheduled_at?->toIso8601String(),
+                        'scheduled_label' => \App\Support\TimeDisplay::dateTimeShort($m->scheduled_at),
+                        'status' => $m->status instanceof \BackedEnum ? $m->status->value : $m->status,
+                        'room_published' => $m->hasPublishedRoom(),
+                    ])->values()->all(),
                     'leaderboard_url' => '/scrims/'.$series->slug.'/slots/'.$session->id.'/leaderboard',
                     'standings' => $session->standings
                         ->sortBy('rank')

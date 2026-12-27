@@ -19,8 +19,8 @@ class LookupPlayerParticipationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tournament_id' => ['required_without:slug', 'nullable', 'integer', 'min:1'],
-            'slug' => ['required_without:tournament_id', 'nullable', 'string', 'max:160'],
+            'tournament_id' => ['nullable', 'integer', 'min:1'],
+            'slug' => ['nullable', 'string', 'max:160'],
             'reference_code' => ['required', 'string', 'min:4', 'max:32'],
         ];
     }
@@ -31,8 +31,6 @@ class LookupPlayerParticipationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'tournament_id.required_without' => 'Provide tournament_id or slug.',
-            'slug.required_without' => 'Provide tournament_id or slug.',
             'reference_code.required' => 'Please enter your participation reference code.',
         ];
     }

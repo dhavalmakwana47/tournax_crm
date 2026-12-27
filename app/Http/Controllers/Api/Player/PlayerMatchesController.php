@@ -33,6 +33,7 @@ class PlayerMatchesController extends Controller
         $type = strtolower((string) ($request->validated('type') ?? 'all'));
         $action = strtolower((string) ($request->validated('action') ?? 'all'));
         $gameId = (int) ($request->validated('game_id') ?? 0);
+        $tournamentId = (int) ($request->validated('tournament_id') ?? 0);
         $search = trim((string) ($request->validated('q') ?? ''));
         $page = max(1, (int) ($request->validated('page') ?? 1));
         $focusedMatchId = (int) ($request->validated('match_id') ?? 0);
@@ -47,6 +48,7 @@ class PlayerMatchesController extends Controller
             $type !== '' ? $type : 'all',
             $gameId > 0 ? $gameId : null,
             $action !== '' ? $action : 'all',
+            $tournamentId > 0 ? $tournamentId : null,
         );
 
         $matches = $payload['matches'] ?? $payload['allMatches'] ?? [];
@@ -67,6 +69,7 @@ class PlayerMatchesController extends Controller
                     'type' => $type === '' ? 'all' : $type,
                     'action' => $action === '' ? 'all' : $action,
                     'game_id' => $gameId > 0 ? $gameId : null,
+                    'tournament_id' => $tournamentId > 0 ? $tournamentId : null,
                     'q' => $search !== '' ? $search : null,
                 ],
                 'filter_options' => $payload['filterOptions'] ?? null,

@@ -40,6 +40,7 @@ final readonly class PlayerMatchesService
         string $type = 'all',
         ?int $gameId = null,
         string $action = 'all',
+        ?int $tournamentId = null,
     ): array {
         $teamIds = $this->matchesRepository->getTeamIdsForUser($userId);
 
@@ -63,6 +64,7 @@ final readonly class PlayerMatchesService
         }
 
         $gameId = ($gameId !== null && $gameId > 0) ? $gameId : null;
+        $tournamentId = ($tournamentId !== null && $tournamentId > 0) ? $tournamentId : null;
 
         $paginator = $this->matchesRepository->paginateMatchesForTeams(
             $teamIds,
@@ -74,6 +76,7 @@ final readonly class PlayerMatchesService
             $type,
             $gameId,
             $action,
+            $tournamentId,
         );
 
         /** @var Collection<int, GameMatch> $matches */
@@ -112,6 +115,7 @@ final readonly class PlayerMatchesService
             $gameId,
             $action,
             $search,
+            $tournamentId,
         );
 
         return [

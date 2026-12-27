@@ -114,6 +114,7 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
         string $type = 'all',
         ?int $gameId = null,
         string $action = 'all',
+        ?int $tournamentId = null,
     ): LengthAwarePaginator {
         if ($teamIds === []) {
             return new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage, $page);
@@ -127,6 +128,7 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
             $this->applyStatusFilter($query, $status);
             $this->applyTypeFilter($query, $type);
             $this->applyGameFilter($query, $gameId);
+            $this->applyTournamentFilter($query, $tournamentId);
             $this->applyActionFilter($query, $action, $teamIds);
             $this->applySearchFilter($query, $search);
         }
@@ -142,6 +144,7 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
         ?int $gameId = null,
         string $action = 'all',
         string $search = '',
+        ?int $tournamentId = null,
     ): array {
         if ($teamIds === []) {
             return ['live' => 0, 'upcoming' => 0, 'completed' => 0, 'total' => 0];
@@ -153,6 +156,7 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
 
         $this->applyTypeFilter($query, $type);
         $this->applyGameFilter($query, $gameId);
+        $this->applyTournamentFilter($query, $tournamentId);
         $this->applyActionFilter($query, $action, $teamIds);
         $this->applySearchFilter($query, $search);
 
@@ -303,6 +307,18 @@ class PlayerMatchesRepository implements PlayerMatchesRepositoryInterface
                 static fn (Builder $sq) => $sq->where('game_id', $gameId)
             );
         });
+    }
+
+    private function applyTournamentFilter(Builder $query, ?int $tournamentId): void
+    {
+        if ($tournamentId === null || $tournamentId <= 0) {
+            return;
+        }
+
+        $query->whereHas(
+            'group.round.stage',
+            static fn (Builder $sq) => $sq->where('tournament_id', $tournamentId)
+        );
     }
 
     /**

@@ -28,6 +28,7 @@ class ListPlayerParticipationRequestsRequest extends FormRequest
                 ParticipationRequestStatusEnum::Rejected->value,
             ])],
             'page' => ['nullable', 'integer', 'min:1'],
+            'search' => ['nullable', 'string', 'max:100'],
         ];
     }
 }

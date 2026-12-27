@@ -18,9 +18,12 @@ class ListPlayerTournamentsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-            'status'   => ['sometimes', 'nullable', Rule::enum(TournamentStatus::class)],
-            'search'   => ['sometimes', 'nullable', 'string', 'max:100'],
+            'per_page'          => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'status'            => ['sometimes', 'nullable', Rule::enum(TournamentStatus::class)],
+            'search'            => ['sometimes', 'nullable', 'string', 'max:100'],
+            'game_id'           => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'registration_open' => ['sometimes', 'nullable', 'boolean'],
+            'participated_only' => ['sometimes', 'nullable', 'boolean'],
         ];
     }
 }

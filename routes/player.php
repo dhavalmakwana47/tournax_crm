@@ -9,7 +9,9 @@ use App\Http\Controllers\Api\Player\PlayerSquadController;
 use App\Http\Controllers\Api\Player\PlayerMatchesController;
 use App\Http\Controllers\Api\Player\PlayerStatsController;
 use App\Http\Controllers\Api\Player\PlayerDashboardController;
+use App\Http\Controllers\Api\Player\PlayerCalendarController;
 use App\Http\Controllers\Api\Player\PlayerScrimController;
+use App\Http\Controllers\Api\Player\PublicPlayerProfileController;
 use App\Http\Controllers\Api\PlayerSearchController;
 use App\Http\Controllers\Api\ProfileController;
 
@@ -18,12 +20,15 @@ Route::middleware(['auth:sanctum', 'update_activity', 'role:Player'])->group(fun
         // Dashboard
         Route::post('dashboard', PlayerDashboardController::class);
 
-        // Player search (squad preset add-player)
+        // Player search (squad preset add-player) & public player profile
         Route::post('players/search', PlayerSearchController::class);
+        Route::post('players/profile', [PublicPlayerProfileController::class, 'show']);
 
         // Tournaments
         Route::post('tournaments', [PlayerTournamentController::class, 'index']);
         Route::post('tournaments/show', [PlayerTournamentController::class, 'show']);
+        Route::post('tournaments/detail', [PlayerTournamentController::class, 'fullDetail']);
+        Route::post('tournaments/polls/vote', [PlayerTournamentController::class, 'votePoll']);
         Route::post('tournaments/join', [PlayerTournamentController::class, 'join']);
         Route::post('tournaments/leave', [PlayerTournamentController::class, 'leave']);
         Route::post('tournaments/participated', [PlayerTournamentController::class, 'participated']);
@@ -35,6 +40,7 @@ Route::middleware(['auth:sanctum', 'update_activity', 'role:Player'])->group(fun
         Route::post('participation-requests', [PlayerParticipationRequestController::class, 'index']);
         Route::post('participation-requests/form', [PlayerParticipationRequestController::class, 'form']);
         Route::post('participation-requests/submit', [PlayerParticipationRequestController::class, 'store']);
+        Route::post('participation-requests/cancel', [PlayerParticipationRequestController::class, 'cancel']);
         Route::post('participation-requests/lookup', [PlayerParticipationRequestController::class, 'lookup']);
 
         // Squads / My Tournament Teams / presets / claim
@@ -47,10 +53,11 @@ Route::middleware(['auth:sanctum', 'update_activity', 'role:Player'])->group(fun
         Route::post('squads/claim', [PlayerSquadController::class, 'claimSlot']);
         Route::post('squads/claim-token', [PlayerSquadController::class, 'generateClaimToken']);
 
-        // Match Center / proofs / check-in
+        // Match Center / calendar / proofs / check-in
         Route::post('matches', [PlayerMatchesController::class, 'index']);
         Route::post('matches/show', [PlayerMatchesController::class, 'show']);
         Route::post('matches/submissions', [PlayerMatchesController::class, 'submitProof']);
+        Route::post('calendar', PlayerCalendarController::class);
         Route::post('tournaments/check-in', [PlayerMatchesController::class, 'checkIn']);
 
         // Stats & Game UIDs
@@ -60,7 +67,11 @@ Route::middleware(['auth:sanctum', 'update_activity', 'role:Player'])->group(fun
 
         // Scrims
         Route::post('scrims', [PlayerScrimController::class, 'series']);
+        Route::post('scrims/series/show', [PlayerScrimController::class, 'showSeries']);
+        Route::post('scrims/series/standings', [PlayerScrimController::class, 'seriesStandings']);
+        Route::post('scrims/polls/vote', [PlayerScrimController::class, 'votePoll']);
         Route::post('scrims/sessions', [PlayerScrimController::class, 'openSessions']);
+        Route::post('scrims/lobby', [PlayerScrimController::class, 'showLobby']);
         Route::post('scrims/book', [PlayerScrimController::class, 'book']);
         Route::post('scrims/bookings', [PlayerScrimController::class, 'myBookings']);
         Route::post('scrims/bookings/cancel', [PlayerScrimController::class, 'cancel']);

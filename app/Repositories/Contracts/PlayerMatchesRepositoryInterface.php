@@ -50,6 +50,7 @@ interface PlayerMatchesRepositoryInterface
         string $type = 'all',
         ?int $gameId = null,
         string $action = 'all',
+        ?int $tournamentId = null,
     ): LengthAwarePaginator;
 
     /**
@@ -62,6 +63,7 @@ interface PlayerMatchesRepositoryInterface
         ?int $gameId = null,
         string $action = 'all',
         string $search = '',
+        ?int $tournamentId = null,
     ): array;
 
     /**

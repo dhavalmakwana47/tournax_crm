@@ -168,13 +168,60 @@ class TournamentRepository implements TournamentRepositoryInterface
         return Tournament::findOrFail($tournamentId)->tournamentTeams()->count();
     }
 
-    public function paginatePublic(int $perPage, ?string $status = null, ?string $search = null): LengthAwarePaginator
-    {
-        return Tournament::with(['game', 'settings'])
-            ->whereIn('status', [TournamentStatus::Published->value, TournamentStatus::Live->value])
-            ->when($status, fn ($q) => $q->where('status', $status))
-            ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%"))
-            ->latest()
+    public function paginatePublic(
+        int $perPage,
+        ?string $status = null,
+        ?string $search = null,
+        ?int $gameId = null,
+        ?bool $registrationOpen = null,
+        ?int $participatedUserId = null,
+    ): LengthAwarePaginator {
+        $allowedStatuses = [
+            TournamentStatus::Published->value,
+            TournamentStatus::Live->value,
+            TournamentStatus::Completed->value,
+        ];
+
+        return Tournament::with(['game', 'settings', 'creator.organization.links'])
+            ->withCount(['tournamentTeams', 'stages'])
+            ->whereIn('status', $allowedStatuses)
+            ->when(
+                $status !== null && in_array($status, $allowedStatuses, true),
+                fn ($q) => $q->where('status', $status),
+            )
+            ->when($gameId !== null, fn ($q) => $q->where('game_id', $gameId))
+            ->when($search !== null && trim($search) !== '', function ($query) use ($search): void {
+                $term = '%'.trim($search).'%';
+                $query->where(function ($subQuery) use ($term): void {
+                    $subQuery->where('name', 'like', $term)
+                        ->orWhereHas('creator.organization', fn ($org) => $org->where('name', 'like', $term));
+                });
+            })
+            ->when($participatedUserId !== null, function ($q) use ($participatedUserId): void {
+                $q->where(static function ($inner) use ($participatedUserId): void {
+                    $inner->whereHas('tournamentTeams.team.players', static fn ($p) => $p->where('user_id', $participatedUserId))
+                        ->orWhereHas('participationRequests', static fn ($r) => $r->where('user_id', $participatedUserId));
+                });
+            })
+            ->when($registrationOpen === true, function ($q): void {
+                $now = now();
+                $q->where('status', TournamentStatus::Published->value)
+                    ->whereHas('settings', static function ($s) use ($now): void {
+                        $s->where('registration_form_enabled', true)
+                            ->whereNotNull('registration_start')
+                            ->whereNotNull('registration_end')
+                            ->where('registration_start', '<=', $now)
+                            ->where('registration_end', '>=', $now);
+                    })
+                    ->where(static function ($inner): void {
+                        $inner->where('max_teams', '<=', 0)
+                            ->orWhereRaw('(SELECT COUNT(*) FROM tournament_teams WHERE tournament_teams.tournament_id = tournaments.id) < tournaments.max_teams');
+                    });
+            })
+            ->orderByRaw("CASE status WHEN 'live' THEN 1 WHEN 'published' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END")
+            ->orderByRaw('CASE WHEN start_date IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('start_date')
+            ->latest('id')
             ->paginate($perPage);
     }
 
@@ -251,31 +298,52 @@ class TournamentRepository implements TournamentRepositoryInterface
     }
 
     /**
+     * @return array<int|string, mixed>
+     */
+    private function publicShowcaseRelations(): array
+    {
+        return [
+            'game',
+            'settings',
+            'creator.organization.links',
+            'tournamentTeams' => fn ($q) => $q->orderBy('seed')->orderBy('id')->with([
+                'team.players' => fn ($p) => $p->orderBy('id'),
+            ]),
+            'stages' => fn ($q) => $q->orderBy('order')->with([
+                'qualificationRulesFrom.toStage:id,name',
+                'rounds' => fn ($r) => $r->orderBy('round_number')->with([
+                    'groups' => fn ($g) => $g->orderBy('display_order')->with([
+                        'teams:id,name,short_name',
+                        'matches' => fn ($m) => $m->orderBy('match_number')->with(['results.team']),
+                        'pointSystems.rules' => fn ($pr) => $pr->orderBy('placement'),
+                    ]),
+                ]),
+            ]),
+        ];
+    }
+
+    /**
      * @param  array<string>  $allowedStatuses
      */
     public function findPublicShowcaseBySlug(string $slug, array $allowedStatuses): Tournament
     {
         return Tournament::query()
-            ->with([
-                'game',
-                'settings',
-                'creator.organization.links',
-                'tournamentTeams' => fn ($q) => $q->orderBy('seed')->orderBy('id')->with([
-                    'team.players' => fn ($p) => $p->orderBy('id'),
-                ]),
-                'stages' => fn ($q) => $q->orderBy('order')->with([
-                    'qualificationRulesFrom.toStage:id,name',
-                    'rounds' => fn ($r) => $r->orderBy('round_number')->with([
-                        'groups' => fn ($g) => $g->orderBy('display_order')->with([
-                            'teams:id,name,short_name',
-                            'matches' => fn ($m) => $m->orderBy('match_number')->with(['results.team']),
-                            'pointSystems.rules' => fn ($pr) => $pr->orderBy('placement'),
-                        ]),
-                    ]),
-                ]),
-            ])
+            ->with($this->publicShowcaseRelations())
             ->withCount(['tournamentTeams', 'stages'])
             ->where('slug', $slug)
+            ->whereIn('status', $allowedStatuses)
+            ->firstOrFail();
+    }
+
+    /**
+     * @param  array<string>  $allowedStatuses
+     */
+    public function findPublicShowcaseById(int $id, array $allowedStatuses): Tournament
+    {
+        return Tournament::query()
+            ->with($this->publicShowcaseRelations())
+            ->withCount(['tournamentTeams', 'stages'])
+            ->whereKey($id)
             ->whereIn('status', $allowedStatuses)
             ->firstOrFail();
     }

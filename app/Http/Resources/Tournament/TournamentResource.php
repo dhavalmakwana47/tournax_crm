@@ -24,12 +24,20 @@ class TournamentResource extends JsonResource
             'slug'                 => $this->slug,
             'obs_token'            => $this->obs_token,
             'description'          => $this->description,
-            'whatsapp_number'      => $this->whatsapp_number,
+            'whatsapp_number'      => $this->whatsappDigits(),
             'mode'                 => $this->mode?->value ?? $this->mode,
             'tournament_type'      => $this->tournament_type?->value ?? $this->tournament_type,
             'status'               => $this->status?->value ?? $this->status,
             'max_teams'            => $this->max_teams,
             'max_players_per_team' => $this->max_players_per_team,
+            'registered_teams_count' => $this->when(
+                array_key_exists('tournament_teams_count', $this->resource->getAttributes()),
+                fn (): int => (int) $this->tournament_teams_count,
+            ),
+            'stages_count'         => $this->when(
+                array_key_exists('stages_count', $this->resource->getAttributes()),
+                fn (): int => (int) $this->stages_count,
+            ),
             'start_date'           => $this->start_date?->toISOString(),
             'end_date'             => $this->end_date?->toISOString(),
             'settings'             => $this->whenLoaded('settings', fn () => [

@@ -144,6 +144,7 @@ final readonly class PlayerParticipationRequestService
                 'status' => $this->enumValue($tournament->status),
                 'max_teams' => (int) $tournament->max_teams,
                 'max_players_per_team' => max(1, (int) $tournament->max_players_per_team),
+                'whatsapp_number' => $tournament->whatsappDigits(),
             ],
             'registration_summary' => $this->registrationService->registrationSummary($tournament),
             'player_roles' => PlayerRole::options(),
@@ -172,12 +173,97 @@ final readonly class PlayerParticipationRequestService
         return $this->registrationService->submitPublicRequest($tournament, $dto);
     }
 
+    public function cancel(int $userId, int $requestId): void
+    {
+        $record = TournamentParticipationRequest::query()
+            ->where('user_id', $userId)
+            ->whereKey($requestId)
+            ->firstOrFail();
+
+        $statusVal = $this->enumValue($record->status) ?? ParticipationRequestStatusEnum::Pending->value;
+        if ($statusVal !== ParticipationRequestStatusEnum::Pending->value) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'request_id' => 'Only pending applications can be withdrawn.',
+            ]);
+        }
+
+        $record->delete();
+    }
+
     /**
      * @return array{found: bool, query: string, request: ?array<string, mixed>}
      */
     public function lookup(Tournament $tournament, string $referenceCode): array
     {
-        return $this->registrationService->lookupStatus($tournament, $referenceCode);
+        $result = $this->registrationService->lookupStatus($tournament, $referenceCode);
+        if (($result['found'] ?? false) && is_array($result['request'] ?? null)) {
+            $result['request']['tournament'] = [
+                'id' => (int) $tournament->id,
+                'name' => $tournament->name,
+                'slug' => $tournament->slug,
+                'game' => $tournament->game?->name,
+                'mode' => $this->enumValue($tournament->mode),
+                'status' => $this->enumValue($tournament->status),
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Cross-tournament lookup when tournament_id/slug is not supplied.
+     *
+     * @return array{found: bool, query: string, request: ?array<string, mixed>}
+     */
+    public function lookupAcrossTournaments(string $referenceCode): array
+    {
+        $normalizedCode = strtoupper(trim($referenceCode));
+        $record = TournamentParticipationRequest::query()
+            ->with(['tournament.game', 'approvedTeam:id,name,short_name'])
+            ->whereRaw('UPPER(reference_code) = ?', [$normalizedCode])
+            ->latest('id')
+            ->first();
+
+        if (! $record) {
+            return [
+                'found' => false,
+                'query' => $normalizedCode,
+                'request' => null,
+            ];
+        }
+
+        $statusVal = $this->enumValue($record->status) ?? ParticipationRequestStatusEnum::Pending->value;
+        $tournament = $record->tournament;
+
+        return [
+            'found' => true,
+            'query' => $normalizedCode,
+            'request' => [
+                'id' => (int) $record->id,
+                'reference_code' => $record->reference_code ?? $normalizedCode,
+                'team_name' => $record->team_name,
+                'short_name' => $record->short_name,
+                'player_count' => count((array) $record->players),
+                'status' => $statusVal,
+                'status_label' => $this->statusLabel($statusVal),
+                'rejection_reason' => $record->rejection_reason,
+                'submitted_at' => $record->created_at?->toISOString(),
+                'reviewed_at' => $record->reviewed_at?->toISOString(),
+                'approved_team' => $record->approvedTeam ? [
+                    'id' => $record->approvedTeam->id,
+                    'name' => $record->approvedTeam->name,
+                    'short_name' => $record->approvedTeam->short_name,
+                ] : null,
+                'tournament' => $tournament ? [
+                    'id' => (int) $tournament->id,
+                    'name' => $tournament->name,
+                    'slug' => $tournament->slug,
+                    'game' => $tournament->game?->name,
+                    'mode' => $this->enumValue($tournament->mode),
+                    'status' => $this->enumValue($tournament->status),
+                ] : null,
+            ],
+        ];
     }
 
     /**

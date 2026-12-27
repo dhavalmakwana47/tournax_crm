@@ -20,9 +20,22 @@ class PlayerTournamentService
         private readonly TournamentRepositoryInterface $tournamentRepository,
     ) {}
 
-    public function listPublic(int $perPage, ?string $status, ?string $search): LengthAwarePaginator
-    {
-        return $this->tournamentRepository->paginatePublic($perPage, $status, $search);
+    public function listPublic(
+        int $perPage,
+        ?string $status,
+        ?string $search,
+        ?int $gameId = null,
+        ?bool $registrationOpen = null,
+        ?int $participatedUserId = null,
+    ): LengthAwarePaginator {
+        return $this->tournamentRepository->paginatePublic(
+            $perPage,
+            $status,
+            $search,
+            $gameId,
+            $registrationOpen,
+            $participatedUserId,
+        );
     }
 
     public function show(int $tournamentId): Tournament

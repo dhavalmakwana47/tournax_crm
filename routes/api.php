@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\ResendEmailOtpController;
 use App\Http\Controllers\Api\ResetPasswordController;
+use App\Http\Controllers\Api\SupportContactController;
 use App\Http\Controllers\Api\TemplateController;
 use App\Http\Controllers\Api\VerifyEmailOtpController;
 use App\Http\Controllers\Api\VerifyForgotPasswordOtpController;
@@ -23,6 +24,9 @@ Route::prefix('v1')->group(function (): void {
 
     // Remote App Error Logging
     Route::post('/log-error', ErrorLogController::class);
+
+    // Support / Contact form
+    Route::middleware('throttle:10,1')->post('/support/contact', SupportContactController::class);
 
     // Asset proxy
     Route::get('/template_assets/{path}', [TemplateController::class, 'serveAsset'])->where('path', '.*');

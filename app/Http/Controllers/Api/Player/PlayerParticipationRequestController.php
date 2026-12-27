@@ -15,6 +15,7 @@ use App\Services\Player\PlayerParticipationRequestService;
 use App\Services\Player\PlayerSquadService;
 use App\Services\Player\PlayerStatsService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class PlayerParticipationRequestController extends Controller
 {
@@ -27,11 +28,12 @@ class PlayerParticipationRequestController extends Controller
     public function index(ListPlayerParticipationRequestsRequest $request): JsonResponse
     {
         $status = (string) ($request->validated('status') ?? 'pending');
+        $search = trim((string) ($request->validated('search') ?? ''));
         $page = max(1, (int) ($request->validated('page') ?? 1));
         $tracker = $this->service->buildTracker(
             (int) $request->user()->id,
             $status !== '' ? $status : 'pending',
-            '',
+            $search,
             $page,
             20,
         );
@@ -124,15 +126,36 @@ class PlayerParticipationRequestController extends Controller
             ->setStatusCode(201);
     }
 
+    public function cancel(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'request_id' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $this->service->cancel((int) $request->user()->id, (int) $data['request_id']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Application withdrawn successfully.',
+        ]);
+    }
+
     public function lookup(LookupPlayerParticipationRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $tournament = $this->service->resolveTournament(
-            isset($data['tournament_id']) ? (int) $data['tournament_id'] : null,
-            isset($data['slug']) ? (string) $data['slug'] : null,
-        );
+        $code = (string) $data['reference_code'];
+        $hasTournament = (isset($data['tournament_id']) && (int) $data['tournament_id'] > 0)
+            || (isset($data['slug']) && trim((string) $data['slug']) !== '');
 
-        $result = $this->service->lookup($tournament, (string) $data['reference_code']);
+        if ($hasTournament) {
+            $tournament = $this->service->resolveTournament(
+                isset($data['tournament_id']) ? (int) $data['tournament_id'] : null,
+                isset($data['slug']) ? (string) $data['slug'] : null,
+            );
+            $result = $this->service->lookup($tournament, $code);
+        } else {
+            $result = $this->service->lookupAcrossTournaments($code);
+        }
 
         return response()->json([
             'success' => true,
