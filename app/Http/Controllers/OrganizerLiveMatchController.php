@@ -8,6 +8,7 @@ use App\DTOs\LiveMatch\LiveScoreActionDTO;
 use App\Exceptions\LiveScoreException;
 use App\Exceptions\PlanQuotaException;
 use App\Http\Requests\Tournament\LiveScoreActionRequest;
+use App\Http\Requests\Tournament\LiveScoreStateGuardRequest;
 use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
 use App\Services\LiveMatchScoreService;
 use App\Services\PlanQuotaService;
@@ -101,46 +102,80 @@ class OrganizerLiveMatchController extends Controller
             'liveScores'          => $panel['live_scores'],
             'preview'             => $panel['preview'],
             'hasSubmittedResults' => $panel['has_submitted_results'],
+            'liveVersion'         => (int) ($panel['live_version'] ?? ($panel['match']->live_version ?? 0)),
             'setupError'          => $setupError,
             'pusherConfig'        => $this->pusherPublicConfig(),
         ]);
     }
 
-    public function loadSubmitted(Request $request, int $match): JsonResponse
+    public function state(Request $request, int $match): JsonResponse
     {
         $matchModel = $this->authorizeMatchOwner($request, $match);
 
         try {
             $this->assertLiveScorerAccess((int) $request->user()->id);
-            $result = $this->liveService->loadSubmittedResults($matchModel->id, (int) $request->user()->id);
+            $state = $this->liveService->getSyncState($matchModel->id);
 
             return response()->json([
-                'success'     => true,
-                'live_scores' => $result['live_scores'],
-                'preview'     => $result['preview'],
+                'success'               => true,
+                'match_status'          => $state['match_status'],
+                'live_version'          => $state['live_version'],
+                'has_submitted_results' => $state['has_submitted_results'],
+                'live_scores'           => $state['live_scores'],
+                'preview'               => $state['preview'],
             ]);
         } catch (LiveScoreException|PlanQuotaException $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+            return $this->jsonExceptionResponse($e);
         }
     }
 
-    public function start(Request $request, int $match): JsonResponse
+    public function loadSubmitted(LiveScoreStateGuardRequest $request, int $match): JsonResponse
     {
         $matchModel = $this->authorizeMatchOwner($request, $match);
 
         try {
             $this->assertLiveScorerAccess((int) $request->user()->id);
-            $this->liveService->startLiveScoring($matchModel->id, (int) $request->user()->id);
-            $panel = $this->liveService->getPanelState($matchModel->id, (int) $request->user()->id);
+            $result = $this->liveService->loadSubmittedResults(
+                $matchModel->id,
+                (int) $request->user()->id,
+                $request->expectedVersion(),
+            );
 
             return response()->json([
-                'success'     => true,
-                'live_scores' => $panel['live_scores'],
-                'preview'     => $panel['preview'],
-                'match'       => $panel['match'],
+                'success'               => true,
+                'live_scores'           => $result['live_scores'],
+                'preview'               => $result['preview'],
+                'live_version'          => $result['live_version'],
+                'match_status'          => $result['match_status'],
+                'has_submitted_results' => $result['has_submitted_results'],
             ]);
         } catch (LiveScoreException|PlanQuotaException $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+            return $this->jsonExceptionResponse($e);
+        }
+    }
+
+    public function start(LiveScoreStateGuardRequest $request, int $match): JsonResponse
+    {
+        $matchModel = $this->authorizeMatchOwner($request, $match);
+
+        try {
+            $this->assertLiveScorerAccess((int) $request->user()->id);
+            $result = $this->liveService->startLiveScoring(
+                $matchModel->id,
+                (int) $request->user()->id,
+                $request->expectedVersion(),
+            );
+
+            return response()->json([
+                'success'               => true,
+                'live_scores'           => $result['live_scores'],
+                'preview'               => $result['preview'],
+                'live_version'          => $result['live_version'],
+                'match_status'          => $result['match_status'],
+                'has_submitted_results' => $result['has_submitted_results'],
+            ]);
+        } catch (LiveScoreException|PlanQuotaException $e) {
+            return $this->jsonExceptionResponse($e);
         }
     }
 
@@ -154,41 +189,53 @@ class OrganizerLiveMatchController extends Controller
             $result = $this->liveService->applyAction($dto);
 
             return response()->json([
-                'success'     => true,
-                'live_scores' => $result['live_scores'],
-                'preview'     => $result['preview'],
+                'success'      => true,
+                'live_scores'  => $result['live_scores'],
+                'preview'      => $result['preview'],
+                'live_version' => $result['live_version'],
+                'match_status' => $result['match_status'],
             ]);
         } catch (LiveScoreException|PlanQuotaException $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+            return $this->jsonExceptionResponse($e);
         }
     }
 
-    public function reset(Request $request, int $match): JsonResponse
+    public function reset(LiveScoreStateGuardRequest $request, int $match): JsonResponse
     {
         $matchModel = $this->authorizeMatchOwner($request, $match);
 
         try {
             $this->assertLiveScorerAccess((int) $request->user()->id);
-            $result = $this->liveService->resetLiveScores($matchModel->id, (int) $request->user()->id);
+            $result = $this->liveService->resetLiveScores(
+                $matchModel->id,
+                (int) $request->user()->id,
+                $request->expectedVersion(),
+            );
 
             return response()->json([
-                'success'     => true,
-                'live_scores' => $result['live_scores'],
-                'preview'     => $result['preview'],
+                'success'      => true,
+                'live_scores'  => $result['live_scores'],
+                'preview'      => $result['preview'],
+                'live_version' => $result['live_version'],
+                'match_status' => $result['match_status'],
             ]);
-        } catch (PlanQuotaException $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], $e->getStatusCode());
+        } catch (LiveScoreException|PlanQuotaException $e) {
+            return $this->jsonExceptionResponse($e);
         }
     }
 
-    public function finalize(Request $request, int $match): RedirectResponse
+    public function finalize(LiveScoreStateGuardRequest $request, int $match): RedirectResponse
     {
         $matchModel = $this->authorizeMatchOwner($request, $match);
         $isScrim    = $matchModel->isScrimMatch();
 
         try {
             $this->assertLiveScorerAccess((int) $request->user()->id);
-            $this->liveService->finalizeOfficialResult($matchModel->id, (int) $request->user()->id);
+            $this->liveService->finalizeOfficialResult(
+                $matchModel->id,
+                (int) $request->user()->id,
+                $request->expectedVersion(),
+            );
 
             if ($isScrim) {
                 $seriesId = (int) $matchModel->scrimSession->scrim_series_id;
@@ -208,6 +255,20 @@ class OrganizerLiveMatchController extends Controller
         } catch (LiveScoreException $e) {
             return back()->with('error', $e->getMessage());
         }
+    }
+
+    private function jsonExceptionResponse(LiveScoreException|PlanQuotaException $e): JsonResponse
+    {
+        $payload = [
+            'success' => false,
+            'message' => $e->getMessage(),
+        ];
+
+        if ($e instanceof LiveScoreException && $e->getMeta() !== []) {
+            $payload = array_merge($payload, $e->getMeta());
+        }
+
+        return response()->json($payload, $e->getStatusCode());
     }
 
     private function assertLiveScorerAccess(int $userId): void

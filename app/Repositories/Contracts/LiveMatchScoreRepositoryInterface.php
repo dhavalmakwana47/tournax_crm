@@ -21,6 +21,12 @@ interface LiveMatchScoreRepositoryInterface
 {
     public function findMatchWithContext(int $matchId): GameMatch;
 
+    public function findMatchWithContextForUpdate(int $matchId): GameMatch;
+
+    public function getByMatchForUpdate(int $matchId): Collection;
+
+    public function bumpLiveVersion(GameMatch $match): int;
+
     public function getDefaultPointSystem(): ?PointSystem;
 
     public function ensureTournamentObsToken(Tournament $tournament): string;

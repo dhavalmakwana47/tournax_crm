@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Tournament;
 
-use App\Models\GameMatch;
+use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LiveScoreActionRequest extends FormRequest
@@ -26,8 +26,9 @@ class LiveScoreActionRequest extends FormRequest
             'knocked_players' => ['nullable', 'integer', 'min:0', "max:{$maxPlayers}"],
             'is_eliminated'   => ['nullable', 'boolean'],
             'eliminated_rank' => ['nullable', 'integer', 'min:1', 'max:64'],
-            'bonus_points'    => ['nullable', 'integer', 'min:-100', 'max:100'],
-            'penalty_points'  => ['nullable', 'integer', 'min:0', 'max:100'],
+            'bonus_points'     => ['nullable', 'integer', 'min:-100', 'max:100'],
+            'penalty_points'   => ['nullable', 'integer', 'min:0', 'max:100'],
+            'expected_version' => ['nullable', 'integer', 'min:0'],
         ];
     }
 
@@ -55,9 +56,13 @@ class LiveScoreActionRequest extends FormRequest
             return 4;
         }
 
-        $match = GameMatch::with('group.round.stage.tournament')->find($matchId);
+        $match = app(LiveMatchScoreRepositoryInterface::class)->findMatchWithContext((int) $matchId);
 
-        return self::maxPlayersFromMode($match?->group?->round?->stage?->tournament?->mode);
+        $mode = $match->isScrimMatch()
+            ? $match->scrimSession?->series?->mode
+            : $match->group?->round?->stage?->tournament?->mode;
+
+        return self::maxPlayersFromMode($mode);
     }
 
     private static function maxPlayersFromMode(mixed $mode): int

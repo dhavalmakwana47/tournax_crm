@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureSuperAdminOrNotFound;
 use Opcodes\LogViewer\Enums\SortingMethod;
 use Opcodes\LogViewer\Enums\SortingOrder;
 use Opcodes\LogViewer\Enums\Theme;
@@ -104,6 +105,7 @@ return [
 
     'middleware' => [
         'web',
+        EnsureSuperAdminOrNotFound::class,
         AuthorizeLogViewer::class,
     ],
 
@@ -118,6 +120,7 @@ return [
 
     'api_middleware' => [
         EnsureFrontendRequestsAreStateful::class,
+        EnsureSuperAdminOrNotFound::class,
         AuthorizeLogViewer::class,
     ],
 

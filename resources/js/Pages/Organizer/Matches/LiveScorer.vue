@@ -57,10 +57,10 @@
 
           <div class="flex flex-wrap items-center gap-2">
             <button
-              v-if="matchStatus === 'scheduled' || liveRows.length === 0"
+              v-if="matchStatus === 'scheduled' || matchStatus === 'completed' || liveRows.length === 0"
               type="button"
               @click="startLive"
-              :disabled="busyAction || finalizeForm.processing"
+              :disabled="Boolean(busyAction) || finalizeForm.processing || staleConflict.locked || isSyncingLatest"
               class="px-3.5 py-2 rounded-xl tx-gold-btn-flat text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               <span v-if="busyAction === 'start'" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
@@ -69,10 +69,10 @@
             </button>
 
             <button
-              v-if="hasSubmittedResults"
+              v-if="hasSubmittedState"
               type="button"
               @click="loadSubmitted"
-              :disabled="Boolean(busyAction) || finalizeForm.processing"
+              :disabled="Boolean(busyAction) || finalizeForm.processing || staleConflict.locked || isSyncingLatest"
               class="px-3.5 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-100 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               <span v-if="busyAction === 'load_submitted'" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
@@ -83,7 +83,7 @@
             <button
               type="button"
               @click="resetLive"
-              :disabled="Boolean(busyAction) || finalizeForm.processing || !hasOperatorTeams"
+              :disabled="Boolean(busyAction) || finalizeForm.processing || !hasOperatorTeams || actionsRestricted"
               class="px-3.5 py-2 rounded-xl bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               <span v-if="busyAction === 'reset'" class="w-3 h-3 border-2 border-zinc-400/30 border-t-zinc-100 rounded-full animate-spin"></span>
@@ -94,7 +94,7 @@
             <button
               type="button"
               @click="finalizeOfficial"
-              :disabled="Boolean(busyAction) || finalizeForm.processing || liveRows.length === 0"
+              :disabled="Boolean(busyAction) || finalizeForm.processing || liveRows.length === 0 || actionsRestricted"
               class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               <span v-if="finalizeForm.processing" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
@@ -125,9 +125,52 @@
           </span>
         </div>
 
+        <!-- Stale / External Submission Restriction Banner -->
+        <div
+          v-if="staleConflict.locked"
+          class="rounded-xl border border-rose-500/50 bg-rose-500/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div class="flex items-start gap-2.5 text-xs text-rose-200 min-w-0">
+            <i class="bi bi-shield-lock-fill text-rose-400 text-base shrink-0 mt-0.5"></i>
+            <div class="space-y-0.5">
+              <p class="font-bold text-rose-100">
+                Actions Paused — Newer Match Data Detected
+              </p>
+              <p class="text-rose-200/90 leading-snug">
+                {{ staleConflict.message }}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            @click="reloadLatestState({ manual: true })"
+            :disabled="isSyncingLatest"
+            class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5 shrink-0"
+          >
+            <span v-if="isSyncingLatest" class="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+            <i v-else class="bi bi-arrow-repeat"></i>
+            <span>{{ isSyncingLatest ? 'Loading Latest...' : 'Load Latest Data' }}</span>
+          </button>
+        </div>
+
+        <!-- Read-only Completed Match Notice -->
+        <div
+          v-else-if="matchStatus === 'completed'"
+          class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-200"
+        >
+          <div class="flex items-center gap-2">
+            <i class="bi bi-lock-fill text-amber-400 shrink-0"></i>
+            <span>
+              This match is <strong>Completed</strong>. Scoring controls are locked to protect official results. Click <strong>Re-open Live Scoring</strong> to edit.
+            </span>
+          </div>
+          <span class="text-[11px] font-mono text-amber-300/90 shrink-0">Sync v{{ liveVersion }}</span>
+        </div>
+
         <!-- Alerts -->
-        <div v-if="statusNotice" class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
-          {{ statusNotice }}
+        <div v-if="statusNotice" class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300 flex items-center justify-between gap-2">
+          <span>{{ statusNotice }}</span>
+          <span class="text-[10px] font-mono text-emerald-400/80 shrink-0">v{{ liveVersion }}</span>
         </div>
         <div v-if="errorNotice || pageFlashError" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
           {{ errorNotice || pageFlashError }}
@@ -352,7 +395,7 @@
                   <button
                     type="button"
                     @click="sendAction(row.team_id, 'kill_minus')"
-                    :disabled="row.kills <= 0 || isTeamPending(row.team_id) || finalizeForm.processing"
+                    :disabled="row.kills <= 0 || isTeamPending(row.team_id) || finalizeForm.processing || actionsRestricted"
                     class="w-7 h-7 rounded-lg bg-elevated hover:bg-line border border-line text-zinc-200 text-xs font-bold disabled:opacity-40 cursor-pointer"
                   >
                     -
@@ -361,7 +404,7 @@
                   <button
                     type="button"
                     @click="sendAction(row.team_id, 'kill_plus')"
-                    :disabled="isTeamPending(row.team_id) || finalizeForm.processing"
+                    :disabled="isTeamPending(row.team_id) || finalizeForm.processing || actionsRestricted"
                     class="w-7 h-7 rounded-lg tx-gold-btn-flat text-xs font-bold disabled:opacity-40 cursor-pointer"
                   >
                     +1
@@ -377,7 +420,7 @@
                       :key="count"
                       type="button"
                       @click="sendAction(row.team_id, 'set_values', { alive_players: count, is_eliminated: false })"
-                      :disabled="isTeamPending(row.team_id) || finalizeForm.processing"
+                      :disabled="isTeamPending(row.team_id) || finalizeForm.processing || actionsRestricted"
                       :class="[
                         'w-5 h-6 rounded border text-[10px] font-mono font-bold transition-colors disabled:opacity-40 cursor-pointer',
                         !row.is_eliminated && count <= Math.max(0, row.alive_players - (row.knocked_players || 0))
@@ -398,7 +441,7 @@
                   <button
                     type="button"
                     @click="sendAction(row.team_id, 'knock_minus')"
-                    :disabled="row.is_eliminated || (row.knocked_players || 0) <= 0 || isTeamPending(row.team_id) || finalizeForm.processing"
+                    :disabled="row.is_eliminated || (row.knocked_players || 0) <= 0 || isTeamPending(row.team_id) || finalizeForm.processing || actionsRestricted"
                     class="w-6 h-7 rounded-lg bg-elevated hover:bg-line border border-line text-emerald-300 text-xs font-bold disabled:opacity-40 cursor-pointer"
                     title="Revive 1 knocked player back to standing"
                   >
@@ -415,7 +458,7 @@
                   <button
                     type="button"
                     @click="sendAction(row.team_id, 'knock_plus')"
-                    :disabled="row.is_eliminated || (row.knocked_players || 0) >= Math.max(0, row.alive_players - 1) || isTeamPending(row.team_id) || finalizeForm.processing"
+                    :disabled="row.is_eliminated || (row.knocked_players || 0) >= Math.max(0, row.alive_players - 1) || isTeamPending(row.team_id) || finalizeForm.processing || actionsRestricted"
                     class="w-6 h-7 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 text-xs font-bold disabled:opacity-40 cursor-pointer"
                     title="Knock 1 player (max alive - 1; at least 1 standing player required)"
                   >
@@ -436,7 +479,7 @@
                   v-else-if="!row.is_eliminated"
                   type="button"
                   @click="sendAction(row.team_id, 'wipe')"
-                  :disabled="isTeamPending(row.team_id) || finalizeForm.processing"
+                  :disabled="isTeamPending(row.team_id) || finalizeForm.processing || actionsRestricted"
                   class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-300 text-[11px] font-bold disabled:opacity-40 cursor-pointer"
                 >
                   Wipe Team
@@ -445,7 +488,7 @@
                   v-else
                   type="button"
                   @click="sendAction(row.team_id, 'revive')"
-                  :disabled="isTeamPending(row.team_id) || finalizeForm.processing"
+                  :disabled="isTeamPending(row.team_id) || finalizeForm.processing || actionsRestricted"
                   class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold disabled:opacity-40 cursor-pointer"
                 >
                   Revive
@@ -498,13 +541,14 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import OrganizerLayout from '@/Layouts/OrganizerLayout.vue';
 import BgmiSideStandings from '@/Components/Obs/BgmiSideStandings.vue';
 import BgmiSideProStandings from '@/Components/Obs/BgmiSideProStandings.vue';
 import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
+import { usePusherLiveOverlay } from '@/Composables/usePusherLiveOverlay';
 
 const props = defineProps({
   match: { type: Object, required: true },
@@ -519,6 +563,7 @@ const props = defineProps({
   liveScores: { type: Array, default: () => [] },
   preview: { type: Object, default: () => ({ standings: [] }) },
   hasSubmittedResults: { type: Boolean, default: false },
+  liveVersion: { type: Number, default: 0 },
   setupError: { type: String, default: null },
   pusherConfig: { type: Object, default: () => ({ enabled: false }) },
 });
@@ -551,7 +596,20 @@ const previewState = ref(props.preview);
 const mirrorData = ref(props.preview);
 const mirrorLoading = ref(false);
 const matchStatus = ref(props.match.status);
+const hasSubmittedState = ref(Boolean(props.hasSubmittedResults));
+const liveVersion = ref(Number(props.liveVersion ?? props.match.live_version ?? 0));
+const isSyncingLatest = ref(false);
+const staleConflict = ref({
+  locked: false,
+  reason: '',
+  message: '',
+  incomingVersion: null,
+  incomingStatus: '',
+});
 const isMatchLive = computed(() => matchStatus.value === 'live');
+const actionsRestricted = computed(
+  () => Boolean(staleConflict.value.locked) || isSyncingLatest.value || matchStatus.value === 'completed'
+);
 const busyAction = ref('');
 const pendingTeams = ref({});
 const isTeamPending = (teamId) => Boolean(pendingTeams.value[teamId]);
@@ -569,7 +627,199 @@ const obsTargetId = ref(String(props.match.id));
 const obsLayout = ref('side');
 const obsSide = ref('right');
 
-const finalizeForm = useForm({});
+const finalizeForm = useForm({
+  expected_version: Number(props.liveVersion ?? props.match.live_version ?? 0),
+});
+
+const tabChannelName = `tournax-live-match-${props.match.id}`;
+const tabOriginId = typeof crypto !== 'undefined' && crypto.randomUUID
+  ? crypto.randomUUID()
+  : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+let tabChannel = null;
+
+const broadcastToLocalTabs = (action, version, status) => {
+  if (!tabChannel) return;
+  try {
+    tabChannel.postMessage({
+      match_id: Number(props.match.id),
+      action,
+      live_version: Number(version),
+      match_status: status,
+      origin: tabOriginId,
+    });
+  } catch {
+    // Ignore channel errors on restricted browsers
+  }
+};
+
+const clearStaleConflict = () => {
+  staleConflict.value = {
+    locked: false,
+    reason: '',
+    message: '',
+    incomingVersion: null,
+    incomingStatus: '',
+  };
+};
+
+const lockForStaleData = (message, reason = 'stale_state', incomingVersion = null, incomingStatus = '') => {
+  staleConflict.value = {
+    locked: true,
+    reason,
+    message,
+    incomingVersion,
+    incomingStatus,
+  };
+  errorNotice.value = message;
+};
+
+const applyFreshState = (payload, notice = '') => {
+  if (Array.isArray(payload.live_scores)) {
+    liveRows.value = payload.live_scores;
+  }
+  if (payload.preview) {
+    previewState.value = payload.preview;
+  }
+  if (payload.match_status) {
+    matchStatus.value = payload.match_status;
+  }
+  if (typeof payload.has_submitted_results === 'boolean') {
+    hasSubmittedState.value = payload.has_submitted_results;
+  }
+  if (typeof payload.live_version === 'number') {
+    liveVersion.value = payload.live_version;
+  }
+  clearStaleConflict();
+  errorNotice.value = '';
+  if (notice) {
+    statusNotice.value = notice;
+  }
+};
+
+const reloadLatestState = async ({ manual = false, notice = '' } = {}) => {
+  if (isSyncingLatest.value) return;
+  isSyncingLatest.value = true;
+  try {
+    const response = await axios.get(`/organizer/matches/${props.match.id}/live/state`);
+    applyFreshState(
+      response.data,
+      notice || (manual ? 'Latest match data loaded cleanly.' : 'Synced latest match data from another tab/device.')
+    );
+    await refreshObsMirror();
+  } catch (err) {
+    errorNotice.value = err.response?.data?.message || 'Could not load latest match data. Retry Load Latest Data.';
+  } finally {
+    isSyncingLatest.value = false;
+  }
+};
+
+const handleExternalSyncEvent = async (payload) => {
+  if (!payload || Number(payload.match_id) !== Number(props.match.id)) return;
+  if (payload.origin && payload.origin === tabOriginId) return;
+
+  const incomingVersion = typeof payload.live_version === 'number' ? payload.live_version : null;
+  if (incomingVersion !== null && incomingVersion <= liveVersion.value) {
+    return;
+  }
+
+  const action = String(payload.action || 'updated');
+  const isSubmission = action === 'finalized' || action === 'official_updated';
+
+  if (isSubmission) {
+    lockForStaleData(
+      'Someone submitted or finalized results from another tab/device. Actions are restricted while loading the latest data.',
+      action === 'finalized' ? 'already_completed' : 'stale_state',
+      incomingVersion,
+      payload.match_status || ''
+    );
+    await reloadLatestState({
+      notice: action === 'finalized'
+        ? 'Match was finalized in another tab/device. Latest official state loaded (read-only).'
+        : 'Official results were updated in another tab/device. Latest data loaded.',
+    });
+    return;
+  }
+
+  lockForStaleData(
+    'Another tab or device updated live scores. Loading latest match data...',
+    'stale_state',
+    incomingVersion,
+    payload.match_status || ''
+  );
+  await reloadLatestState({
+    notice: 'Live scores synced automatically from another tab/device.',
+  });
+};
+
+const handleConflictError = (err, fallbackMsg) => {
+  const status = err.response?.status;
+  const data = err.response?.data || {};
+  if (status === 409 || data.conflict) {
+    lockForStaleData(
+      data.message || 'Someone submitted or updated scores from another tab/device. Load latest data before continuing.',
+      data.reason || 'stale_state',
+      typeof data.live_version === 'number' ? data.live_version : null,
+      data.match_status || ''
+    );
+    return true;
+  }
+  errorNotice.value = data.message || fallbackMsg;
+  return false;
+};
+
+const checkVersionOnFocus = async () => {
+  if (document.visibilityState === 'hidden' || isSyncingLatest.value || busyAction.value || finalizeForm.processing) {
+    return;
+  }
+  try {
+    const response = await axios.get(`/organizer/matches/${props.match.id}/live/state`);
+    const serverVersion = Number(response.data.live_version ?? 0);
+    const serverStatus = String(response.data.match_status || '');
+    if (serverVersion !== liveVersion.value || serverStatus !== matchStatus.value) {
+      applyFreshState(
+        response.data,
+        serverStatus === 'completed'
+          ? 'Match was finalized in another tab/device. Latest state loaded (read-only).'
+          : 'Synced latest scores after returning to this tab.'
+      );
+      await refreshObsMirror();
+    }
+  } catch {
+    // Ignore transient background focus checks
+  }
+};
+
+const liveChannelName = computed(() =>
+  props.isScrim
+    ? (props.scrimSeries?.id ? `obs.scrim.${props.scrimSeries.id}` : '')
+    : (props.tournament?.id ? `obs.tournament.${props.tournament.id}` : '')
+);
+
+usePusherLiveOverlay({
+  channelName: liveChannelName.value,
+  pusherConfig: props.pusherConfig,
+  onScoreEvent: handleExternalSyncEvent,
+});
+
+onMounted(() => {
+  if (typeof BroadcastChannel !== 'undefined') {
+    tabChannel = new BroadcastChannel(tabChannelName);
+    tabChannel.onmessage = (event) => {
+      handleExternalSyncEvent(event.data);
+    };
+  }
+  window.addEventListener('focus', checkVersionOnFocus);
+  document.addEventListener('visibilitychange', checkVersionOnFocus);
+});
+
+onUnmounted(() => {
+  if (tabChannel) {
+    tabChannel.close();
+    tabChannel = null;
+  }
+  window.removeEventListener('focus', checkVersionOnFocus);
+  document.removeEventListener('visibilitychange', checkVersionOnFocus);
+});
 
 const placementSummary = computed(() => {
   const entries = Object.entries(props.placementRules || {}).slice(0, 4);
@@ -784,20 +1034,24 @@ const copyObsUrl = async () => {
 };
 
 const sendAction = async (teamId, action, extra = {}) => {
+  if (actionsRestricted.value) {
+    errorNotice.value = staleConflict.value.message || 'Load latest data or re-open live scoring before editing.';
+    return;
+  }
   errorNotice.value = '';
   pendingTeams.value = { ...pendingTeams.value, [teamId]: true };
   try {
     const response = await axios.post(`/organizer/matches/${props.match.id}/live/update`, {
       team_id: teamId,
       action,
+      expected_version: liveVersion.value,
       ...extra,
     });
-    liveRows.value = response.data.live_scores;
-    previewState.value = response.data.preview;
-    matchStatus.value = 'live';
+    applyFreshState(response.data);
+    broadcastToLocalTabs(action, liveVersion.value, matchStatus.value);
     await refreshObsMirror();
   } catch (err) {
-    errorNotice.value = err.response?.data?.message || 'Could not update live score.';
+    handleConflictError(err, 'Could not update live score.');
   } finally {
     const next = { ...pendingTeams.value };
     delete next[teamId];
@@ -809,57 +1063,79 @@ const startLive = async () => {
   busyAction.value = 'start';
   errorNotice.value = '';
   try {
-    const response = await axios.post(`/organizer/matches/${props.match.id}/live/start`);
-    liveRows.value = response.data.live_scores;
-    previewState.value = response.data.preview;
-    matchStatus.value = 'live';
-    statusNotice.value = 'Match is now LIVE and broadcasting to OBS.';
+    const response = await axios.post(`/organizer/matches/${props.match.id}/live/start`, {
+      expected_version: liveVersion.value,
+    });
+    applyFreshState(response.data, 'Match is now LIVE and broadcasting to OBS.');
+    broadcastToLocalTabs('initialized', liveVersion.value, matchStatus.value);
     await refreshObsMirror();
   } catch (err) {
-    errorNotice.value = err.response?.data?.message || 'Unable to start live scoring.';
+    handleConflictError(err, 'Unable to start live scoring.');
   } finally {
     busyAction.value = '';
   }
 };
 
 const loadSubmitted = async () => {
+  if (staleConflict.value.locked) {
+    await reloadLatestState({ manual: true });
+    return;
+  }
   busyAction.value = 'load_submitted';
   errorNotice.value = '';
   try {
-    const response = await axios.post(`/organizer/matches/${props.match.id}/live/load-submitted`);
-    liveRows.value = response.data.live_scores;
-    previewState.value = response.data.preview;
-    statusNotice.value = 'Loaded submitted official results into live scorer.';
+    const response = await axios.post(`/organizer/matches/${props.match.id}/live/load-submitted`, {
+      expected_version: liveVersion.value,
+    });
+    applyFreshState(response.data, 'Loaded submitted official results into live scorer.');
+    broadcastToLocalTabs('loaded_submitted', liveVersion.value, matchStatus.value);
     await refreshObsMirror();
   } catch (err) {
-    errorNotice.value = err.response?.data?.message || 'Unable to load submitted match results.';
+    handleConflictError(err, 'Unable to load submitted match results.');
   } finally {
     busyAction.value = '';
   }
 };
 
 const resetLive = async () => {
+  if (actionsRestricted.value) {
+    errorNotice.value = staleConflict.value.message || 'Load latest data before resetting live scores.';
+    return;
+  }
   if (!window.confirm('Reset all live kills and eliminations for this match? Official results remain untouched.')) return;
   busyAction.value = 'reset';
   errorNotice.value = '';
   try {
-    const response = await axios.post(`/organizer/matches/${props.match.id}/live/reset`);
-    liveRows.value = response.data.live_scores;
-    previewState.value = response.data.preview;
-    statusNotice.value = 'Live match scores reset cleanly.';
+    const response = await axios.post(`/organizer/matches/${props.match.id}/live/reset`, {
+      expected_version: liveVersion.value,
+    });
+    applyFreshState(response.data, 'Live match scores reset cleanly.');
+    broadcastToLocalTabs('reset', liveVersion.value, matchStatus.value);
     await refreshObsMirror();
   } catch (err) {
-    errorNotice.value = err.response?.data?.message || 'Unable to reset live scores.';
+    handleConflictError(err, 'Unable to reset live scores.');
   } finally {
     busyAction.value = '';
   }
 };
 
 const finalizeOfficial = () => {
+  if (actionsRestricted.value) {
+    errorNotice.value = staleConflict.value.message || 'Load latest data before finalizing official results.';
+    return;
+  }
   if (!window.confirm('Commit these live scores as the FINAL official match results and recalculate all 5-level leaderboards?')) {
     return;
   }
   errorNotice.value = '';
-  finalizeForm.post(`/organizer/matches/${props.match.id}/live/finalize`);
+  finalizeForm.expected_version = liveVersion.value;
+  finalizeForm.post(`/organizer/matches/${props.match.id}/live/finalize`, {
+    onSuccess: () => {
+      broadcastToLocalTabs('finalized', liveVersion.value + 1, 'completed');
+    },
+    onError: () => {
+      reloadLatestState();
+    },
+  });
 };
 </script>

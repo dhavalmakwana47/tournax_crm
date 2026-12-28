@@ -194,9 +194,12 @@ class ScrimProofAndLiveObsTest extends TestCase
 
         $liveRepo = Mockery::mock(LiveMatchScoreRepositoryInterface::class);
         $liveRepo->shouldReceive('findMatchWithContext')->times(4)->with(205)->andReturn($match);
+        $liveRepo->shouldReceive('findMatchWithContextForUpdate')->once()->with(205)->andReturn($match);
         $liveRepo->shouldReceive('loadScrimSessionsForLiveScorer')->once()->with($match->scrimSession->series, 100)->andReturn($match->scrimSession->series);
         $liveRepo->shouldReceive('ensureScrimObsToken')->once()->with($match->scrimSession->series)->andReturn('scrim_obs_token_32');
-        $liveRepo->shouldReceive('getByMatch')->twice()->with(205)->andReturn(new EloquentCollection([$score]));
+        $liveRepo->shouldReceive('getByMatch')->once()->with(205)->andReturn(new EloquentCollection([$score]));
+        $liveRepo->shouldReceive('getByMatchForUpdate')->once()->with(205)->andReturn(new EloquentCollection([$score]));
+        $liveRepo->shouldReceive('bumpLiveVersion')->once()->with($match)->andReturn(1);
         $liveRepo->shouldReceive('clearByMatch')->once()->with(205);
         $this->app->instance(LiveMatchScoreRepositoryInterface::class, $liveRepo);
 
