@@ -45,6 +45,30 @@ class LiveMatchScoreRepository implements LiveMatchScoreRepositoryInterface
         ])->findOrFail($matchId);
     }
 
+    public function findMatchWithContextForUpdate(int $matchId): GameMatch
+    {
+        GameMatch::query()->whereKey($matchId)->lockForUpdate()->firstOrFail();
+
+        return $this->findMatchWithContext($matchId);
+    }
+
+    public function getByMatchForUpdate(int $matchId): Collection
+    {
+        return LiveMatchScore::with('team')
+            ->where('match_id', $matchId)
+            ->lockForUpdate()
+            ->get();
+    }
+
+    public function bumpLiveVersion(GameMatch $match): int
+    {
+        GameMatch::query()->whereKey($match->id)->increment('live_version');
+        $freshVersion = (int) GameMatch::query()->whereKey($match->id)->value('live_version');
+        $match->live_version = $freshVersion;
+
+        return $freshVersion;
+    }
+
     public function getDefaultPointSystem(): ?PointSystem
     {
         return PointSystem::with(['rules' => fn ($q) => $q->orderBy('placement')])

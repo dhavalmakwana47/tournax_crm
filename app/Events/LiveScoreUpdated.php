@@ -29,6 +29,8 @@ class LiveScoreUpdated implements ShouldBroadcastNow
         public readonly ?array $matchPayload = null,
         public readonly ?int $scrimSeriesId = null,
         public readonly int $scrimSessionId = 0,
+        public readonly int $liveVersion = 0,
+        public readonly string $matchStatus = '',
     ) {}
 
     /** @return array<int, Channel> */
@@ -66,6 +68,8 @@ class LiveScoreUpdated implements ShouldBroadcastNow
             'scrim_session_id' => $this->scrimSessionId,
             'match_id'         => $this->matchId,
             'action'           => $this->action,
+            'live_version'     => $this->liveVersion,
+            'match_status'     => $this->matchStatus,
             'updated_at'       => now()->toISOString(),
         ];
 

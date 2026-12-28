@@ -8,8 +8,15 @@ use Exception;
 
 class LiveScoreException extends Exception
 {
-    private function __construct(string $message, private readonly int $statusCode = 422)
-    {
+    /**
+     * @param array<string, mixed> $meta
+     */
+    private function __construct(
+        string $message,
+        private readonly int $statusCode = 422,
+        private readonly ?string $reason = null,
+        private readonly array $meta = [],
+    ) {
         parent::__construct($message);
     }
 
@@ -46,9 +53,56 @@ class LiveScoreException extends Exception
         return new self('No submitted official results were found for this match.', 422);
     }
 
+    public static function staleState(int $currentVersion, string $currentStatus): self
+    {
+        return new self(
+            'Another tab or device updated or submitted scores for this match. Load the latest data before making more changes.',
+            409,
+            'stale_state',
+            [
+                'conflict'     => true,
+                'reason'       => 'stale_state',
+                'live_version' => $currentVersion,
+                'match_status' => $currentStatus,
+            ]
+        );
+    }
+
+    public static function alreadyCompleted(int $currentVersion): self
+    {
+        return new self(
+            'This match has already been finalized/submitted from another tab or device. Load the latest data or click Re-open Live Scoring to edit.',
+            409,
+            'already_completed',
+            [
+                'conflict'     => true,
+                'reason'       => 'already_completed',
+                'live_version' => $currentVersion,
+                'match_status' => 'completed',
+            ]
+        );
+    }
+
     public function getStatusCode(): int
     {
         return $this->statusCode;
     }
-}
 
+    public function getReason(): ?string
+    {
+        return $this->reason;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getMeta(): array
+    {
+        return $this->meta;
+    }
+
+    public function isConflict(): bool
+    {
+        return $this->statusCode === 409;
+    }
+}

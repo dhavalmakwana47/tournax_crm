@@ -64,6 +64,28 @@ class LiveMatchScoreService
             'live_scores'           => $liveScores->values(),
             'preview'               => $standingsPayload,
             'has_submitted_results' => $match->results->isNotEmpty(),
+            'live_version'          => (int) ($match->live_version ?? 0),
+            'match_status'          => $match->status instanceof \BackedEnum ? $match->status->value : (string) $match->status,
+        ];
+    }
+
+    /**
+     * Lightweight read-only sync snapshot so stale tabs/devices can reload fresh state safely.
+     *
+     * @return array<string, mixed>
+     */
+    public function getSyncState(int $matchId): array
+    {
+        $match       = $this->repository->findMatchWithContext($matchId);
+        $freshScores = $this->repository->getByMatch($match->id);
+        $preview     = $this->buildMatchPreviewPayload($match);
+
+        return [
+            'match_status'          => $match->status instanceof \BackedEnum ? $match->status->value : (string) $match->status,
+            'live_version'          => (int) ($match->live_version ?? 0),
+            'has_submitted_results' => $match->results->isNotEmpty(),
+            'live_scores'           => $freshScores->values(),
+            'preview'               => $preview,
         ];
     }
 
@@ -73,54 +95,99 @@ class LiveMatchScoreService
      * @return array<string, mixed>
      * @throws LiveScoreException
      */
-    public function loadSubmittedResults(int $matchId, int $userId): array
+    public function loadSubmittedResults(int $matchId, int $userId, ?int $expectedVersion = null): array
     {
-        $match      = $this->repository->findMatchWithContext($matchId);
-        $maxPlayers = $this->resolveMaxPlayers($match);
-        $submitted  = $this->repository->getCompletedMatchResults($matchId);
+        /** @var array{match: GameMatch, live_scores: Collection, preview: array<string, mixed>, live_version: int, match_status: string} $result */
+        $result = DB::transaction(function () use ($matchId, $userId, $expectedVersion): array {
+            $match = $this->repository->findMatchWithContextForUpdate($matchId);
+            $this->assertExpectedVersion($match, $expectedVersion);
 
-        if ($submitted->isEmpty()) {
-            throw LiveScoreException::noSubmittedResults();
-        }
+            $maxPlayers = $this->resolveMaxPlayers($match);
+            $submitted  = $this->repository->getCompletedMatchResults($matchId);
 
-        $rows = $this->mapSubmittedResultsToLiveRows($match->id, $submitted, $userId, $maxPlayers);
-        $this->repository->upsertRowsForMatch($rows);
+            if ($submitted->isEmpty()) {
+                throw LiveScoreException::noSubmittedResults();
+            }
 
-        $freshScores = $this->repository->getByMatch($match->id);
-        $preview     = $this->buildMatchPreviewPayload($match);
+            $rows = $this->mapSubmittedResultsToLiveRows($match->id, $submitted, $userId, $maxPlayers);
+            $this->repository->upsertRowsForMatch($rows);
 
-        $this->broadcast($match, 'loaded_submitted', $preview);
+            $freshScores = $this->repository->getByMatch($match->id);
+            $version     = $this->repository->bumpLiveVersion($match);
+            $preview     = $this->buildMatchPreviewPayload($match);
+            $status      = $match->status instanceof \BackedEnum ? $match->status->value : (string) $match->status;
+
+            return [
+                'match'        => $match,
+                'live_scores'  => $freshScores,
+                'preview'      => $preview,
+                'live_version' => $version,
+                'match_status' => $status,
+            ];
+        });
+
+        $this->broadcast(
+            $result['match'],
+            'loaded_submitted',
+            $result['preview'],
+            $result['live_version'],
+            $result['match_status'],
+        );
 
         return [
-            'live_scores' => $freshScores->values(),
-            'preview'     => $preview,
+            'live_scores'           => $result['live_scores']->values(),
+            'preview'               => $result['preview'],
+            'live_version'          => $result['live_version'],
+            'match_status'          => $result['match_status'],
+            'has_submitted_results' => true,
         ];
     }
 
     /**
      * Start or re-open live scoring for a match.
      *
+     * @return array<string, mixed>
      * @throws LiveScoreException
      */
-    public function startLiveScoring(int $matchId, int $userId): Collection
+    public function startLiveScoring(int $matchId, int $userId, ?int $expectedVersion = null): array
     {
-        $match      = $this->repository->findMatchWithContext($matchId);
-        $maxPlayers = $this->resolveMaxPlayers($match);
-        $scores     = $this->repository->getByMatch($matchId);
+        /** @var array{match: GameMatch, live_scores: Collection, preview: array<string, mixed>, live_version: int, has_submitted_results: bool} $result */
+        $result = DB::transaction(function () use ($matchId, $userId, $expectedVersion): array {
+            $match = $this->repository->findMatchWithContextForUpdate($matchId);
+            $this->assertExpectedVersion($match, $expectedVersion);
 
-        if ($scores->isEmpty()) {
-            $scores = $this->seedFromSubmittedOrRoster($match, $userId, $maxPlayers);
-        } else {
-            $scores = $this->syncSlottedLiveScores($match, $scores, $userId, $maxPlayers);
-        }
+            $maxPlayers = $this->resolveMaxPlayers($match);
+            $scores     = $this->repository->getByMatchForUpdate($matchId);
 
-        $this->repository->markMatchLive($match);
-        $match->status = MatchStatus::Live;
+            if ($scores->isEmpty()) {
+                $scores = $this->seedFromSubmittedOrRoster($match, $userId, $maxPlayers);
+            } else {
+                $scores = $this->syncSlottedLiveScores($match, $scores, $userId, $maxPlayers);
+            }
 
-        $preview = $this->buildMatchPreviewPayload($match);
-        $this->broadcast($match, 'initialized', $preview);
+            $this->repository->markMatchLive($match);
+            $match->status = MatchStatus::Live;
+            $version = $this->repository->bumpLiveVersion($match);
+            $preview = $this->buildMatchPreviewPayload($match);
 
-        return $scores;
+            return [
+                'match'                 => $match,
+                'live_scores'           => $scores,
+                'preview'               => $preview,
+                'live_version'          => $version,
+                'has_submitted_results' => $match->results->isNotEmpty(),
+            ];
+        });
+
+        $this->broadcast($result['match'], 'initialized', $result['preview'], $result['live_version'], MatchStatus::Live->value);
+
+        return [
+            'live_scores'           => $result['live_scores']->values(),
+            'preview'               => $result['preview'],
+            'live_version'          => $result['live_version'],
+            'match_status'          => MatchStatus::Live->value,
+            'has_submitted_results' => $result['has_submitted_results'],
+        ];
     }
 
     /**
@@ -130,63 +197,107 @@ class LiveMatchScoreService
      */
     public function applyAction(LiveScoreActionDTO $dto): array
     {
-        $match      = $this->repository->findMatchWithContext($dto->matchId);
-        $maxPlayers = $this->resolveMaxPlayers($match);
-        $allScores  = $this->repository->getByMatch($dto->matchId);
+        /** @var array{match: GameMatch, live_scores: Collection, preview: array<string, mixed>, live_version: int} $result */
+        $result = DB::transaction(function () use ($dto): array {
+            $match = $this->repository->findMatchWithContextForUpdate($dto->matchId);
+            $this->assertExpectedVersion($match, $dto->expectedVersion);
 
-        if ($allScores->isEmpty()) {
-            $allScores = $this->seedFromSubmittedOrRoster($match, $dto->updatedBy, $maxPlayers);
-        }
+            // Never allow a stale tab to silently re-open an already completed/submitted match.
+            if ($match->status === MatchStatus::Completed) {
+                throw LiveScoreException::alreadyCompleted((int) ($match->live_version ?? 0));
+            }
 
-        /** @var LiveMatchScore|null $targetScore */
-        $targetScore = $allScores->firstWhere('team_id', $dto->teamId);
-        if (! $targetScore) {
-            throw LiveScoreException::teamNotAssigned();
-        }
+            $maxPlayers = $this->resolveMaxPlayers($match);
+            $allScores  = $this->repository->getByMatchForUpdate($dto->matchId);
 
-        if ($match->status !== MatchStatus::Live) {
-            $this->repository->markMatchLive($match);
-            $match->status = MatchStatus::Live;
-        }
+            if ($allScores->isEmpty()) {
+                $allScores = $this->seedFromSubmittedOrRoster($match, $dto->updatedBy, $maxPlayers);
+            }
 
-        $attributes = $this->computeActionAttributes($targetScore, $allScores, $dto, $maxPlayers);
-        $attributes['updated_by'] = $dto->updatedBy;
+            /** @var LiveMatchScore|null $targetScore */
+            $targetScore = $allScores->firstWhere('team_id', $dto->teamId);
+            if (! $targetScore) {
+                throw LiveScoreException::teamNotAssigned();
+            }
 
-        $this->repository->saveTeamScore($targetScore, $attributes);
+            if ($match->status !== MatchStatus::Live) {
+                $this->repository->markMatchLive($match);
+                $match->status = MatchStatus::Live;
+            }
 
-        $freshScores = $this->repository->getByMatch($match->id);
-        $preview     = $this->buildMatchPreviewPayload($match);
+            $attributes = $this->computeActionAttributes($targetScore, $allScores, $dto, $maxPlayers);
+            $attributes['updated_by'] = $dto->updatedBy;
 
-        $this->broadcast($match, $dto->action, $preview);
+            $this->repository->saveTeamScore($targetScore, $attributes);
+
+            $freshScores = $this->repository->getByMatch($match->id);
+            $version     = $this->repository->bumpLiveVersion($match);
+            $preview     = $this->buildMatchPreviewPayload($match);
+
+            return [
+                'match'        => $match,
+                'live_scores'  => $freshScores,
+                'preview'      => $preview,
+                'live_version' => $version,
+            ];
+        });
+
+        $this->broadcast($result['match'], $dto->action, $result['preview'], $result['live_version'], MatchStatus::Live->value);
 
         return [
-            'live_scores' => $freshScores->values(),
-            'preview'     => $preview,
+            'live_scores'  => $result['live_scores']->values(),
+            'preview'      => $result['preview'],
+            'live_version' => $result['live_version'],
+            'match_status' => MatchStatus::Live->value,
         ];
     }
 
     /**
      * Reset all live match scores back to starting state without touching official results.
+     *
+     * @throws LiveScoreException
      */
-    public function resetLiveScores(int $matchId, int $userId): array
+    public function resetLiveScores(int $matchId, int $userId, ?int $expectedVersion = null): array
     {
-        $match      = $this->repository->findMatchWithContext($matchId);
-        $maxPlayers = $this->resolveMaxPlayers($match);
+        /** @var array{match: GameMatch, live_scores: Collection, preview: array<string, mixed>, live_version: int, match_status: string} $result */
+        $result = DB::transaction(function () use ($matchId, $userId, $expectedVersion): array {
+            $match = $this->repository->findMatchWithContextForUpdate($matchId);
+            $this->assertExpectedVersion($match, $expectedVersion);
 
-        $scores = $this->repository->getByMatch($matchId);
-        if ($scores->isEmpty()) {
-            $this->seedMissingTeams($match, $userId, $maxPlayers);
-        } else {
-            $this->repository->resetMatchScores($matchId, $maxPlayers);
-        }
+            if ($match->status === MatchStatus::Completed) {
+                throw LiveScoreException::alreadyCompleted((int) ($match->live_version ?? 0));
+            }
 
-        $preview = $this->buildMatchPreviewPayload($match);
+            $maxPlayers = $this->resolveMaxPlayers($match);
+            $scores     = $this->repository->getByMatchForUpdate($matchId);
 
-        $this->broadcast($match, 'reset', $preview);
+            if ($scores->isEmpty()) {
+                $this->seedMissingTeams($match, $userId, $maxPlayers);
+            } else {
+                $this->repository->resetMatchScores($matchId, $maxPlayers);
+            }
+
+            $freshScores = $this->repository->getByMatch($matchId);
+            $version     = $this->repository->bumpLiveVersion($match);
+            $preview     = $this->buildMatchPreviewPayload($match);
+            $status      = $match->status instanceof \BackedEnum ? $match->status->value : (string) $match->status;
+
+            return [
+                'match'        => $match,
+                'live_scores'  => $freshScores,
+                'preview'      => $preview,
+                'live_version' => $version,
+                'match_status' => $status,
+            ];
+        });
+
+        $this->broadcast($result['match'], 'reset', $result['preview'], $result['live_version'], $result['match_status']);
 
         return [
-            'live_scores' => $this->repository->getByMatch($matchId)->values(),
-            'preview'     => $preview,
+            'live_scores'  => $result['live_scores']->values(),
+            'preview'      => $result['preview'],
+            'live_version' => $result['live_version'],
+            'match_status' => $result['match_status'],
         ];
     }
 
@@ -195,45 +306,81 @@ class LiveMatchScoreService
      *
      * @throws LiveScoreException
      */
-    public function finalizeOfficialResult(int $matchId, int $userId): void
+    public function finalizeOfficialResult(int $matchId, int $userId, ?int $expectedVersion = null): void
     {
-        $match      = $this->repository->findMatchWithContext($matchId);
-        $liveScores = $this->repository->getByMatch($matchId);
+        /** @var array{match: GameMatch, preview: array<string, mixed>, live_version: int} $result */
+        $result = DB::transaction(function () use ($matchId, $expectedVersion): array {
+            $match = $this->repository->findMatchWithContextForUpdate($matchId);
+            $this->assertExpectedVersion($match, $expectedVersion);
 
-        if ($liveScores->isEmpty()) {
-            throw LiveScoreException::noTeamsAssigned();
-        }
+            if ($match->status === MatchStatus::Completed) {
+                throw LiveScoreException::alreadyCompleted((int) ($match->live_version ?? 0));
+            }
 
-        $aliveTeams = $liveScores->where('is_eliminated', false);
-        if ($aliveTeams->count() > 1) {
-            throw LiveScoreException::unresolvedPlacements($aliveTeams->count());
-        }
+            $liveScores = $this->repository->getByMatchForUpdate($matchId);
 
-        $assignedRanks = $this->resolveFinalRanks($liveScores);
+            if ($liveScores->isEmpty()) {
+                throw LiveScoreException::noTeamsAssigned();
+            }
 
-        $resultsPayload = [];
-        foreach ($liveScores as $score) {
-            $resultsPayload[] = [
-                'team_id'        => (int) $score->team_id,
-                'rank'           => $assignedRanks[(int) $score->team_id],
-                'kills'          => (int) $score->kills,
-                'bonus_points'   => (int) $score->bonus_points,
-                'penalty_points' => (int) $score->penalty_points,
-                'survival_time'  => 0,
-                'players'        => [],
-            ];
-        }
+            $aliveTeams = $liveScores->where('is_eliminated', false);
+            if ($aliveTeams->count() > 1) {
+                throw LiveScoreException::unresolvedPlacements($aliveTeams->count());
+            }
 
-        $dto = SubmitMatchResultsDTO::fromArray(['results' => $resultsPayload], $matchId);
+            $assignedRanks = $this->resolveFinalRanks($liveScores);
 
-        DB::transaction(function () use ($dto, $matchId): void {
+            $resultsPayload = [];
+            foreach ($liveScores as $score) {
+                $resultsPayload[] = [
+                    'team_id'        => (int) $score->team_id,
+                    'rank'           => $assignedRanks[(int) $score->team_id],
+                    'kills'          => (int) $score->kills,
+                    'bonus_points'   => (int) $score->bonus_points,
+                    'penalty_points' => (int) $score->penalty_points,
+                    'survival_time'  => 0,
+                    'players'        => [],
+                ];
+            }
+
+            $dto = SubmitMatchResultsDTO::fromArray(['results' => $resultsPayload], $matchId);
+
             $this->matchResultService->submitResults($dto);
             $this->repository->clearByMatch($matchId);
+
+            $freshMatch = $this->repository->findMatchWithContext($matchId);
+            $version    = $this->repository->bumpLiveVersion($freshMatch);
+            $preview    = $this->buildMatchPreviewPayload($freshMatch);
+
+            return [
+                'match'        => $freshMatch,
+                'preview'      => $preview,
+                'live_version' => $version,
+            ];
         });
 
-        $preview = $this->buildMatchPreviewPayload($match);
+        $this->broadcast($result['match'], 'finalized', $result['preview'], $result['live_version'], MatchStatus::Completed->value);
+    }
 
-        $this->broadcast($match, 'finalized', $preview);
+    /**
+     * @throws LiveScoreException
+     */
+    private function assertExpectedVersion(GameMatch $match, ?int $expectedVersion): void
+    {
+        if ($expectedVersion === null) {
+            return;
+        }
+
+        $currentVersion = (int) ($match->live_version ?? 0);
+        if ($expectedVersion !== $currentVersion) {
+            $status = $match->status instanceof \BackedEnum ? $match->status->value : (string) $match->status;
+
+            if ($match->status === MatchStatus::Completed) {
+                throw LiveScoreException::alreadyCompleted($currentVersion);
+            }
+
+            throw LiveScoreException::staleState($currentVersion, $status);
+        }
     }
 
     /**
@@ -595,8 +742,13 @@ class LiveMatchScoreService
     }
 
     /** @param array<string, mixed>|null $preview */
-    private function broadcast(GameMatch $match, string $action, ?array $preview = null): void
-    {
+    private function broadcast(
+        GameMatch $match,
+        string $action,
+        ?array $preview = null,
+        int $liveVersion = 0,
+        string $matchStatus = '',
+    ): void {
         $isScrim = $match->isScrimMatch();
 
         $event = new LiveScoreUpdated(
@@ -611,6 +763,10 @@ class LiveMatchScoreService
                 ? (int) $match->scrimSession->scrim_series_id
                 : null,
             scrimSessionId: $isScrim ? (int) ($match->scrim_session_id ?? 0) : 0,
+            liveVersion:    $liveVersion,
+            matchStatus:    $matchStatus !== ''
+                ? $matchStatus
+                : ($match->status instanceof \BackedEnum ? $match->status->value : (string) $match->status),
         );
 
         $dispatch = static function () use ($event, $match, $action): void {

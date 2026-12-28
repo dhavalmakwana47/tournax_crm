@@ -18,13 +18,14 @@ class GameMatch extends Model
     protected $fillable = [
         'group_id', 'scrim_session_id', 'match_number', 'name', 'map',
         'room_id', 'room_password', 'room_published_at',
-        'scheduled_at', 'started_at', 'ended_at', 'status', 'match_type',
+        'scheduled_at', 'started_at', 'ended_at', 'status', 'live_version', 'match_type',
     ];
 
     protected function casts(): array
     {
         return [
             'status'            => MatchStatus::class,
+            'live_version'      => 'integer',
             'match_type'        => MatchType::class,
             'scheduled_at'      => 'datetime',
             'started_at'        => 'datetime',

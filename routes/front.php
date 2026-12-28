@@ -280,6 +280,7 @@ Route::middleware('auth')->group(function () {
 
         // Live match scoring & OBS broadcast control
         Route::get('/organizer/matches/{match}/live', [OrganizerLiveMatchController::class, 'show'])->name('organizer.matches.live');
+        Route::get('/organizer/matches/{match}/live/state', [OrganizerLiveMatchController::class, 'state'])->name('organizer.matches.live.state');
         Route::post('/organizer/matches/{match}/live/start', [OrganizerLiveMatchController::class, 'start'])->name('organizer.matches.live.start');
         Route::post('/organizer/matches/{match}/live/load-submitted', [OrganizerLiveMatchController::class, 'loadSubmitted'])->name('organizer.matches.live.load-submitted');
         Route::post('/organizer/matches/{match}/live/update', [OrganizerLiveMatchController::class, 'update'])->name('organizer.matches.live.update');

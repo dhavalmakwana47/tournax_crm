@@ -154,12 +154,17 @@ class MatchResultService
         // 5. Persist calculated results
         $this->repository->saveResults($match->id, $teamResultsData, $playerResultsData);
 
+        // Bump optimistic lock version so any open Live Scorer tab detects official submissions immediately.
+        GameMatch::query()->whereKey($match->id)->increment('live_version');
+        $freshMatch = $match->fresh(['group.round.stage', 'groups', 'scrimSession.series']) ?? $match;
+
         // 6. Recalculate standings (all linked lobby groups for round-robin matches)
-        if ($match->isScrimMatch()) {
-            $this->scrimResultService->maybeFinalizeAfterMatch($match->fresh() ?? $match);
-        } elseif ($match->isTournamentMatch() && $match->group) {
-            $this->recalculateTournamentStandings($match);
-            $this->broadcastOfficialLeaderboardChange($match);
+        if ($freshMatch->isScrimMatch()) {
+            $this->scrimResultService->maybeFinalizeAfterMatch($freshMatch);
+            $this->broadcastOfficialLeaderboardChange($freshMatch);
+        } elseif ($freshMatch->isTournamentMatch() && $freshMatch->group) {
+            $this->recalculateTournamentStandings($freshMatch);
+            $this->broadcastOfficialLeaderboardChange($freshMatch);
         }
     }
 
@@ -171,6 +176,7 @@ class MatchResultService
         $match = GameMatch::with(['group.round.stage', 'groups', 'scrimSession.series'])->findOrFail($matchId);
 
         $this->repository->deleteResults($matchId);
+        GameMatch::query()->whereKey($match->id)->increment('live_version');
 
         if ($match->isScrimMatch()) {
             if ($match->status === \App\Enums\MatchStatus::Completed) {
@@ -180,14 +186,17 @@ class MatchResultService
                 ]);
             }
 
-            $this->scrimResultService->rebuildStandingsAfterResultsChange($match->fresh(['scrimSession']) ?? $match);
+            $freshScrimMatch = $match->fresh(['scrimSession.series']) ?? $match;
+            $this->scrimResultService->rebuildStandingsAfterResultsChange($freshScrimMatch);
+            $this->broadcastOfficialLeaderboardChange($freshScrimMatch);
 
             return;
         }
 
-        if ($match->isTournamentMatch() && $match->group) {
-            $this->recalculateTournamentStandings($match);
-            $this->broadcastOfficialLeaderboardChange($match);
+        $freshMatch = $match->fresh(['group.round.stage', 'groups']) ?? $match;
+        if ($freshMatch->isTournamentMatch() && $freshMatch->group) {
+            $this->recalculateTournamentStandings($freshMatch);
+            $this->broadcastOfficialLeaderboardChange($freshMatch);
         }
     }
 
@@ -235,17 +244,27 @@ class MatchResultService
 
     private function broadcastOfficialLeaderboardChange(GameMatch $match): void
     {
-        if (! $match->isTournamentMatch() || $match->group === null) {
+        $isScrim = $match->isScrimMatch();
+        if (! $isScrim && (! $match->isTournamentMatch() || $match->group === null)) {
             return;
         }
 
+        $status = $match->status instanceof \BackedEnum ? $match->status->value : (string) $match->status;
+
         $event = new LiveScoreUpdated(
-            tournamentId: (int) $match->group->round->stage->tournament_id,
-            stageId:      (int) $match->group->round->stage_id,
-            roundId:      (int) $match->group->round_id,
-            groupId:      (int) $match->group_id,
-            matchId:      (int) $match->id,
-            action:       'official_updated',
+            tournamentId:   $isScrim ? 0 : (int) $match->group->round->stage->tournament_id,
+            stageId:        $isScrim ? 0 : (int) $match->group->round->stage_id,
+            roundId:        $isScrim ? 0 : (int) $match->group->round_id,
+            groupId:        $isScrim ? 0 : (int) $match->group_id,
+            matchId:        (int) $match->id,
+            action:         'official_updated',
+            matchPayload:   null,
+            scrimSeriesId:  $isScrim && $match->scrimSession?->scrim_series_id !== null
+                ? (int) $match->scrimSession->scrim_series_id
+                : null,
+            scrimSessionId: $isScrim ? (int) ($match->scrim_session_id ?? 0) : 0,
+            liveVersion:    (int) ($match->live_version ?? 0),
+            matchStatus:    $status,
         );
 
         $dispatch = static function () use ($event, $match): void {
