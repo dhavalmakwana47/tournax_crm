@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Enums\OcrDriver;
+use App\Enums\RoleEnum;
+use App\Models\User;
 use App\Repositories\Contracts\AdminDashboardRepositoryInterface;
 use App\Repositories\Contracts\AdminSubscriptionRepositoryInterface;
 use App\Repositories\Contracts\AppSettingRepositoryInterface;
@@ -108,6 +110,7 @@ use App\Services\Player\WebPushService;
 use App\Services\TournamentRegistrationService;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Process\Factory as ProcessFactory;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Psr\Log\LoggerInterface;
 
@@ -215,5 +218,10 @@ class AppServiceProvider extends ServiceProvider
         ));
     }
 
-    public function boot(): void {}
+    public function boot(): void
+    {
+        Gate::define('viewLogViewer', static function (?User $user): bool {
+            return $user?->hasRole(RoleEnum::SuperAdmin->value) ?? false;
+        });
+    }
 }
