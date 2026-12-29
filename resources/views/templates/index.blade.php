@@ -76,7 +76,7 @@
                     <th style="width:32px;">
                         <input type="checkbox" id="selectAllTemplates" class="form-check-input" title="Select all visible templates">
                     </th>
-                    <th>#</th>
+                    <th style="width:72px;">ID</th>
                     <th>Template</th>
                     <th>Category</th>
                     <th>Dimensions</th>
@@ -213,7 +213,8 @@ const table = $('#templatesTable').DataTable({
             const checked = selectedIds.has(Number(id)) ? 'checked' : '';
             return `<input type="checkbox" class="form-check-input tpl-select" value="${id}" ${checked}>`;
           }},
-        { data: 'id',            name: 'id',            visible: false, searchable: false },
+        { data: 'id',            name: 'id',            width: '72px',
+          render: (v, type) => (type === 'sort' || type === 'type' ? Number(v) : `<span style="font-family:monospace;font-size:.82rem;color:var(--text-muted);">#${Number(v)}</span>`) },
         { data: 'name',          name: 'name',
           render: (v, t, r) => {
             const safeName = escapeHtml(v);
@@ -243,7 +244,7 @@ const table = $('#templatesTable').DataTable({
             return `<div class="d-flex gap-1">${view}${edit}${exp}${del}</div>`;
           }},
     ],
-    order: [[6, 'desc']],
+    order: [[1, 'desc']],
     pageLength: 10,
     language: { search: '', searchPlaceholder: 'Search templates…', zeroRecords: 'No templates found.' },
 });
