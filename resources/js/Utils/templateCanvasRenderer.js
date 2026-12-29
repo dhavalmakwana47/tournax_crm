@@ -58,15 +58,20 @@ export async function ensureTemplateFonts(jsonData) {
   }
 
   if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+    let timeoutId = null;
     try {
       const fontTask = Promise.allSettled([
         ...Array.from(families).map((fam) => document.fonts.load(`700 24px "${fam}"`)),
         document.fonts.ready,
       ]);
-      const timeoutTask = new Promise((resolve) => setTimeout(resolve, 1800));
+      const timeoutTask = new Promise((resolve) => {
+        timeoutId = setTimeout(resolve, 1800);
+      });
       await Promise.race([fontTask, timeoutTask]);
     } catch {
       // Fall back silently to system fonts if font loading is unavailable.
+    } finally {
+      if (timeoutId !== null) clearTimeout(timeoutId);
     }
   }
 }
@@ -81,25 +86,79 @@ function isCrossOriginUrl(url) {
   }
 }
 
+function loadImageElement(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (isCrossOriginUrl(url)) {
+      img.crossOrigin = 'anonymous';
+    }
+    img.decoding = 'sync';
+    img.onload = async () => {
+      try {
+        if (typeof img.decode === 'function') {
+          await img.decode();
+        }
+      } catch {
+        // Proceed if decode() is unsupported or already complete.
+      }
+      resolve(img.naturalWidth > 0 && img.naturalHeight > 0 ? img : null);
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+async function loadImageViaFetch(url) {
+  if (typeof fetch !== 'function' || typeof URL?.createObjectURL !== 'function') {
+    return null;
+  }
+  try {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bitmap = await createImageBitmap(blob);
+        if (bitmap?.width > 0 && bitmap?.height > 0) {
+          return bitmap;
+        }
+      } catch {
+        // Fall through to object URL Image fallback.
+      }
+    }
+    const objUrl = URL.createObjectURL(blob);
+    const img = await loadImageElement(objUrl);
+    if (!img) {
+      URL.revokeObjectURL(objUrl);
+      return null;
+    }
+    return img;
+  } catch {
+    return null;
+  }
+}
+
+function getImageDimensions(drawable) {
+  if (!drawable) return { width: 0, height: 0 };
+  const width = Number(drawable.naturalWidth || drawable.width || 0);
+  const height = Number(drawable.naturalHeight || drawable.height || 0);
+  return { width, height };
+}
+
 function loadImage(url) {
   if (!url) return Promise.resolve(null);
   if (imageCache.has(url)) {
     return imageCache.get(url);
   }
 
-  const promise = new Promise((resolve) => {
-    const img = new Image();
-    if (isCrossOriginUrl(url)) {
-      img.crossOrigin = 'anonymous';
-    }
-    img.decoding = 'async';
-    img.onload = () => resolve(img);
-    img.onerror = () => {
-      imageCache.delete(url);
-      resolve(null);
-    };
-    img.src = url;
-  });
+  const promise = (async () => {
+    const img = await loadImageElement(url);
+    if (img) return img;
+    const fallback = await loadImageViaFetch(url);
+    if (fallback) return fallback;
+    imageCache.delete(url);
+    return null;
+  })();
 
   imageCache.set(url, promise);
   return promise;
@@ -380,7 +439,8 @@ function drawRoundedRectPath(ctx, x, y, width, height, radius) {
 }
 
 function drawImageFitted(ctx, img, x, y, width, height, fitMode = 1, forceCover = false) {
-  if (!img || !img.naturalWidth || !img.naturalHeight) return;
+  const { width: imgW, height: imgH } = getImageDimensions(img);
+  if (!imgW || !imgH) return;
 
   ctx.save();
   ctx.beginPath();
@@ -393,7 +453,7 @@ function drawImageFitted(ctx, img, x, y, width, height, fitMode = 1, forceCover 
     return;
   }
 
-  const imgRatio = img.naturalWidth / img.naturalHeight;
+  const imgRatio = imgW / imgH;
   const boxRatio = width / height;
   let drawW = width;
   let drawH = height;
@@ -553,17 +613,14 @@ function isFullCanvasBackdropLayer(layer, width, height) {
 }
 
 export async function renderTemplateToCanvas(canvas, template, data = {}, options = {}) {
-  if (!canvas || !template) return;
+  if (!canvas || !template) return { missingAssets: [], skipped: true };
   const jsonData = template.json_data || {};
   const width = Number(template.width || jsonData?.canvasSpec?.width || 1080);
   const height = Number(template.height || jsonData?.canvasSpec?.height || 1080);
-
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  const isStale = () => typeof options.shouldCancel === 'function' && options.shouldCancel();
 
   await ensureTemplateFonts(jsonData);
+  if (isStale()) return { missingAssets: [], skipped: true };
 
   const layers = normalizeLayers(jsonData);
   const categoryType = template.category_type || options.categoryType || 'leaderboard';
@@ -571,17 +628,15 @@ export async function renderTemplateToCanvas(canvas, template, data = {}, option
   const rowCapacity = detectRowCapacity(jsonData, categoryType);
   const slotLookup = buildSlotLookup(data.rows, categoryType, options.rowOffset || 0, rowCapacity);
   const overrideBgUrl = options.backgroundOverride || null;
+  const defaultBgUrl = getTemplateDefaultBackgroundUrl(template);
   const specBgUrl = jsonData?.canvasSpec?.backgroundImageUrl || null;
+  const hasFullImageLayer = layers.some((l) => Number(l.type) === 1 && l.assetUrl && isFullCanvasBackdropLayer(l, width, height));
 
-  // Fill solid base canvas color from template spec.
-  ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = argbToCssColor(jsonData?.canvasSpec?.backgroundColorHex, '#0c0c14');
-  ctx.fillRect(0, 0, width, height);
-
-  // Preload all needed images in parallel.
+  // Preload all needed images in parallel before touching the visible canvas.
   const urlsToLoad = new Set();
   if (overrideBgUrl) urlsToLoad.add(overrideBgUrl);
   if (specBgUrl) urlsToLoad.add(specBgUrl);
+  if (!hasFullImageLayer && !specBgUrl && defaultBgUrl) urlsToLoad.add(defaultBgUrl);
   for (const layer of layers) {
     if (Number(layer.type) === 1 && layer.assetUrl) {
       urlsToLoad.add(layer.assetUrl);
@@ -590,11 +645,28 @@ export async function renderTemplateToCanvas(canvas, template, data = {}, option
   const loadedEntries = await Promise.all(
     [...urlsToLoad].map(async (url) => [url, await loadImage(url)]),
   );
+  if (isStale()) return { missingAssets: [], skipped: true };
+
   const loadedMap = new Map(loadedEntries);
   const missingAssets = [];
   for (const [url, img] of loadedMap.entries()) {
     if (!img) missingAssets.push(url);
   }
+
+  // Render onto an offscreen canvas first so async loads never clear or flicker the preview.
+  const buffer = document.createElement('canvas');
+  buffer.width = width;
+  buffer.height = height;
+  const ctx = buffer.getContext('2d');
+  if (!ctx) return { missingAssets, skipped: true };
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  // Fill solid base canvas color from template spec.
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = argbToCssColor(jsonData?.canvasSpec?.backgroundColorHex, '#0c0c14');
+  ctx.fillRect(0, 0, width, height);
 
   let backgroundOverrideDrawn = false;
   if (overrideBgUrl) {
@@ -603,10 +675,15 @@ export async function renderTemplateToCanvas(canvas, template, data = {}, option
       drawImageFitted(ctx, bgImg, 0, 0, width, height, 1, true);
       backgroundOverrideDrawn = true;
     }
-  } else if (specBgUrl && !layers.some((l) => Number(l.type) === 1 && isFullCanvasBackdropLayer(l, width, height))) {
+  } else if (specBgUrl && !hasFullImageLayer) {
     const specImg = loadedMap.get(specBgUrl);
     if (specImg) {
       drawImageFitted(ctx, specImg, 0, 0, width, height, 1, true);
+    }
+  } else if (!hasFullImageLayer && defaultBgUrl) {
+    const fallbackImg = loadedMap.get(defaultBgUrl);
+    if (fallbackImg) {
+      drawImageFitted(ctx, fallbackImg, 0, 0, width, height, 1, true);
     }
   }
 
@@ -647,7 +724,17 @@ export async function renderTemplateToCanvas(canvas, template, data = {}, option
     }
   }
 
-  return { missingAssets };
+  if (isStale()) return { missingAssets, skipped: true };
+
+  canvas.width = width;
+  canvas.height = height;
+  const targetCtx = canvas.getContext('2d');
+  if (targetCtx) {
+    targetCtx.clearRect(0, 0, width, height);
+    targetCtx.drawImage(buffer, 0, 0);
+  }
+
+  return { missingAssets, skipped: false };
 }
 
 export function downloadCanvasAsPng(canvas, filename = 'tournax-poster.png') {
