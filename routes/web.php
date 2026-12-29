@@ -9,6 +9,7 @@ use App\Http\Controllers\AdminBlogController;
 use App\Http\Controllers\AdminCommandController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminPushNotificationSettingsController;
+use App\Http\Controllers\AdminScrimController;
 use App\Http\Controllers\AdminSubscriptionController;
 use App\Http\Controllers\AdminTournamentController;
 use App\Http\Controllers\AuthController;
@@ -87,6 +88,20 @@ Route::middleware(['auth', 'admin'])->group(function () {
         ->delete('/admin/tournaments/{tournament}', [AdminTournamentController::class, 'destroy'])
         ->whereNumber('tournament')
         ->name('admin.tournaments.destroy');
+
+    // Admin Scrims
+    Route::middleware('permission:' . PermissionEnum::TournamentsView->value)->group(function () {
+        Route::get('/admin/scrims', [AdminScrimController::class, 'index'])->name('admin.scrims.index');
+        Route::get('/admin/scrims/datatable', [AdminScrimController::class, 'datatable'])->name('admin.scrims.datatable');
+    });
+    Route::middleware('permission:' . PermissionEnum::TournamentsEdit->value)
+        ->patch('/admin/scrims/{scrim}/status', [AdminScrimController::class, 'updateStatus'])
+        ->whereNumber('scrim')
+        ->name('admin.scrims.status');
+    Route::middleware('permission:' . PermissionEnum::TournamentsDelete->value)
+        ->delete('/admin/scrims/{scrim}', [AdminScrimController::class, 'destroy'])
+        ->whereNumber('scrim')
+        ->name('admin.scrims.destroy');
 
     // Games
     Route::middleware('permission:' . PermissionEnum::TournamentsView->value)->group(function () {

@@ -13,6 +13,9 @@
         <a href="{{ route('admin.tournaments.index') }}" class="{{ request()->routeIs('admin.tournaments.*') ? 'active' : '' }}">
             <i class="bi bi-trophy"></i> Tournaments
         </a>
+        <a href="{{ route('admin.scrims.index') }}" class="{{ request()->routeIs('admin.scrims.*') ? 'active' : '' }}">
+            <i class="bi bi-controller"></i> Scrims
+        </a>
         @endcan
 
         @canany(['tournaments.view', 'templates.view'])
