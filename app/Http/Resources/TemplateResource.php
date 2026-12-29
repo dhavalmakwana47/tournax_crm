@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Services\OrganizerTemplateService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class TemplateResource extends JsonResource
 {
@@ -17,24 +17,20 @@ class TemplateResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $thumbnailUrl = null;
-        if ($this->thumbnail) {
-            if (filter_var($this->thumbnail, FILTER_VALIDATE_URL)) {
-                $thumbnailUrl = $this->thumbnail;
-            } else {
-                $thumbnailUrl = url(Storage::url($this->thumbnail));
-            }
-        }
+        $service = app(OrganizerTemplateService::class);
+        $rawJson = is_string($this->json_data)
+            ? (json_decode($this->json_data, true) ?: [])
+            : (is_array($this->json_data) ? $this->json_data : []);
 
         return [
             'id'            => (string) $this->id,
             'name'          => $this->name,
             'category_type' => $this->category_type?->value ?? (is_string($this->category_type) ? $this->category_type : 'slot_list'),
-            'thumbnail'     => $thumbnailUrl,
+            'thumbnail'     => $service->resolveThumbnailUrl($this->thumbnail, absolute: true),
             'width'         => (int) $this->width,
             'height'        => (int) $this->height,
             'layers_count'  => (int) $this->layers_count,
-            'json_data'     => is_string($this->json_data) ? json_decode($this->json_data, true) : $this->json_data,
+            'json_data'     => $service->normalizeJsonData($rawJson, absolute: true),
             'created_at'    => $this->created_at?->toIso8601String(),
             'updated_at'    => $this->updated_at?->toIso8601String(),
         ];

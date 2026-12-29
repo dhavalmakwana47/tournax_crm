@@ -32,5 +32,7 @@ interface TemplateRepositoryInterface
      * @param array<string, mixed> $attributes
      */
     public function update(Template $template, array $attributes): Template;
+
+    public function delete(Template $template): bool;
 }
 

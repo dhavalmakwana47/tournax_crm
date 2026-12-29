@@ -40,8 +40,8 @@
 
             <div class="mb-4 d-flex align-items-center gap-3">
                 <div style="width:64px;height:64px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
-                    @if($template->thumbnail)
-                        <img src="{{ filter_var($template->thumbnail, FILTER_VALIDATE_URL) ? $template->thumbnail : url('storage/'.$template->thumbnail) }}"
+                    @if(!empty($thumbnailUrl))
+                        <img src="{{ $thumbnailUrl }}"
                              style="width:100%;height:100%;object-fit:cover;"
                              onerror="this.parentElement.innerHTML='<i class=\'bi bi-image\' style=\'font-size:1.5rem;color:var(--text-muted);\'></i>'">
                     @else

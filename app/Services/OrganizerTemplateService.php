@@ -93,13 +93,46 @@ final readonly class OrganizerTemplateService
     }
 
     /**
+     * @param array<string, mixed> $jsonData
+     * @return array<string, mixed>
+     */
+    public function normalizeJsonData(array $jsonData, bool $absolute = false): array
+    {
+        return $this->normalizeAssetUrls($jsonData, $this->listAvailableBackgrounds(), $absolute);
+    }
+
+    public function resolveThumbnailUrl(?string $thumbnail, ?array $backgrounds = null, bool $absolute = false): ?string
+    {
+        if ($thumbnail === null || trim($thumbnail) === '') {
+            return null;
+        }
+
+        $trimmed = trim($thumbnail);
+        $bgList = $backgrounds ?? $this->listAvailableBackgrounds();
+
+        if (str_contains($trimmed, '/template_assets/')) {
+            return $this->resolveAssetUrl($trimmed, $bgList, $absolute);
+        }
+
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) {
+            return $trimmed;
+        }
+
+        if (str_starts_with($trimmed, '/')) {
+            return $absolute ? url($trimmed) : $trimmed;
+        }
+
+        return url('storage/' . ltrim($trimmed, '/'));
+    }
+
+    /**
      * Repair missing background asset references cleanly when a matching local asset exists.
      *
      * @param array<string, mixed> $jsonData
      * @param list<array{name: string, url: string}> $backgrounds
      * @return array<string, mixed>
      */
-    private function normalizeAssetUrls(array $jsonData, array $backgrounds): array
+    private function normalizeAssetUrls(array $jsonData, array $backgrounds, bool $absolute = false): array
     {
         if (
             isset($jsonData['canvasSpec']['backgroundImageUrl'])
@@ -108,6 +141,7 @@ final readonly class OrganizerTemplateService
             $jsonData['canvasSpec']['backgroundImageUrl'] = $this->resolveAssetUrl(
                 $jsonData['canvasSpec']['backgroundImageUrl'],
                 $backgrounds,
+                $absolute,
             );
         }
 
@@ -120,7 +154,7 @@ final readonly class OrganizerTemplateService
                 continue;
             }
 
-            $layer['assetUrl'] = $this->resolveAssetUrl($layer['assetUrl'], $backgrounds);
+            $layer['assetUrl'] = $this->resolveAssetUrl($layer['assetUrl'], $backgrounds, $absolute);
         }
         unset($layer);
 
@@ -130,28 +164,7 @@ final readonly class OrganizerTemplateService
     /**
      * @param list<array{name: string, url: string}> $backgrounds
      */
-    private function resolveThumbnailUrl(?string $thumbnail, array $backgrounds): ?string
-    {
-        if ($thumbnail === null || trim($thumbnail) === '') {
-            return null;
-        }
-
-        $trimmed = trim($thumbnail);
-        if (str_contains($trimmed, '/template_assets/')) {
-            return $this->resolveAssetUrl($trimmed, $backgrounds);
-        }
-
-        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, '/')) {
-            return $trimmed;
-        }
-
-        return url('storage/' . ltrim($trimmed, '/'));
-    }
-
-    /**
-     * @param list<array{name: string, url: string}> $backgrounds
-     */
-    private function resolveAssetUrl(string $url, array $backgrounds): string
+    private function resolveAssetUrl(string $url, array $backgrounds, bool $absolute = false): string
     {
         if (! str_contains($url, '/template_assets/')) {
             return $url;
@@ -159,10 +172,17 @@ final readonly class OrganizerTemplateService
 
         $relative = ltrim(Str::after($url, '/template_assets/'), '/');
         if (File::exists(public_path("template_assets/{$relative}"))) {
-            return "/template_assets/{$relative}";
+            $path = "/template_assets/{$relative}";
+
+            return $absolute ? url($path) : $path;
         }
 
-        return $this->findMatchingBackground($relative, $backgrounds) ?? $url;
+        $matched = $this->findMatchingBackground($relative, $backgrounds);
+        if ($matched !== null) {
+            return $absolute ? url($matched) : $matched;
+        }
+
+        return $url;
     }
 
     /**

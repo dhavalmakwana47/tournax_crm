@@ -61,5 +61,10 @@ class TemplateRepository implements TemplateRepositoryInterface
 
         return $template;
     }
+
+    public function delete(Template $template): bool
+    {
+        return (bool) $template->delete();
+    }
 }
 
