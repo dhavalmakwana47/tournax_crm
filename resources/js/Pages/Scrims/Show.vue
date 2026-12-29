@@ -416,14 +416,25 @@
 
               <!-- Series-Wide Cumulative Table -->
               <div v-if="standingsMode === 'series'" class="bg-surface border border-line rounded-2xl p-4 sm:p-5 space-y-4">
-                <div>
-                  <h2 class="text-sm sm:text-base font-bold text-white">Cumulative Series Standings</h2>
-                  <p class="text-xs text-zinc-400 mt-0.5">
-                    Combined points across all scored scrim lobbies
-                    <template v-if="seriesStandings.from_date && seriesStandings.to_date">
-                      ({{ seriesStandings.from_date }} → {{ seriesStandings.to_date }})
-                    </template>
-                  </p>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div>
+                    <h2 class="text-sm sm:text-base font-bold text-white">Cumulative Series Standings</h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">
+                      Combined points across all scored scrim lobbies
+                      <template v-if="seriesStandings.from_date && seriesStandings.to_date">
+                        ({{ seriesStandings.from_date }} → {{ seriesStandings.to_date }})
+                      </template>
+                    </p>
+                  </div>
+                  <button
+                    v-if="cumulativeRows.length > 0"
+                    type="button"
+                    @click="openSeriesPoster"
+                    class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl tx-gold-btn text-xs font-bold cursor-pointer shrink-0"
+                  >
+                    <i class="bi bi-image"></i>
+                    <span>Download Poster</span>
+                  </button>
                 </div>
 
                 <div v-if="cumulativeRows.length === 0" class="rounded-xl bg-canvas border border-line py-8 text-center text-xs text-zinc-500">
@@ -487,13 +498,22 @@
                         {{ session.starts_at }}–{{ session.ends_at }} · {{ session.status }}
                       </p>
                     </div>
-                    <Link
-                      v-if="session.has_standings"
-                      :href="session.leaderboard_url"
-                      class="px-3 py-1.5 rounded-lg border border-line bg-canvas hover:border-zinc-500 text-zinc-200 text-[11px] font-bold"
-                    >
-                      Shareable Table &rarr;
-                    </Link>
+                    <div v-if="session.has_standings" class="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        @click="openLobbyPoster(session)"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg tx-gold-btn text-[11px] font-bold cursor-pointer"
+                      >
+                        <i class="bi bi-image"></i>
+                        <span>Download Poster</span>
+                      </button>
+                      <Link
+                        :href="session.leaderboard_url"
+                        class="px-3 py-1.5 rounded-lg border border-line bg-canvas hover:border-zinc-500 text-zinc-200 text-[11px] font-bold"
+                      >
+                        Shareable Table &rarr;
+                      </Link>
+                    </div>
                   </div>
 
                   <div v-if="!(session.standings?.length)" class="rounded-xl bg-canvas border border-line px-4 py-6 text-center text-xs text-zinc-500">
@@ -1019,6 +1039,17 @@
         </Link>
       </div>
     </div>
+    <TemplatePosterModal
+      :show="showPosterModal"
+      endpoint="/poster-templates"
+      category-type="leaderboard"
+      :rows="posterRows"
+      :default-organizer-name="organizerName"
+      :default-tournament-name="series.name || 'Scrim Standings'"
+      :default-group-name="posterGroupLabel"
+      :filename-prefix="posterFilenamePrefix"
+      @close="showPosterModal = false"
+    />
   </PublicLayout>
 </template>
 
@@ -1031,6 +1062,7 @@ import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
 import RichTextContent from '@/Components/Common/RichTextContent.vue';
 import { getScrimBgUrl } from '@/Composables/useTournamentArtwork';
 import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
+import TemplatePosterModal from '@/Components/Organizer/Common/TemplatePosterModal.vue';
 
 const props = defineProps({
   series: { type: Object, required: true },
@@ -1119,6 +1151,46 @@ const periodOptions = [
 ];
 const activePeriod = computed(() => props.seriesStandings?.period || 'all');
 const cumulativeRows = computed(() => props.seriesStandings?.rows || []);
+const showPosterModal = ref(false);
+const posterSession = ref(null);
+
+const posterRows = computed(() => {
+  const source = posterSession.value
+    ? (posterSession.value.standings || [])
+    : cumulativeRows.value;
+
+  return source.map((r, idx) => ({
+    rank: r.rank ?? idx + 1,
+    team_name: r.team_name || r.team?.name || '',
+    wins: r.wins ?? (Number(r.rank) === 1 ? 1 : 0),
+    placement_points: r.placement_points ?? 0,
+    kills: r.kills ?? 0,
+    kill_points: r.kill_points ?? r.kills ?? 0,
+    points: r.points ?? 0,
+  }));
+});
+
+const posterGroupLabel = computed(() => {
+  if (posterSession.value) {
+    return posterSession.value.slot_label || 'Lobby Standings';
+  }
+  const opt = periodOptions.find((o) => o.id === activePeriod.value);
+  return opt ? `Series - ${opt.label}` : 'Overall Standings';
+});
+
+const posterFilenamePrefix = computed(() =>
+  `${props.series?.slug || props.series?.name || 'scrim'}-${posterGroupLabel.value}-standings`,
+);
+
+function openSeriesPoster() {
+  posterSession.value = null;
+  showPosterModal.value = true;
+}
+
+function openLobbyPoster(session) {
+  posterSession.value = session;
+  showPosterModal.value = true;
+}
 
 function changeDate(date) {
   router.get(`/scrims/${props.series.slug}`, {

@@ -37,15 +37,25 @@
                   · {{ session.confirmed_count }}/{{ session.capacity }} booked
                 </p>
               </div>
-              <WhatsAppChatButton
-                v-if="series.whatsapp_number"
-                :whatsapp-number="series.whatsapp_number"
-                event-type="scrim"
-                :event-name="series.name"
-                :page-path="series.detail_url || `/scrims/${series.slug}`"
-                variant="default"
-                class="self-start sm:self-auto shrink-0"
-              />
+              <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                <button
+                  v-if="standings.length > 0"
+                  type="button"
+                  @click="showPosterModal = true"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl tx-gold-btn text-xs font-bold cursor-pointer"
+                >
+                  <i class="bi bi-image"></i>
+                  <span>Download Poster</span>
+                </button>
+                <WhatsAppChatButton
+                  v-if="series.whatsapp_number"
+                  :whatsapp-number="series.whatsapp_number"
+                  event-type="scrim"
+                  :event-name="series.name"
+                  :page-path="series.detail_url || `/scrims/${series.slug}`"
+                  variant="default"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -95,14 +105,26 @@
         </div>
       </section>
     </div>
+    <TemplatePosterModal
+      :show="showPosterModal"
+      endpoint="/poster-templates"
+      category-type="leaderboard"
+      :rows="posterRows"
+      :default-organizer-name="organizerName"
+      :default-tournament-name="series.name || 'Scrim Standings'"
+      :default-group-name="session.slot_label || 'Lobby Standings'"
+      :filename-prefix="posterFilenamePrefix"
+      @close="showPosterModal = false"
+    />
   </PublicLayout>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
+import TemplatePosterModal from '@/Components/Organizer/Common/TemplatePosterModal.vue';
 
 const props = defineProps({
   series: { type: Object, required: true },
@@ -110,4 +132,25 @@ const props = defineProps({
 });
 
 const standings = computed(() => props.session?.standings || []);
+const showPosterModal = ref(false);
+
+const organizerName = computed(() =>
+  props.series?.organizer?.organization?.name || props.series?.organizer?.name || 'TOURNAX',
+);
+
+const posterRows = computed(() =>
+  standings.value.map((r, idx) => ({
+    rank: r.rank ?? idx + 1,
+    team_name: r.team_name || r.team?.name || '',
+    wins: r.wins ?? (Number(r.rank) === 1 ? 1 : 0),
+    placement_points: r.placement_points ?? 0,
+    kills: r.kills ?? 0,
+    kill_points: r.kill_points ?? r.kills ?? 0,
+    points: r.points ?? 0,
+  })),
+);
+
+const posterFilenamePrefix = computed(() =>
+  `${props.series?.slug || props.series?.name || 'scrim'}-${props.session?.slot_label || 'lobby'}-standings`,
+);
 </script>

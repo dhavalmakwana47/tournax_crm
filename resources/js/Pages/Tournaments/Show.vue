@@ -620,7 +620,7 @@
             <!-- TAB 2: OFFICIAL SUBMITTED STANDINGS -->
             <div v-else-if="activeTab === 'standings'" class="space-y-3.5 sm:space-y-4 min-w-0">
               <!-- Clean Section Heading -->
-              <div class="px-0.5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1">
+              <div class="px-0.5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
                 <div>
                   <h2 class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-zinc-200">
                     Official Standings
@@ -629,6 +629,15 @@
                     {{ currentScopeTitle }} · {{ standingsRows.length }} {{ standingsRows.length === 1 ? 'Squad' : 'Squads' }} Ranked
                   </p>
                 </div>
+                <button
+                  v-if="standingsRows.length > 0"
+                  type="button"
+                  @click="showPosterModal = true"
+                  class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl tx-gold-btn text-xs font-bold cursor-pointer shrink-0 shadow-sm"
+                >
+                  <i class="bi bi-image"></i>
+                  <span>Download Poster</span>
+                </button>
               </div>
 
               <!-- Scope Selector Card -->
@@ -1964,6 +1973,17 @@
         </div>
       </div>
     </div>
+    <TemplatePosterModal
+      :show="showPosterModal"
+      endpoint="/poster-templates"
+      category-type="leaderboard"
+      :rows="posterRows"
+      :default-organizer-name="organizerDisplayName || 'TOURNAX'"
+      :default-tournament-name="tournament.name || 'Tournament Standings'"
+      :default-group-name="currentScopeTitle"
+      :filename-prefix="posterFilenamePrefix"
+      @close="showPosterModal = false"
+    />
   </PublicLayout>
 </template>
 
@@ -1976,6 +1996,7 @@ import RichTextContent from '../../Components/Common/RichTextContent.vue';
 import { extractPlainText } from '../../Utils/richText';
 import { getTournamentBgUrl } from '@/Composables/useTournamentArtwork';
 import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
+import TemplatePosterModal from '@/Components/Organizer/Common/TemplatePosterModal.vue';
 
 const props = defineProps({
   tournament: {
@@ -2255,6 +2276,23 @@ const standingsRows = computed(() => {
 });
 
 const podiumRows = computed(() => standingsRows.value.slice(0, 3));
+const showPosterModal = ref(false);
+
+const posterRows = computed(() =>
+  standingsRows.value.map((r, idx) => ({
+    rank: r.rank ?? idx + 1,
+    team_name: r.team_name || r.name || '',
+    wins: r.wins ?? (Number(r.rank) === 1 ? 1 : 0),
+    placement_points: r.placement_points ?? 0,
+    kills: r.kills ?? 0,
+    kill_points: r.kill_points ?? r.kills ?? 0,
+    points: r.points ?? 0,
+  })),
+);
+
+const posterFilenamePrefix = computed(() =>
+  `${props.tournament?.slug || props.tournament?.name || 'tournament'}-${currentScopeTitle.value}-standings`,
+);
 
 const filteredStandingsRows = computed(() => {
   const q = standingsSearch.value.trim().toLowerCase();

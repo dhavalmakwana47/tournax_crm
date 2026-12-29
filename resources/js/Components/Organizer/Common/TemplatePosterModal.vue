@@ -369,6 +369,7 @@ const templateCache = new Map();
 
 const props = defineProps({
   show: { type: Boolean, default: false },
+  endpoint: { type: String, default: '/organizer/templates' },
   categoryType: {
     type: String,
     default: 'leaderboard',
@@ -473,7 +474,7 @@ function selectTemplate(tpl) {
 }
 
 async function fetchTemplates(force = false) {
-  const key = props.categoryType;
+  const key = `${props.endpoint}:${props.categoryType}`;
   loadError.value = '';
 
   if (!force && templateCache.has(key)) {
@@ -491,8 +492,8 @@ async function fetchTemplates(force = false) {
 
   loading.value = true;
   try {
-    const res = await axios.get('/organizer/templates', {
-      params: { category_type: key },
+    const res = await axios.get(props.endpoint, {
+      params: { category_type: props.categoryType },
     });
     const list = Array.isArray(res.data?.data) ? res.data.data : [];
     const bgs = Array.isArray(res.data?.backgrounds) ? res.data.backgrounds : [];

@@ -190,4 +190,34 @@ class OrganizerTemplateTest extends TestCase
         $this->assertStringContainsString('slot_list_background/', $resolvedLayerUrl);
         $this->assertSame($resolvedLayerUrl, $resolvedSpecUrl);
     }
+
+    public function test_guest_can_fetch_public_poster_templates_and_gets_422_on_invalid_category(): void
+    {
+        $lbTemplate = new Template([
+            'name'          => 'BGMI Purple Anime Leaderboard',
+            'category_type' => TemplateCategoryTypeEnum::LEADERBOARD,
+            'width'         => 1080,
+            'height'        => 1080,
+            'layers_count'  => 110,
+            'json_data'     => ['canvasSpec' => ['width' => 1080, 'height' => 1080], 'layers' => []],
+        ]);
+        $lbTemplate->id = 2;
+
+        $repo = Mockery::mock(TemplateRepositoryInterface::class);
+        $repo->shouldReceive('listByCategory')
+            ->once()
+            ->with(TemplateCategoryTypeEnum::LEADERBOARD)
+            ->andReturn(new EloquentCollection([$lbTemplate]));
+        $this->app->instance(TemplateRepositoryInterface::class, $repo);
+
+        $this->getJson('/poster-templates?category_type=leaderboard')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.0.id', 2)
+            ->assertJsonPath('data.0.category_type', 'leaderboard');
+
+        $this->getJson('/poster-templates?category_type=invalid_type')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['category_type']);
+    }
 }

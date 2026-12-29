@@ -51,6 +51,7 @@ use App\Http\Controllers\PricingController;
 use App\Http\Controllers\PublicBlogController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicPlayerController;
+use App\Http\Controllers\PublicTemplateController;
 use App\Http\Controllers\PublicTournamentController;
 use App\Http\Controllers\PublicTournamentParticipationController;
 use App\Http\Controllers\PublicTournamentPollController;
@@ -143,6 +144,11 @@ Route::post('/donate/verify', [DonationController::class, 'verify'])->name('dona
 // Public OBS Live Broadcast Overlay routes (token-gated, no auth required for OBS Browser Source)
 Route::get('/obs/{token}', [ObsOverlayController::class, 'show'])->name('obs.overlay');
 Route::get('/obs/{token}/data', [ObsOverlayController::class, 'data'])->name('obs.overlay.data');
+
+// Public read-only poster templates (used by Download Poster on public standings pages)
+Route::get('/poster-templates', [PublicTemplateController::class, 'index'])
+    ->middleware('throttle:60,1')
+    ->name('poster-templates.index');
 
 // Authenticated portal dashboards
 Route::middleware('auth')->group(function () {
