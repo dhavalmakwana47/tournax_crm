@@ -22,7 +22,7 @@
 
 <div class="row g-3">
     <div class="col-lg-6">
-        <form id="templateForm" action="{{ url('/api/v1/templates') }}">
+        <form id="templateForm" action="{{ route('templates.store') }}">
         <div class="card-dark p-4">
 
             {{-- Thumbnail Preview --}}
@@ -141,9 +141,15 @@ document.getElementById('templateForm').addEventListener('submit', async functio
         return;
     }
 
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const res = await fetch(this.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest',
+        },
         body: JSON.stringify({
             name:          document.getElementById('nameInput').value,
             category_type: document.getElementById('categoryTypeInput').value,

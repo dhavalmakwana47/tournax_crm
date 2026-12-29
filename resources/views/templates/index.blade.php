@@ -347,9 +347,13 @@ if (importForm) {
 
 function deleteTemplate(id) {
     if (!confirm('Delete this template? This cannot be undone.')) return;
-    fetch(`/api/v1/templates/${id}`, {
+    fetch(`/templates/${id}`, {
         method: 'DELETE',
-        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest',
+        },
     }).then(r => r.json().then(j => {
         if (r.ok) {
             selectedIds.delete(Number(id));

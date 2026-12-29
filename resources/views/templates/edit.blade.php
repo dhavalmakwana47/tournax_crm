@@ -85,7 +85,7 @@
             {{-- Thumbnail --}}
             <div class="mb-3 d-flex align-items-center gap-3">
                 <div id="thumbPreview" style="width:52px;height:52px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
-                    @php $thumb = $template->thumbnail ? (filter_var($template->thumbnail, FILTER_VALIDATE_URL) ? $template->thumbnail : url('storage/'.$template->thumbnail)) : null; @endphp
+                    @php $thumb = $thumbnailUrl ?? null; @endphp
                     @if($thumb)
                         <img src="{{ $thumb }}" style="width:100%;height:100%;object-fit:cover;">
                     @else
@@ -476,9 +476,15 @@ async function submitForm() {
     const btn = document.getElementById('saveBtn');
     btn.disabled = true; btn.textContent = 'Saving…';
 
-    const res = await fetch('{{ url('/api/v1/templates/' . $template->id) }}', {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const res = await fetch('{{ route('templates.update', $template) }}', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest',
+        },
         body: JSON.stringify({
             name:          document.getElementById('nameInput').value,
             category_type: document.getElementById('categoryTypeInput').value,
