@@ -4,6 +4,7 @@ use App\Http\Controllers\RazorpayWebhookController;
 use App\Enums\PermissionEnum;
 use App\Enums\RoleEnum;
 use App\Http\Controllers\AdminAiUsageController;
+use App\Http\Controllers\AdminAppErrorLogController;
 use App\Http\Controllers\AdminBlogController;
 use App\Http\Controllers\AdminCommandController;
 use App\Http\Controllers\AdminDashboardController;
@@ -203,5 +204,20 @@ Route::middleware(['auth', 'admin'])->group(function () {
             ->name('admin.ai-usage.datatable');
         Route::put('/admin/ai-usage/settings', [AdminAiUsageController::class, 'updateSettings'])
             ->name('admin.ai-usage.settings');
+
+        Route::get('/admin/app-logs', [AdminAppErrorLogController::class, 'index'])
+            ->name('admin.app-logs.index');
+        Route::get('/admin/app-logs/datatable', [AdminAppErrorLogController::class, 'datatable'])
+            ->name('admin.app-logs.datatable');
+        Route::get('/admin/app-logs/{appErrorLog}', [AdminAppErrorLogController::class, 'show'])
+            ->whereNumber('appErrorLog')
+            ->name('admin.app-logs.show');
+        Route::delete('/admin/app-logs/{appErrorLog}', [AdminAppErrorLogController::class, 'destroy'])
+            ->whereNumber('appErrorLog')
+            ->name('admin.app-logs.destroy');
+        Route::post('/admin/app-logs/bulk-delete', [AdminAppErrorLogController::class, 'bulkDestroy'])
+            ->name('admin.app-logs.bulk-delete');
+        Route::delete('/admin/app-logs', [AdminAppErrorLogController::class, 'clear'])
+            ->name('admin.app-logs.clear');
     });
 });

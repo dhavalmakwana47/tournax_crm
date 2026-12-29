@@ -9,6 +9,7 @@ use App\Enums\RoleEnum;
 use App\Models\User;
 use App\Repositories\Contracts\AdminDashboardRepositoryInterface;
 use App\Repositories\Contracts\AdminSubscriptionRepositoryInterface;
+use App\Repositories\Contracts\AppErrorLogRepositoryInterface;
 use App\Repositories\Contracts\AppSettingRepositoryInterface;
 use App\Repositories\Contracts\BlogRepositoryInterface;
 use App\Repositories\Contracts\ContactSubmissionRepositoryInterface;
@@ -52,6 +53,7 @@ use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Contracts\UserRoleRepositoryInterface;
 use App\Repositories\Eloquent\AdminDashboardRepository;
 use App\Repositories\Eloquent\AdminSubscriptionRepository;
+use App\Repositories\Eloquent\AppErrorLogRepository;
 use App\Repositories\Eloquent\AppSettingRepository;
 use App\Repositories\Eloquent\BlogRepository;
 use App\Repositories\Eloquent\ContactSubmissionRepository;
@@ -168,6 +170,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(NotificationRepositoryInterface::class, NotificationRepository::class);
         $this->app->bind(PushSubscriptionRepositoryInterface::class, PushSubscriptionRepository::class);
         $this->app->bind(AppSettingRepositoryInterface::class, AppSettingRepository::class);
+        $this->app->bind(AppErrorLogRepositoryInterface::class, AppErrorLogRepository::class);
         $this->app->bind(PlayerTournamentService::class, PlayerTournamentService::class);
 
         $this->app->bind(PushNotificationSettingsService::class, fn ($app): PushNotificationSettingsService => new PushNotificationSettingsService(
