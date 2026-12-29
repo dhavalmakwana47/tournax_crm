@@ -159,6 +159,7 @@
         @php
             $editorialOpen = request()->is('admin/blog*');
             $systemOpen = request()->routeIs('admin.ai-usage.*')
+                || request()->routeIs('admin.app-logs.*')
                 || request()->routeIs('admin.settings.notifications*')
                 || request()->is('commands*');
         @endphp
@@ -205,6 +206,9 @@
             <div class="sidebar-submenu">
                 <a href="{{ route('admin.ai-usage.index') }}" class="{{ request()->routeIs('admin.ai-usage.*') ? 'active' : '' }}">
                     <i class="bi bi-cpu"></i> AI OCR Usage
+                </a>
+                <a href="{{ route('admin.app-logs.index') }}" class="{{ request()->routeIs('admin.app-logs.*') ? 'active' : '' }}">
+                    <i class="bi bi-phone"></i> Mobile App Logs
                 </a>
                 <a href="{{ route('admin.settings.notifications') }}" class="{{ request()->routeIs('admin.settings.notifications*') ? 'active' : '' }}">
                     <i class="bi bi-broadcast-pin"></i> Push Notifications
