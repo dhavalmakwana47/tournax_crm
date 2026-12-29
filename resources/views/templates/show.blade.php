@@ -18,7 +18,10 @@
             <p class="page-subtitle">Template details</p>
         </div>
     </div>
-    <div class="page-actions">
+    <div class="page-actions d-flex align-items-center gap-2">
+        <a href="{{ route('templates.export-one', $template) }}" class="btn btn-muted btn-sm">
+            <i class="bi bi-download me-1"></i> Export JSON
+        </a>
         @can('templates.edit')
         <a href="{{ route('templates.edit', $template) }}" class="btn btn-accent btn-sm">
             <i class="bi bi-pencil me-1"></i> Edit

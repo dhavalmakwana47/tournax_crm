@@ -24,13 +24,25 @@
           </div>
         </div>
 
-        <button
-          type="button"
-          @click="emit('close')"
-          class="p-2 rounded-lg tx-muted hover:tx-ink hover:tx-elevated cursor-pointer"
-        >
-          <i class="bi bi-x-lg"></i>
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            v-if="editableRows.length > 0"
+            type="button"
+            @click="showPosterModal = true"
+            class="px-3 py-1.5 rounded-lg tx-gold-btn-flat text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
+            title="Download slot list poster PNG"
+          >
+            <i class="bi bi-image"></i>
+            <span class="hidden sm:inline">Slot Poster</span>
+          </button>
+          <button
+            type="button"
+            @click="emit('close')"
+            class="p-2 rounded-lg tx-muted hover:tx-ink hover:tx-elevated cursor-pointer"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Body -->
@@ -300,6 +312,16 @@
         </button>
       </div>
     </div>
+
+    <TemplatePosterModal
+      :show="showPosterModal"
+      category-type="slot_list"
+      :rows="posterRows"
+      :default-tournament-name="tournamentName || 'Tournament Slot List'"
+      :default-group-name="posterGroupLabel"
+      :filename-prefix="posterFilenamePrefix"
+      @close="showPosterModal = false"
+    />
   </div>
 </template>
 
@@ -307,11 +329,13 @@
 import { computed, ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { unwrapList } from './tournamentHelpers';
+import TemplatePosterModal from '@/Components/Organizer/Common/TemplatePosterModal.vue';
 
 const props = defineProps({
   match: { type: Object, default: null },
   group: { type: Object, default: null },
   roundGroups: { type: Array, default: () => [] },
+  tournamentName: { type: String, default: '' },
 });
 
 const emit = defineEmits(['close', 'open-seeding']);
@@ -320,6 +344,7 @@ const shuffleImport = ref(false);
 const isImporting = ref(false);
 const isSavingSlots = ref(false);
 const slotsError = ref('');
+const showPosterModal = ref(false);
 
 const roundGroups = computed(() => {
   if (Array.isArray(props.roundGroups) && props.roundGroups.length > 0) {
@@ -367,6 +392,26 @@ const editableRows = ref([]);
 const draggingIndex = ref(null);
 const dragOverIndex = ref(null);
 const hasUnsavedChanges = ref(false);
+
+const posterRows = computed(() =>
+  [...editableRows.value]
+    .sort((a, b) => Number(a.slot || 0) - Number(b.slot || 0))
+    .map((r, idx) => ({
+      slot: Number(r.slot) > 0 ? Number(r.slot) : idx + 1,
+      team_name: r.name || '',
+    })),
+);
+
+const posterGroupLabel = computed(() => {
+  const parts = [];
+  if (props.group?.name) parts.push(props.group.name);
+  if (props.match?.match_number) parts.push(`Match ${String(props.match.match_number).padStart(2, '0')}`);
+  return parts.join(' - ') || 'Slot List';
+});
+
+const posterFilenamePrefix = computed(() =>
+  `${props.tournamentName || 'tournament'}-${posterGroupLabel.value}-slot-list`,
+);
 
 const addForm = useForm({
   match_id: null,

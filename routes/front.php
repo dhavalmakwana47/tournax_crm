@@ -21,6 +21,7 @@ use App\Http\Controllers\OrganizerStageController;
 use App\Http\Controllers\OrganizerSubscriptionController;
 use App\Http\Controllers\OrganizerTeamController;
 use App\Http\Controllers\OrganizerTeamImportController;
+use App\Http\Controllers\OrganizerTemplateController;
 use App\Http\Controllers\OrganizerScrimController;
 use App\Http\Controllers\OrganizerScrimPollController;
 use App\Http\Controllers\OrganizerScrimTeamImportController;
@@ -147,6 +148,7 @@ Route::get('/obs/{token}/data', [ObsOverlayController::class, 'data'])->name('ob
 Route::middleware('auth')->group(function () {
     Route::middleware('role:Organizer')->group(function () {
         Route::get('/organizer/dashboard', OrganizerDashboardController::class)->name('organizer.dashboard');
+        Route::get('/organizer/templates', [OrganizerTemplateController::class, 'index'])->name('organizer.templates.index');
         Route::get('/organizer/my-plan', OrganizerMyPlanController::class)->name('organizer.my-plan');
 
         // Subscription purchase (web session auth — called from Inertia pages via axios)

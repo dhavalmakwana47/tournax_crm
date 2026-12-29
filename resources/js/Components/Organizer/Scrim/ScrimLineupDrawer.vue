@@ -25,13 +25,25 @@
           </div>
         </div>
 
-        <button
-          type="button"
-          @click="emit('close')"
-          class="p-2 rounded-lg tx-muted hover:tx-ink hover:tx-elevated cursor-pointer"
-        >
-          <i class="bi bi-x-lg"></i>
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            v-if="editableRows.length > 0"
+            type="button"
+            @click="showPosterModal = true"
+            class="px-3 py-1.5 rounded-lg tx-gold-btn-flat text-[11px] font-semibold cursor-pointer flex items-center gap-1.5"
+            title="Download slot list poster PNG"
+          >
+            <i class="bi bi-image"></i>
+            <span class="hidden sm:inline">Slot Poster</span>
+          </button>
+          <button
+            type="button"
+            @click="emit('close')"
+            class="p-2 rounded-lg tx-muted hover:tx-ink hover:tx-elevated cursor-pointer"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
       </div>
 
       <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-xs">
@@ -297,17 +309,29 @@
         </button>
       </div>
     </div>
+
+    <TemplatePosterModal
+      :show="showPosterModal"
+      category-type="slot_list"
+      :rows="posterRows"
+      :default-tournament-name="seriesName || 'Scrim Slot List'"
+      :default-group-name="posterGroupLabel"
+      :filename-prefix="posterFilenamePrefix"
+      @close="showPosterModal = false"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
+import TemplatePosterModal from '@/Components/Organizer/Common/TemplatePosterModal.vue';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
   session: { type: Object, default: null },
   match: { type: Object, default: null },
+  seriesName: { type: String, default: '' },
 });
 
 const emit = defineEmits(['close', 'open-squads']);
@@ -320,6 +344,27 @@ const editableRows = ref([]);
 const draggingIndex = ref(null);
 const dragOverIndex = ref(null);
 const hasUnsavedChanges = ref(false);
+const showPosterModal = ref(false);
+
+const posterRows = computed(() =>
+  [...editableRows.value]
+    .sort((a, b) => Number(a.slot || 0) - Number(b.slot || 0))
+    .map((r, idx) => ({
+      slot: Number(r.slot) > 0 ? Number(r.slot) : idx + 1,
+      team_name: r.name || '',
+    })),
+);
+
+const posterGroupLabel = computed(() => {
+  const parts = [];
+  if (props.session?.slot?.label) parts.push(props.session.slot.label);
+  if (props.match?.match_number) parts.push(`Match ${String(props.match.match_number).padStart(2, '0')}`);
+  return parts.join(' - ') || 'Scrim Lobby';
+});
+
+const posterFilenamePrefix = computed(() =>
+  `${props.seriesName || 'scrim'}-${posterGroupLabel.value}-slot-list`,
+);
 
 const confirmedTeams = computed(() => props.session?.confirmed_teams || []);
 const matchTeams = computed(() => props.match?.teams || []);
