@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repositories\Contracts;
 
+use App\Enums\ScrimSeriesStatus;
 use App\Models\ScrimBooking;
 use App\Models\ScrimSeries;
 use App\Models\ScrimSession;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
 
@@ -57,5 +59,16 @@ interface ScrimRepositoryInterface
      * @return SupportCollection<int, object>
      */
     public function getCumulativeStandings(int $seriesId, ?string $fromDate = null, ?string $toDate = null): SupportCollection;
+
+    public function adminDatatableQuery(?string $status = null, ?int $gameId = null): Builder;
+
+    /**
+     * @return array{all: int, draft: int, active: int, paused: int, closed: int}
+     */
+    public function countAllGroupedByStatus(): array;
+
+    public function updateStatus(ScrimSeries $series, ScrimSeriesStatus $status): ScrimSeries;
+
+    public function delete(ScrimSeries $series): bool;
 }
 

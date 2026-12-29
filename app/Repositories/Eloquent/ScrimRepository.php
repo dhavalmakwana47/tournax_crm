@@ -12,6 +12,7 @@ use App\Models\ScrimBooking;
 use App\Models\ScrimSeries;
 use App\Models\ScrimSession;
 use App\Repositories\Contracts\ScrimRepositoryInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
@@ -176,6 +177,55 @@ class ScrimRepository implements ScrimRepositoryInterface
             ->orderByDesc('wins')
             ->orderBy('teams.name')
             ->get();
+    }
+
+    public function adminDatatableQuery(?string $status = null, ?int $gameId = null): Builder
+    {
+        return ScrimSeries::query()
+            ->with([
+                'game:id,name',
+                'creator:id,name,email',
+                'creator.organization:id,user_id,name',
+            ])
+            ->withCount(['sessions', 'bookings'])
+            ->when($status !== null && $status !== '', static fn (Builder $q) => $q->where('scrim_series.status', $status))
+            ->when($gameId !== null && $gameId > 0, static fn (Builder $q) => $q->where('scrim_series.game_id', $gameId));
+    }
+
+    /**
+     * @return array{all: int, draft: int, active: int, paused: int, closed: int}
+     */
+    public function countAllGroupedByStatus(): array
+    {
+        $counts = ScrimSeries::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $draft  = (int) ($counts[ScrimSeriesStatus::Draft->value] ?? 0);
+        $active = (int) ($counts[ScrimSeriesStatus::Active->value] ?? 0);
+        $paused = (int) ($counts[ScrimSeriesStatus::Paused->value] ?? 0);
+        $closed = (int) ($counts[ScrimSeriesStatus::Closed->value] ?? 0);
+
+        return [
+            'all'    => $draft + $active + $paused + $closed,
+            'draft'  => $draft,
+            'active' => $active,
+            'paused' => $paused,
+            'closed' => $closed,
+        ];
+    }
+
+    public function updateStatus(ScrimSeries $series, ScrimSeriesStatus $status): ScrimSeries
+    {
+        $series->update(['status' => $status->value]);
+
+        return $series->fresh(['game:id,name', 'creator:id,name,email']) ?? $series;
+    }
+
+    public function delete(ScrimSeries $series): bool
+    {
+        return (bool) $series->delete();
     }
 }
 
