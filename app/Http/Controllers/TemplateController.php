@@ -55,7 +55,7 @@ class TemplateController extends Controller
             'id'            => $t->id,
             'name'          => $t->name,
             'category_type' => $t->category_type?->value ?? $t->category_type,
-            'thumbnail'     => $t->thumbnail ? url('storage/' . $t->thumbnail) : null,
+            'thumbnail'     => $this->resolveThumbnailUrl($t->thumbnail),
             'width'         => $t->width,
             'height'        => $t->height,
             'layers_count'  => $t->layers_count,
@@ -64,6 +64,20 @@ class TemplateController extends Controller
         ]);
 
         return response()->json(['data' => $data]);
+    }
+
+    private function resolveThumbnailUrl(?string $thumbnail): ?string
+    {
+        if ($thumbnail === null || trim($thumbnail) === '') {
+            return null;
+        }
+
+        $trimmed = trim($thumbnail);
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, '/')) {
+            return $trimmed;
+        }
+
+        return url('storage/' . ltrim($trimmed, '/'));
     }
 
     public function export(ExportTemplatesRequest $request): Response
