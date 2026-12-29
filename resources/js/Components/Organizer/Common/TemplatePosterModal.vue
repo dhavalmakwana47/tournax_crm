@@ -513,16 +513,19 @@ async function fetchTemplates(force = false) {
 }
 
 let renderTimer = null;
+let activeRenderSeq = 0;
+
 function scheduleRender() {
   if (!props.show || !selectedTemplate.value) return;
   if (renderTimer) clearTimeout(renderTimer);
   renderTimer = setTimeout(() => {
     void doRender();
-  }, 60);
+  }, 40);
 }
 
 async function doRender() {
   if (!canvasRef.value || !selectedTemplate.value) return;
+  const seq = ++activeRenderSeq;
   rendering.value = true;
   exportError.value = '';
   try {
@@ -543,15 +546,21 @@ async function doRender() {
         backgroundOverride: backgroundOverride.value || null,
         rowOffset: pageStartIndex.value,
         blankEmptyRows: true,
+        shouldCancel: () => seq !== activeRenderSeq,
       },
     );
+    if (seq !== activeRenderSeq || result?.skipped) return;
     if (result?.missingAssets?.length > 0) {
       exportError.value = 'Default background image could not be loaded — you can pick another background.';
     }
   } catch {
-    exportError.value = 'Failed to render preview canvas.';
+    if (seq === activeRenderSeq) {
+      exportError.value = 'Failed to render preview canvas.';
+    }
   } finally {
-    rendering.value = false;
+    if (seq === activeRenderSeq) {
+      rendering.value = false;
+    }
   }
 }
 
