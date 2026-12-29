@@ -59,13 +59,25 @@ export async function ensureTemplateFonts(jsonData) {
 
   if (document.fonts && typeof document.fonts.ready?.then === 'function') {
     try {
-      await Promise.allSettled(
-        [...families].map((fam) => document.fonts.load(`700 24px "${fam}"`)),
-      );
-      await document.fonts.ready;
+      const fontTask = Promise.allSettled([
+        ...Array.from(families).map((fam) => document.fonts.load(`700 24px "${fam}"`)),
+        document.fonts.ready,
+      ]);
+      const timeoutTask = new Promise((resolve) => setTimeout(resolve, 1800));
+      await Promise.race([fontTask, timeoutTask]);
     } catch {
       // Fall back silently to system fonts if font loading is unavailable.
     }
+  }
+}
+
+function isCrossOriginUrl(url) {
+  if (typeof window === 'undefined' || !url) return false;
+  if (url.startsWith('/') && !url.startsWith('//')) return false;
+  try {
+    return new URL(url, window.location.origin).origin !== window.location.origin;
+  } catch {
+    return false;
   }
 }
 
@@ -77,7 +89,10 @@ function loadImage(url) {
 
   const promise = new Promise((resolve) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    if (isCrossOriginUrl(url)) {
+      img.crossOrigin = 'anonymous';
+    }
+    img.decoding = 'async';
     img.onload = () => resolve(img);
     img.onerror = () => {
       imageCache.delete(url);
@@ -90,10 +105,107 @@ function loadImage(url) {
   return promise;
 }
 
+export function getTemplateDefaultBackgroundUrl(template) {
+  if (!template) return null;
+  const jsonData = template.json_data || {};
+  const width = Number(template.width || jsonData?.canvasSpec?.width || 1080);
+  const height = Number(template.height || jsonData?.canvasSpec?.height || 1080);
+
+  if (jsonData?.canvasSpec?.backgroundImageUrl) {
+    return String(jsonData.canvasSpec.backgroundImageUrl);
+  }
+
+  const layers = normalizeLayers(jsonData);
+  const bgLayer = layers.find(
+    (l) => Number(l.type) === 1 && l.assetUrl && isFullCanvasBackdropLayer(l, width, height),
+  );
+  if (bgLayer?.assetUrl) {
+    return String(bgLayer.assetUrl);
+  }
+
+  return template.thumbnail ? String(template.thumbnail) : null;
+}
+
+const VARIABLE_ALIASES = {
+  '{{organizer_name}}': 'organizer_name',
+  '{{organiser_name}}': 'organizer_name',
+  '{{organizer}}': 'organizer_name',
+  '{{tournament_name}}': 'tournament_name',
+  '{{event_name}}': 'tournament_name',
+  '{{series_name}}': 'tournament_name',
+  '{{group_name}}': 'group_name',
+  '{{group}}': 'group_name',
+  '{{week_label}}': 'group_name',
+  '{{team_rank}}': 'team_rank',
+  '{{rank}}': 'team_rank',
+  '{{slot}}': 'slot',
+  '{{slot_num}}': 'slot',
+  '{{slot_number}}': 'slot',
+  '{{slot_no}}': 'slot',
+  '{{team_name}}': 'team_name',
+  '{{team}}': 'team_name',
+  '{{teamname}}': 'team_name',
+  '{{slot_team}}': 'team_name',
+  '{{squad_name}}': 'team_name',
+  '{{squad}}': 'team_name',
+  '{{team_win}}': 'team_win',
+  '{{wins}}': 'team_win',
+  '{{wwcd}}': 'team_win',
+  '{{team_points}}': 'team_points',
+  '{{placement_points}}': 'team_points',
+  '{{plc_pts}}': 'team_points',
+  '{{team_kills}}': 'team_kills',
+  '{{kill_points}}': 'team_kills',
+  '{{kills}}': 'team_kills',
+  '{{team_total_points}}': 'team_total_points',
+  '{{total_points}}': 'team_total_points',
+  '{{total}}': 'team_total_points',
+};
+
+function parseVariableToken(layer) {
+  const candidates = [];
+  if (layer?.variableKey && typeof layer.variableKey === 'string') {
+    candidates.push(layer.variableKey);
+  }
+  if (typeof layer?.text === 'string' && layer.text.includes('{{')) {
+    const inlineMatch = layer.text.match(/\{\{[^}]+\}\}/);
+    if (inlineMatch) candidates.push(inlineMatch[0]);
+  }
+
+  for (const raw of candidates) {
+    const normalized = raw.trim().toLowerCase().replace(/\s+/g, '');
+    if (VARIABLE_ALIASES[normalized]) {
+      return { canonical: VARIABLE_ALIASES[normalized], indexedRow: null };
+    }
+
+    // Handle indexed keys such as {{team_name_01}}, {{team_5}}, {{slot_12}}, {{slot_num_3}}.
+    const indexed = normalized.match(/^\{\{([a-z_]+?)_?(\d+)\}\}$/);
+    if (indexed) {
+      const baseToken = `{{${indexed[1]}}}`;
+      if (VARIABLE_ALIASES[baseToken]) {
+        return {
+          canonical: VARIABLE_ALIASES[baseToken],
+          indexedRow: Number(indexed[2]),
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
 function extractRowIndexFromName(name) {
   if (!name || typeof name !== 'string') return null;
   const match = name.match(/#\s*(\d+)/);
   return match ? Number(match[1]) : null;
+}
+
+function extractLayerRowNumber(layer) {
+  const parsed = parseVariableToken(layer);
+  if (parsed?.indexedRow !== null && parsed?.indexedRow !== undefined) {
+    return parsed.indexedRow;
+  }
+  return extractRowIndexFromName(layer?.name);
 }
 
 function normalizeLayers(jsonData) {
@@ -103,32 +215,25 @@ function normalizeLayers(jsonData) {
     .sort((a, b) => Number(a.zIndex ?? 0) - Number(b.zIndex ?? 0));
 }
 
-function getRowVariableKeys(categoryType) {
+function getRowCanonicalKeys(categoryType) {
   if (categoryType === 'slot_list') {
-    return ['{{slot}}', '{{slot_num}}', '{{team_name}}'];
+    return ['slot', 'team_name'];
   }
-  return [
-    '{{team_rank}}',
-    '{{team_name}}',
-    '{{team_win}}',
-    '{{team_points}}',
-    '{{team_kills}}',
-    '{{team_total_points}}',
-  ];
+  return ['team_rank', 'team_name', 'team_win', 'team_points', 'team_kills', 'team_total_points'];
 }
 
 export function detectRowCapacity(jsonData, categoryType = 'leaderboard') {
   const layers = Array.isArray(jsonData?.layers) ? jsonData.layers : [];
-  const rowKeys = getRowVariableKeys(categoryType);
+  const rowKeys = getRowCanonicalKeys(categoryType);
   const keyCounts = new Map();
   let maxNamedIndex = 0;
 
   for (const layer of layers) {
-    const key = layer?.variableKey;
-    if (!key || !rowKeys.includes(key)) continue;
-    keyCounts.set(key, (keyCounts.get(key) || 0) + 1);
-    const idx = extractRowIndexFromName(layer?.name);
-    if (idx && idx > maxNamedIndex) maxNamedIndex = idx;
+    const parsed = parseVariableToken(layer);
+    if (!parsed || !rowKeys.includes(parsed.canonical)) continue;
+    keyCounts.set(parsed.canonical, (keyCounts.get(parsed.canonical) || 0) + 1);
+    const idx = extractLayerRowNumber(layer);
+    if (idx !== null && idx > maxNamedIndex) maxNamedIndex = idx;
   }
 
   if (maxNamedIndex > 0) return maxNamedIndex;
@@ -143,12 +248,13 @@ export function extractTemplateDefaults(jsonData) {
     groupName: '',
   };
   for (const layer of jsonData?.layers || []) {
-    const key = layer?.variableKey;
-    if (key === '{{organizer_name}}' && !defaults.organizerName) {
+    const parsed = parseVariableToken(layer);
+    if (!parsed) continue;
+    if (parsed.canonical === 'organizer_name' && !defaults.organizerName) {
       defaults.organizerName = String(layer.text || '');
-    } else if (key === '{{tournament_name}}' && !defaults.tournamentName) {
+    } else if (parsed.canonical === 'tournament_name' && !defaults.tournamentName) {
       defaults.tournamentName = String(layer.text || '');
-    } else if (key === '{{group_name}}' && !defaults.groupName) {
+    } else if (parsed.canonical === 'group_name' && !defaults.groupName) {
       defaults.groupName = String(layer.text || '');
     }
   }
@@ -156,30 +262,53 @@ export function extractTemplateDefaults(jsonData) {
 }
 
 function buildLayerRowIndexMap(layers, categoryType) {
-  const rowKeys = getRowVariableKeys(categoryType);
+  const rowKeys = getRowCanonicalKeys(categoryType);
   const byKey = new Map();
   for (const layer of layers) {
-    const key = layer?.variableKey;
-    if (!key || !rowKeys.includes(key)) continue;
-    if (!byKey.has(key)) byKey.set(key, []);
-    byKey.get(key).push(layer);
+    const parsed = parseVariableToken(layer);
+    if (!parsed || !rowKeys.includes(parsed.canonical)) continue;
+    if (!byKey.has(parsed.canonical)) byKey.set(parsed.canonical, []);
+    byKey.get(parsed.canonical).push(layer);
   }
 
   const indexMap = new Map();
   for (const [, list] of byKey.entries()) {
     const sorted = [...list].sort((a, b) => {
-      const ia = extractRowIndexFromName(a.name);
-      const ib = extractRowIndexFromName(b.name);
+      const ia = extractLayerRowNumber(a);
+      const ib = extractLayerRowNumber(b);
       if (ia !== null && ib !== null) return ia - ib;
       if (Number(a.y) !== Number(b.y)) return Number(a.y) - Number(b.y);
       return Number(a.x) - Number(b.x);
     });
+    const minNamed = sorted
+      .map((l) => extractLayerRowNumber(l))
+      .filter((n) => n !== null)
+      .reduce((min, n) => Math.min(min, n), Infinity);
+    const baseOffset = minNamed === 0 ? 0 : 1;
+
     sorted.forEach((layer, idx) => {
-      const namedIdx = extractRowIndexFromName(layer.name);
-      indexMap.set(layer.id || `${layer.variableKey}-${idx}`, namedIdx ? namedIdx - 1 : idx);
+      const namedIdx = extractLayerRowNumber(layer);
+      indexMap.set(layer, namedIdx !== null ? Math.max(0, namedIdx - baseOffset) : idx);
     });
   }
   return indexMap;
+}
+
+function buildSlotLookup(rows, categoryType, rowOffset, capacity) {
+  if (categoryType !== 'slot_list' || !Array.isArray(rows) || rows.length === 0 || !capacity) {
+    return null;
+  }
+
+  const map = new Map();
+  for (const row of rows) {
+    const slotNum = Number(row?.slot);
+    if (!Number.isInteger(slotNum) || slotNum < 1) return null;
+    const relativeIdx = slotNum - 1 - rowOffset;
+    if (relativeIdx < 0 || relativeIdx >= capacity) return null;
+    if (map.has(relativeIdx)) return null;
+    map.set(relativeIdx, row);
+  }
+  return map;
 }
 
 function padTwo(val) {
@@ -188,24 +317,25 @@ function padTwo(val) {
   return num >= 0 && num < 10 ? `0${num}` : String(num);
 }
 
-function resolveTextValue(layer, rowIndexMap, data, options) {
-  const key = layer?.variableKey;
-  if (!key) return String(layer?.text ?? '');
+function resolveTextValue(layer, rowIndexMap, slotLookup, data, options) {
+  const parsed = parseVariableToken(layer);
+  if (!parsed) return String(layer?.text ?? '');
 
-  if (key === '{{organizer_name}}') {
+  if (parsed.canonical === 'organizer_name') {
     return options.organizerName || data.organizerName || String(layer.text ?? '');
   }
-  if (key === '{{tournament_name}}') {
+  if (parsed.canonical === 'tournament_name') {
     return options.tournamentName || data.tournamentName || String(layer.text ?? '');
   }
-  if (key === '{{group_name}}') {
+  if (parsed.canonical === 'group_name') {
     return options.groupName || data.groupName || String(layer.text ?? '');
   }
 
-  const layerKey = layer.id || `${layer.variableKey}-0`;
-  const rowPos = rowIndexMap.get(layerKey);
+  const rowPos = rowIndexMap.get(layer);
   const rows = Array.isArray(data.rows) ? data.rows : [];
-  const row = rowPos !== undefined ? rows[rowPos] : null;
+  const row = rowPos !== undefined
+    ? (slotLookup ? slotLookup.get(rowPos) : rows[rowPos])
+    : null;
 
   if (!row) {
     if (options.blankEmptyRows !== false) {
@@ -214,21 +344,20 @@ function resolveTextValue(layer, rowIndexMap, data, options) {
     return String(layer?.text ?? '');
   }
 
-  switch (key) {
-    case '{{team_rank}}':
+  switch (parsed.canonical) {
+    case 'team_rank':
       return padTwo(row.rank ?? (rowPos + (options.rowOffset || 0) + 1));
-    case '{{slot}}':
-    case '{{slot_num}}':
+    case 'slot':
       return padTwo(row.slot ?? (rowPos + (options.rowOffset || 0) + 1));
-    case '{{team_name}}':
-      return String(row.team_name ?? row.name ?? '');
-    case '{{team_win}}':
+    case 'team_name':
+      return String(row.team_name ?? row.name ?? row.team?.name ?? row.short_name ?? '');
+    case 'team_win':
       return padTwo(row.wins ?? 0);
-    case '{{team_points}}':
+    case 'team_points':
       return String(row.placement_points ?? 0);
-    case '{{team_kills}}':
+    case 'team_kills':
       return String(row.kill_points ?? row.kills ?? 0);
-    case '{{team_total_points}}':
+    case 'team_total_points':
       return String(row.points ?? row.total_points ?? 0);
     default:
       return String(layer?.text ?? '');
@@ -439,6 +568,8 @@ export async function renderTemplateToCanvas(canvas, template, data = {}, option
   const layers = normalizeLayers(jsonData);
   const categoryType = template.category_type || options.categoryType || 'leaderboard';
   const rowIndexMap = buildLayerRowIndexMap(layers, categoryType);
+  const rowCapacity = detectRowCapacity(jsonData, categoryType);
+  const slotLookup = buildSlotLookup(data.rows, categoryType, options.rowOffset || 0, rowCapacity);
   const overrideBgUrl = options.backgroundOverride || null;
   const specBgUrl = jsonData?.canvasSpec?.backgroundImageUrl || null;
 
@@ -460,6 +591,10 @@ export async function renderTemplateToCanvas(canvas, template, data = {}, option
     [...urlsToLoad].map(async (url) => [url, await loadImage(url)]),
   );
   const loadedMap = new Map(loadedEntries);
+  const missingAssets = [];
+  for (const [url, img] of loadedMap.entries()) {
+    if (!img) missingAssets.push(url);
+  }
 
   let backgroundOverrideDrawn = false;
   if (overrideBgUrl) {
@@ -507,10 +642,12 @@ export async function renderTemplateToCanvas(canvas, template, data = {}, option
     }
 
     if (type === 0) {
-      const text = resolveTextValue(layer, rowIndexMap, data, options);
+      const text = resolveTextValue(layer, rowIndexMap, slotLookup, data, options);
       drawTextLayer(ctx, layer, text);
     }
   }
+
+  return { missingAssets };
 }
 
 export function downloadCanvasAsPng(canvas, filename = 'tournax-poster.png') {

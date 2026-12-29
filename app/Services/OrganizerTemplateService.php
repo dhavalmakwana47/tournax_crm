@@ -41,7 +41,7 @@ final readonly class OrganizerTemplateService
                     'id'            => $t->id,
                     'name'          => $t->name,
                     'category_type' => $catValue,
-                    'thumbnail'     => $t->thumbnail ? url('storage/'.$t->thumbnail) : null,
+                    'thumbnail'     => $this->resolveThumbnailUrl($t->thumbnail, $backgrounds),
                     'width'         => (int) ($t->width ?: ($jsonData['canvasSpec']['width'] ?? 1080)),
                     'height'        => (int) ($t->height ?: ($jsonData['canvasSpec']['height'] ?? 1080)),
                     'layers_count'  => (int) $t->layers_count,
@@ -83,7 +83,7 @@ final readonly class OrganizerTemplateService
 
             $items[] = [
                 'name' => $label,
-                'url'  => "/api/v1/template_assets/slot_list_background/{$filename}",
+                'url'  => "/template_assets/slot_list_background/{$filename}",
             ];
         }
 
@@ -130,15 +130,36 @@ final readonly class OrganizerTemplateService
     /**
      * @param list<array{name: string, url: string}> $backgrounds
      */
+    private function resolveThumbnailUrl(?string $thumbnail, array $backgrounds): ?string
+    {
+        if ($thumbnail === null || trim($thumbnail) === '') {
+            return null;
+        }
+
+        $trimmed = trim($thumbnail);
+        if (str_contains($trimmed, '/template_assets/')) {
+            return $this->resolveAssetUrl($trimmed, $backgrounds);
+        }
+
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, '/')) {
+            return $trimmed;
+        }
+
+        return url('storage/' . ltrim($trimmed, '/'));
+    }
+
+    /**
+     * @param list<array{name: string, url: string}> $backgrounds
+     */
     private function resolveAssetUrl(string $url, array $backgrounds): string
     {
         if (! str_contains($url, '/template_assets/')) {
             return $url;
         }
 
-        $relative = Str::after($url, '/template_assets/');
+        $relative = ltrim(Str::after($url, '/template_assets/'), '/');
         if (File::exists(public_path("template_assets/{$relative}"))) {
-            return $url;
+            return "/template_assets/{$relative}";
         }
 
         return $this->findMatchingBackground($relative, $backgrounds) ?? $url;

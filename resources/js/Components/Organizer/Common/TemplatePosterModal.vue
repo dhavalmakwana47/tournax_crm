@@ -166,16 +166,31 @@
                       type="button"
                       @click="selectTemplate(tpl)"
                       :class="[
-                        'w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2.5',
+                        'w-full text-left p-2.5 rounded-xl border transition-all cursor-pointer flex items-center gap-2.5',
                         selectedTemplate?.id === tpl.id
                           ? 'bg-gold/12 border-gold/60'
                           : 'tx-well tx-divider hover:border-zinc-600'
                       ]"
                     >
-                      <div class="min-w-0">
+                      <div
+                        class="w-11 h-11 rounded-lg border tx-divider overflow-hidden shrink-0 flex items-center justify-center"
+                        :style="{ backgroundColor: templateBaseColor(tpl) }"
+                      >
+                        <img
+                          v-if="getTemplateDefaultBackgroundUrl(tpl)"
+                          :src="getTemplateDefaultBackgroundUrl(tpl)"
+                          :alt="tpl.name"
+                          class="w-full h-full object-cover"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <i v-else class="bi bi-layers text-white/60 text-sm"></i>
+                      </div>
+                      <div class="min-w-0 flex-1">
                         <div class="text-xs font-bold tx-ink leading-snug line-clamp-2">{{ tpl.name }}</div>
                         <div class="text-[10px] tx-subtle font-mono mt-0.5">
-                          {{ tpl.width }}×{{ tpl.height }} · {{ detectRowCapacity(tpl.json_data, categoryType) }} rows/page
+                          {{ tpl.width }}×{{ tpl.height }} · {{ detectRowCapacity(tpl.json_data, categoryType) }} rows
+                          <template v-if="!getTemplateDefaultBackgroundUrl(tpl)"> · Solid BG</template>
                         </div>
                       </div>
                       <i
@@ -255,12 +270,27 @@
                       type="button"
                       @click="backgroundOverride = ''"
                       :class="[
-                        'h-12 lg:h-10 rounded-xl lg:rounded-lg border text-[10px] font-bold flex items-center justify-center cursor-pointer tx-well',
+                        'h-12 lg:h-10 rounded-xl lg:rounded-lg border text-[9px] font-bold flex items-center justify-center overflow-hidden relative cursor-pointer tx-well',
                         !backgroundOverride ? 'border-gold ring-2 ring-gold/60 tx-ink' : 'tx-divider tx-subtle'
                       ]"
-                      title="Template Default"
+                      :title="selectedDefaultBgUrl ? 'Template Default Image' : 'Template Default Solid Color'"
                     >
-                      DEF
+                      <img
+                        v-if="selectedDefaultBgUrl"
+                        :src="selectedDefaultBgUrl"
+                        alt="Template Default"
+                        class="w-full h-full object-cover"
+                        decoding="async"
+                      />
+                      <span
+                        :class="[
+                          selectedDefaultBgUrl
+                            ? 'absolute inset-x-0 bottom-0 bg-black/70 text-[8px] text-white text-center leading-tight py-0.5'
+                            : 'text-[9px]'
+                        ]"
+                      >
+                        {{ selectedDefaultBgUrl ? 'DEFAULT' : 'SOLID' }}
+                      </span>
                     </button>
                     <button
                       v-for="bg in backgrounds"
@@ -273,7 +303,7 @@
                       ]"
                       :title="bg.name"
                     >
-                      <img :src="bg.url" :alt="bg.name" class="w-full h-full object-cover" loading="lazy" />
+                      <img :src="bg.url" :alt="bg.name" class="w-full h-full object-cover" loading="lazy" decoding="async" />
                     </button>
                   </div>
                 </div>
@@ -326,9 +356,11 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import axios from 'axios';
 import { usePage } from '@inertiajs/vue3';
 import {
+  argbToCssColor,
   detectRowCapacity,
   downloadCanvasAsPng,
   extractTemplateDefaults,
+  getTemplateDefaultBackgroundUrl,
   renderTemplateToCanvas,
 } from '@/Utils/templateCanvasRenderer';
 
@@ -374,6 +406,12 @@ const templates = ref([]);
 const backgrounds = ref([]);
 const selectedTemplate = ref(null);
 const canvasRef = ref(null);
+
+const selectedDefaultBgUrl = computed(() => getTemplateDefaultBackgroundUrl(selectedTemplate.value));
+
+function templateBaseColor(tpl) {
+  return argbToCssColor(tpl?.json_data?.canvasSpec?.backgroundColorHex, '#14141f');
+}
 
 const organizerName = ref('');
 const tournamentName = ref('');
@@ -488,7 +526,7 @@ async function doRender() {
   rendering.value = true;
   exportError.value = '';
   try {
-    await renderTemplateToCanvas(
+    const result = await renderTemplateToCanvas(
       canvasRef.value,
       selectedTemplate.value,
       {
@@ -507,6 +545,9 @@ async function doRender() {
         blankEmptyRows: true,
       },
     );
+    if (result?.missingAssets?.length > 0) {
+      exportError.value = 'Default background image could not be loaded — you can pick another background.';
+    }
   } catch {
     exportError.value = 'Failed to render preview canvas.';
   } finally {

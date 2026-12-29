@@ -24,17 +24,27 @@ class TemplateController extends Controller
      */
     public function serveAsset(string $path): Response|BinaryFileResponse
     {
-        $filePath = public_path("template_assets/{$path}");
+        $baseDir = realpath(public_path('template_assets'));
+        abort_if($baseDir === false, 404);
 
-        if (! file_exists($filePath)) {
-            $filePath = public_path('template_assets/' . urldecode($path));
+        $decoded = ltrim(str_replace('\\', '/', urldecode($path)), '/');
+        $candidate = public_path("template_assets/{$path}");
+        $real = file_exists($candidate) ? realpath($candidate) : false;
+
+        if ($real === false) {
+            $decodedCandidate = public_path("template_assets/{$decoded}");
+            $real = file_exists($decodedCandidate) ? realpath($decodedCandidate) : false;
         }
 
-        abort_unless(file_exists($filePath), 404);
+        if ($real === false) {
+            $real = $this->findFallbackAsset($baseDir, $decoded);
+        }
 
-        $mimeType     = mime_content_type($filePath) ?: 'image/png';
-        $lastModified = filemtime($filePath);
-        $etag         = md5($lastModified . $filePath);
+        abort_unless($real !== false && str_starts_with($real, $baseDir . DIRECTORY_SEPARATOR), 404);
+
+        $mimeType     = mime_content_type($real) ?: 'image/png';
+        $lastModified = filemtime($real);
+        $etag         = md5($lastModified . $real);
 
         if (
             request()->header('If-None-Match') === $etag ||
@@ -43,7 +53,7 @@ class TemplateController extends Controller
             return response('', 304);
         }
 
-        return response()->file($filePath, [
+        return response()->file($real, [
             'Content-Type'                 => $mimeType,
             'Access-Control-Allow-Origin'  => '*',
             'Access-Control-Allow-Methods' => 'GET, OPTIONS',
@@ -52,6 +62,42 @@ class TemplateController extends Controller
             'ETag'                         => $etag,
             'Last-Modified'                => gmdate('D, d M Y H:i:s', $lastModified) . ' GMT',
         ]);
+    }
+
+    private function findFallbackAsset(string $baseDir, string $missingRelative): string|false
+    {
+        $bgDir = realpath($baseDir . DIRECTORY_SEPARATOR . 'slot_list_background');
+        if ($bgDir === false || ! is_dir($bgDir)) {
+            return false;
+        }
+
+        $needle = strtolower(pathinfo(basename($missingRelative), PATHINFO_FILENAME));
+        $tokens = array_values(array_filter(
+            explode('_', $needle),
+            static fn (string $tok): bool => strlen($tok) >= 4 && $tok !== 'bgmi',
+        ));
+        if ($tokens === []) {
+            return false;
+        }
+
+        foreach (scandir($bgDir) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            $lower = strtolower($entry);
+            $allMatch = true;
+            foreach ($tokens as $tok) {
+                if (! str_contains($lower, $tok)) {
+                    $allMatch = false;
+                    break;
+                }
+            }
+            if ($allMatch) {
+                return realpath($bgDir . DIRECTORY_SEPARATOR . $entry);
+            }
+        }
+
+        return false;
     }
 
     /**
