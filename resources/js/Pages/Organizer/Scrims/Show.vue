@@ -289,6 +289,7 @@
       <StandingsTab
         v-else-if="activeTab === 'standings'"
         :sessions="sessions"
+        :series-name="series.name || ''"
         :series-standings="seriesStandings"
         :filters="filters"
         @change-date="changeDate"
@@ -322,6 +323,7 @@
       :open="!!activeLineupContext"
       :session="activeLineupContext?.session || null"
       :match="activeLineupContext?.match || null"
+      :series-name="series.name || ''"
       @close="activeLineupMatchId = null"
       @open-squads="activeLineupMatchId = null; switchTab('squads')"
     />

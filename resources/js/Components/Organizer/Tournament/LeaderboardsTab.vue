@@ -32,6 +32,15 @@
           </span>
           <button
             type="button"
+            @click="showPosterModal = true"
+            :disabled="currentRows.length === 0"
+            class="tx-gold-btn-flat disabled:opacity-45 text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+          >
+            <i class="bi bi-image"></i>
+            <span>Download Poster</span>
+          </button>
+          <button
+            type="button"
             @click="emit('navigate-tab', 'matches')"
             class="tx-elevated hover:opacity-90 border tx-divider tx-ink text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
           >
@@ -354,6 +363,16 @@
         </div>
       </div>
     </div>
+
+    <TemplatePosterModal
+      :show="showPosterModal"
+      category-type="leaderboard"
+      :rows="posterRows"
+      :default-tournament-name="tournamentName || 'Tournament Standings'"
+      :default-group-name="activeScopeLabel"
+      :filename-prefix="posterFilenamePrefix"
+      @close="showPosterModal = false"
+    />
   </div>
 </template>
 
@@ -363,9 +382,11 @@ import { router, usePage } from '@inertiajs/vue3';
 import { getGroups, getMatches, getRounds, unwrapList } from './tournamentHelpers';
 import { usePusherLiveOverlay } from '@/Composables/usePusherLiveOverlay';
 import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
+import TemplatePosterModal from '@/Components/Organizer/Common/TemplatePosterModal.vue';
 
 const props = defineProps({
   tournamentId: { type: [Number, String], default: null },
+  tournamentName: { type: String, default: '' },
   obsToken: { type: String, default: '' },
   stages: { type: Array, default: () => [] },
   leaderboards: {
@@ -395,6 +416,7 @@ const boardDesign = ref('pro');
 const obsLayout = ref('side_pro');
 const searchQuery = ref('');
 const liveMatchInProgress = ref(false);
+const showPosterModal = ref(false);
 
 const page = usePage();
 const pusherConfig = computed(() => page.props.pusher || { enabled: false });
@@ -529,7 +551,7 @@ const activeTargetId = computed(() => {
 
 const proBoardPayload = computed(() => ({
   tournament_id: props.tournamentId,
-  tournament_name: 'Tournament Standings',
+  tournament_name: props.tournamentName || 'Tournament Standings',
   game_name: 'BGMI',
   scope: activeScope.value,
   scope_label: activeScopeLabel.value,
@@ -546,6 +568,22 @@ const proBoardPayload = computed(() => ({
     points: r.points ?? 0,
   })),
 }));
+
+const posterRows = computed(() =>
+  currentRows.value.map((r, idx) => ({
+    rank: r.rank ?? idx + 1,
+    team_name: r.team_name || r.name || '',
+    wins: r.wins ?? (Number(r.rank) === 1 ? 1 : 0),
+    placement_points: r.placement_points ?? 0,
+    kills: r.kills ?? 0,
+    kill_points: r.kill_points ?? r.kills ?? 0,
+    points: r.points ?? 0,
+  })),
+);
+
+const posterFilenamePrefix = computed(() =>
+  `${props.tournamentName || 'tournament'}-${activeScope.value}-standings`,
+);
 
 const obsOverlayUrl = computed(() => {
   if (!props.obsToken) return '';

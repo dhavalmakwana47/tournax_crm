@@ -41,6 +41,15 @@
         >
           {{ opt.label }}
         </button>
+        <button
+          type="button"
+          :disabled="cumulativeRows.length === 0"
+          class="px-3 py-1.5 rounded-full text-[11px] font-bold tx-gold-btn-flat disabled:opacity-45 transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5"
+          @click="openSeriesPoster"
+        >
+          <i class="bi bi-image"></i>
+          <span>Download Poster</span>
+        </button>
       </div>
     </div>
 
@@ -258,9 +267,20 @@
                   {{ selectedSession.standings?.length || 0 }} ranked · {{ selectedSession.status }}
                 </p>
               </div>
-              <span class="px-2 py-0.5 rounded-full tx-well text-[10px] font-mono tx-muted uppercase shrink-0">
-                {{ selectedSession.status }}
-              </span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  v-if="selectedSession.standings?.length"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg tx-gold-btn-flat text-[11px] font-semibold cursor-pointer flex items-center gap-1"
+                  @click="openLobbyPoster"
+                >
+                  <i class="bi bi-image"></i>
+                  <span class="hidden sm:inline">Poster</span>
+                </button>
+                <span class="px-2 py-0.5 rounded-full tx-well text-[10px] font-mono tx-muted uppercase shrink-0">
+                  {{ selectedSession.status }}
+                </span>
+              </div>
             </div>
 
             <div v-if="!(selectedSession.standings?.length)" class="p-8 text-center text-xs tx-muted">
@@ -302,15 +322,27 @@
         </div>
       </div>
     </template>
+
+    <TemplatePosterModal
+      :show="showPosterModal"
+      category-type="leaderboard"
+      :rows="posterRows"
+      :default-tournament-name="seriesName || 'Scrim Standings'"
+      :default-group-name="posterGroupLabel"
+      :filename-prefix="posterFilenamePrefix"
+      @close="showPosterModal = false"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
 import ScrimDateNav from '@/Components/Organizer/Scrim/ScrimDateNav.vue';
+import TemplatePosterModal from '@/Components/Organizer/Common/TemplatePosterModal.vue';
 
 const props = defineProps({
   sessions: { type: Array, default: () => [] },
+  seriesName: { type: String, default: '' },
   seriesStandings: {
     type: Object,
     default: () => ({ period: 'all', from_date: null, to_date: null, rows: [] }),
@@ -324,6 +356,8 @@ const viewMode = ref('series');
 const selectedSessionId = ref(props.sessions[0]?.id || null);
 const customFrom = ref(props.seriesStandings?.from_date || '');
 const customTo = ref(props.seriesStandings?.to_date || '');
+const showPosterModal = ref(false);
+const posterMode = ref('series');
 
 const selectedSession = computed(() =>
   props.sessions.find((s) => s.id === selectedSessionId.value) || null,
@@ -349,6 +383,44 @@ const periodOptions = [
 const activePeriod = computed(() => props.seriesStandings?.period || 'all');
 const cumulativeRows = computed(() => props.seriesStandings?.rows || []);
 const podiumRows = computed(() => cumulativeRows.value.slice(0, 3));
+
+const posterRows = computed(() => {
+  const source = posterMode.value === 'lobby'
+    ? (selectedSession.value?.standings || [])
+    : cumulativeRows.value;
+
+  return source.map((r, idx) => ({
+    rank: r.rank ?? idx + 1,
+    team_name: r.team_name || r.team?.name || '',
+    wins: r.wins ?? (Number(r.rank) === 1 ? 1 : 0),
+    placement_points: r.placement_points ?? 0,
+    kills: r.kills ?? 0,
+    kill_points: r.kill_points ?? r.kills ?? 0,
+    points: r.points ?? 0,
+  }));
+});
+
+const posterGroupLabel = computed(() => {
+  if (posterMode.value === 'lobby') {
+    return selectedSession.value?.slot?.label || 'Lobby Standings';
+  }
+  const opt = periodOptions.find((o) => o.id === activePeriod.value);
+  return opt ? `Series - ${opt.label}` : 'Overall Standings';
+});
+
+const posterFilenamePrefix = computed(() =>
+  `${props.seriesName || 'scrim'}-${posterGroupLabel.value}-standings`,
+);
+
+function openSeriesPoster() {
+  posterMode.value = 'series';
+  showPosterModal.value = true;
+}
+
+function openLobbyPoster() {
+  posterMode.value = 'lobby';
+  showPosterModal.value = true;
+}
 
 function selectPeriod(period) {
   if (period === 'custom') {

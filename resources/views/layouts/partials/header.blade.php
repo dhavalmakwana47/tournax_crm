@@ -17,6 +17,17 @@
                     <div class="topbar-user-role">{{ ucfirst(auth()->user()->getRoleNames()->first() ?? 'user') }}</div>
                 </div>
             </a>
+            <form method="POST" action="{{ route('logout') }}" class="d-lg-none m-0">
+                @csrf
+                <button
+                    type="submit"
+                    class="topbar-link border-0 bg-transparent text-danger"
+                    title="Logout"
+                    aria-label="Logout"
+                >
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
         @endauth
     </div>
 </div>

@@ -295,6 +295,7 @@
       <LeaderboardsTab
         v-else-if="activeTab === 'leaderboards'"
         :tournament-id="tournamentData.id"
+        :tournament-name="tournamentData.name || ''"
         :obs-token="tournamentData.obs_token || ''"
         :stages="stageList"
         :leaderboards="leaderboards"
@@ -368,6 +369,7 @@
       :match="activeLineupContext?.match || null"
       :group="activeLineupContext?.group || null"
       :round-groups="activeLineupContext?.roundGroups || []"
+      :tournament-name="tournamentData.name || ''"
       @close="activeLineupMatchId = null"
       @open-seeding="activeLineupMatchId = null; switchTab('seeding')"
     />

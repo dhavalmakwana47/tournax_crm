@@ -144,10 +144,16 @@ Route::middleware(['auth', 'admin'])->group(function () {
     // Templates
     Route::middleware('permission:' . PermissionEnum::TemplatesView->value)->group(function () {
         Route::get('/templates/datatable', [TemplateController::class, 'datatable'])->name('templates.datatable');
+        Route::get('/templates/export', [TemplateController::class, 'export'])->name('templates.export');
+        Route::get('/templates/{template}/export', [TemplateController::class, 'exportOne'])
+            ->whereNumber('template')
+            ->name('templates.export-one');
         Route::resource('templates', TemplateController::class)->only(['index', 'show']);
     });
-    Route::middleware('permission:' . PermissionEnum::TemplatesCreate->value)
-        ->group(fn() => Route::resource('templates', TemplateController::class)->only(['create', 'store']));
+    Route::middleware('permission:' . PermissionEnum::TemplatesCreate->value)->group(function () {
+        Route::post('/templates/import', [TemplateController::class, 'import'])->name('templates.import');
+        Route::resource('templates', TemplateController::class)->only(['create', 'store']);
+    });
     Route::middleware('permission:' . PermissionEnum::TemplatesEdit->value)
         ->group(fn() => Route::resource('templates', TemplateController::class)->only(['edit', 'update']));
     Route::middleware('permission:' . PermissionEnum::TemplatesDelete->value)
