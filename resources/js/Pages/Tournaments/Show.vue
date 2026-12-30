@@ -428,6 +428,13 @@
                           >
                             {{ formatLabel(stage.stage_type) }} · {{ stage.rounds?.length || 0 }} {{ (stage.rounds?.length || 0) === 1 ? 'Round' : 'Rounds' }}
                           </p>
+                          <p
+                            v-if="formatScheduleRange(stage.start_at, stage.end_at)"
+                            class="text-[10px] sm:text-[11px] text-zinc-400 mt-1 flex items-center gap-1.5"
+                          >
+                            <i class="bi bi-calendar3 text-gold-light/80 text-[10px]"></i>
+                            <span>{{ formatScheduleRange(stage.start_at, stage.end_at) }}</span>
+                          </p>
                         </div>
                       </div>
 
@@ -456,6 +463,13 @@
                         {{ getStageMatchStats(stage).completed }}/{{ getStageMatchStats(stage).total }} matches
                       </span>
                     </div>
+
+                    <p
+                      v-if="stage.description"
+                      class="text-xs text-zinc-300/90 leading-relaxed whitespace-pre-line border-t border-white/[0.06] pt-2.5"
+                    >
+                      {{ stage.description }}
+                    </p>
                   </button>
 
                   <!-- Lazy-expanded Stage Details (Advancement + Rounds + Groups + Matches) -->
@@ -493,19 +507,34 @@
                       class="space-y-2.5 sm:space-y-3"
                     >
                       <!-- Round Header -->
-                      <div class="flex items-center justify-between gap-2 px-0.5">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                          <span class="text-sm sm:text-base font-bold text-zinc-100 truncate">
-                            {{ round.name || `Round ${round.round_number}` }}
-                          </span>
-                          <span class="text-sm sm:text-base font-semibold text-zinc-300 shrink-0">
-                            · {{ round.groups?.length || 0 }} {{ (round.groups?.length || 0) === 1 ? 'Group' : 'Groups' }}
+                      <div class="space-y-1 px-0.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-sm sm:text-base font-bold text-zinc-100 truncate">
+                              {{ round.name || `Round ${round.round_number}` }}
+                            </span>
+                            <span class="text-sm sm:text-base font-semibold text-zinc-300 shrink-0">
+                              · {{ round.groups?.length || 0 }} {{ (round.groups?.length || 0) === 1 ? 'Group' : 'Groups' }}
+                            </span>
+                          </div>
+
+                          <span :class="roadmapStatusPillClass(round.status, true)">
+                            {{ formatLabel(round.status || 'pending') }}
                           </span>
                         </div>
-
-                        <span :class="roadmapStatusPillClass(round.status, true)">
-                          {{ formatLabel(round.status || 'pending') }}
-                        </span>
+                        <p
+                          v-if="formatScheduleRange(round.start_at, round.end_at)"
+                          class="text-[10px] sm:text-[11px] text-zinc-400 flex items-center gap-1.5"
+                        >
+                          <i class="bi bi-calendar3 text-gold-light/80 text-[10px]"></i>
+                          <span>{{ formatScheduleRange(round.start_at, round.end_at) }}</span>
+                        </p>
+                        <p
+                          v-if="round.description"
+                          class="text-[11px] sm:text-xs text-zinc-400 leading-relaxed whitespace-pre-line"
+                        >
+                          {{ round.description }}
+                        </p>
                       </div>
 
                       <!-- Groups Stack (1-col mobile, 2-col desktop) -->
@@ -519,14 +548,29 @@
                           class="bg-[#171a23] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-lg shadow-black/20 space-y-3 min-w-0"
                         >
                           <!-- Group Header -->
-                          <div class="flex items-center justify-between gap-2">
-                            <h4 class="text-sm sm:text-[15px] font-bold text-zinc-100 truncate">
-                              {{ group.name }}
-                            </h4>
-                            <span class="text-[11px] sm:text-xs font-medium text-zinc-400 flex-shrink-0">
-                              {{ group.teams_count || 0 }} {{ (group.teams_count || 0) === 1 ? 'Squad' : 'Squads' }} ·
-                              {{ group.matches?.length || 0 }} {{ (group.matches?.length || 0) === 1 ? 'Match' : 'Matches' }}
-                            </span>
+                          <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                              <h4 class="text-sm sm:text-[15px] font-bold text-zinc-100 truncate">
+                                {{ group.name }}
+                              </h4>
+                              <span class="text-[11px] sm:text-xs font-medium text-zinc-400 flex-shrink-0">
+                                {{ group.teams_count || 0 }} {{ (group.teams_count || 0) === 1 ? 'Squad' : 'Squads' }} ·
+                                {{ group.matches?.length || 0 }} {{ (group.matches?.length || 0) === 1 ? 'Match' : 'Matches' }}
+                              </span>
+                            </div>
+                            <p
+                              v-if="formatScheduleRange(group.start_at, group.end_at)"
+                              class="text-[10px] sm:text-[11px] text-zinc-400 flex items-center gap-1.5"
+                            >
+                              <i class="bi bi-calendar3 text-gold-light/80 text-[10px]"></i>
+                              <span>{{ formatScheduleRange(group.start_at, group.end_at) }}</span>
+                            </p>
+                            <p
+                              v-if="group.description"
+                              class="text-[11px] text-zinc-400 leading-relaxed whitespace-pre-line"
+                            >
+                              {{ group.description }}
+                            </p>
                           </div>
 
                           <!-- Group Progress Bar (when matches exist) -->
@@ -1997,6 +2041,7 @@ import { extractPlainText } from '../../Utils/richText';
 import { getTournamentBgUrl } from '@/Composables/useTournamentArtwork';
 import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
 import TemplatePosterModal from '@/Components/Organizer/Common/TemplatePosterModal.vue';
+import { formatScheduleRange } from '@/Components/Organizer/Tournament/tournamentHelpers';
 
 const props = defineProps({
   tournament: {

@@ -12,12 +12,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Group extends Model
 {
-    protected $fillable = ['round_id', 'name', 'display_order', 'status'];
+    protected $fillable = ['round_id', 'name', 'description', 'display_order', 'status', 'start_at', 'end_at'];
 
     protected function casts(): array
     {
         return [
-            'status' => GroupStatus::class,
+            'status'   => GroupStatus::class,
+            'start_at' => 'datetime',
+            'end_at'   => 'datetime',
         ];
     }
 

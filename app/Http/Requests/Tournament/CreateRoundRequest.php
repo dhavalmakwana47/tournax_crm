@@ -29,18 +29,22 @@ class CreateRoundRequest extends FormRequest
         return [
             'stage_id'         => ['required', 'integer', 'exists:stages,id'],
             'name'             => ['required', 'string', 'max:50'],
+            'description'      => ['nullable', 'string', 'max:1000'],
             'round_number'     => ['sometimes', 'integer', 'min:1', 'max:99'],
             'number_of_groups' => ['sometimes', 'integer', 'min:1', 'max:99'],
             'status'           => ['sometimes', Rule::enum(RoundStatus::class)],
+            'start_at'         => ['nullable', 'date'],
+            'end_at'           => ['nullable', 'date', 'after_or_equal:start_at'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'stage_id.exists'  => 'The selected stage is invalid.',
-            'round_number.in'  => 'Please provide a valid round number.',
-            'number_of_groups.in' => 'Please provide a valid number of groups.',
+            'stage_id.exists'       => 'The selected stage is invalid.',
+            'round_number.in'       => 'Please provide a valid round number.',
+            'number_of_groups.in'   => 'Please provide a valid number of groups.',
+            'end_at.after_or_equal' => 'End date & time must be on or after the start date & time.',
         ];
     }
 }

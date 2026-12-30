@@ -22,9 +22,12 @@ class PublicStageDetailResource extends JsonResource
         return [
             'id'                  => $this->id,
             'name'                => $this->name,
+            'description'         => $this->description,
             'stage_type'          => $this->stage_type?->value ?? $this->stage_type,
             'order'               => $this->order,
             'status'              => $this->status?->value ?? $this->status,
+            'start_at'            => $this->start_at?->toISOString(),
+            'end_at'              => $this->end_at?->toISOString(),
             'qualification_rules' => $this->relationLoaded('qualificationRulesFrom')
                 ? $this->qualificationRulesFrom->map(static fn (QualificationRule $rule): array => [
                     'id'             => $rule->id,
@@ -40,15 +43,21 @@ class PublicStageDetailResource extends JsonResource
                 ? $this->rounds->map(static fn (Round $round): array => [
                     'id'               => $round->id,
                     'name'             => $round->name,
+                    'description'      => $round->description,
                     'round_number'     => $round->round_number,
                     'number_of_groups' => $round->number_of_groups,
                     'status'           => $round->status?->value ?? $round->status,
+                    'start_at'         => $round->start_at?->toISOString(),
+                    'end_at'           => $round->end_at?->toISOString(),
                     'groups'           => $round->relationLoaded('groups')
                         ? $round->groups->map(static fn (Group $group): array => [
                             'id'            => $group->id,
                             'name'          => $group->name,
+                            'description'   => $group->description,
                             'display_order' => $group->display_order,
                             'status'        => $group->status?->value ?? $group->status,
+                            'start_at'      => $group->start_at?->toISOString(),
+                            'end_at'        => $group->end_at?->toISOString(),
                             'teams_count'   => $group->relationLoaded('teams') ? $group->teams->count() : 0,
                             'teams'         => $group->relationLoaded('teams')
                                 ? $group->teams->map(static fn (Team $team): array => [

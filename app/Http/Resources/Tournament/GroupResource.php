@@ -15,8 +15,11 @@ class GroupResource extends JsonResource
             'id'            => $this->id,
             'round_id'      => $this->round_id,
             'name'          => $this->name,
+            'description'   => $this->description,
             'display_order' => $this->display_order,
             'status'        => $this->status->value,
+            'start_at'      => $this->start_at?->toISOString(),
+            'end_at'        => $this->end_at?->toISOString(),
             'created_at'    => $this->created_at,
             'teams'         => $this->whenLoaded('teams', function () {
                 return $this->teams->map(function ($team) {

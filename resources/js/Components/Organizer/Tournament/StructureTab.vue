@@ -57,7 +57,7 @@
                 </span>
                 <div class="min-w-0">
                   <div class="text-xs font-bold tx-ink truncate">{{ stage.name }}</div>
-                  <div class="flex items-center gap-1.5 mt-0.5">
+                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                     <span :class="['text-[9px] font-bold px-1.5 py-0.2 rounded border uppercase', getStageTypeClass(stage.stage_type)]">
                       {{ formatStageType(stage.stage_type) }}
                     </span>
@@ -65,6 +65,13 @@
                       {{ stage.status }}
                     </span>
                   </div>
+                  <p v-if="formatScheduleRange(stage.start_at, stage.end_at)" class="text-[10px] tx-subtle mt-1 flex items-center gap-1 truncate">
+                    <i class="bi bi-calendar3 text-[9px]"></i>
+                    <span class="truncate">{{ formatScheduleRange(stage.start_at, stage.end_at) }}</span>
+                  </p>
+                  <p v-if="stage.description" class="text-[10px] tx-muted mt-0.5 line-clamp-1">
+                    {{ stage.description }}
+                  </p>
                 </div>
               </div>
 
@@ -171,6 +178,13 @@
               <p class="text-xs tx-muted">
                 {{ getGroups(selectedRound).length }} of {{ selectedRound.number_of_groups }} planned lobbies created.
               </p>
+              <p v-if="formatScheduleRange(selectedRound.start_at, selectedRound.end_at)" class="text-[11px] tx-subtle flex items-center gap-1.5">
+                <i class="bi bi-calendar3 text-[10px]"></i>
+                <span>{{ formatScheduleRange(selectedRound.start_at, selectedRound.end_at) }}</span>
+              </p>
+              <p v-if="selectedRound.description" class="text-xs tx-muted leading-relaxed">
+                {{ selectedRound.description }}
+              </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -269,6 +283,13 @@
                     </div>
                     <p class="text-[11px] tx-muted">
                       {{ getGroupTeams(group).length }} Squads • {{ getMatches(group).length }} Matches
+                    </p>
+                    <p v-if="formatScheduleRange(group.start_at, group.end_at)" class="text-[10px] tx-subtle mt-0.5 flex items-center gap-1">
+                      <i class="bi bi-calendar3 text-[9px]"></i>
+                      <span>{{ formatScheduleRange(group.start_at, group.end_at) }}</span>
+                    </p>
+                    <p v-if="group.description" class="text-[11px] tx-muted mt-0.5 line-clamp-2">
+                      {{ group.description }}
                     </p>
                   </div>
                 </div>
@@ -385,6 +406,7 @@
 import { computed, ref, watch } from 'vue';
 import {
   formatGroupBadge,
+  formatScheduleRange,
   formatStageType,
   getGroupPointSystems,
   getGroups,

@@ -11,12 +11,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Round extends Model
 {
-    protected $fillable = ['stage_id', 'name', 'round_number', 'number_of_groups', 'status'];
+    protected $fillable = ['stage_id', 'name', 'description', 'round_number', 'number_of_groups', 'status', 'start_at', 'end_at'];
 
     protected function casts(): array
     {
         return [
-            'status' => RoundStatus::class,
+            'status'   => RoundStatus::class,
+            'start_at' => 'datetime',
+            'end_at'   => 'datetime',
         ];
     }
 
