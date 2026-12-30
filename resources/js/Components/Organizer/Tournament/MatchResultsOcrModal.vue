@@ -127,10 +127,11 @@
                 <button
                   type="button"
                   @click="showKeyGuide = !showKeyGuide"
-                  title="How to get a Gemini API key"
-                  class="w-6 h-6 rounded-lg border tx-divider tx-well tx-muted hover:tx-ink hover:border-zinc-500 inline-flex items-center justify-center text-[11px] transition cursor-pointer"
+                  title="See visual step-by-step guide"
+                  class="px-2 py-1 rounded-lg border border-sky-500/35 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 inline-flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer"
                 >
-                  <i class="bi bi-info-circle"></i>
+                  <i class="bi bi-question-circle"></i>
+                  <span>{{ showKeyGuide ? 'Hide Guide' : 'How to copy?' }}</span>
                 </button>
                 <button
                   type="button"
@@ -146,27 +147,13 @@
               </div>
             </div>
 
-            <!-- Step-by-step instructions -->
-            <div v-if="showKeyGuide" class="mt-2.5 p-2.5 rounded-lg tx-well text-[11px] tx-muted space-y-1">
-              <div class="font-semibold tx-ink flex items-center gap-1.5">
-                <i class="bi bi-lightbulb text-amber-400"></i>
-                How to get your free Gemini API key:
-              </div>
-              <ol class="list-decimal list-inside space-y-0.5 tx-muted">
-                <li>
-                  Open
-                  <a
-                    href="https://aistudio.google.com/apikey"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-purple-400 hover:text-purple-300 underline"
-                  >Google AI Studio (aistudio.google.com/apikey)</a>.
-                </li>
-                <li>Sign in with your Google account and click <strong class="tx-ink">Create API key</strong>.</li>
-                <li>Copy the generated key (starts with <code class="tx-ink">AIza...</code>).</li>
-                <li>Paste it below and save — your key is stored encrypted and stays private to your account.</li>
-              </ol>
-            </div>
+            <!-- Friendly Visual Guide (Steps + Highlighted Screenshots) -->
+            <GeminiApiKeyGuide
+              v-if="showKeyGuide"
+              class="mt-2.5"
+              :model-value="geminiKeyInput"
+              @close="showKeyGuide = false"
+            />
 
             <!-- Inline API key input -->
             <div v-if="showKeySetup" class="mt-2.5 pt-2.5 border-t tx-divider/60 space-y-2">
@@ -529,6 +516,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
+import GeminiApiKeyGuide from '@/Components/Common/GeminiApiKeyGuide.vue';
 
 const page = usePage();
 
