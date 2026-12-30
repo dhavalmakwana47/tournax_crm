@@ -153,6 +153,27 @@ export const toDatetimeLocal = (val) => {
   return new Date(d.getTime() - offsetMs).toISOString().slice(0, 16);
 };
 
+export const formatScheduleRange = (startAt, endAt) => {
+  const fmt = (val) => {
+    if (!val) return '';
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
+  };
+  const start = fmt(startAt);
+  const end = fmt(endAt);
+  if (start && end) return `${start} – ${end}`;
+  if (start) return `Starts ${start}`;
+  if (end) return `Ends ${end}`;
+  return '';
+};
+
 export const getStatusClass = (status) => {
   switch (status) {
     case 'active':

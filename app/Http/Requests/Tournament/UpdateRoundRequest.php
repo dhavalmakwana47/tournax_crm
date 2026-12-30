@@ -29,9 +29,19 @@ class UpdateRoundRequest extends FormRequest
         return [
             'round_id'         => ['required', 'integer', 'exists:rounds,id'],
             'name'             => ['sometimes', 'string', 'max:50'],
+            'description'      => ['nullable', 'string', 'max:1000'],
             'round_number'     => ['sometimes', 'integer', 'min:1', 'max:99'],
             'number_of_groups' => ['sometimes', 'integer', 'min:1', 'max:99'],
             'status'           => ['sometimes', Rule::enum(RoundStatus::class)],
+            'start_at'         => ['nullable', 'date'],
+            'end_at'           => ['nullable', 'date', 'after_or_equal:start_at'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'end_at.after_or_equal' => 'End date & time must be on or after the start date & time.',
         ];
     }
 }

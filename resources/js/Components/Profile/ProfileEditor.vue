@@ -208,11 +208,12 @@
               <button
                 type="button"
                 @click="showGeminiGuide = !showGeminiGuide"
-                class="w-5 h-5 rounded-full bg-elevated hover:bg-line border border-line text-sky-400 hover:text-sky-300 flex items-center justify-center cursor-pointer transition-colors"
-                title="How to get a Google Gemini API key"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-[10px] font-semibold text-sky-300 hover:text-sky-200 cursor-pointer transition-colors"
+                title="See visual step-by-step guide"
                 aria-label="How to get a Google Gemini API key"
               >
-                <i class="bi bi-info text-xs font-bold"></i>
+                <i class="bi bi-question-circle"></i>
+                <span>{{ showGeminiGuide ? 'Hide Guide' : 'How to copy?' }}</span>
               </button>
             </div>
             <span
@@ -224,41 +225,12 @@
             </span>
           </div>
 
-          <!-- Clickable "i" Instructions Panel -->
-          <div
+          <!-- Friendly Visual Guide (Steps + Highlighted Screenshots) -->
+          <GeminiApiKeyGuide
             v-if="showGeminiGuide"
-            class="p-3.5 rounded-xl bg-sky-950/30 border border-sky-500/35 text-[11px] text-zinc-200 space-y-2"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-sky-300 flex items-center gap-1.5">
-                <i class="bi bi-stars"></i>
-                How to get your free Google Gemini API Key
-              </span>
-              <button
-                type="button"
-                @click="showGeminiGuide = false"
-                class="text-zinc-400 hover:text-zinc-100 cursor-pointer"
-                aria-label="Close instructions"
-              >
-                <i class="bi bi-x-lg"></i>
-              </button>
-            </div>
-            <ol class="list-decimal list-inside space-y-1 text-zinc-300 leading-relaxed">
-              <li>
-                Open
-                <a
-                  href="https://aistudio.google.com/apikey"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-sky-400 underline hover:text-sky-300"
-                >Google AI Studio (aistudio.google.com/apikey)</a>
-                and sign in with your Google account.
-              </li>
-              <li>Click <strong>Create API Key</strong> and select or create a Google Cloud project.</li>
-              <li>Copy the generated key (starts with <code class="text-sky-300">AIza...</code>) and paste it below.</li>
-              <li>Click <strong>Save Profile</strong>. Your key is stored encrypted and will be used instead of the shared server key.</li>
-            </ol>
-          </div>
+            :model-value="profileForm.gemini_api_key"
+            @close="showGeminiGuide = false"
+          />
 
           <div class="relative">
             <input
@@ -454,6 +426,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import GeminiApiKeyGuide from '@/Components/Common/GeminiApiKeyGuide.vue';
 import {
   applyValidationErrors,
   validateStrongPassword,

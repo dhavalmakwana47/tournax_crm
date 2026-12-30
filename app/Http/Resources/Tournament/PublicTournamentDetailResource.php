@@ -95,9 +95,12 @@ class PublicTournamentDetailResource extends JsonResource
                 static fn (Stage $stage): array => [
                     'id'                  => $stage->id,
                     'name'                => $stage->name,
+                    'description'         => $stage->description,
                     'stage_type'          => $stage->stage_type?->value ?? $stage->stage_type,
                     'order'               => $stage->order,
                     'status'              => $stage->status?->value ?? $stage->status,
+                    'start_at'            => $stage->start_at?->toISOString(),
+                    'end_at'              => $stage->end_at?->toISOString(),
                     'qualification_rules' => $stage->relationLoaded('qualificationRulesFrom')
                         ? $stage->qualificationRulesFrom->map(static fn (QualificationRule $rule): array => [
                             'id'             => $rule->id,
@@ -113,9 +116,12 @@ class PublicTournamentDetailResource extends JsonResource
                         ? $stage->rounds->map(static fn (Round $round): array => [
                             'id'               => $round->id,
                             'name'             => $round->name,
+                            'description'      => $round->description,
                             'round_number'     => $round->round_number,
                             'number_of_groups' => $round->number_of_groups,
                             'status'           => $round->status?->value ?? $round->status,
+                            'start_at'         => $round->start_at?->toISOString(),
+                            'end_at'           => $round->end_at?->toISOString(),
                             'groups'           => $round->relationLoaded('groups')
                                 ? $round->groups->map(static function (Group $group): array {
                                     $pointSystem = $group->relationLoaded('pointSystems')
@@ -125,8 +131,11 @@ class PublicTournamentDetailResource extends JsonResource
                                     return [
                                         'id'            => $group->id,
                                         'name'          => $group->name,
+                                        'description'   => $group->description,
                                         'display_order' => $group->display_order,
                                         'status'        => $group->status?->value ?? $group->status,
+                                        'start_at'      => $group->start_at?->toISOString(),
+                                        'end_at'        => $group->end_at?->toISOString(),
                                         'teams_count'   => $group->relationLoaded('teams') ? $group->teams->count() : 0,
                                         'teams'         => $group->relationLoaded('teams')
                                             ? $group->teams->map(static fn (Team $team): array => [

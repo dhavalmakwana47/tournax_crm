@@ -13,13 +13,15 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Stage extends Model
 {
-    protected $fillable = ['tournament_id', 'name', 'stage_type', 'order', 'status'];
+    protected $fillable = ['tournament_id', 'name', 'description', 'stage_type', 'order', 'status', 'start_at', 'end_at'];
 
     protected function casts(): array
     {
         return [
             'stage_type' => StageType::class,
             'status'     => StageStatus::class,
+            'start_at'   => 'datetime',
+            'end_at'     => 'datetime',
         ];
     }
 

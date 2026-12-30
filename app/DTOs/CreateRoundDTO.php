@@ -14,6 +14,9 @@ final readonly class CreateRoundDTO
         public int         $roundNumber,
         public int         $numberOfGroups,
         public RoundStatus $status = RoundStatus::Pending,
+        public ?string     $description = null,
+        public ?string     $startAt = null,
+        public ?string     $endAt = null,
     ) {}
 
     public static function fromArray(array $data, int $stageId): self
@@ -24,6 +27,9 @@ final readonly class CreateRoundDTO
             roundNumber:    (int) $data['round_number'],
             numberOfGroups: (int) ($data['number_of_groups'] ?? 1),
             status:         isset($data['status']) ? RoundStatus::from($data['status']) : RoundStatus::Pending,
+            description:    filled($data['description'] ?? null) ? trim((string) $data['description']) : null,
+            startAt:        filled($data['start_at'] ?? null) ? (string) $data['start_at'] : null,
+            endAt:          filled($data['end_at'] ?? null) ? (string) $data['end_at'] : null,
         );
     }
 }

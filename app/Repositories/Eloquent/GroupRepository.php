@@ -17,10 +17,13 @@ class GroupRepository implements GroupRepositoryInterface
     public function create(CreateGroupDTO $dto): Group
     {
         return Group::create([
-            'round_id' => $dto->roundId,
-            'name' => $dto->name,
+            'round_id'      => $dto->roundId,
+            'name'          => $dto->name,
+            'description'   => $dto->description,
             'display_order' => $dto->displayOrder,
-            'status' => $dto->status,
+            'status'        => $dto->status,
+            'start_at'      => $dto->startAt,
+            'end_at'        => $dto->endAt,
         ]);
     }
 

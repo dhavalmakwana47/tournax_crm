@@ -18,9 +18,12 @@ class StageRepository implements StageRepositoryInterface
         return Stage::create([
             'tournament_id' => $dto->tournamentId,
             'name'          => $dto->name,
+            'description'   => $dto->description,
             'stage_type'    => $dto->stageType,
             'order'         => $dto->order,
             'status'        => $dto->status,
+            'start_at'      => $dto->startAt,
+            'end_at'        => $dto->endAt,
         ]);
     }
 

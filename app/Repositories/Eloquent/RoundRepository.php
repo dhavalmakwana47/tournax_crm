@@ -16,9 +16,12 @@ class RoundRepository implements RoundRepositoryInterface
         return Round::create([
             'stage_id'         => $dto->stageId,
             'name'             => $dto->name,
+            'description'      => $dto->description,
             'round_number'     => $dto->roundNumber,
             'number_of_groups' => $dto->numberOfGroups,
             'status'           => $dto->status,
+            'start_at'         => $dto->startAt,
+            'end_at'           => $dto->endAt,
         ]);
     }
 

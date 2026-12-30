@@ -37,6 +37,31 @@
           </select>
         </div>
 
+        <div class="space-y-1.5">
+          <label class="block font-bold tx-muted">Description</label>
+          <textarea
+            v-model="stageForm.description"
+            rows="2"
+            maxlength="1000"
+            placeholder="Optional format details, advancement rules, or notes"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold resize-y"
+          ></textarea>
+          <p v-if="stageForm.errors.description" class="text-red-400 text-[11px]">{{ stageForm.errors.description }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label class="block font-bold tx-muted">Start Date &amp; Time</label>
+            <input v-model="stageForm.start_at" type="datetime-local" style="color-scheme: dark;" @click="openPicker($event)" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink cursor-pointer focus:outline-none focus:border-gold" />
+            <p v-if="stageForm.errors.start_at" class="text-red-400 text-[11px]">{{ stageForm.errors.start_at }}</p>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block font-bold tx-muted">End Date &amp; Time</label>
+            <input v-model="stageForm.end_at" type="datetime-local" style="color-scheme: dark;" @click="openPicker($event)" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink cursor-pointer focus:outline-none focus:border-gold" />
+            <p v-if="stageForm.errors.end_at" class="text-red-400 text-[11px]">{{ stageForm.errors.end_at }}</p>
+          </div>
+        </div>
+
         <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
           <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
           <button type="submit" :disabled="stageForm.processing" class="px-4 py-2 rounded-xl tx-gold-btn-flat font-bold cursor-pointer">
@@ -86,6 +111,31 @@
           </select>
         </div>
 
+        <div class="space-y-1.5">
+          <label class="block font-bold tx-muted">Description</label>
+          <textarea
+            v-model="roundForm.description"
+            rows="2"
+            maxlength="1000"
+            placeholder="Optional round format or schedule note"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold resize-y"
+          ></textarea>
+          <p v-if="roundForm.errors.description" class="text-red-400 text-[11px]">{{ roundForm.errors.description }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label class="block font-bold tx-muted">Start Date &amp; Time</label>
+            <input v-model="roundForm.start_at" type="datetime-local" style="color-scheme: dark;" @click="openPicker($event)" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink cursor-pointer focus:outline-none focus:border-gold" />
+            <p v-if="roundForm.errors.start_at" class="text-red-400 text-[11px]">{{ roundForm.errors.start_at }}</p>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block font-bold tx-muted">End Date &amp; Time</label>
+            <input v-model="roundForm.end_at" type="datetime-local" style="color-scheme: dark;" @click="openPicker($event)" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink cursor-pointer focus:outline-none focus:border-gold" />
+            <p v-if="roundForm.errors.end_at" class="text-red-400 text-[11px]">{{ roundForm.errors.end_at }}</p>
+          </div>
+        </div>
+
         <div class="flex justify-end gap-2 pt-3 border-t tx-divider">
           <button type="button" @click="emit('close')" class="px-4 py-2 rounded-xl tx-elevated tx-muted font-bold cursor-pointer">Cancel</button>
           <button type="submit" :disabled="roundForm.processing" class="px-4 py-2 rounded-xl tx-gold-btn-flat font-bold cursor-pointer">
@@ -127,6 +177,31 @@
             <select v-model="groupForm.status" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink focus:outline-none focus:border-gold">
               <option v-for="s in groupStatusOptions" :key="s.value" :value="s.value">{{ s.label }}</option>
             </select>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block font-bold tx-muted">Description</label>
+          <textarea
+            v-model="groupForm.description"
+            rows="2"
+            maxlength="1000"
+            placeholder="Optional lobby note or check-in instructions"
+            class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold resize-y"
+          ></textarea>
+          <p v-if="groupForm.errors.description" class="text-red-400 text-[11px]">{{ groupForm.errors.description }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label class="block font-bold tx-muted">Start Date &amp; Time</label>
+            <input v-model="groupForm.start_at" type="datetime-local" style="color-scheme: dark;" @click="openPicker($event)" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink cursor-pointer focus:outline-none focus:border-gold" />
+            <p v-if="groupForm.errors.start_at" class="text-red-400 text-[11px]">{{ groupForm.errors.start_at }}</p>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block font-bold tx-muted">End Date &amp; Time</label>
+            <input v-model="groupForm.end_at" type="datetime-local" style="color-scheme: dark;" @click="openPicker($event)" class="w-full tx-well rounded-xl px-3 py-2.5 tx-ink cursor-pointer focus:outline-none focus:border-gold" />
+            <p v-if="groupForm.errors.end_at" class="text-red-400 text-[11px]">{{ groupForm.errors.end_at }}</p>
           </div>
         </div>
 
@@ -480,9 +555,9 @@ const matchStatusOptions = computed(() => props.metadata?.match_statuses?.length
 
 const matchMode = ref('simple'); // 'simple' | 'round_robin'
 
-const stageForm = useForm({ tournament_id: null, stage_id: null, name: '', stage_type: 'qualifier', order: 1, status: 'pending' });
-const roundForm = useForm({ stage_id: null, round_id: null, name: '', round_number: 1, number_of_groups: 1, status: 'pending' });
-const groupForm = useForm({ round_id: null, group_id: null, name: '', display_order: 1, status: 'pending' });
+const stageForm = useForm({ tournament_id: null, stage_id: null, name: '', description: '', stage_type: 'qualifier', order: 1, status: 'pending', start_at: '', end_at: '' });
+const roundForm = useForm({ stage_id: null, round_id: null, name: '', description: '', round_number: 1, number_of_groups: 1, status: 'pending', start_at: '', end_at: '' });
+const groupForm = useForm({ round_id: null, group_id: null, name: '', description: '', display_order: 1, status: 'pending', start_at: '', end_at: '' });
 const matchForm = useForm({
   group_id: null,
   group_ids: [],
@@ -695,9 +770,12 @@ watch(
           tournament_id: props.tournamentId,
           stage_id: ctx.stage.id,
           name: ctx.stage.name,
+          description: ctx.stage.description || '',
           stage_type: ctx.stage.stage_type,
           order: ctx.stage.order,
           status: ctx.stage.status,
+          start_at: toDatetimeLocal(ctx.stage.start_at),
+          end_at: toDatetimeLocal(ctx.stage.end_at),
         });
       } else {
         const nextOrder = props.stages.length ? Math.max(...props.stages.map((s) => Number(s.order) || 0)) + 1 : 1;
@@ -705,9 +783,12 @@ watch(
           tournament_id: props.tournamentId,
           stage_id: null,
           name: `Stage ${nextOrder}`,
+          description: '',
           stage_type: 'qualifier',
           order: nextOrder,
           status: 'pending',
+          start_at: '',
+          end_at: '',
         });
       }
     } else if (type === 'round') {
@@ -718,9 +799,12 @@ watch(
           stage_id: stage?.id,
           round_id: ctx.round.id,
           name: ctx.round.name,
+          description: ctx.round.description || '',
           round_number: ctx.round.round_number,
           number_of_groups: ctx.round.number_of_groups,
           status: ctx.round.status,
+          start_at: toDatetimeLocal(ctx.round.start_at),
+          end_at: toDatetimeLocal(ctx.round.end_at),
         });
       } else {
         const rounds = getRounds(stage);
@@ -729,9 +813,12 @@ watch(
           stage_id: stage?.id,
           round_id: null,
           name: `Round ${nextNum}`,
+          description: '',
           round_number: nextNum,
           number_of_groups: 2,
           status: 'pending',
+          start_at: '',
+          end_at: '',
         });
       }
     } else if (type === 'group') {
@@ -742,8 +829,11 @@ watch(
           round_id: round?.id,
           group_id: ctx.group.id,
           name: ctx.group.name,
+          description: ctx.group.description || '',
           display_order: ctx.group.display_order,
           status: ctx.group.status,
+          start_at: toDatetimeLocal(ctx.group.start_at),
+          end_at: toDatetimeLocal(ctx.group.end_at),
         });
       } else {
         const groups = getGroups(round);
@@ -753,8 +843,11 @@ watch(
           round_id: round?.id,
           group_id: null,
           name: `Group ${nextOrder <= 26 ? letter : nextOrder}`,
+          description: '',
           display_order: nextOrder,
           status: 'pending',
+          start_at: '',
+          end_at: '',
         });
       }
     } else if (type === 'match') {
@@ -830,22 +923,32 @@ watch(
   },
 );
 
+const normalizeOptionalFields = (data) => ({
+  ...data,
+  description: data.description?.trim() ? data.description.trim() : null,
+  start_at: data.start_at || null,
+  end_at: data.end_at || null,
+});
+
 const submitStage = () => {
   const opts = { preserveState: true, preserveScroll: true, onSuccess: () => emit('close') };
-  if (props.mode === 'create') stageForm.post('/organizer/stages', opts);
-  else stageForm.put('/organizer/stages', opts);
+  const req = stageForm.transform(normalizeOptionalFields);
+  if (props.mode === 'create') req.post('/organizer/stages', opts);
+  else req.put('/organizer/stages', opts);
 };
 
 const submitRound = () => {
   const opts = { preserveState: true, preserveScroll: true, onSuccess: () => emit('close') };
-  if (props.mode === 'create') roundForm.post('/organizer/rounds', opts);
-  else roundForm.put('/organizer/rounds', opts);
+  const req = roundForm.transform(normalizeOptionalFields);
+  if (props.mode === 'create') req.post('/organizer/rounds', opts);
+  else req.put('/organizer/rounds', opts);
 };
 
 const submitGroup = () => {
   const opts = { preserveState: true, preserveScroll: true, onSuccess: () => emit('close') };
-  if (props.mode === 'create') groupForm.post('/organizer/groups', opts);
-  else groupForm.put('/organizer/groups', opts);
+  const req = groupForm.transform(normalizeOptionalFields);
+  if (props.mode === 'create') req.post('/organizer/groups', opts);
+  else req.put('/organizer/groups', opts);
 };
 
 const submitMatch = () => {

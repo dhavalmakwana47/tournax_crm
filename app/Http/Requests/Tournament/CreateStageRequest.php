@@ -29,17 +29,21 @@ class CreateStageRequest extends FormRequest
     {
         return [
             'tournament_id' => ['required', 'integer', 'exists:tournaments,id'],
-            'name'       => ['required', 'string', 'max:50'],
-            'stage_type' => ['required', Rule::enum(StageType::class)],
-            'order'      => ['sometimes', 'integer', 'min:1', 'max:99'],
-            'status'     => ['sometimes', Rule::enum(StageStatus::class)],
+            'name'          => ['required', 'string', 'max:50'],
+            'description'   => ['nullable', 'string', 'max:1000'],
+            'stage_type'    => ['required', Rule::enum(StageType::class)],
+            'order'         => ['sometimes', 'integer', 'min:1', 'max:99'],
+            'status'        => ['sometimes', Rule::enum(StageStatus::class)],
+            'start_at'      => ['nullable', 'date'],
+            'end_at'        => ['nullable', 'date', 'after_or_equal:start_at'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'stage_type.in' => 'Please provide a valid stage type.',
+            'stage_type.in'         => 'Please provide a valid stage type.',
+            'end_at.after_or_equal' => 'End date & time must be on or after the start date & time.',
         ];
     }
 }
