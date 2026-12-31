@@ -252,12 +252,14 @@
           >
             <option value="side">Tactical Wing Side HUD</option>
             <option value="side_pro">LAN Crest Side HUD</option>
+            <option value="side_winter">Winter Frost Side HUD</option>
             <option value="table_pro">Arena Duel Board (2-Col)</option>
+            <option value="table_winter">Winter Summit Board (1-Col)</option>
             <option value="table">Broadcast Table Frame</option>
           </select>
 
           <select
-            v-if="obsLayout === 'side' || obsLayout === 'side_pro'"
+            v-if="obsLayout === 'side' || obsLayout === 'side_pro' || obsLayout === 'side_winter'"
             v-model="obsSide"
             class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-gold"
           >
@@ -265,7 +267,7 @@
             <option value="left">Dock Left</option>
           </select>
 
-          <div :class="[obsScope === 'tournament' && (obsLayout === 'table' || obsLayout === 'table_pro') ? 'lg:col-span-8' : obsScope === 'tournament' || (obsLayout === 'table' || obsLayout === 'table_pro') ? 'lg:col-span-6' : 'lg:col-span-3', 'flex items-center gap-2']">
+          <div :class="[obsScope === 'tournament' && obsLayout !== 'side' && obsLayout !== 'side_pro' && obsLayout !== 'side_winter' ? 'lg:col-span-8' : obsScope === 'tournament' || (obsLayout !== 'side' && obsLayout !== 'side_pro' && obsLayout !== 'side_winter') ? 'lg:col-span-6' : 'lg:col-span-3', 'flex items-center gap-2']">
             <button
               type="button"
               @click="copyObsUrl"
@@ -523,8 +525,10 @@
           <div class="flex justify-center xl:justify-end">
             <BgmiSideStandings v-if="obsLayout === 'side'" :data="mirrorData" :limit="20" />
             <BgmiSideProStandings v-else-if="obsLayout === 'side_pro'" :data="mirrorData" :limit="20" />
+            <WinterSideStandings v-else-if="obsLayout === 'side_winter'" :data="mirrorData" :limit="20" />
             <div v-else class="w-full space-y-2">
               <BgmiProBoard v-if="obsLayout === 'table_pro'" :data="mirrorData" />
+              <WinterBoard v-else-if="obsLayout === 'table_winter'" :data="mirrorData" />
               <div v-else class="rounded-xl border border-white/15 bg-[#0d1118]/95 overflow-hidden text-zinc-100">
                 <div class="bg-[#151b26] border-b border-white/10 px-4 py-2.5 flex items-center justify-between">
                   <span class="text-xs font-black uppercase tracking-wider text-white">{{ mirrorData.scope_label }}</span>
@@ -569,6 +573,8 @@ import OrganizerLayout from '@/Layouts/OrganizerLayout.vue';
 import BgmiSideStandings from '@/Components/Obs/BgmiSideStandings.vue';
 import BgmiSideProStandings from '@/Components/Obs/BgmiSideProStandings.vue';
 import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
+import WinterSideStandings from '@/Components/Obs/WinterSideStandings.vue';
+import WinterBoard from '@/Components/Obs/WinterBoard.vue';
 import OtherObsLayersModal from '@/Components/Obs/OtherObsLayersModal.vue';
 import { OBS_EXTRA_LAYERS } from '@/Components/Obs/obsLayers';
 import { ensureObsBroadcastFonts } from '@/Components/Obs/obsTheme';
@@ -974,6 +980,8 @@ const obsScopeLabel = computed(() => {
 });
 
 const obsLayoutLabel = computed(() => {
+  if (obsLayout.value === 'side_winter') return 'Winter Frost Side';
+  if (obsLayout.value === 'table_winter') return 'Winter Summit Board';
   if (obsLayout.value === 'side_pro') return 'LAN Crest Side';
   if (obsLayout.value === 'table_pro') return 'Arena Duel Board';
   if (obsLayout.value === 'table') return 'Broadcast Table';
@@ -1040,7 +1048,7 @@ const generatedObsUrl = computed(() => {
   if (obsScope.value !== 'match') {
     params.set('match_id', String(props.match.id));
   }
-  if (obsLayout.value === 'side' || obsLayout.value === 'side_pro') {
+  if (obsLayout.value === 'side' || obsLayout.value === 'side_pro' || obsLayout.value === 'side_winter') {
     params.set('side', obsSide.value);
   }
   return `${origin}/obs/${props.obsToken}?${params.toString()}`;

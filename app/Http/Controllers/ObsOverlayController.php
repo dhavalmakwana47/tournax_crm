@@ -19,7 +19,7 @@ class ObsOverlayController extends Controller
 {
     private const ALLOWED_POSITIONS = ['top', 'center', 'bottom'];
 
-    private const ALLOWED_ALERT_STYLES = ['crest', 'strike', 'shield'];
+    private const ALLOWED_ALERT_STYLES = ['crest', 'strike', 'shield', 'winter'];
 
     public function __construct(
         private readonly LiveMatchScoreRepositoryInterface $repository,

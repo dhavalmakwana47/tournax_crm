@@ -86,8 +86,14 @@
                 class="relative min-h-[180px] px-3 py-3 flex items-center justify-center overflow-hidden border-b border-line/80"
                 style="background-color: #05080f; background-image: linear-gradient(45deg, rgba(255,255,255,0.035) 25%, transparent 25%), linear-gradient(-45deg, rgba(255,255,255,0.035) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.035) 75%), linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.035) 75%); background-size: 18px 18px; background-position: 0 0, 0 9px, 9px -9px, -9px 0;"
               >
+                <WinterEliminatedAlert
+                  v-if="layer.key === 'elimination' && layerSettings[layer.key].style === 'winter'"
+                  :alert="previewAlerts[layer.key]"
+                  :duration="layerSettings[layer.key].duration"
+                  :preview="true"
+                />
                 <TeamEliminatedAlert
-                  v-if="layer.key === 'elimination'"
+                  v-else-if="layer.key === 'elimination'"
                   :alert="previewAlerts[layer.key]"
                   :alert-style="layerSettings[layer.key].style"
                   :duration="layerSettings[layer.key].duration"
@@ -206,6 +212,7 @@
 <script setup>
 import { onUnmounted, reactive, ref, watch } from 'vue';
 import TeamEliminatedAlert from './TeamEliminatedAlert.vue';
+import WinterEliminatedAlert from './WinterEliminatedAlert.vue';
 import {
   OBS_EXTRA_LAYERS,
   OBS_LAYER_DURATIONS,

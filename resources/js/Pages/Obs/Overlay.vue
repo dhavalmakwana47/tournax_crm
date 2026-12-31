@@ -6,7 +6,7 @@
       'min-h-screen w-full bg-transparent flex',
       layer
         ? 'items-center justify-center p-0 overflow-hidden'
-        : layout === 'table' || layout === 'table_pro'
+        : layout === 'table' || layout === 'table_pro' || layout === 'table_winter'
           ? 'items-center justify-center p-4 sm:p-6'
           : side === 'left'
             ? 'items-start justify-start p-4 sm:p-6'
@@ -14,8 +14,14 @@
     ]"
   >
     <!-- Standalone Event Layer: Team Eliminated Alert (?layer=elimination) -->
+    <WinterEliminatedAlert
+      v-if="layer === 'elimination' && alertStyle === 'winter'"
+      :alert="activeEliminationAlert"
+      :position="position"
+      :duration="duration"
+    />
     <TeamEliminatedAlert
-      v-if="layer === 'elimination'"
+      v-else-if="layer === 'elimination'"
       :alert="activeEliminationAlert"
       :alert-style="alertStyle"
       :position="position"
@@ -38,9 +44,24 @@
       :flashes="flashMap"
     />
 
+    <!-- Glacial Frost Winter Side HUD (?layout=side_winter) -->
+    <WinterSideStandings
+      v-else-if="layout === 'side_winter'"
+      :data="standingsData"
+      :limit="20"
+      :flashes="flashMap"
+    />
+
     <!-- Championship Arena Duel Board (?layout=table_pro) -->
     <BgmiProBoard
       v-else-if="layout === 'table_pro'"
+      :data="standingsData"
+      :flashes="flashMap"
+    />
+
+    <!-- Glacial Summit Winter Broadcast Board (?layout=table_winter) -->
+    <WinterBoard
+      v-else-if="layout === 'table_winter'"
       :data="standingsData"
       :flashes="flashMap"
     />
@@ -208,7 +229,10 @@ import axios from 'axios';
 import BgmiSideStandings from '@/Components/Obs/BgmiSideStandings.vue';
 import BgmiSideProStandings from '@/Components/Obs/BgmiSideProStandings.vue';
 import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
+import WinterSideStandings from '@/Components/Obs/WinterSideStandings.vue';
+import WinterBoard from '@/Components/Obs/WinterBoard.vue';
 import TeamEliminatedAlert from '@/Components/Obs/TeamEliminatedAlert.vue';
+import WinterEliminatedAlert from '@/Components/Obs/WinterEliminatedAlert.vue';
 import { createDemoEliminationPayload } from '@/Components/Obs/obsLayers';
 import { resolvePlayerPipClass } from '@/Components/Obs/pipHelpers';
 import {
