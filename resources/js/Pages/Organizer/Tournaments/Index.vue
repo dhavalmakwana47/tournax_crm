@@ -55,9 +55,14 @@
           @click="kpi.onClick()"
           :class="[
             'group text-left rounded-2xl p-3 sm:p-4 tx-panel tx-panel-hover transition-all cursor-pointer relative overflow-hidden',
-            kpi.active ? 'ring-2 ring-gold/60' : '',
+            kpi.active ? 'ring-1 ring-gold/60' : '',
           ]"
         >
+          <span
+            aria-hidden="true"
+            class="absolute inset-x-0 top-0 h-[2px] opacity-80"
+            :class="kpi.accentBar"
+          ></span>
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider tx-subtle truncate">
@@ -106,7 +111,7 @@
                   :class="[
                     'text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums leading-none',
                     localFilters.status === tab.value
-                      ? 'bg-white/20 text-white'
+                      ? 'bg-zinc-950/20 text-zinc-950'
                       : 'tx-elevated tx-muted',
                   ]"
                 >
@@ -967,7 +972,8 @@ const kpiCards = computed(() => [
     value: totalTournamentsCount.value,
     hint: `${Number(props.statusCounts?.draft ?? 0)} drafts saved`,
     icon: 'bi-trophy',
-    iconClass: 'bg-gold/15 border-gold/25 text-gold-light',
+    iconClass: 'bg-amber-500/15 border-amber-400/30 text-amber-300',
+    accentBar: 'bg-gradient-to-r from-amber-400 via-amber-500/70 to-transparent',
     active: localFilters.status === 'all',
     onClick: () => setStatusFilter('all'),
   },
@@ -977,7 +983,8 @@ const kpiCards = computed(() => [
     value: Number(props.statusCounts?.live ?? 0),
     hint: 'Active match lobbies',
     icon: 'bi-broadcast',
-    iconClass: 'bg-emerald-500/15 border-emerald-500/25 text-emerald-500',
+    iconClass: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-400',
+    accentBar: 'bg-gradient-to-r from-emerald-400 via-emerald-500/70 to-transparent',
     active: localFilters.status === 'live',
     onClick: () => setStatusFilter('live'),
   },
@@ -986,8 +993,9 @@ const kpiCards = computed(() => [
     label: 'Published',
     value: Number(props.statusCounts?.published ?? 0),
     hint: 'Visible on TournaX',
-    icon: 'bi-globe2',
-    iconClass: 'bg-indigo-500/15 border-indigo-500/25 text-indigo-500',
+    icon: 'bi-eye',
+    iconClass: 'bg-violet-500/15 border-violet-400/30 text-violet-300',
+    accentBar: 'bg-gradient-to-r from-violet-400 via-violet-500/70 to-transparent',
     active: localFilters.status === 'published',
     onClick: () => setStatusFilter('published'),
   },
@@ -996,10 +1004,9 @@ const kpiCards = computed(() => [
     label: 'Pending Requests',
     value: totalPendingRequests.value,
     hint: 'On current page',
-    icon: 'bi-inbox',
-    iconClass: totalPendingRequests.value > 0
-      ? 'bg-amber-500/15 border-amber-500/30 text-amber-500'
-      : 'tx-well tx-muted',
+    icon: 'bi-hourglass-split',
+    iconClass: 'bg-sky-500/15 border-sky-400/30 text-sky-300',
+    accentBar: 'bg-gradient-to-r from-sky-400 via-sky-500/70 to-transparent',
     active: false,
     onClick: () => router.visit('/organizer/participation-requests'),
   },

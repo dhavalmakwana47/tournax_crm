@@ -1,10 +1,10 @@
 <template>
-  <div class="flex min-h-screen lg:h-screen bg-slate-950 text-slate-100 font-sans overflow-x-hidden lg:overflow-hidden relative">
-    <!-- Gaming grid pattern -->
-    <div class="absolute inset-0 bg-[linear-gradient(to_right,#020617_1px,transparent_1px),linear-gradient(to_bottom,#020617_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] z-0 pointer-events-none opacity-40"></div>
+  <div class="tx-portal-shell flex min-h-screen lg:h-screen bg-canvas text-slate-100 font-sans overflow-x-hidden lg:overflow-hidden relative">
+    <!-- Atmospheric Midnight Navy + Gold Diagonal Streaks Backdrop -->
+    <div class="tx-portal-backdrop" aria-hidden="true"></div>
 
     <!-- Desktop Sidebar -->
-    <aside class="hidden lg:flex w-64 bg-slate-900/90 backdrop-blur-xl border-r border-slate-800/80 flex-col flex-shrink-0 z-20">
+    <aside class="tx-portal-sidebar hidden lg:flex w-64 border-r flex-col flex-shrink-0 z-20 relative">
       <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800/80">
         <a href="/" class="font-display text-xl font-black tracking-widest text-white">
           Tourna<span class="text-gold-light">X</span>
@@ -32,8 +32,8 @@
           :class="[
             'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer border',
             isActive(item)
-              ? 'bg-gold/15 text-gold-light border-gold/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border-transparent'
+              ? 'tx-nav-active'
+              : 'text-slate-400 hover:text-white hover:bg-elevated/60 border-transparent'
           ]"
         >
           <span class="flex items-center gap-3 min-w-0">
@@ -91,7 +91,7 @@
     <div v-if="mobileMenuOpen" class="fixed inset-0 z-50 flex lg:hidden">
       <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm" @click="mobileMenuOpen = false"></div>
 
-      <aside class="relative w-72 max-w-[82vw] bg-slate-900 border-r border-slate-800 flex flex-col h-full z-10 shadow-xl">
+      <aside class="tx-portal-sidebar relative w-72 max-w-[82vw] border-r flex flex-col h-full z-10 shadow-xl">
         <div class="h-16 flex items-center justify-between px-5 border-b border-slate-800">
           <a href="/" class="font-display text-lg font-black tracking-widest text-white">
             Tourna<span class="text-gold-light">X</span>
@@ -126,8 +126,8 @@
             :class="[
               'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors border',
               isActive(item)
-                ? 'bg-gold/15 text-gold-light border-gold/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60 border-transparent'
+                ? 'tx-nav-active'
+                : 'text-slate-400 hover:text-white hover:bg-elevated/60 border-transparent'
             ]"
           >
             <span class="flex items-center gap-3 min-w-0">
@@ -185,7 +185,7 @@
     <!-- Main Content Area -->
     <div class="flex-grow flex flex-col min-w-0 lg:overflow-hidden z-10">
       <!-- Top Header Bar -->
-      <header class="h-16 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-xl flex items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 sticky top-0 z-30 shrink-0">
+      <header class="tx-portal-header h-16 border-b flex items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 sticky top-0 z-30 shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <button
             type="button"

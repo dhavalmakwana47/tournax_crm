@@ -1,5 +1,7 @@
 <template>
-  <div class="flex min-h-screen lg:h-screen bg-canvas text-zinc-200 font-sans overflow-x-hidden lg:overflow-hidden">
+  <div class="tx-portal-shell flex min-h-screen lg:h-screen bg-canvas text-zinc-200 font-sans overflow-x-hidden lg:overflow-hidden relative">
+    <!-- Atmospheric Midnight Navy + Gold Diagonal Streaks Backdrop -->
+    <div class="tx-portal-backdrop" aria-hidden="true"></div>
     <!-- Global Floating Flash Toasts (always sits above z-50 modals and drawers) -->
     <div
       v-if="flashSuccess || flashError"
@@ -43,7 +45,7 @@
     </div>
 
     <!-- Desktop Sidebar -->
-    <aside class="hidden lg:flex w-64 bg-surface border-r border-line flex-col flex-shrink-0 z-20">
+    <aside class="tx-portal-sidebar hidden lg:flex w-64 border-r flex-col flex-shrink-0 z-20 relative">
       <div class="h-16 flex items-center justify-between px-6 border-b border-line">
         <a href="/" class="font-display text-xl font-bold tracking-tight text-zinc-100">
           Tourna<span class="text-gold-light">X</span>
@@ -70,7 +72,7 @@
           :class="[
             'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
             isCurrent('/organizer/dashboard')
-              ? 'bg-elevated text-zinc-100 border-line'
+              ? 'tx-nav-active'
               : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
           ]"
         >
@@ -83,7 +85,7 @@
           :class="[
             'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
             isCurrent('/organizer/tournaments')
-              ? 'bg-elevated text-zinc-100 border-line'
+              ? 'tx-nav-active'
               : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
           ]"
         >
@@ -96,7 +98,7 @@
           :class="[
             'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
             isCurrent('/organizer/scrims')
-              ? 'bg-elevated text-zinc-100 border-line'
+              ? 'tx-nav-active'
               : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
           ]"
         >
@@ -109,7 +111,7 @@
           :class="[
             'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
             isCurrent('/organizer/participation-requests')
-              ? 'bg-elevated text-zinc-100 border-line'
+              ? 'tx-nav-active'
               : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
           ]"
         >
@@ -129,9 +131,9 @@
           href="/organizer/organization"
           data-tour="sidebar-org"
           :class="isCurrent('/organizer/organization')
-            ? 'bg-gold/15 text-gold-light border border-gold/20'
-            : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60'"
-          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors"
+            ? 'tx-nav-active'
+            : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border"
         >
           <i class="bi bi-building text-base"></i>
           <span>Organisation Info</span>
@@ -142,7 +144,7 @@
           :class="[
             'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
             isCurrent('/organizer/my-plan')
-              ? 'bg-elevated text-zinc-100 border-line'
+              ? 'tx-nav-active'
               : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
           ]"
         >
@@ -227,7 +229,7 @@
     <div v-if="mobileNavOpen" class="fixed inset-0 z-50 flex lg:hidden">
       <div class="fixed inset-0 bg-canvas/80 backdrop-blur-sm" @click="mobileNavOpen = false"></div>
 
-      <aside class="relative w-72 max-w-[82vw] bg-surface border-r border-line flex flex-col h-full z-10 shadow-lg">
+      <aside class="tx-portal-sidebar relative w-72 max-w-[82vw] border-r flex flex-col h-full z-10 shadow-lg">
         <div class="h-16 flex items-center justify-between px-5 border-b border-line">
           <a href="/" class="font-display text-lg font-bold tracking-tight text-zinc-100">
             Tourna<span class="text-gold-light">X</span>
@@ -260,7 +262,7 @@
             :class="[
               'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border',
               isCurrent('/organizer/dashboard')
-                ? 'bg-elevated text-zinc-100 border-line'
+                ? 'tx-nav-active'
                 : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
             ]"
           >
@@ -274,7 +276,7 @@
             :class="[
               'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border',
               isCurrent('/organizer/tournaments')
-                ? 'bg-elevated text-zinc-100 border-line'
+                ? 'tx-nav-active'
                 : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
             ]"
           >
@@ -288,7 +290,7 @@
             :class="[
               'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border',
               isCurrent('/organizer/scrims')
-                ? 'bg-elevated text-zinc-100 border-line'
+                ? 'tx-nav-active'
                 : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
             ]"
           >
@@ -302,7 +304,7 @@
             :class="[
               'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border',
               isCurrent('/organizer/participation-requests')
-                ? 'bg-elevated text-zinc-100 border-line'
+                ? 'tx-nav-active'
                 : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
             ]"
           >
@@ -322,9 +324,9 @@
             href="/organizer/organization"
             @click="mobileNavOpen = false"
             :class="isCurrent('/organizer/organization')
-              ? 'bg-gold/15 text-gold-light border border-gold/20'
-              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60'"
-            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors"
+              ? 'tx-nav-active'
+              : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors border"
           >
             <i class="bi bi-building text-base"></i>
             <span>Organisation Info</span>
@@ -336,7 +338,7 @@
             :class="[
               'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer border',
               isCurrent('/organizer/my-plan')
-                ? 'bg-elevated text-zinc-100 border-line'
+                ? 'tx-nav-active'
                 : 'text-zinc-400 hover:text-zinc-100 hover:bg-elevated/60 border-transparent'
             ]"
           >
@@ -395,9 +397,9 @@
     </div>
 
     <!-- Main Content Area -->
-    <div class="flex-grow flex flex-col min-w-0 lg:overflow-hidden">
+    <div class="flex-grow flex flex-col min-w-0 lg:overflow-hidden relative z-10">
       <!-- Top header bar -->
-      <header class="h-16 border-b border-line bg-surface flex items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 sticky top-0 z-10">
+      <header class="tx-portal-header h-16 border-b flex items-center justify-between gap-3 px-4 sm:px-5 lg:px-6 sticky top-0 z-10">
         <div class="flex items-center gap-3 min-w-0">
           <button
             type="button"
