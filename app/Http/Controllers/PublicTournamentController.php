@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Tournament\GetTournamentLeaderboardsAction;
+use App\Actions\Tournament\GetTournamentPlayerLeaderboardsAction;
 use App\DTOs\Public\PublicTournamentFilterDTO;
 use App\Http\Requests\Public\ListPublicTournamentsRequest;
 use App\Http\Resources\Tournament\PublicStageDetailResource;
@@ -26,6 +27,7 @@ class PublicTournamentController extends Controller
         private readonly PublicTournamentService $publicTournamentService,
         private readonly PublicScrimService $publicScrimService,
         private readonly GetTournamentLeaderboardsAction $leaderboardsAction,
+        private readonly GetTournamentPlayerLeaderboardsAction $playerLeaderboardsAction,
         private readonly SeoService $seoService,
         private readonly TournamentPollService $pollService,
     ) {}
@@ -74,7 +76,8 @@ class PublicTournamentController extends Controller
 
         return Inertia::render('Tournaments/Show', [
             'tournament'        => (new PublicTournamentDetailResource($tournament))->resolve(),
-            'leaderboards'      => $this->leaderboardsAction->handle($tournament),
+            'leaderboards'       => $this->leaderboardsAction->handle($tournament),
+            'playerLeaderboards' => $this->playerLeaderboardsAction->handle($tournament),
             'polls'             => $this->pollService->listForPublic($tournament, $request->user()?->id, $voterKey),
             'initialTab'        => $request->query('tab', 'format'),
             'hostedEventsCount' => $this->publicTournamentService->countHostedEvents($tournament->created_by),

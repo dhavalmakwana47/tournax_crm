@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Actions\Tournament\GetTournamentLeaderboardsAction;
+use App\Actions\Tournament\GetTournamentPlayerLeaderboardsAction;
 use App\DTOs\Public\PublicTournamentFilterDTO;
 use App\Enums\MatchStatus;
 use App\Enums\PlayerRole;
@@ -260,6 +261,13 @@ class PublicTournamentsTest extends TestCase
                 'matches' => ['301' => []],
             ]);
         $this->app->instance(GetTournamentLeaderboardsAction::class, $leaderboardsAction);
+
+        $playerLeaderboardsAction = Mockery::mock(GetTournamentPlayerLeaderboardsAction::class);
+        $playerLeaderboardsAction->shouldReceive('handle')
+            ->once()
+            ->with($tournament)
+            ->andReturn(['tournament' => [], 'stages' => [], 'rounds' => [], 'groups' => [], 'matches' => []]);
+        $this->app->instance(GetTournamentPlayerLeaderboardsAction::class, $playerLeaderboardsAction);
 
         $response = $this->get('/tournaments/tournax-winter-cup');
         $response->assertOk();

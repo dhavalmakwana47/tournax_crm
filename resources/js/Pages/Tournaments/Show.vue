@@ -241,6 +241,28 @@
 
                   <button
                     type="button"
+                    @click="switchPublicTab('statistics')"
+                    :class="[
+                      'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
+                      activeTab === 'statistics'
+                        ? 'tx-gold-btn shadow-md shadow-gold/20'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.05]',
+                    ]"
+                  >
+                    <i class="bi bi-bar-chart-steps"></i>
+                    <span>Statistics</span>
+                    <span
+                      :class="[
+                        'px-1.5 py-0.5 rounded-md text-[10px] font-mono',
+                        activeTab === 'statistics' ? 'bg-white/20 text-white' : 'bg-[#1c202c] text-zinc-400',
+                      ]"
+                    >
+                      {{ (playerLeaderboards?.tournament || []).length }}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
                     @click="switchPublicTab('participants')"
                     :class="[
                       'inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0',
@@ -1020,6 +1042,17 @@
                   {{ standingsSearch ? 'Try clearing the squad search input above.' : 'Official standings appear here once match results are finalized by the organiser.' }}
                 </p>
               </div>
+            </div>
+
+            <!-- TAB: STATISTICS (PLAYER / MVP - 5 SCOPES) -->
+            <div v-else-if="activeTab === 'statistics'" class="space-y-3.5 sm:space-y-4 min-w-0">
+              <PlayerLeaderboardsTab
+                :tournament-id="tournament.id"
+                :tournament-name="tournament.name || ''"
+                :stages="tournament.stages || []"
+                :player-leaderboards="playerLeaderboards"
+                :public-mode="true"
+              />
             </div>
 
             <!-- TAB 3: PARTICIPANTS (SQUADS & ROSTERS) -->
@@ -2041,6 +2074,7 @@ import { extractPlainText } from '../../Utils/richText';
 import { getTournamentBgUrl } from '@/Composables/useTournamentArtwork';
 import WhatsAppChatButton from '@/Components/Public/WhatsAppChatButton.vue';
 import TemplatePosterModal from '@/Components/Organizer/Common/TemplatePosterModal.vue';
+import PlayerLeaderboardsTab from '@/Components/Organizer/Tournament/PlayerLeaderboardsTab.vue';
 import { formatScheduleRange } from '@/Components/Organizer/Tournament/tournamentHelpers';
 
 const props = defineProps({
@@ -2049,6 +2083,10 @@ const props = defineProps({
     required: true,
   },
   leaderboards: {
+    type: Object,
+    default: () => ({ tournament: [], stages: {}, rounds: {}, groups: {}, matches: {} }),
+  },
+  playerLeaderboards: {
     type: Object,
     default: () => ({ tournament: [], stages: {}, rounds: {}, groups: {}, matches: {} }),
   },
@@ -2067,7 +2105,7 @@ const props = defineProps({
 });
 
 const page = usePage();
-const validPublicTabs = ['format', 'standings', 'participants', 'polls', 'rules', 'organiser'];
+const validPublicTabs = ['format', 'standings', 'statistics', 'participants', 'polls', 'rules', 'organiser'];
 const normalizedInitialTab = props.initialTab === 'voting' ? 'polls' : props.initialTab;
 const activeTab = ref(validPublicTabs.includes(normalizedInitialTab) ? normalizedInitialTab : 'format');
 

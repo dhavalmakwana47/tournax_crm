@@ -302,6 +302,16 @@
         @navigate-tab="switchTab"
       />
 
+      <!-- TAB 8: STATISTICS (PLAYER / MVP - 5 SCOPES) -->
+      <PlayerLeaderboardsTab
+        v-else-if="activeTab === 'statistics'"
+        :tournament-id="tournamentData.id"
+        :tournament-name="tournamentData.name || ''"
+        :stages="stageList"
+        :player-leaderboards="playerLeaderboards"
+        @navigate-tab="switchTab"
+      />
+
       <!-- TAB 8: POLLS -->
       <VotingTab
         v-else-if="activeTab === 'polls'"
@@ -441,6 +451,7 @@ import MatchLineupDrawer from '../../../Components/Organizer/Tournament/MatchLin
 import MatchResultsDrawer from '../../../Components/Organizer/Tournament/MatchResultsDrawer.vue';
 import PointSystemsTab from '../../../Components/Organizer/Tournament/PointSystemsTab.vue';
 import LeaderboardsTab from '../../../Components/Organizer/Tournament/LeaderboardsTab.vue';
+import PlayerLeaderboardsTab from '../../../Components/Organizer/Tournament/PlayerLeaderboardsTab.vue';
 import VotingTab from '../../../Components/Organizer/Tournament/VotingTab.vue';
 import PointSystemModal from '../../../Components/Organizer/Tournament/PointSystemModal.vue';
 import TeamRosterDrawer from '../../../Components/Organizer/Tournament/TeamRosterDrawer.vue';
@@ -490,13 +501,16 @@ const props = defineProps({
   participationRequests: { type: [Array, Object], default: () => [] },
   defaultPointSystems: { type: [Array, Object], default: () => [] },
   leaderboards: { type: Object, default: () => ({ tournament: [], stages: {}, rounds: {}, groups: {}, matches: {} }) },
+  playerLeaderboards: { type: Object, default: () => ({ tournament: [], stages: {}, rounds: {}, groups: {}, matches: {} }) },
   polls: { type: Array, default: () => [] },
   metadata: { type: Object, default: () => ({}) },
   initialTab: { type: String, default: 'overview' },
 });
 
-const validTabs = ['overview', 'teams', 'structure', 'seeding', 'matches', 'points', 'leaderboards', 'polls'];
-const normalizedInitialTab = props.initialTab === 'voting' ? 'polls' : props.initialTab;
+const validTabs = ['overview', 'teams', 'structure', 'seeding', 'matches', 'points', 'leaderboards', 'statistics', 'polls'];
+const normalizedInitialTab = props.initialTab === 'voting'
+  ? 'polls'
+  : (props.initialTab === 'player-leaderboards' ? 'statistics' : props.initialTab);
 const activeTab = ref(validTabs.includes(normalizedInitialTab) ? normalizedInitialTab : 'overview');
 const seedingRoundId = ref(null);
 const pollList = ref([...(props.polls || [])]);
@@ -549,6 +563,7 @@ const tabs = computed(() => [
   { id: 'matches', label: 'Match Schedule', icon: 'bi-calendar2-week', badge: totalMatchesCount.value },
   { id: 'points', label: 'Point Systems', icon: 'bi-award', badge: totalPointSystemsCount.value },
   { id: 'leaderboards', label: 'Leaderboards', icon: 'bi-bar-chart-line' },
+  { id: 'statistics', label: 'Statistics', icon: 'bi-bar-chart-steps' },
   { id: 'polls', label: 'Polls', icon: 'bi-check2-square', badge: pollList.value.length },
 ]);
 
