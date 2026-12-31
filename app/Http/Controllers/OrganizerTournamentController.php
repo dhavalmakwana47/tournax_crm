@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\Tournament\CreateTournamentAction;
 use App\Actions\Tournament\EnsureGroupPointSystemAction;
 use App\Actions\Tournament\GetTournamentLeaderboardsAction;
+use App\Actions\Tournament\GetTournamentPlayerLeaderboardsAction;
 use App\Actions\Tournament\GetTournamentMetadataAction;
 use App\Actions\Tournament\UpdateTournamentAction;
 use App\DTOs\CreateTournamentDTO;
@@ -46,6 +47,7 @@ class OrganizerTournamentController extends Controller
         private readonly GetTournamentMetadataAction $metaAction,
         private readonly EnsureGroupPointSystemAction $ensurePointSystemAction,
         private readonly GetTournamentLeaderboardsAction $leaderboardsAction,
+        private readonly GetTournamentPlayerLeaderboardsAction $playerLeaderboardsAction,
         private readonly TournamentRepositoryInterface $repository,
         private readonly TeamRepositoryInterface       $teamRepository,
         private readonly PointSystemRepositoryInterface $pointSystemRepository,
@@ -174,6 +176,7 @@ class OrganizerTournamentController extends Controller
             ),
             'defaultPointSystems'   => PointSystemResource::collection($this->pointSystemRepository->getGlobalDefaults()),
             'leaderboards'          => $this->leaderboardsAction->handle($item),
+            'playerLeaderboards'    => $this->playerLeaderboardsAction->handle($item),
             'polls'                 => $this->pollService->listForOrganizer($item),
             'metadata'              => $this->metaAction->handle(),
             'initialTab'            => $request->query('tab', 'overview'),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Actions\Tournament\GetTournamentLeaderboardsAction;
+use App\Actions\Tournament\GetTournamentPlayerLeaderboardsAction;
 use App\Enums\PollScope;
 use App\Enums\PollStatus;
 use App\Enums\PollVoterScope;
@@ -280,6 +281,10 @@ class TournamentVotingTest extends TestCase
         $lbAction = Mockery::mock(GetTournamentLeaderboardsAction::class);
         $lbAction->shouldReceive('handle')->once()->with($tournament)->andReturn([]);
         $this->app->instance(GetTournamentLeaderboardsAction::class, $lbAction);
+
+        $playerLbAction = Mockery::mock(GetTournamentPlayerLeaderboardsAction::class);
+        $playerLbAction->shouldReceive('handle')->once()->with($tournament)->andReturn(['tournament' => [], 'stages' => [], 'rounds' => [], 'groups' => [], 'matches' => []]);
+        $this->app->instance(GetTournamentPlayerLeaderboardsAction::class, $playerLbAction);
 
         DB::shouldReceive('transaction')->once()->andReturnUsing(static fn (callable $cb) => $cb());
 
