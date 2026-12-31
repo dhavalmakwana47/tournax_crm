@@ -239,10 +239,10 @@
             v-model="obsLayout"
             class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-gold"
           >
-            <option value="side">Side HUD · Classic</option>
-            <option value="side_pro">Side HUD · LAN Pro</option>
-            <option value="table_pro">Pro Board (2-Col)</option>
-            <option value="table">Full Table · Classic</option>
+            <option value="side">Tactical Wing Side HUD</option>
+            <option value="side_pro">LAN Crest Side HUD</option>
+            <option value="table_pro">Arena Duel Board (2-Col)</option>
+            <option value="table">Broadcast Table Frame</option>
           </select>
 
           <select
@@ -548,6 +548,7 @@ import OrganizerLayout from '@/Layouts/OrganizerLayout.vue';
 import BgmiSideStandings from '@/Components/Obs/BgmiSideStandings.vue';
 import BgmiSideProStandings from '@/Components/Obs/BgmiSideProStandings.vue';
 import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
+import { ensureObsBroadcastFonts } from '@/Components/Obs/obsTheme';
 import { usePusherLiveOverlay } from '@/Composables/usePusherLiveOverlay';
 
 const props = defineProps({
@@ -802,6 +803,7 @@ usePusherLiveOverlay({
 });
 
 onMounted(() => {
+  ensureObsBroadcastFonts();
   if (typeof BroadcastChannel !== 'undefined') {
     tabChannel = new BroadcastChannel(tabChannelName);
     tabChannel.onmessage = (event) => {
@@ -948,10 +950,10 @@ const obsScopeLabel = computed(() => {
 });
 
 const obsLayoutLabel = computed(() => {
-  if (obsLayout.value === 'side_pro') return 'LAN Pro Side';
-  if (obsLayout.value === 'table_pro') return 'Pro Board';
-  if (obsLayout.value === 'table') return 'Classic Table';
-  return 'Classic Side';
+  if (obsLayout.value === 'side_pro') return 'LAN Crest Side';
+  if (obsLayout.value === 'table_pro') return 'Arena Duel Board';
+  if (obsLayout.value === 'table') return 'Broadcast Table';
+  return 'Tactical Wing Side';
 });
 
 const refreshObsMirror = async () => {
