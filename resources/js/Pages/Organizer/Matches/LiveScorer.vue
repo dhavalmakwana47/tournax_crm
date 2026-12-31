@@ -882,60 +882,89 @@ const filteredOperatorTeams = computed(() => {
   });
 });
 
+const currentMatchHierarchy = computed(() => {
+  const matchId = Number(props.match.id);
+  const directGroupId = props.match.group_id ? Number(props.match.group_id) : null;
+  const directRoundId = props.match.group?.round_id ? Number(props.match.group.round_id) : null;
+  const directStageId = props.match.group?.round?.stage_id ? Number(props.match.group.round.stage_id) : null;
+
+  if (!props.isScrim) {
+    for (const stage of props.tournament?.stages || []) {
+      for (const round of stage.rounds || []) {
+        for (const group of round.groups || []) {
+          const found = (group.matches || []).find((m) => Number(m.id) === matchId);
+          if (found) {
+            return {
+              stageId: Number(stage.id),
+              stageName: stage.name,
+              roundId: Number(round.id),
+              roundName: round.name,
+              groupId: Number(group.id),
+              groupName: group.name,
+              match: found,
+            };
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    stageId: directStageId,
+    stageName: props.match.group?.round?.stage?.name || '',
+    roundId: directRoundId,
+    roundName: props.match.group?.round?.name || '',
+    groupId: directGroupId,
+    groupName: props.match.group?.name || '',
+    match: props.match,
+  };
+});
+
 const obsTargetOptions = computed(() => {
   if (props.isScrim) {
     const sessions = props.scrimSeries?.sessions || [];
+    const currentSessionId = Number(props.match.scrim_session_id || 0);
     if (obsScope.value === 'group') {
-      return sessions.map((s) => ({
-        id: String(s.id),
-        label: s.slot_template?.label || `Slot #${s.id}`,
-      }));
+      const matched = sessions.find((s) => Number(s.id) === currentSessionId);
+      if (matched) {
+        return [{
+          id: String(matched.id),
+          label: matched.slot_template?.label || `Slot #${matched.id}`,
+        }];
+      }
+      return currentSessionId
+        ? [{ id: String(currentSessionId), label: `Slot #${currentSessionId}` }]
+        : [];
     }
-    const out = [];
-    sessions.forEach((s) =>
-      (s.matches || []).forEach((m) =>
-        out.push({
-          id: String(m.id),
-          label: `${s.slot_template?.label || 'Slot'} → M${m.match_number} (${m.map || 'Erangel'})`,
-        }),
-      ),
-    );
-    if (out.length === 0) {
-      out.push({ id: String(props.match.id), label: `M${props.match.match_number} (${props.match.map || 'Erangel'})` });
-    }
-    return out;
+    const matchedSession = sessions.find((s) => Number(s.id) === currentSessionId);
+    const slotLabel = matchedSession?.slot_template?.label || 'Slot';
+    return [{
+      id: String(props.match.id),
+      label: `${slotLabel} → M${props.match.match_number} (${props.match.map || 'Erangel'})`,
+    }];
   }
 
-  const stages = props.tournament?.stages || [];
-  if (obsScope.value === 'stage') {
-    return stages.map((s) => ({ id: String(s.id), label: s.name }));
+  const hierarchy = currentMatchHierarchy.value;
+  if (obsScope.value === 'stage' && hierarchy.stageId) {
+    return [{ id: String(hierarchy.stageId), label: hierarchy.stageName || `Stage #${hierarchy.stageId}` }];
   }
-  if (obsScope.value === 'round') {
-    const out = [];
-    stages.forEach((s) => (s.rounds || []).forEach((r) => out.push({ id: String(r.id), label: `${s.name} → ${r.name}` })));
-    return out;
+  if (obsScope.value === 'round' && hierarchy.roundId) {
+    const prefix = hierarchy.stageName ? `${hierarchy.stageName} → ` : '';
+    return [{ id: String(hierarchy.roundId), label: `${prefix}${hierarchy.roundName || `Round #${hierarchy.roundId}`}` }];
   }
-  if (obsScope.value === 'group') {
-    const out = [];
-    stages.forEach((s) =>
-      (s.rounds || []).forEach((r) =>
-        (r.groups || []).forEach((g) => out.push({ id: String(g.id), label: `${s.name} → ${r.name} → ${g.name}` }))
-      )
-    );
-    return out;
+  if (obsScope.value === 'group' && hierarchy.groupId) {
+    const prefix = [hierarchy.stageName, hierarchy.roundName].filter(Boolean).join(' → ');
+    return [{
+      id: String(hierarchy.groupId),
+      label: `${prefix ? `${prefix} → ` : ''}${hierarchy.groupName || `Group #${hierarchy.groupId}`}`,
+    }];
   }
   if (obsScope.value === 'match') {
-    const out = [];
-    stages.forEach((s) =>
-      (s.rounds || []).forEach((r) =>
-        (r.groups || []).forEach((g) =>
-          (g.matches || []).forEach((m) =>
-            out.push({ id: String(m.id), label: `${g.name} → M${m.match_number} (${m.map || 'Erangel'})` })
-          )
-        )
-      )
-    );
-    return out;
+    const groupPrefix = hierarchy.groupName ? `${hierarchy.groupName} → ` : '';
+    return [{
+      id: String(props.match.id),
+      label: `${groupPrefix}M${props.match.match_number} (${props.match.map || 'Erangel'})`,
+    }];
   }
   return [{ id: String(props.tournament?.id || props.match.id), label: props.tournament?.name || '' }];
 });
@@ -1017,14 +1046,15 @@ const refreshObsMirror = async () => {
 };
 
 watch(obsScope, (newScope) => {
+  const hierarchy = currentMatchHierarchy.value;
   if (newScope === 'match') {
     obsTargetId.value = String(props.match.id);
   } else if (newScope === 'group') {
-    obsTargetId.value = String(props.isScrim ? (props.match.scrim_session_id || '') : (props.match.group_id || ''));
-  } else if (newScope === 'round' && props.match.group?.round_id) {
-    obsTargetId.value = String(props.match.group.round_id);
-  } else if (newScope === 'stage' && props.match.group?.round?.stage_id) {
-    obsTargetId.value = String(props.match.group.round.stage_id);
+    obsTargetId.value = String(props.isScrim ? (props.match.scrim_session_id || '') : (hierarchy.groupId || ''));
+  } else if (newScope === 'round' && hierarchy.roundId) {
+    obsTargetId.value = String(hierarchy.roundId);
+  } else if (newScope === 'stage' && hierarchy.stageId) {
+    obsTargetId.value = String(hierarchy.stageId);
   } else if (newScope === 'tournament' && props.tournament?.id) {
     obsTargetId.value = String(props.tournament.id);
   }
