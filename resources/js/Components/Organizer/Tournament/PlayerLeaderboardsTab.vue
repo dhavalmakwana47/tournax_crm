@@ -264,7 +264,7 @@
           </thead>
           <tbody class="divide-y tx-divider">
             <tr
-              v-for="row in filteredRows"
+              v-for="row in paginatedRows"
               :key="`${row.player_id}-${row.team_id}`"
               :class="[
                 'transition-colors hover:bg-white/[0.03]',
@@ -329,6 +329,70 @@
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- Responsive Pagination Footer -->
+      <div
+        v-if="filteredRows.length > 0"
+        class="px-4 sm:px-5 py-3 border-t tx-divider flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+      >
+        <div class="flex flex-wrap items-center gap-2.5 tx-muted">
+          <span>
+            Showing <strong class="tx-ink font-mono">{{ pageStart }}</strong>–<strong class="tx-ink font-mono">{{ pageEnd }}</strong>
+            of <strong class="tx-ink font-mono">{{ filteredRows.length }}</strong> players
+          </span>
+          <span class="opacity-40">&middot;</span>
+          <label class="inline-flex items-center gap-1.5">
+            <span>Rows:</span>
+            <select
+              v-model.number="perPage"
+              class="tx-well rounded-lg px-2 py-1 text-[11px] font-mono tx-ink focus:outline-none focus:border-gold cursor-pointer"
+              aria-label="Players per page"
+            >
+              <option :value="10">10</option>
+              <option :value="25">25</option>
+              <option :value="50">50</option>
+              <option :value="0">All</option>
+            </select>
+          </label>
+        </div>
+
+        <div v-if="totalPages > 1" class="flex items-center gap-1 self-start sm:self-auto flex-wrap">
+          <button
+            type="button"
+            @click="goToPage(currentPage - 1)"
+            :disabled="currentPage <= 1"
+            class="px-2.5 py-1.5 rounded-lg tx-well border tx-divider tx-ink text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:border-gold/50"
+          >
+            <i class="bi bi-chevron-left"></i>
+          </button>
+
+          <template v-for="(item, idx) in visiblePageItems" :key="`pg-${idx}-${item}`">
+            <span v-if="item === '...'" class="px-1.5 text-[11px] tx-muted select-none">…</span>
+            <button
+              v-else
+              type="button"
+              @click="goToPage(item)"
+              :class="[
+                'min-w-[30px] px-2 py-1.5 rounded-lg border text-[11px] font-mono font-bold transition-colors cursor-pointer',
+                item === currentPage
+                  ? 'tx-gold-btn-flat border-gold/60'
+                  : 'tx-well tx-divider tx-muted hover:tx-ink hover:border-gold/40'
+              ]"
+            >
+              {{ item }}
+            </button>
+          </template>
+
+          <button
+            type="button"
+            @click="goToPage(currentPage + 1)"
+            :disabled="currentPage >= totalPages"
+            class="px-2.5 py-1.5 rounded-lg tx-well border tx-divider tx-ink text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:border-gold/50"
+          >
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -437,6 +501,8 @@ const activeScope = ref('tournament');
 const searchQuery = ref('');
 const sortKey = ref('rank');
 const sortDir = ref('asc');
+const currentPage = ref(1);
+const perPage = ref(10);
 
 const selectedStageId = ref(null);
 const selectedRoundId = ref(null);
@@ -604,6 +670,56 @@ const filteredRows = computed(() => {
     return diff !== 0 ? diff : Number(a.rank) - Number(b.rank);
   });
 });
+
+const totalPages = computed(() => {
+  if (perPage.value <= 0 || filteredRows.value.length === 0) return 1;
+  return Math.max(1, Math.ceil(filteredRows.value.length / perPage.value));
+});
+
+const pageStart = computed(() => {
+  if (filteredRows.value.length === 0) return 0;
+  if (perPage.value <= 0) return 1;
+  return (currentPage.value - 1) * perPage.value + 1;
+});
+
+const pageEnd = computed(() => {
+  if (filteredRows.value.length === 0) return 0;
+  if (perPage.value <= 0) return filteredRows.value.length;
+  return Math.min(filteredRows.value.length, currentPage.value * perPage.value);
+});
+
+const paginatedRows = computed(() => {
+  if (perPage.value <= 0) return filteredRows.value;
+  const start = (currentPage.value - 1) * perPage.value;
+  return filteredRows.value.slice(start, start + perPage.value);
+});
+
+const visiblePageItems = computed(() => {
+  const total = totalPages.value;
+  const curr = currentPage.value;
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  if (curr > 3) pages.push('...');
+  const start = Math.max(2, curr - 1);
+  const end = Math.min(total - 1, curr + 1);
+  for (let p = start; p <= end; p += 1) pages.push(p);
+  if (curr < total - 2) pages.push('...');
+  pages.push(total);
+  return pages;
+});
+
+const goToPage = (pageNum) => {
+  currentPage.value = Math.max(1, Math.min(totalPages.value, Number(pageNum || 1)));
+};
+
+watch(
+  [activeScope, selectedStageId, selectedRoundId, selectedGroupId, selectedMatchId, searchQuery, sortKey, sortDir, perPage],
+  () => {
+    currentPage.value = 1;
+  },
+);
 
 const formatSurvival = (seconds) => {
   const total = Math.max(0, Number(seconds || 0));
