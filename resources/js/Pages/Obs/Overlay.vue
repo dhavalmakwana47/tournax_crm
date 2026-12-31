@@ -3,17 +3,28 @@
 
   <div
     :class="[
-      'min-h-screen w-full bg-transparent flex p-4 sm:p-6',
-      layout === 'table' || layout === 'table_pro'
-        ? 'items-center justify-center'
-        : side === 'left'
-          ? 'items-start justify-start'
-          : 'items-start justify-end'
+      'min-h-screen w-full bg-transparent flex',
+      layer
+        ? 'items-center justify-center p-0 overflow-hidden'
+        : layout === 'table' || layout === 'table_pro'
+          ? 'items-center justify-center p-4 sm:p-6'
+          : side === 'left'
+            ? 'items-start justify-start p-4 sm:p-6'
+            : 'items-start justify-end p-4 sm:p-6'
     ]"
   >
+    <!-- Standalone Event Layer: Team Eliminated Alert (?layer=elimination) -->
+    <TeamEliminatedAlert
+      v-if="layer === 'elimination'"
+      :alert="activeEliminationAlert"
+      :alert-style="alertStyle"
+      :position="position"
+      :duration="duration"
+    />
+
     <!-- Tactical Wing Side HUD (?layout=side) -->
     <BgmiSideStandings
-      v-if="layout === 'side'"
+      v-else-if="layout === 'side'"
       :data="standingsData"
       :limit="20"
       :flashes="flashMap"
@@ -197,6 +208,8 @@ import axios from 'axios';
 import BgmiSideStandings from '@/Components/Obs/BgmiSideStandings.vue';
 import BgmiSideProStandings from '@/Components/Obs/BgmiSideProStandings.vue';
 import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
+import TeamEliminatedAlert from '@/Components/Obs/TeamEliminatedAlert.vue';
+import { createDemoEliminationPayload } from '@/Components/Obs/obsLayers';
 import { resolvePlayerPipClass } from '@/Components/Obs/pipHelpers';
 import {
   buildTeamFlashMap,
@@ -214,6 +227,11 @@ const props = defineProps({
   matchId: { type: Number, default: null },
   layout: { type: String, default: 'side' },
   side: { type: String, default: 'right' },
+  layer: { type: String, default: null },
+  position: { type: String, default: 'top' },
+  alertStyle: { type: String, default: 'crest' },
+  duration: { type: Number, default: 5 },
+  demo: { type: Boolean, default: false },
   pusherConfig: { type: Object, default: () => ({ enabled: false }) },
 });
 
@@ -224,12 +242,72 @@ const resolvedPusherConfig = computed(() =>
 
 const standingsData = ref(props.initialData);
 const flashMap = ref({});
+const activeEliminationAlert = ref(null);
+const eliminationQueue = [];
+const eliminatedTeamIds = new Set(
+  (props.initialData?.standings || [])
+    .filter((row) => row.is_eliminated)
+    .map((row) => Number(row.team_id)),
+);
 let fetchTimeout = null;
 let fallbackInterval = null;
 let flashClearTimeout = null;
+let alertDisplayTimeout = null;
+let demoLoopInterval = null;
+
+const playNextEliminationAlert = () => {
+  if (activeEliminationAlert.value || eliminationQueue.length === 0) return;
+  const next = eliminationQueue.shift();
+  activeEliminationAlert.value = next;
+
+  const holdMs = Math.max(3, Number(props.duration || 5)) * 1000;
+  alertDisplayTimeout = setTimeout(() => {
+    activeEliminationAlert.value = null;
+    alertDisplayTimeout = setTimeout(playNextEliminationAlert, 450);
+  }, holdMs);
+};
+
+const enqueueNewlyEliminated = (prevRows, nextData) => {
+  if (props.layer !== 'elimination') return;
+  const prevById = new Map((prevRows || []).map((r) => [Number(r.team_id), r]));
+  const nextRows = nextData?.standings || [];
+
+  for (const row of nextRows) {
+    const id = Number(row.team_id);
+    if (!row.is_eliminated) {
+      eliminatedTeamIds.delete(id);
+      continue;
+    }
+
+    const prev = prevById.get(id);
+    const wasEliminated = prev ? Boolean(prev.is_eliminated) : eliminatedTeamIds.has(id);
+    if (!wasEliminated && !eliminatedTeamIds.has(id)) {
+      eliminatedTeamIds.add(id);
+      eliminationQueue.push({
+        alertId: `elim-${id}-${Date.now()}`,
+        team_id: id,
+        team_name: row.team_name,
+        team_short_name: row.team_short_name,
+        team_logo: row.team_logo || null,
+        rank: row.eliminated_rank || row.rank,
+        kills: nextData?.has_match_kills ? (row.match_kills ?? row.kills ?? 0) : (row.kills ?? 0),
+        placement_points: row.placement_points ?? 0,
+        points: row.points ?? 0,
+        alive_squads: nextData?.alive_squads,
+        total_squads: nextData?.total_squads,
+        scope_label: nextData?.scope_label || 'LIVE MATCH',
+        organizer_name: nextData?.organizer_name || '',
+      });
+    }
+  }
+
+  playNextEliminationAlert();
+};
 
 const applyStandingsUpdate = (nextData) => {
-  const flashes = buildTeamFlashMap(standingsData.value?.standings, nextData?.standings);
+  const prevRows = standingsData.value?.standings || [];
+  const flashes = buildTeamFlashMap(prevRows, nextData?.standings);
+  enqueueNewlyEliminated(prevRows, nextData);
   standingsData.value = nextData;
   if (Object.keys(flashes).length > 0) {
     flashMap.value = flashes;
@@ -304,12 +382,23 @@ onMounted(() => {
       refreshStandings();
     }
   }, 5000);
+
+  if (props.layer === 'elimination' && props.demo) {
+    const pushDemo = () => {
+      eliminationQueue.push(createDemoEliminationPayload(standingsData.value));
+      playNextEliminationAlert();
+    };
+    pushDemo();
+    demoLoopInterval = setInterval(pushDemo, (Math.max(3, Number(props.duration || 5)) + 3) * 1000);
+  }
 });
 
 onUnmounted(() => {
   if (fetchTimeout) clearTimeout(fetchTimeout);
   if (fallbackInterval) clearInterval(fallbackInterval);
   if (flashClearTimeout) clearTimeout(flashClearTimeout);
+  if (alertDisplayTimeout) clearTimeout(alertDisplayTimeout);
+  if (demoLoopInterval) clearInterval(demoLoopInterval);
 });
 </script>
 
