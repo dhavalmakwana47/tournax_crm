@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Enums\MatchStatus;
 use App\Enums\ObsLayoutMode;
 use App\Enums\ObsLeaderboardScope;
+use App\Enums\ObsOverlayLayer;
 use App\Repositories\Contracts\LiveMatchScoreRepositoryInterface;
 use App\Services\LiveLeaderboardService;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,10 @@ use Inertia\Response as InertiaResponse;
 
 class ObsOverlayController extends Controller
 {
+    private const ALLOWED_POSITIONS = ['top', 'center', 'bottom'];
+
+    private const ALLOWED_ALERT_STYLES = ['crest', 'strike', 'shield'];
+
     public function __construct(
         private readonly LiveMatchScoreRepositoryInterface $repository,
         private readonly LiveLeaderboardService $liveLeaderboardService,
@@ -23,10 +28,17 @@ class ObsOverlayController extends Controller
 
     public function show(Request $request, string $token): InertiaResponse
     {
-        $context = $this->resolveOverlayData($request, $token);
-        $layout  = ObsLayoutMode::tryFrom((string) $request->query('layout', 'side'))
+        $context    = $this->resolveOverlayData($request, $token);
+        $layout     = ObsLayoutMode::tryFrom((string) $request->query('layout', 'side'))
             ?? ObsLayoutMode::Side;
-        $side    = $request->query('side') === 'left' ? 'left' : 'right';
+        $side       = $request->query('side') === 'left' ? 'left' : 'right';
+        $layer      = ObsOverlayLayer::tryFrom((string) $request->query('layer', ''));
+        $rawPos     = (string) $request->query('position', 'top');
+        $position   = in_array($rawPos, self::ALLOWED_POSITIONS, true) ? $rawPos : 'top';
+        $rawStyle   = (string) $request->query('style', 'crest');
+        $alertStyle = in_array($rawStyle, self::ALLOWED_ALERT_STYLES, true) ? $rawStyle : 'crest';
+        $duration   = max(3, min(15, (int) $request->query('duration', 5)));
+        $demo       = $request->boolean('demo', false);
 
         return Inertia::render('Obs/Overlay', [
             'obsToken'     => $token,
@@ -37,6 +49,11 @@ class ObsOverlayController extends Controller
             'matchId'      => $context['match_id'],
             'layout'       => $layout->value,
             'side'         => $side,
+            'layer'        => $layer?->value,
+            'position'     => $position,
+            'alertStyle'   => $alertStyle,
+            'duration'     => $duration,
+            'demo'         => $demo,
             'pusherConfig' => [
                 'enabled' => config('broadcasting.default') === 'pusher'
                     && ! empty(config('broadcasting.connections.pusher.key')),

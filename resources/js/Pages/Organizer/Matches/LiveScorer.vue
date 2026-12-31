@@ -211,6 +211,17 @@
               Choose which ranking level to broadcast in OBS (`1920x1080` transparent browser source).
             </p>
           </div>
+          <button
+            type="button"
+            @click="showOtherObsLayers = true"
+            class="px-3 py-1.5 rounded-xl bg-elevated hover:bg-line border border-amber-400/35 text-amber-200 hover:text-amber-100 text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
+          >
+            <i class="bi bi-layers-fill text-amber-400"></i>
+            <span>Other OBS Layers</span>
+            <span class="rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-mono leading-none text-amber-300">
+              {{ OBS_EXTRA_LAYERS.length }}
+            </span>
+          </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
@@ -239,10 +250,10 @@
             v-model="obsLayout"
             class="lg:col-span-2 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-gold"
           >
-            <option value="side">Side HUD · Classic</option>
-            <option value="side_pro">Side HUD · LAN Pro</option>
-            <option value="table_pro">Pro Board (2-Col)</option>
-            <option value="table">Full Table · Classic</option>
+            <option value="side">Tactical Wing Side HUD</option>
+            <option value="side_pro">LAN Crest Side HUD</option>
+            <option value="table_pro">Arena Duel Board (2-Col)</option>
+            <option value="table">Broadcast Table Frame</option>
           </select>
 
           <select
@@ -537,6 +548,16 @@
         </div>
       </div>
     </div>
+
+    <OtherObsLayersModal
+      :open="showOtherObsLayers"
+      :obs-token="obsToken"
+      :match-id="match.id"
+      :match-status="matchStatus"
+      :is-match-live="isMatchLive"
+      :event-data="previewState"
+      @close="showOtherObsLayers = false"
+    />
   </OrganizerLayout>
 </template>
 
@@ -548,6 +569,9 @@ import OrganizerLayout from '@/Layouts/OrganizerLayout.vue';
 import BgmiSideStandings from '@/Components/Obs/BgmiSideStandings.vue';
 import BgmiSideProStandings from '@/Components/Obs/BgmiSideProStandings.vue';
 import BgmiProBoard from '@/Components/Obs/BgmiProBoard.vue';
+import OtherObsLayersModal from '@/Components/Obs/OtherObsLayersModal.vue';
+import { OBS_EXTRA_LAYERS } from '@/Components/Obs/obsLayers';
+import { ensureObsBroadcastFonts } from '@/Components/Obs/obsTheme';
 import { usePusherLiveOverlay } from '@/Composables/usePusherLiveOverlay';
 
 const props = defineProps({
@@ -626,6 +650,7 @@ const obsScope = ref('match');
 const obsTargetId = ref(String(props.match.id));
 const obsLayout = ref('side');
 const obsSide = ref('right');
+const showOtherObsLayers = ref(false);
 
 const finalizeForm = useForm({
   expected_version: Number(props.liveVersion ?? props.match.live_version ?? 0),
@@ -802,6 +827,7 @@ usePusherLiveOverlay({
 });
 
 onMounted(() => {
+  ensureObsBroadcastFonts();
   if (typeof BroadcastChannel !== 'undefined') {
     tabChannel = new BroadcastChannel(tabChannelName);
     tabChannel.onmessage = (event) => {
@@ -948,10 +974,10 @@ const obsScopeLabel = computed(() => {
 });
 
 const obsLayoutLabel = computed(() => {
-  if (obsLayout.value === 'side_pro') return 'LAN Pro Side';
-  if (obsLayout.value === 'table_pro') return 'Pro Board';
-  if (obsLayout.value === 'table') return 'Classic Table';
-  return 'Classic Side';
+  if (obsLayout.value === 'side_pro') return 'LAN Crest Side';
+  if (obsLayout.value === 'table_pro') return 'Arena Duel Board';
+  if (obsLayout.value === 'table') return 'Broadcast Table';
+  return 'Tactical Wing Side';
 });
 
 const refreshObsMirror = async () => {

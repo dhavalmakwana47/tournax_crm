@@ -613,6 +613,7 @@ class LiveLeaderboardService
             tournamentId:  (int) $tournament->id,
             scrimSeriesId: null,
             eventName:     $tournament->name,
+            organizerName: $this->resolveOrganizerName($tournament),
             gameName:      $tournament->game?->name ?? 'BGMI',
             scope:         $scope,
             targetId:      $targetId,
@@ -643,6 +644,7 @@ class LiveLeaderboardService
             tournamentId:  0,
             scrimSeriesId: (int) $series->id,
             eventName:     $series->name,
+            organizerName: $this->resolveOrganizerName($series),
             gameName:      $series->game?->name ?? 'BGMI',
             scope:         $scope,
             targetId:      $targetId,
@@ -654,6 +656,24 @@ class LiveLeaderboardService
         );
     }
 
+    private function resolveOrganizerName(Tournament|ScrimSeries $event): string
+    {
+        if (! $event->relationLoaded('creator') && $event->exists && $event->created_by) {
+            $event->loadMissing('creator.organization');
+        }
+
+        $creator = $event->relationLoaded('creator') ? $event->creator : null;
+        if ($creator === null) {
+            return '';
+        }
+
+        if ($creator->relationLoaded('organization') && $creator->organization?->name) {
+            return (string) $creator->organization->name;
+        }
+
+        return (string) ($creator->name ?? '');
+    }
+
     /**
      * @param array<string, mixed> $meta
      * @param list<array<string, mixed>> $rows
@@ -663,6 +683,7 @@ class LiveLeaderboardService
         int $tournamentId,
         ?int $scrimSeriesId,
         string $eventName,
+        string $organizerName,
         string $gameName,
         ObsLeaderboardScope $scope,
         int $targetId,
@@ -679,6 +700,7 @@ class LiveLeaderboardService
             'tournament_id'   => $tournamentId,
             'scrim_series_id' => $scrimSeriesId,
             'tournament_name' => $eventName,
+            'organizer_name'  => $organizerName,
             'game_name'       => $gameName,
             'scope'           => $scope->value,
             'scope_label'     => $meta['scope_label'],

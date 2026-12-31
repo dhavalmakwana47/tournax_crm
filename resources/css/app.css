@@ -13,39 +13,40 @@
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
         'Courier New', monospace;
 
-    /* Calm Obsidian Charcoal, Steel Blue & Championship Gold Theme (Default Dark) */
-    --color-canvas: #0b0c10;
-    --color-surface: #181b20;
-    --color-elevated: #1f232a;
-    --color-line: #2a2f38;
-    --color-accent: #3b6fd8;
-    --color-accent-hover: #3260be;
-    --color-gold: #d4a853;
-    --color-gold-light: #f5d487;
-    --color-gold-dark: #b88a32;
+    /* Midnight Navy, Steel Slate & Championship Amber-Gold Theme (Default Dark) */
+    --color-canvas: #080d17;
+    --color-surface: #0f1726;
+    --color-elevated: #162033;
+    --color-line: #233046;
+    --color-accent: #38bdf8;
+    --color-accent-hover: #0ea5e9;
+    --color-gold: #f59e0b;
+    --color-gold-light: #fbbf24;
+    --color-gold-dark: #d97706;
 }
 
 /* Centralized Esports Design Tokens (Dark & Light) */
 :root {
-    --tx-canvas: #0b0c10;
-    --tx-surface: #171a23;
-    --tx-elevated: #1f2430;
-    --tx-recessed: #11131a;
-    --tx-border: rgba(255, 255, 255, 0.08);
-    --tx-border-strong: rgba(255, 255, 255, 0.16);
-    --tx-ink: #f4f6fb;
-    --tx-ink-muted: #9aa3b2;
-    --tx-ink-subtle: #697386;
-    --tx-accent: #3b6fd8;
-    --tx-accent-hover: #3260be;
-    --tx-accent-soft: rgba(59, 111, 216, 0.15);
-    --tx-gold: #d4a853;
-    --tx-gold-light: #f5d487;
-    --tx-gold-dark: #b88a32;
-    --tx-gold-soft: rgba(212, 168, 83, 0.14);
-    --tx-gold-border: rgba(212, 168, 83, 0.34);
-    --tx-shadow-card: 0 8px 24px -12px rgba(0, 0, 0, 0.45);
-    --tx-shadow-hover: 0 14px 32px -12px rgba(0, 0, 0, 0.6);
+    --tx-canvas: #080d17;
+    --tx-surface: #0f1726;
+    --tx-surface-glass: rgba(13, 21, 36, 0.78);
+    --tx-elevated: #162033;
+    --tx-recessed: #0b111e;
+    --tx-border: rgba(148, 163, 184, 0.14);
+    --tx-border-strong: rgba(251, 191, 36, 0.32);
+    --tx-ink: #f4f7fc;
+    --tx-ink-muted: #9aa8be;
+    --tx-ink-subtle: #6a7a94;
+    --tx-accent: #38bdf8;
+    --tx-accent-hover: #0ea5e9;
+    --tx-accent-soft: rgba(56, 189, 248, 0.14);
+    --tx-gold: #f59e0b;
+    --tx-gold-light: #fbbf24;
+    --tx-gold-dark: #d97706;
+    --tx-gold-soft: rgba(245, 158, 11, 0.15);
+    --tx-gold-border: rgba(251, 191, 36, 0.38);
+    --tx-shadow-card: 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+    --tx-shadow-hover: 0 16px 36px -14px rgba(0, 0, 0, 0.72);
 }
 
 html.theme-light {
@@ -61,6 +62,7 @@ html.theme-light {
 
     --tx-canvas: #f4f6fa;
     --tx-surface: #ffffff;
+    --tx-surface-glass: rgba(255, 255, 255, 0.94);
     --tx-elevated: #eef2f7;
     --tx-recessed: #f8fafc;
     --tx-border: #e2e8f0;
@@ -254,14 +256,104 @@ html.theme-light {
 
 /* Flat rounded gold button for Organizer/Player/Admin dashboards (keeps menus & tables crisp) */
 .tx-gold-btn-flat {
-    background: linear-gradient(135deg, var(--tx-gold-light) 0%, var(--tx-gold) 52%, var(--tx-gold-dark) 100%);
-    color: #0b0c10;
+    background: linear-gradient(135deg, var(--tx-gold-light) 0%, var(--tx-gold) 58%, var(--tx-gold-dark) 100%);
+    color: #090e18;
     font-weight: 700;
-    box-shadow: 0 6px 18px -10px rgba(212, 168, 83, 0.45);
+    box-shadow: 0 8px 22px -10px rgba(245, 158, 11, 0.58);
 }
 
 .tx-gold-btn-flat:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.07);
+}
+
+/* Midnight Navy + Amber-Gold Atmospheric Portal Shell (Organizer & Player Portals) */
+.tx-portal-shell {
+    position: relative;
+    background-color: var(--tx-canvas);
+}
+
+.tx-portal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: #080d17;
+    background-image:
+        radial-gradient(60% 45% at 88% 8%, rgba(245, 158, 11, 0.14), transparent 70%),
+        radial-gradient(50% 45% at 6% 96%, rgba(245, 158, 11, 0.12), transparent 68%),
+        radial-gradient(45% 45% at 50% 0%, rgba(56, 189, 248, 0.06), transparent 70%),
+        url('/images/portal/tournax-portal-bg.jpg');
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+}
+
+.tx-portal-backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 13, 23, 0.25) 0%, rgba(8, 13, 23, 0.35) 55%, rgba(8, 13, 23, 0.55) 100%);
+}
+
+html.theme-light .tx-portal-backdrop {
+    display: none;
+}
+
+.tx-portal-sidebar {
+    background-color: rgba(9, 14, 24, 0.84);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-color: rgba(148, 163, 184, 0.13);
+}
+
+.tx-portal-header {
+    background-color: rgba(10, 16, 28, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-color: rgba(148, 163, 184, 0.13);
+}
+
+html.theme-light .tx-portal-sidebar,
+html.theme-light .tx-portal-header {
+    background-color: rgba(255, 255, 255, 0.94);
+    border-color: var(--tx-border);
+}
+
+.tx-portal-shell .tx-panel {
+    background-color: var(--tx-surface-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.tx-portal-shell .tx-well {
+    background-color: rgba(8, 13, 23, 0.68);
+}
+
+html.theme-light .tx-portal-shell .tx-well {
+    background-color: var(--tx-recessed);
+}
+
+/* Signature Active Sidebar Nav Pill (Warm Gold Sweep + Left Glow Bar) */
+.tx-nav-active {
+    position: relative;
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.24) 0%, rgba(245, 158, 11, 0.08) 70%, rgba(245, 158, 11, 0.03) 100%);
+    border-color: rgba(251, 191, 36, 0.34) !important;
+    color: #fef3c7 !important;
+    box-shadow: inset 3px 0 0 0 #fbbf24, 0 6px 20px -14px rgba(245, 158, 11, 0.75);
+}
+
+.tx-nav-active i {
+    color: #fbbf24 !important;
+}
+
+html.theme-light .tx-nav-active {
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0.04) 100%);
+    color: #78350f !important;
+    box-shadow: inset 3px 0 0 0 #d97706;
+}
+
+html.theme-light .tx-nav-active i {
+    color: #b45309 !important;
 }
 
 /* Scoped Theme Utility Classes (100% token-driven for Light & Dark) */
