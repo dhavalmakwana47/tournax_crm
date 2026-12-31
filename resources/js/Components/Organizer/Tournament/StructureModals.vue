@@ -163,7 +163,7 @@
       <form @submit.prevent="submitGroup" class="space-y-4 text-xs">
         <div class="space-y-1.5">
           <label class="block font-bold tx-muted">Group Name <span class="text-red-400">*</span></label>
-          <input v-model="groupForm.name" type="text" required class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold" />
+          <input v-model="groupForm.name" type="text" required maxlength="20" class="w-full tx-well rounded-xl px-3.5 py-2.5 tx-ink focus:outline-none focus:border-gold" />
           <p v-if="groupForm.errors.name" class="text-red-400 text-[11px]">{{ groupForm.errors.name }}</p>
         </div>
 
