@@ -24,6 +24,7 @@ export const OBS_EXTRA_LAYERS = [
       { value: 'crest', label: 'Crimson Crest' },
       { value: 'strike', label: 'Tactical Strike Bar' },
       { value: 'shield', label: 'LAN Stage Shield' },
+      { value: 'winter', label: 'Glacial Frost (Winter)' },
     ],
     accentClass: 'text-rose-400',
     badgeClass: 'bg-rose-500/20 border-rose-500/40 text-rose-300',

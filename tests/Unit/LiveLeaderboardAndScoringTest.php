@@ -131,7 +131,7 @@ class LiveLeaderboardAndScoringTest extends TestCase
             ObsLeaderboardScope::values()
         );
         $this->assertSame(
-            ['side', 'side_pro', 'table', 'table_pro'],
+            ['side', 'side_pro', 'side_winter', 'table', 'table_pro', 'table_winter'],
             ObsLayoutMode::values()
         );
     }
