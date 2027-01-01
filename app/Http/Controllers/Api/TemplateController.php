@@ -66,6 +66,14 @@ class TemplateController extends Controller
 
     private function findFallbackAsset(string $baseDir, string $missingRelative): string|false
     {
+        $filename = basename($missingRelative);
+        if (str_contains($filename, '_ui_')) {
+            $uiCandidate = realpath($baseDir . DIRECTORY_SEPARATOR . 'ui' . DIRECTORY_SEPARATOR . $filename);
+            if ($uiCandidate !== false) {
+                return $uiCandidate;
+            }
+        }
+
         $bgDir = realpath($baseDir . DIRECTORY_SEPARATOR . 'slot_list_background');
         if ($bgDir === false || ! is_dir($bgDir)) {
             return false;

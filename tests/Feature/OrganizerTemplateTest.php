@@ -106,6 +106,9 @@ class OrganizerTemplateTest extends TestCase
         $backgrounds = $response->json('backgrounds');
         $this->assertIsArray($backgrounds);
         $this->assertNotEmpty($backgrounds);
+        foreach ($backgrounds as $bg) {
+            $this->assertStringNotContainsString('_ui_', $bg['url']);
+        }
     }
 
     public function test_organizer_can_fetch_slot_list_templates(): void
@@ -189,6 +192,44 @@ class OrganizerTemplateTest extends TestCase
         $this->assertStringContainsString('purple_anime', $resolvedLayerUrl);
         $this->assertStringContainsString('slot_list_background/', $resolvedLayerUrl);
         $this->assertSame($resolvedLayerUrl, $resolvedSpecUrl);
+    }
+
+    public function test_service_resolves_legacy_ui_slice_url_to_ui_directory(): void
+    {
+        $legacyUrl = '/template_assets/slot_list_background/rondo_ui_header.png';
+
+        $template = new Template([
+            'name'          => 'Rondo Test',
+            'category_type' => TemplateCategoryTypeEnum::LEADERBOARD,
+            'width'         => 1920,
+            'height'        => 1080,
+            'layers_count'  => 1,
+            'json_data'     => [
+                'canvasSpec' => ['width' => 1920, 'height' => 1080],
+                'layers'     => [
+                    [
+                        'id'       => 'hdr-1',
+                        'type'     => 1,
+                        'assetUrl' => $legacyUrl,
+                    ],
+                ],
+            ],
+        ]);
+        $template->id = 99;
+
+        $repo = Mockery::mock(TemplateRepositoryInterface::class);
+        $repo->shouldReceive('listByCategory')
+            ->once()
+            ->with(TemplateCategoryTypeEnum::LEADERBOARD)
+            ->andReturn(new EloquentCollection([$template]));
+
+        $service = new OrganizerTemplateService($repo);
+        $payload = $service->getPosterPayload('leaderboard');
+
+        $this->assertSame(
+            '/template_assets/ui/rondo_ui_header.png',
+            $payload['templates'][0]['json_data']['layers'][0]['assetUrl'],
+        );
     }
 
     public function test_guest_can_fetch_public_poster_templates_and_gets_422_on_invalid_category(): void

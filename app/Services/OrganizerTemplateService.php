@@ -177,6 +177,13 @@ final readonly class OrganizerTemplateService
             return $absolute ? url($path) : $path;
         }
 
+        $filename = basename($relative);
+        if (str_contains($filename, '_ui_') && File::exists(public_path("template_assets/ui/{$filename}"))) {
+            $path = "/template_assets/ui/{$filename}";
+
+            return $absolute ? url($path) : $path;
+        }
+
         $matched = $this->findMatchingBackground($relative, $backgrounds);
         if ($matched !== null) {
             return $absolute ? url($matched) : $matched;
