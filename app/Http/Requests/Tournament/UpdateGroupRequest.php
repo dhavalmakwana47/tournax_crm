@@ -28,7 +28,7 @@ class UpdateGroupRequest extends FormRequest
     {
         return [
             'group_id'      => ['required', 'integer', 'exists:groups,id'],
-            'name'          => ['sometimes', 'string', 'max:10'],
+            'name'          => ['sometimes', 'string', 'max:20'],
             'description'   => ['nullable', 'string', 'max:1000'],
             'display_order' => ['sometimes', 'integer', 'min:1'],
             'status'        => ['sometimes', Rule::enum(GroupStatus::class)],
